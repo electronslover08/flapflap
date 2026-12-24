@@ -1,0 +1,51 @@
+<chapitre id="pareil" titre="Ton tableau est-il le même ?" sous="À vérifier avant d'envoyer ou d'écrire quoi que ce soit.">
+<div class="note stop"><b>Condition</b><p>Ce document fonctionne uniquement si ton tableau a physiquement la même configuration que le tableau de référence : même contrôleur, mêmes modules aux mêmes places, mêmes palettes. Le tableau de référence vient de la voie 3 de la gare de Sierre.</p></div>
+<h2>Les huit modules du tableau de référence</h2>
+<svg viewBox="0 0 700 172" role="img" aria-label="Place et adresse des huit modules"><rect width="700" height="172" rx="6" fill="#0d0f16"/><rect x="28" y="50" width="76" height="76" fill="#f4f4f4"/><text x="66" y="108" font-size="56" font-weight="700" text-anchor="middle">3</text>
+<g fill="#2d327d"><rect x="136" y="10" width="72" height="46"/><rect x="212" y="10" width="72" height="46"/><rect x="316" y="10" width="92" height="46"/><rect x="414" y="10" width="276" height="46"/><rect x="136" y="63" width="272" height="46"/><rect x="414" y="63" width="276" height="46"/><rect x="136" y="116" width="272" height="46"/><rect x="414" y="116" width="276" height="46"/></g>
+<g fill="#fff" font-size="13.5" font-weight="600"><text x="143" y="29" font-size="12">Heure</text><text x="219" y="29" font-size="12">Minute</text><text x="323" y="29" font-size="12">Retard</text><text x="423" y="31">Catégorie</text><text x="145" y="84">Via 1</text><text x="423" y="84">Remarque</text><text x="145" y="137">Via 2</text><text x="423" y="137">Destination</text></g>
+<g fill="#cfd3ee" font-size="11.5"><text x="143" y="47">0 · 40 pos.</text><text x="219" y="47">1 · 62 pos.</text><text x="323" y="47">2 · 40 pos.</text><text x="423" y="48">adresse 3 · 62 positions</text><text x="145" y="101">adresse 4 · 62 positions</text><text x="423" y="101">adresse 5 · 62 positions</text><text x="145" y="154">adresse 6 · 62 positions</text><text x="423" y="154">adresse 7 · 62 positions</text></g></svg>
+<p class="legende">Le grand « 3 » à gauche est une plaque fixe (le numéro de voie) : elle ne bouge jamais.</p>
+<h2>Compare point par point</h2>
+<table class="cle"><tr><th style="width:33mm">Élément</th><th>Tableau de référence</th><th style="width:70mm">Comment vérifier</th></tr>
+<tr><td>Type</td><td>Tableau de quai CFF P5v(3), une seule face</td><td>Compare la disposition avec le dessin ci-dessus.</td></tr>
+<tr><td>Contrôleur</td><td>COTAP-I, avec une prise DB25 « PC RS232 »</td><td>Lis le nom et l'étiquette de la prise sur sa face avant.</td></tr>
+<tr><td>Palettes</td><td>Heure et Retard : 40 positions. Les autres : 62</td><td>Compare les textes imprimés avec [[palettes]].</td></tr>
+<tr><td>Liaison</td><td>adresse 020, 9600 bauds, 7E1</td><td>Une fois connecté, <b>Lire l'état</b> répond.</td></tr>
+<tr><td>Configuration</td><td>R4 = <code>46466666</code></td><td>Dans le journal après « Lire l'état » ([[reponses]]).</td></tr>
+<tr><td>Modules</td><td>adresses 000 à 007</td><td>Vue Modules, « Rechercher » ([[lire-modules]]).</td></tr></table>
+<h2>Et si c'est différent ?</h2>
+<table class="cle"><tr><th style="width:58mm">Différence</th><th>Conséquence</th></tr>
+<tr><td>Seulement l'adresse du tableau</td><td>Change-la dans Paramètres, Connexion. Le reste ne change pas.</td></tr>
+<tr><td>Les textes des palettes</td><td>FlapFlap annoncera un texte, le tableau en montrera un autre.</td></tr>
+<tr><td>Le nombre, la place ou la taille des modules</td><td><b>N'écris rien dans les modules.</b> « Réparer » inscrit le type et l'adresse du tableau de référence : ils seraient faux chez toi.</td></tr>
+<tr><td>Deux faces</td><td>FlapFlap n'envoie que la face 1. Pas essayé.</td></tr>
+<tr><td>Un autre contrôleur</td><td>FlapFlap ne fonctionnera pas.</td></tr></table>
+
+<chapitre id="materiel" titre="Le matériel, la sécurité, le branchement" sous="Ce qu'il faut réunir, et dans quel ordre brancher.">
+<div class="note danger"><b>230 V : danger de mort</b><p>Le tableau est raccordé au secteur. N'enlève jamais le capot métallique à l'arrière du COTAP-I. Les travaux électriques sont réservés à une personne qualifiée. <b>« Hors tension »</b> veut dire, dans tout ce document, les trois points à la fois :</p>
+<ol><li>la fiche du tableau retirée, ou le disjoncteur coupé et bloqué (l'interrupteur 1/0 ne suffit pas) ;</li><li>les voyants du COTAP-I éteints ;</li><li>moins de 2 V en courant continu entre les fils 1 (rouge) et 2 (bleu) de la prise à 4 fils d'un module : un gros condensateur garde de l'énergie.</li></ol>
+<p>Tableau câblé en fixe, sans fiche : fais contrôler l'absence de tension par une personne qualifiée. Odeur, fumée ou bruit anormal : coupe et n'insiste pas.</p></div>
+<h2>La liste du matériel</h2>
+<table class="cle"><tr><th style="width:43mm">Élément</th><th>Ce qu'il faut</th></tr>
+<tr><td>PC</td><td>Windows 10 ou 11, une prise USB libre. Internet seulement pour télécharger et mettre à jour.</td></tr>
+<tr><td>Adaptateur</td><td>USB-série <b>RS232</b>, avec une prise DB9. Vérifie le mot « RS232 » sur l'emballage : « TTL » ou « RS485 » ne conviennent pas.</td></tr>
+<tr><td>Câble</td><td>DB9 femelle (côté adaptateur) vers DB25 femelle (côté tableau), croisé : voir ci-dessous.</td></tr>
+<tr><td>Tableau</td><td>Identique au tableau de référence ([[pareil]]).</td></tr></table>
+<svg viewBox="0 0 700 100" role="img" aria-label="Du PC aux huit modules"><g font-size="11.5" text-anchor="middle"><g fill="#fff" stroke="#1c1f2b" stroke-width="1.4"><rect x="2" y="24" width="112" height="56" rx="5"/><rect x="180" y="24" width="112" height="56" rx="5"/></g><rect x="372" y="24" width="112" height="56" rx="5" fill="#0d0f16"/><rect x="564" y="24" width="132" height="56" rx="5" fill="#2d327d"/>
+<text x="58" y="49" font-weight="700">PC Windows</text><text x="58" y="66" fill="#5a6072">FlapFlap</text><text x="236" y="49" font-weight="700">Adaptateur</text><text x="236" y="66" fill="#5a6072">USB-série</text><text x="428" y="49" font-weight="700" fill="#fff">COTAP-I</text><text x="428" y="66" fill="#cfd3ee">adresse 020</text><text x="630" y="49" font-weight="700" fill="#fff">8 modules</text><text x="630" y="66" fill="#cfd3ee">000 à 007</text>
+<path d="M114 52h66M292 52h80M484 52h80" stroke="#2d327d" stroke-width="2.4" fill="none"/><g font-size="10" fill="#2d327d" font-weight="700"><text x="147" y="44">USB</text><text x="332" y="44">RS232</text><text x="524" y="44">bus</text></g><text x="332" y="68" font-size="9.5" fill="#5a6072">prise DB25</text></g></svg>
+<h2>Le câble</h2>
+<table><tr><th>DB9, côté PC</th><th>DB25, côté COTAP-I</th><th>Rôle</th></tr>
+<tr><td>2</td><td>2</td><td>Réponses du tableau</td></tr><tr><td>3</td><td>3</td><td>Messages du PC</td></tr><tr><td>5</td><td>7</td><td>Masse</td></tr><tr><td>7 (RTS)</td><td>5 (CTS)</td><td>Autorisation de répondre</td></tr><tr><td>1, 4 et 6 reliées</td><td>6, 8 et 20 reliées</td><td>Pontages dans chaque prise</td></tr></table>
+<p>C'est un câble croisé (« null-modem »), selon la notice du fabricant. La prise du COTAP-I est mâle : il faut une DB25 <b>femelle</b> au bout du câble. Un câble DB9-DB25 prévu pour un modem relie 2 à 3 et 3 à 2 : il <b>ne convient pas</b>. Dans le doute, contrôle le câble au multimètre, débranché des deux côtés. Les numéros des broches sont gravés, très petits, dans le plastique des prises.</p>
+<h2>Les deux interrupteurs à connaître</h2>
+<table class="cle"><tr><th style="width:52mm">Interrupteur</th><th>Position</th></tr>
+<tr><td>Carte du contrôleur</td><td><b>En bas</b> : service normal. En haut : mode TEST, le contrôleur ignore ce que le PC envoie.</td></tr>
+<tr><td>1/0 du bloc 30 V</td><td><b>1</b> : les modules sont alimentés. 0 : ils ne bougent pas.</td></tr></table>
+<h2>Brancher, dans l'ordre</h2>
+<ol class="etapes"><li>Tableau hors tension. Branche la DB25 sur la prise « PC RS232 » du COTAP-I et serre les deux vis à la main.</li>
+<li>Branche la DB9 sur l'adaptateur, puis l'adaptateur dans une prise USB du PC (directement, de préférence pas sur un hub).</li>
+<li>Vérifie l'interrupteur de la carte : en bas.</li>
+<li>Mets le tableau sous tension et le bloc 30 V sur 1.</li></ol>
+<ul class="case-a-cocher"><li>Câble vissé sur « PC RS232 »</li><li>Adaptateur dans le PC</li><li>Interrupteur de la carte en bas</li><li>Bloc 30 V sur 1</li></ul>

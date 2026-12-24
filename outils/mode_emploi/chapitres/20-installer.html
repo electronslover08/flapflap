@@ -1,0 +1,65 @@
+<partie titre="Mise en route">
+<chapitre id="installer" titre="Installer FlapFlap" sous="Une fois par PC, sans droit d'administrateur.">
+<h2>Télécharger</h2>
+<ol class="etapes"><li>Ouvre ton navigateur (Edge, Chrome, Firefox).</li>
+<li>Va à l'adresse <code>github.com/electronslover08/flapflap/releases/latest</code>.</li>
+<li>Sous « Assets », clique sur <code>FLAPFLAP_{{VERSION}}_x64-setup.exe</code> (le numéro peut être plus récent).</li>
+<li>Le fichier arrive dans le dossier <b>Téléchargements</b> du PC.</li></ol>
+<h2>Installer</h2>
+<ol class="etapes"><li>Ferme FlapFlap s'il est ouvert.</li>
+<li>Ouvre le dossier Téléchargements (<kbd>Windows</kbd> <kbd>E</kbd>, puis « Téléchargements » à gauche) et double-clique sur le fichier.</li>
+<li>Windows peut afficher « Windows a protégé votre ordinateur », parce que le programme n'a pas de signature achetée : clique sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>. Ne le fais que pour un fichier pris à l'adresse ci-dessus.</li>
+<li>Choisis la langue, puis clique sur le bouton d'avancement jusqu'à la fin.</li>
+<li>Le raccourci <b>FLAPFLAP</b> est dans le menu Démarrer : appuie sur la touche <kbd>Windows</kbd>, tape « flap », valide.</li></ol>
+<h2>Mettre à jour</h2>
+<p>Au premier lancement, FlapFlap demande une fois s'il doit chercher les nouvelles versions à chaque démarrage : <b>Oui, chercher</b> ou <b>Non merci</b>. S'il en trouve une, un bandeau propose <b>Installer</b> ou <b>Plus tard</b>. Avec « Installer », il la télécharge, se ferme, s'installe et se rouvre ; tes réglages sont gardés, il faudra cliquer de nouveau sur « Connecter ». Rien ne s'installe sans ton clic. L'installation est impossible pendant une opération ou quand les modules sont connectés. Le choix et le bouton « Chercher maintenant » sont dans Paramètres, <b>Mises à jour</b>. Internet ne sert qu'à cela ; GitHub voit alors l'adresse IP du PC.</p>
+<h2>Désinstaller</h2>
+<p>Paramètres de Windows, Applications, FLAPFLAP, Désinstaller. Le dossier <code>%APPDATA%\FlapFlap</code> reste : il contient tes réglages et les sauvegardes des modules. <span class="sim">lu dans l'installateur, pas essayé</span></p>
+
+<chapitre id="premier" titre="Le premier démarrage" sous="L'assistant en quatre étapes.">
+<p>Tant qu'aucun port n'est choisi, l'assistant s'ouvre tout seul. <b>Suivant</b> avance, <b>Précédent</b> recule, <b>Passer l'assistant</b> le ferme.</p>
+<h2>Étape 1 : Bienvenue</h2>
+<p>Choisis la langue (français, allemand, italien, anglais) et le mode clair, sombre ou « Système » (comme Windows). Puis <b>Suivant</b>.</p>
+<vue src="assistant-accueil" alt="Étape 1 de l'assistant" larg="78">Étape 1.</vue>
+<h2>Étape 2 : Sécurité et matériel</h2>
+<p>Un rappel du danger du 230 V et du branchement ([[materiel]]). Lis-le, puis <b>Suivant</b>.</p>
+<h2>Étape 3 : Connexion au tableau</h2>
+<p>Choisis le <b>port</b> ([[port]] explique comment le trouver) et le type de liaison : garde « avec relecture ». Puis clique sur <b>Tester la liaison</b>. Rien n'est affiché sur le tableau pendant ce test.</p>
+<vue src="assistant-connexion" x="231" y="131" w="638" h="469" alt="Étape de connexion de l'assistant" larg="72">Étape 3 : port, liaison et test.</vue>
+<table class="cle"><tr><th style="width:80mm">Résultat</th><th>Que faire</th></tr>
+<tr><td>« Le tableau répond sur COM… »</td><td>Parfait, <b>Suivant</b>.</td></tr>
+<tr><td>« Le tableau répond, avec une alerte »</td><td>La liaison marche. Lis l'alerte ([[depannage]]).</td></tr>
+<tr><td>Pas de réponse</td><td>Revérifie la liste de [[materiel]], puis [[depannage]].</td></tr></table>
+<h2>Étape 4 : C'est prêt</h2>
+<p>Clique sur le dernier bouton. L'assistant se relance quand tu veux depuis Paramètres, section <b>Général</b>.</p>
+<div class="note vois"><b>Pas de tableau sous la main ?</b><p>Choisis <b>Essayer avec le simulateur</b>, ou plus tard Paramètres, <b>Avancé</b>, « Redémarrer avec le simulateur ». La pastille « Simulateur » s'affiche en haut : rien ne part sur le câble, et tes réglages réels restent à part. C'est la bonne façon de s'entraîner. Pour revenir : « Redémarrer avec le vrai matériel », au même endroit.</p></div>
+
+<chapitre id="port" titre="Trouver le port COM" sous="Le nom que Windows a donné à ton adaptateur.">
+<h2>Méthode 1 : débrancher et comparer (la plus sûre)</h2>
+<ol class="etapes"><li>Débranche l'adaptateur USB.</li><li>Dans FlapFlap, ouvre <b>Paramètres</b>, section <b>Connexion</b>, et regarde la liste <b>Port</b>.</li><li>Branche l'adaptateur, attends 10 secondes, clique sur la flèche ronde (actualiser) à côté de la liste.</li><li>Le port qui vient d'apparaître est le bon.</li></ol>
+<h2>Méthode 2 : le Gestionnaire de périphériques</h2>
+<ol class="etapes"><li>Fais un clic droit sur le bouton <b>Démarrer</b> de Windows (le drapeau, en bas de l'écran).</li><li>Clique sur <b>Gestionnaire de périphériques</b>.</li><li>Ouvre la ligne <b>Ports (COM et LPT)</b> en cliquant sur la petite flèche.</li><li>Lis le numéro entre parenthèses.</li></ol>
+<div class="fen"><b>Gestionnaire de périphériques (exemple)</b><div><ul class="arbre"><li>&#9656; Périphériques système</li><li>&#9662; Ports (COM et LPT)<ul><li><span class="ici">USB-SERIAL CH340 (COM5)</span></li></ul></li><li>&#9656; Processeurs</li></ul></div></div>
+<p class="legende">Le nom dépend de la puce de ton adaptateur, le numéro dépend de ton PC.</p>
+<h2>Rien n'apparaît ?</h2>
+<ul><li>Essaie une autre prise USB.</li><li>Un appareil avec un triangle jaune dans le Gestionnaire : le pilote manque. Installe celui du fabricant de ton adaptateur (indiqué sur l'emballage ou la notice), puis rebranche.</li><li>Lance Windows Update : il installe souvent le pilote tout seul.</li></ul>
+<chapitre id="connecter" titre="Se connecter au tableau" sous="À régler une fois. Ensuite, le bouton « Connecter » suffit.">
+<h2>La première fois</h2>
+<ol class="etapes"><li>Branchement fait ([[materiel]]).</li>
+<li>Ouvre <b>Paramètres</b> (en haut à gauche, ou <kbd>Ctrl</kbd> <kbd>,</kbd>), section <b>Connexion</b>.</li>
+<li>Choisis le <b>Port</b> ([[port|page]]).</li>
+<li>Choisis la <b>Liaison</b> : « RS232 : avec relecture ».</li>
+<li>Laisse Vitesse 9600, Format 7E1, Adresse <b>020</b>, et la case « RTS seulement pendant l'émission » <b>décochée</b>.</li>
+<li>La carte du haut doit dire « Réglages actuels : conformes. » Sinon, clique sur <b>Revenir aux valeurs vérifiées</b>.</li>
+<li>Clique sur <b>Connecter</b>, en haut à droite.</li></ol>
+<vue src="parametres" x="215" y="145" w="740" h="522" alt="La section Connexion des paramètres">La section Connexion. Connecté, le port et la vitesse sont verrouillés : déconnecte-toi pour les changer.</vue>
+<h2>Quel type de liaison ?</h2>
+<table class="cle"><tr><th style="width:43mm">Liaison</th><th>Ce que fait FlapFlap</th><th style="width:46mm">Quand</th></tr>
+<tr><td>RS232 : avec relecture</td><td>Envoie, puis demande au tableau ce qu'il affiche, et compare. Signale les alertes. « Lire l'état » et « Chercher l'adresse du tableau » fonctionnent.</td><td><b>Conseillé.</b> <span class="vrai">essayé sur le tableau</span></td></tr>
+<tr><td>RS232 : envoi seul</td><td>Envoie seulement. Le tableau ne confirme rien.</td><td>Si le fil de retour est coupé, ou pour comparer lors d'une panne.</td></tr></table>
+<h2>Le point en haut à droite</h2>
+<table class="cle"><tr><th style="width:43mm">État</th><th>Sens</th></tr>
+<tr><td>Connecté · COM3</td><td>Le port est ouvert. En envoi seul, cela ne prouve pas que le tableau reçoit.</td></tr>
+<tr><td>Déconnecté</td><td>Rien ne part. L'aperçu et la composition restent utilisables.</td></tr>
+<tr><td>Liaison perdue</td><td>L'adaptateur a disparu. Rebranche-le, puis <b>Reconnecter</b>, en bas.</td></tr></table>
+<div class="note stop"><b>Adaptateur à puce CH340</b><p>Certains refusent parfois de se rouvrir. Si « Connecter » échoue avec « Impossible d'ouvrir COM… » : débranche l'adaptateur 5 secondes, rebranche-le, attends 10 secondes, reconnecte. Seulement dans ce cas. <span class="vrai">essayé sur le tableau</span></p></div>

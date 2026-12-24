@@ -1,0 +1,133 @@
+<partie titre="Dépannage et références">
+<chapitre id="depannage" titre="Dépannage" sous="Cherche d'abord le symptôme. Une seule chose à la fois, puis un essai.">
+<div class="note ok"><b>Les quatre premiers réflexes</b><ol style="margin-top:1mm"><li>Lis le message en bas de la fenêtre, puis ouvre le <b>journal</b>. Le bouton bleu à côté d'un message mène souvent au bon réglage.</li><li>L'interrupteur de la carte contrôleur est <b>en bas</b> ?</li><li>Paramètres, Connexion : « Réglages actuels : conformes. » ?</li><li>Bloc 30 V sur 0 pendant une minute, puis sur 1. Reconnecte et renvoie.</li></ol></div>
+
+<h2>La connexion</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>Impossible d'ouvrir COM…, « un périphérique… ne fonctionne pas correctement »</td><td>L'adaptateur refuse une nouvelle ouverture (erreur 31 de Windows). Constaté avec une puce CH340.</td><td>Débranche-le 5 s, rebranche, attends 10 s, reconnecte. Trop fréquent ? Essaie un adaptateur d'une autre puce, par exemple FTDI (conseil, pas essayé).</td></tr>
+<tr><td>Impossible d'ouvrir COM…, « Accès refusé »</td><td>Un autre programme tient le port : interface Python, Palinc_Test (logiciel du fabricant), moniteur série.</td><td>Ferme l'autre programme, puis reconnecte.</td></tr>
+<tr><td>COM… (absent)</td><td>Adaptateur débranché, ou Windows lui a donné un autre numéro.</td><td>Rebranche, clique sur « Actualiser les ports ». Sinon, choisis le nouveau port dans Paramètres.</td></tr>
+<tr><td>Aucun port série détecté</td><td>Adaptateur ou pilote.</td><td>Essaie une autre prise USB. Regarde « Ports (COM et LPT) » dans le Gestionnaire de périphériques de Windows.</td></tr>
+<tr><td>Liaison série perdue</td><td>L'adaptateur a été débranché ou s'est endormi pendant l'utilisation.</td><td>Rebranche-le, puis « Reconnecter ». Évite les hubs USB sans alimentation.</td></tr>
+<tr><td>« Connecter » reste gris</td><td>Une opération est en cours.</td><td>Attends sa fin, ou clique sur « Arrêter » si c'est une recherche.</td></tr></table>
+
+<h2>L'affichage</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>« Envoyé », mais aucune palette ne bouge</td><td>Interrupteur en haut (TEST), bloc 30 V coupé, câble mal enfoncé, mauvais port, ou affichage déjà en place.</td><td>Les quatre réflexes. Change une palette et renvoie. Vérifie que « RTS seulement pendant l'émission » est décoché. Puis passe en relecture et clique sur « Lire l'état ».</td></tr>
+<tr><td>Le tableau est vide après quelques minutes</td><td>8 minutes sans dialogue : mise au neutre normale.</td><td>Coche « Maintenir l'affichage » et laisse le PC éveillé, FlapFlap connecté.</td></tr>
+<tr><td>Tout est éteint : ni voyant ni mouvement</td><td>Alimentation : fiche, disjoncteur, interrupteur 1/0, fusible du bloc 30 V.</td><td>Contrôle la fiche, le disjoncteur et l'interrupteur. Fusible : <b>hors tension</b> seulement, même calibre. S'il saute encore, n'insiste pas.</td></tr>
+<tr><td>Un seul module montre une mauvaise palette</td><td>Calibration ou type de ce module.</td><td>[[lire-modules]] : lis son type. Juste ? Calibre. Faux ? Répare d'abord.</td></tr>
+<tr><td>Deux modules affichent l'un pour l'autre</td><td>Adresses échangées, ou modules montés l'un à la place de l'autre.</td><td>STEP sur chaque adresse, regarde qui bouge. Puis [[reparer]].</td></tr>
+<tr><td>Un module ne bouge jamais</td><td>Réglé sur (module absent), prise débranchée, mauvaise adresse ou panne.</td><td>Regarde son champ dans la composition, puis cherche-le dans la vue Modules.</td></tr>
+<tr><td>Un module tourne ou vibre sans fin</td><td>Il ne trouve pas son zéro : type faux, moteur qui cale, capteur ou mécanique.</td><td>Mets son champ sur (module absent) et envoie. Lis son type : sur le tableau de référence, une carte réglée sur 40 positions vibrait sur un rouleau de 62, et le bon type l'a remise en marche. Type juste ? Hors tension, cherche une palette coincée.</td></tr></table>
+
+<h2>La relecture et les alertes</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>« AD : au moins une palette mal positionnée », dans le journal</td><td>Le contrôleur est réglé pour deux faces et cherche la face 2, qui n'existe pas. C'est le cas du tableau de référence.</td><td>Regarde R1 dans le journal. Face 1 toute à 0 : <b>rien à faire</b>. Un 1 sur la face 1 : ce module n'est pas en place.</td></tr>
+<tr><td>Alerte : le contrôleur est en mode TEST</td><td>Interrupteur de la carte vers le haut : il ignore le texte.</td><td>Mets-le en bas, puis renvoie l'affichage.</td></tr>
+<tr><td>Pas de réponse de l'adresse 020</td><td>Tableau éteint, câble, fil de retour, ou mauvaise adresse.</td><td>Vérifie les réflexes, puis les voyants du tableau suivant. L'affichage peut marcher quand même : il n'utilise que le fil aller.</td></tr>
+<tr><td>« Relu sur le tableau » reste vide alors que tout s'affiche</td><td>Pas encore de lecture, ou réponse illisible.</td><td>Clique sur « Lire l'état » et lis le journal. Si cela dure, demande de l'aide ([[fichiers]]).</td></tr>
+<tr><td>Erreur de parité, de trame ou de transmission</td><td>Vitesse ou format faux, ou parasite.</td><td>« Revenir aux valeurs vérifiées ». Si l'alerte revient seule de temps en temps, contrôle le câble.</td></tr>
+<tr><td>Commande « position bleue » active</td><td>Une entrée du contrôleur force le neutre.</td><td>Vérifie que rien n'est relié à la paire MSB ni à l'entrée PN.</td></tr></table>
+<div class="bloc"><h3>Les deux voyants du bas de la carte contrôleur, pendant « Lire l'état »</h3>
+<table class="cle"><tr><th style="width:62mm">Voyants</th><th>Ce que ça veut dire</th></tr>
+<tr><td>Les deux clignotent, pas de réponse au PC</td><td>Il répond, mais la réponse se perd : fil de retour du câble ou adaptateur.</td></tr>
+<tr><td>Seul celui de droite clignote</td><td>Il reçoit mais ne répond pas : fils de commande du câble, ou réglages de la carte.</td></tr>
+<tr><td>Aucun ne bouge</td><td>Rien n'arrive : mauvais port, mauvaise prise ou câble coupé.</td></tr></table>
+<p class="legende">Pour trancher entre câble et adaptateur : <code>py outils/tester_cable.py --port COM3</code> (code source du projet, avec ton port), câble débranché du COTAP-I, broches 2 et 3 reliées au bout à contrôler. <span class="sim">pas encore essayé avec un vrai câble</span></p></div>
+
+<h2>Les modules</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>Le contrôleur 020 ne répond pas</td><td>Même cause que « Pas de réponse », ou adresse changée.</td><td>Reviens à la vue Affichage et essaie « Lire l'état ». Pas de réponse là non plus : c'est le câble, pas les modules.</td></tr>
+<tr><td>Moins de huit modules trouvés</td><td>Prise débranchée, carte en panne, ou deux modules à la même adresse.</td><td>Laisse finir la recherche. Regarde si un type ou un numéro de série paraît étrange, puis isole le module suspect.</td></tr>
+<tr><td>Un type ou un numéro de série impossible (type 03…)</td><td>Deux modules à la même adresse répondent ensemble.</td><td>N'écris rien. Hors tension, débranche l'un des deux, puis recherche.</td></tr>
+<tr><td>Des valeurs manquent dans la recherche</td><td>Sans doute le contrôleur, occupé avec les modules après un affichage relu. Hypothèse.</td><td>Déconnecte, bloc 30 V sur 0 puis sur 1, et lance la recherche avant tout affichage.</td></tr>
+<tr><td>Position 255 partout</td><td>Normal après une mise sous tension.</td><td>Envoie un affichage ou un « Aller », puis relis.</td></tr>
+<tr><td>« Le module 007 a une adresse plus haute… Rien n'a été écrit. »</td><td>Protection de FlapFlap.</td><td>Isole le module à régler ([[reparer]]).</td></tr>
+<tr><td>« Fais d'abord une recherche complète »</td><td>Recherche absente ou arrêtée depuis la connexion.</td><td>« Rechercher », sans l'arrêter.</td></tr>
+<tr><td>« Un module répond déjà à l'adresse… »</td><td>La place est prise.</td><td>Trouve lequel avec STEP. Change d'abord l'adresse de celui-là, seul branché.</td></tr>
+<tr><td>« Réglages déjà justes… Rien à écrire »</td><td>Le type et l'adresse sont bons.</td><td>La panne vient d'ailleurs : calibration, capteur ou mécanique.</td></tr>
+<tr><td>Message rouge pendant une écriture</td><td>FlapFlap a relu une valeur différente et s'est arrêté.</td><td>Ne recommence pas tout de suite. Garde le journal et les sauvegardes, puis refais une recherche pour voir l'état réel.</td></tr>
+<tr><td>PULSE hors limites</td><td>Le zéro est mal réglé.</td><td>« Précédent », et recommence la calibration.</td></tr></table>
+
+<h2>Le logiciel</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>« Simulateur » en haut de la fenêtre</td><td>FlapFlap parle à un tableau simulé.</td><td>Paramètres, Avancé, « Redémarrer avec le vrai matériel ».</td></tr>
+<tr><td>Un deuxième clic n'ouvre pas de deuxième fenêtre</td><td>Une seule instance à la fois, pour protéger le port.</td><td>Reprends la fenêtre déjà ouverte.</td></tr>
+<tr><td>Réglages revenus aux valeurs d'origine</td><td>Fichier illisible : FlapFlap repart des valeurs par défaut et le dit au journal.</td><td>Refais les réglages, ou importe un export. Pour les préférences, une copie datée de l'ancien fichier est gardée.</td></tr>
+<tr><td>L'interface est dans la mauvaise langue</td><td>Elle suit la langue de Windows.</td><td>Première section des paramètres, premier réglage.</td></tr>
+<tr><td>FlapFlap se ferme tout seul</td><td>Plantage.</td><td>Relance-le. Le fichier <code>crash.txt</code> donne la cause.</td></tr></table>
+
+
+<p><b>Rien n'y fait ?</b> [[fichiers]] dit quoi joindre pour demander de l'aide.</p>
+
+<chapitre id="fichiers" titre="Fichiers, raccourcis et limites" sous="Où tout est rangé, et ce qu'on sait vraiment.">
+<h2 style="margin-top:0">Les fichiers</h2>
+<p>Tout est dans <code>%APPDATA%\FlapFlap</code> : <kbd>Windows</kbd> <kbd>R</kbd>, tape ce chemin, valide. Ou Paramètres, Confidentialité, « Ouvrir le dossier ».</p>
+<table><tr><th style="width:60mm">Fichier</th><th>Contenu</th></tr>
+<tr><td><code>reglages.json</code></td><td>Port, liaison, adresse, maintien et dernière composition. Partagé avec l'interface Python.</td></tr>
+<tr><td><code>preferences.json</code></td><td>Langue, apparence, disposition, journal.</td></tr>
+<tr><td><code>modules-lus.txt</code></td><td>Tout ce qui a été lu et écrit dans les modules, avec la date. <b>À garder.</b></td></tr>
+<tr><td><code>sauvegarde-module-….txt</code></td><td>Réglages d'un module juste avant une écriture. Jamais écrasés. <b>À garder.</b></td></tr>
+<tr><td><code>Palinc.log</code></td><td>Les lignes de l'étape « Protocoler ».</td></tr>
+<tr><td><code>crash.txt</code></td><td>Seulement après un plantage.</td></tr>
+<tr><td><code>…simulateur…</code></td><td>Les mêmes, pour le tableau simulé.</td></tr></table>
+<p>Copie ce dossier de temps en temps ailleurs : c'est la mémoire du tableau.</p>
+<div class="deux suite"><div><h2>Les raccourcis</h2>
+<table><tr><th style="width:32mm">Touches</th><th>Action</th></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>Entrée</kbd></td><td>Envoyer au tableau</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>L</kbd></td><td>Lire l'état</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>J</kbd></td><td>Journal</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>,</kbd></td><td>Paramètres</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>1</kbd></td><td>Vue Affichage</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>2</kbd></td><td>Vue Modules</td></tr><tr><td><kbd>F1</kbd></td><td>Aide</td></tr></table></div>
+<div><h2>Dans une liste de palettes</h2>
+<table><tr><th style="width:44mm">Touches</th><th>Action</th></tr>
+<tr><td><kbd>Entrée</kbd> <kbd>↓</kbd> <kbd>F4</kbd></td><td>Ouvrir la liste</td></tr><tr><td>une lettre</td><td>Ouvrir et chercher</td></tr><tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Pg↑</kbd> <kbd>Pg↓</kbd></td><td>Choisir</td></tr><tr><td><kbd>Entrée</kbd></td><td>Valider</td></tr><tr><td><kbd>Échap</kbd></td><td>Annuler</td></tr></table></div></div>
+<div class="note"><b>Demander de l'aide : ce qu'il faut joindre</b><ul>
+<li>Paramètres, À propos, <b>« Exporter un diagnostic… »</b> : versions, réglages et fin du journal dans un fichier. Fais-le <b>avant de fermer</b> FlapFlap : le journal ne survit pas à la fermeture.</li>
+<li>Pour un module : <code>modules-lus.txt</code> et les fichiers <code>sauvegarde-module-….txt</code>.</li>
+<li>Pour un problème de dialogue : coche « Détail (octets) » dans le journal, refais l'action, puis exporte.</li>
+<li>Une photo ou un film du tableau au même moment.</li>
+<li>Le tout dans un ticket : <b>github.com/electronslover08/flapflap/issues</b>. Un ticket est public : relis les fichiers avant de les joindre.</li></ul></div>
+<div class="bloc"><h2>Ce qui est vérifié</h2>
+<table><tr><th style="width:50%">Essayé sur le tableau de référence</th><th>Pas encore confirmé sur un vrai tableau</th></tr>
+<tr><td><ul><li>Envoyer des affichages successifs sans éteindre.</li><li>Interroger le contrôleur et lire ses réponses.</li><li>Lister les huit modules, les faire bouger.</li><li>Écrire le type et l'adresse d'un module.</li><li>Calibrer trois modules : Minute, Via 2 et Destination.</li><li>Réglages conservés après une minute sans courant.</li></ul></td>
+<td><ul><li>L'affichage « Relu sur le tableau » : testé sur le simulateur, avec les vraies réponses du tableau.</li><li>Écrire un numéro de série ; restaurer ou calculer une table de calibration ; cavalier « Jumper Test ».</li><li>La liaison « En direct sur le bus ».</li><li>Toutes les positions de chaque module, une par une.</li></ul></td></tr></table></div>
+<div class="bloc"><h2>Les limites actuelles</h2>
+<ul><li>FlapFlap ne connaît que <b>la configuration décrite dans [[pareil]]</b> : type P5v(3), une face, huit modules, les palettes de [[palettes]]. </li>
+<li>Un départ à la fois : pas d'horaire automatique ni de commande à distance.</li>
+<li>Les textes en allemand, italien et anglais n'ont pas été relus par des personnes dont c'est la langue.</li></ul></div>
+
+<chapitre annexe="1" id="reponses" titre="Lire les réponses du contrôleur" sous="Ce que « Lire l'état » écrit dans le journal.">
+<table class="cle"><tr><th style="width:16mm">Code</th><th style="width:52mm">Question</th><th>Réponses</th></tr>
+<tr><td>S0</td><td>État général</td><td><b>OK</b> ; <b>AD</b> palette mal positionnée (permanent si le contrôleur est réglé pour deux faces et que le tableau n'en a qu'une) ; <b>LC</b> mode TEST ; <b>ET</b> erreur de transmission, voir S1 ; <b>PF</b> redémarrage ; <b>TO</b> 8 minutes sans dialogue.</td></tr>
+<tr><td>S1</td><td>Transmission</td><td><b>PE</b> parité ; <b>FE</b> trame, donc vitesse ou format ; <b>OE</b> débordement.</td></tr>
+<tr><td>S2</td><td>Sorties du contrôleur</td><td>Relais et sorties, allumés ou non. Sans usage pour l'affichage.</td></tr>
+<tr><td>S3</td><td>Entrées du contrôleur</td><td>Interrupteur TEST, bouton AVANCE, commande de position neutre.</td></tr>
+<tr><td>S4</td><td>Mode en cours</td><td>« balayage cyclique actif » est le mode normal.</td></tr>
+<tr><td>R1</td><td>Chaque palette est-elle en place ?</td><td><b>0</b> oui, <b>1</b> non, <b>2</b> pas encore contrôlée. Face 1 toute à 0, face 2 toute à 1 : <b>normal</b> pour un tableau à une face.</td></tr>
+<tr><td>R2</td><td>Ce qui est affiché</td><td>Un caractère par module, traduit en texte juste dessous. C'est la source de « Relu sur le tableau ».</td></tr>
+<tr><td>R3</td><td>Ce que le contrôleur a reçu</td><td>S'il diffère de R2, un module n'a pas suivi.</td></tr>
+<tr><td>R4</td><td>Les modules configurés</td><td>4 pour 40 positions, 6 pour 62. Tableau de référence : <code>46466666</code>, sur les deux faces.</td></tr></table>
+<div class="bloc"><h2>Le message d'affichage</h2>
+<p>Visible sous « Détails techniques ». Exemple : <code>&lt;SOH&gt;&lt;DC2&gt;020&lt;STX&gt;&lt;ERP&gt;O"&lt;_&gt;%0/)-&lt;EOT&gt;</code></p>
+<ul><li><code>020</code> : l'adresse du tableau ;</li><li><code>&lt;ERP&gt;</code> : efface l'image en mémoire et remet le curseur au début, indispensable à chaque envoi ;</li><li>les huit caractères suivants : un par module, dans l'ordre des adresses 0 à 7 ;</li><li><code>&lt;EOT&gt;</code> : fin du message, les palettes partent.</li></ul>
+<p class="legende">Un résumé du protocole est dans le fichier <code>README.md</code> du projet.</p></div>
+
+<chapitre annexe="1" id="palettes" titre="Numéros des palettes" sous="Pour les essais et la calibration.">
+<div class="note"><ul style="margin:0"><li><b>Heure</b> (adresse 0, 40 positions) : le numéro est l'heure, de 0 à 23. Neutre : 39.</li>
+<li><b>Minute</b> (adresse 1, 62 positions) : de « 31 » à « 59 », numéro = minute moins 31 ; de « 00 » à « 30 », numéro = minute plus 30. La 29 est vide. Neutre : 61.</li>
+<li>Neutre des autres modules : <b>39</b> pour Retard, <b>61</b> pour les modules à 62 positions.</li></ul></div>
+<!--PALETTES-->
+
+<chapitre annexe="1" id="fiche" titre="Fiche des modules" sous="Types attendus, relevé et carnet d'entretien.">
+<table class="cle"><tr><th style="width:20mm">Adresse</th><th style="width:30mm">Module</th><th style="width:30mm">Type attendu</th><th style="width:26mm">Type lu</th><th style="width:32mm">N° de série</th><th>Remarque</th></tr>
+<tr><td>000</td><td>Heure</td><td>01</td><td></td><td></td><td></td></tr>
+<tr><td>001</td><td>Minute</td><td>02</td><td></td><td></td><td></td></tr>
+<tr><td>002</td><td>Retard</td><td>01 (*)</td><td></td><td></td><td></td></tr>
+<tr><td>003</td><td>Catégorie</td><td>42</td><td></td><td></td><td></td></tr>
+<tr><td>004</td><td>Via 1</td><td>42</td><td></td><td></td><td></td></tr>
+<tr><td>005</td><td>Remarque</td><td>42</td><td></td><td></td><td></td></tr>
+<tr><td>006</td><td>Via 2</td><td>42</td><td></td><td></td><td></td></tr>
+<tr><td>007</td><td>Destination</td><td>42</td><td></td><td></td><td></td></tr></table>
+<p class="legende">(*) FlapFlap attend 41 pour Retard. Celui du tableau de référence répond 01 et fonctionne : voir [[reparer]].</p>
+<h2>Carnet d'entretien</h2>
+<p>À compléter à la main à chaque changement de carte ou calibration.</p>
+<table class="carnet"><tr><th style="width:26mm">Date</th><th style="width:32mm">Module</th><th style="width:30mm">N° de série</th><th style="width:20mm">PULSE</th><th>Ce qui a été fait</th></tr>
+<tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr></table>

@@ -1,0 +1,91 @@
+<partie titre="Les modules">
+<chapitre id="lire-modules" titre="Lire et essayer les modules" sous="Rien n'est écrit dans cette partie. Rien à démonter.">
+<div class="note mot"><b>Quand a-t-on besoin de cette vue ?</b><p>Seulement si un module affiche mal, ne bouge pas, ou après un changement de carte. Pour afficher des départs, jamais.</p></div>
+<h2>Lister les modules</h2>
+<ol class="etapes"><li>Vue Affichage : <b>Déconnecter</b> (les deux vues n'utilisent pas le port en même temps).</li>
+<li>Ouvre la vue <b>Modules</b> (<kbd>Ctrl</kbd> <kbd>2</kbd>). Laisse « Par le contrôleur (câble de l'affichage) ».</li>
+<li>Clique sur <b>Démarrer</b>. Le journal doit dire que le contrôleur 020 répond.</li>
+<li>Clique sur <b>Rechercher</b> et laisse finir : environ 30 secondes si les huit répondent ; environ 8 minutes sinon, car toutes les adresses sont essayées.</li>
+<li>Clique sur une ligne pour travailler sur ce module.</li></ol>
+<vue src="modules-huit" alt="Les modules trouvés par la recherche">La recherche terminée (matériel simulé).</vue>
+<p>Pour revenir à l'affichage : <b>Déconnecter</b>, vue Affichage, <b>Connecter</b>.</p>
+<h2>Lire les valeurs</h2>
+<table class="cle"><tr><th style="width:32mm">Valeur</th><th>Comment la lire</th></tr>
+<tr><td>Adresse</td><td>0 à 7, dans l'ordre de [[pareil]]. 255 : module neuf, jamais réglé.</td></tr>
+<tr><td>Type</td><td><b>01</b> : 40 positions. <b>02</b> : 62 positions. <b>41</b> et <b>42</b> : les mêmes, en palettes de plus de 180 mm.</td></tr>
+<tr><td>Position</td><td>La palette où le module pense être. <b>255</b> est normal après une mise sous tension, tant qu'aucun ordre n'est venu.</td></tr>
+<tr><td>N° de série</td><td>L'identité de la carte. Note-le dans [[fiche]].</td></tr></table>
+<p>Tout ce qui est lu est ajouté à <code>modules-lus.txt</code>. <span class="vrai">essayé sur le tableau</span></p>
+<h2>Faire bouger un module</h2>
+<table class="cle"><tr><th style="width:44mm">Bouton</th><th>Effet</th></tr>
+<tr><td>Lire</td><td>Relit le module dont l'adresse est dans la case 2.</td></tr>
+<tr><td>STEP</td><td>Avance d'une palette. Le moyen le plus sûr de savoir quel module répond à une adresse : regarde lequel bouge.</td></tr>
+<tr><td>Aller</td><td>Va à la position choisie. Choisis d'abord le <b>Module du tableau de Sierre</b> : FlapFlap affiche le texte attendu, à comparer avec la palette.</td></tr>
+<tr><td>Zéro</td><td>Va à la position 0 (une palette vide sur les grands modules et sur Retard).</td></tr>
+<tr><td>Tester les positions</td><td>Dans « Autres fonctions ». Passe par toutes les palettes, une seconde chacune, et relit chaque position. <b>Arrêter</b> l'interrompt. <span class="vrai">essayé sur Heure et Minute, en partie</span></td></tr></table>
+<vue src="modules-choisi" alt="Un module choisi">Un module choisi et lu.</vue>
+<div class="note"><b>D'autres modules peuvent bouger</b><p>Après 8 minutes sans affichage, le contrôleur remet tout le tableau au neutre.</p></div>
+<h2>Autres fonctions</h2>
+<vue src="modules-autres" x="12" y="490" w="640" h="158" alt="Le volet Autres fonctions" larg="90"></vue>
+<table class="cle"><tr><th style="width:48mm">Fonction</th><th>À savoir</th></tr>
+<tr><td>Sauvegarder le module</td><td>Écrit ses réglages dans <code>sauvegarde-module-….txt</code>. Sur les cartes du tableau de référence, la table de calibration <b>ne se lit pas</b> : adresse, type et numéro de série sont sauvés, pas la calibration. <span class="vrai">essayé sur le tableau</span></td></tr>
+<tr><td>Restaurer la calibration…</td><td>Exige une table entière sauvegardée : FlapFlap refusera sans doute sur ces cartes. <span class="sim">simulateur seulement</span></td></tr>
+<tr><td>Écrire la table calculée…</td><td>À éviter : préfère la calibration guidée. <span class="sim">simulateur seulement</span></td></tr>
+<tr><td>Lecture à l'unité</td><td>Demande une seule valeur au module. Ne modifie rien.</td></tr></table>
+<chapitre id="reparer" titre="Réparer un module" sous="Ces opérations écrivent dans la mémoire du module.">
+<h2>Que faut-il faire ?</h2>
+<table class="cle"><tr><th>Ce que tu vois</th><th style="width:80mm">Opération</th></tr>
+<tr><td>Le module n'est pas à son adresse, ou son type est faux</td><td><b>Réparer</b></td></tr>
+<tr><td>Adresse et type justes, mais palette toujours décalée</td><td><b>Calibrer</b></td></tr>
+<tr><td>Carte électronique remplacée</td><td><b>Réparer</b>, puis <b>calibrer</b></td></tr>
+<tr><td>Deux modules affichent l'un pour l'autre</td><td>Adresses échangées : STEP sur chacun pour confirmer, puis <b>Réparer</b> chacun, seul branché, en choisissant sa vraie place</td></tr>
+<tr><td>Le moteur vibre ou cale</td><td>Contrôler le <b>type</b> d'abord. Ne jamais calibrer un moteur qui cale : son zéro serait faux</td></tr></table>
+<h2>Les protections de FlapFlap</h2>
+<ul><li>Avant chaque écriture, il relit le module, enregistre une sauvegarde et montre le message exact. <b>Annuler ferme sans rien écrire.</b></li>
+<li>Après chaque écriture de réglages, il relit et s'arrête au premier écart. Il ne recommence jamais tout seul.</li>
+<li>Il exige une <b>recherche complète</b> depuis la connexion.</li>
+<li>Il refuse d'écrire si un module a une <b>adresse plus haute</b> : certains ordres pourraient le toucher aussi.</li></ul>
+<h2>Isoler un module</h2>
+<p>À cause de la dernière règle, seul <b>Destination</b> (007) se règle avec le tableau complet. Pour les autres, un seul module doit rester branché. <span class="vrai">essayé sur le tableau</span></p>
+<ol class="etapes"><li>Mets <b>hors tension</b>, avec les trois points de [[materiel]].</li><li><b>Prends une photo</b> du câblage avant de toucher quoi que ce soit.</li><li>Débranche la prise à 4 fils de tous les autres modules.</li><li>Remets la tension. Vue Modules, <b>Démarrer</b>, <b>Rechercher</b> : compte 8 minutes et laisse finir.</li></ol>
+<h2>Remettre le type et l'adresse</h2>
+<ol class="etapes"><li>Recherche faite, clique sur la ligne du module.</li>
+<li>Dans <b>Module du tableau de Sierre</b>, choisis <b>la place où il est monté</b>.</li>
+<li>Clique sur <b>Réparer le module…</b>. La sauvegarde prend une minute au plus.</li>
+<li>Lis la fenêtre : type et adresse doivent être ceux de [[fiche]]. Accepte avec <b>Écrire dans le module</b>.</li>
+<li>Attends « Réparation relue et juste ». Coupe le bloc 30 V une minute, remets-le, envoie un affichage pour comparer.</li></ol>
+<vue src="modules-reparer" x="312" y="98" w="476" h="535" alt="La confirmation avant l'écriture" larg="62">La confirmation. Elle dit que ces messages n'ont « jamais été essayés sur un vrai module » : ce texte est dépassé, le type et l'adresse ont été écrits et relus justes sur le tableau de référence.</vue>
+<div class="note stop"><b>Exception : Retard</b><p>FlapFlap prévoit le type 41, mais celui du tableau de référence répond 01 et fonctionne. Si le tien fonctionne en 01 et que la fenêtre propose d'écrire « Type 41 », clique sur <b>Annuler</b>.</p></div>
+<h2>Remplacer une carte électronique</h2>
+<ol class="etapes"><li><b>Hors tension</b> : monte la carte et laisse <b>ce module seul branché</b>. Une carte d'occasion garde l'adresse de son ancien tableau ; si un autre module a la même, leurs réponses se mélangent.</li>
+<li>Remets la tension, recherche, puis <b>répare</b>.</li>
+<li>Coupe le bloc 30 V une minute, remets-le : le moteur doit tourner rond, sans vibrer.</li>
+<li><b>Calibre</b> ([[calibrer]]) : la carte connaît encore le zéro de son ancien rouleau.</li>
+<li>Hors tension, rebranche tous les modules. Recherche : les huit doivent répondre.</li>
+<li>Note le numéro de série et la place sur l'étiquette du module et dans [[fiche]].</li></ol>
+<chapitre id="calibrer" titre="Calibrer un module" sous="Lui dire quelle palette est visible.">
+<div class="note stop"><b>Avant de commencer</b><p>Place-toi devant le tableau avec le PC. Le moteur doit tourner rond. Une fois l'écriture de l'étape 4 acceptée, l'ancienne calibration est perdue : va jusqu'au bout. <span class="vrai">essayé sur trois modules</span></p></div>
+<p>La vue Modules guide en cinq étapes : <b>Préparer</b>, <b>Identifier le module</b>, <b>Faire tourner la palette</b>, <b>Calibrer</b>, <b>Protocoler</b>. <b>Précédent</b> et <b>Suivant</b> changent d'étape.</p>
+<h2>1. Préparer et identifier</h2>
+<ol class="etapes"><li>Isole le module si ce n'est pas Destination ([[reparer]]). Recherche, clique sur sa ligne et choisis sa place dans <b>Module du tableau de Sierre</b>.</li>
+<li><b>Suivant</b> : FlapFlap lit le module et remplit les cases. Vérifie les cases 3 à 6 (grandes palettes, nombre de positions, numéro de série, adresse). Pour un Retard de type 01, la case 3 reste décochée.</li></ol>
+<h2>2. Faire tourner la palette</h2>
+<ol class="etapes suite" start="3"><li><b>Suivant</b>. Rien à changer : le module fait un tour. Si une fenêtre propose d'écrire autre chose que prévu : <b>Annuler</b>, et corrige les cases.</li></ol>
+<vue src="calibrer-tourner" alt="Étape Faire tourner la palette" larg="90">Le module a fait un tour.</vue>
+<h2>3. Calibrer</h2>
+<ol class="etapes suite"><li><b>Suivant</b> : sauvegarde, puis confirmation. Accepte. Le module tourne, puis avance de trois palettes (30 secondes au plus).</li>
+<li><b>STEP</b> jusqu'à voir une palette <b>imprimée</b>, puis <b>Suivant</b>.</li>
+<li><b>PULSE</b>, un clic à la fois, jusqu'à ce qu'une palette <b>tombe</b>.</li>
+<li>Tape le <b>numéro de la palette visible après la chute</b> ([[palettes]]). Le texte affiché à côté doit être celui que tu vois.</li>
+<li><b>Suivant</b>, relis le numéro, accepte. Le module doit revenir en <b>position 0</b>.</li>
+<li><b>PULSE</b> jusqu'à la chute suivante en comptant les clics : 7 à 11 sur un module à 62 positions, 8 à 12 sur un module à 40. Hors limites : <b>Précédent</b> et recommence.</li></ol>
+<vue src="calibrer-palette" alt="Saisie du numéro de palette">Saisie du numéro de la palette visible.</vue>
+<div class="note"><b>Le numéro n'est pas toujours le texte</b><ul><li><b>Minute</b> : la palette 0 montre « 31 ». Pour « 37 », tape 6 ; pour « 07 », tape 37.</li><li><b>Destination</b> : 0 est vide, 1 est « svpl. », 14 est « Brig ».</li></ul></div>
+<h2>4. Protocoler</h2>
+<p>Ajoute une ligne à <code>Palinc.log</code> : date, série, type, adresse, nombre de PULSE, courants, remarque. Facultatif, utile comme carnet d'entretien. Les courants se mesurent à l'ampèremètre sur le 30 V : FlapFlap ne les mesure pas. <b>Ne pas protocoler</b> passe.</p>
+<vue src="calibrer-fin" alt="Fin de la calibration" larg="90">La fin de la calibration.</vue>
+<h2>Contrôler</h2>
+<ul><li><b>Aller</b> à quelques positions éloignées, ou <b>Tester les positions</b>, en comparant chaque palette avec le texte. Seul ton œil peut juger : le module se croit juste même avec un faux zéro.</li>
+<li>Coupe le bloc 30 V une minute, remets-le, envoie un affichage : la calibration doit avoir tenu. <span class="vrai">essayé sur le tableau</span></li></ul>
+<h2>« En direct sur le bus »</h2>
+<p>L'autre liaison de la première étape demande un adaptateur USB-RS485 et la carte contrôleur retirée. Elle est inutile si le contrôleur fonctionne. Les écritures y sont bloquées sur le vrai matériel et elle n'a jamais été essayée. <span class="sim">simulateur seulement</span></p>

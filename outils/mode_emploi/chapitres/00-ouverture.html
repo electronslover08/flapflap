@@ -1,0 +1,63 @@
+<div class="couverture">
+<div class="panneau">
+<div class="volets" aria-hidden="true"><span>F</span><span>L</span><span>A</span><span>P</span><span>F</span><span>L</span><span>A</span><span>P</span></div>
+<h1>Mode d'emploi</h1>
+<p class="sous">Pas à pas, pour quelqu'un qui n'a jamais fait cela : afficher un départ, régler les modules et dépanner un tableau à palettes CFF de type P5v(3) avec contrôleur COTAP-I.</p>
+<p class="version">FlapFlap {{VERSION}} pour Windows · {{DATE}}</p>
+</div>
+<div class="essentiel">
+<div class="note stop"><b>Pour un tableau identique seulement</b><p>Ce logiciel et ce mode d'emploi fonctionnent uniquement si ton tableau a physiquement la même configuration que le tableau de référence. Compare-le d'abord point par point : [[pareil]].</p></div>
+<vue src="affichage" y="31" h="669" alt="La vue Affichage de FlapFlap">La fenêtre principale de FlapFlap.</vue>
+</div></div>
+
+<div class="sommaire-page"><h1>Sommaire</h1><div class="sommaire"><!--SOMMAIRE--></div></div>
+
+<partie titre="Avant de commencer">
+<chapitre id="lire" titre="Comment utiliser ce document" sous="Par où commencer, selon ce que tu veux faire.">
+<h2>Trois parcours</h2>
+<div class="parcours">
+<div><h3>Je débute</h3><p>Tu n'as jamais branché ce tableau.</p><p>Lis dans l'ordre : [[mots]], [[pareil]], [[materiel]], [[installer]], [[port]], [[connecter]], [[composer]].</p></div>
+<div><h3>Je veux juste afficher</h3><p>Tout est déjà installé.</p><p>Voir [[quotidien|page]].</p></div>
+<div><h3>Quelque chose ne va pas</h3><p>Pas de mouvement, mauvaise palette, message d'erreur.</p><p>Voir [[depannage|page]].</p></div></div>
+<h2>Comment lire les consignes</h2>
+<table class="cle"><tr><th style="width:52mm">Écrit ainsi</th><th>Cela veut dire</th></tr>
+<tr><td><b>Envoyer au tableau</b></td><td>Un bouton, un menu ou une case à l'écran, avec le texte exact.</td></tr>
+<tr><td>« Lire l'état » a répondu</td><td>Un texte affiché par FlapFlap ou par Windows.</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>Entrée</kbd></td><td>Des touches du clavier : garde la première enfoncée et appuie sur la seconde.</td></tr>
+<tr><td><code>reglages.json</code></td><td>Un nom de fichier ou un message informatique, à recopier tel quel.</td></tr>
+<tr><td><span class="vrai">essayé sur le tableau</span></td><td>Vu fonctionner sur le tableau de référence.</td></tr>
+<tr><td><span class="sim">simulateur seulement</span></td><td>Programmé et testé avec un tableau simulé, jamais confirmé sur un vrai tableau.</td></tr></table>
+<h2>Les gestes avec la souris</h2>
+<table class="cle"><tr><th style="width:52mm">Mot</th><th>Geste</th></tr>
+<tr><td>Cliquer</td><td>Appuyer une fois sur le bouton gauche de la souris, le pointeur posé sur l'élément.</td></tr>
+<tr><td>Double-cliquer</td><td>Cliquer deux fois de suite, rapidement.</td></tr>
+<tr><td>Clic droit</td><td>Appuyer une fois sur le bouton droit : un petit menu s'ouvre.</td></tr>
+<tr><td>Faire défiler</td><td>Tourner la molette pour voir la suite d'une liste ou d'une page.</td></tr>
+<tr><td>Cocher / décocher</td><td>Cliquer sur la petite case : une coche apparaît (activé) ou disparaît (désactivé).</td></tr></table>
+<p>Les captures d'écran viennent du matériel simulé : elles portent la pastille « Simulateur » et le port « COM-SIM ». Chez toi, le port s'appelle autrement et la pastille n'apparaît pas.</p>
+
+<chapitre id="mots" titre="Les mots à connaître" sous="Chaque terme utilisé dans ce document, en clair.">
+<h2>Le tableau</h2>
+<dl class="lexique">
+<dt>Tableau à palettes</dt><dd>Le panneau d'affichage de gare dont les lettres « claquent » : des feuillets tournent jusqu'au bon texte.</dd>
+<dt>Palette, ou feuillet</dt><dd>Une des plaquettes imprimées. Deux demi-palettes superposées forment un texte lisible.</dd>
+<dt>Module</dt><dd>Un bloc complet : un rouleau de palettes, son moteur et sa petite carte électronique. Le tableau de référence en a huit.</dd>
+<dt>Position</dt><dd>Le numéro d'une palette sur le rouleau. La position 0 est le point de départ.</dd>
+<dt>Neutre</dt><dd>La position « vide » : le module n'affiche rien.</dd>
+<dt>Contrôleur, ou COTAP-I</dt><dd>La carte qui reçoit les ordres du PC et commande les huit modules.</dd>
+<dt>Adresse</dt><dd>Un numéro qui désigne un appareil. Le contrôleur a l'adresse 020 ; les modules 000 à 007.</dd>
+<dt>Bus des modules</dt><dd>Les fils qui relient le contrôleur à tous les modules.</dd>
+<dt>Bloc 30 V</dt><dd>Le bloc d'alimentation des modules, avec son interrupteur marqué 1 (allumé) et 0 (éteint).</dd>
+<dt>Calibrer</dt><dd>Apprendre à un module quelle palette est réellement visible.</dd></dl>
+<h2>L'ordinateur et la liaison</h2>
+<dl class="lexique">
+<dt>Adaptateur USB-série</dt><dd>Un petit câble ou boîtier : une prise USB d'un côté, une prise à 9 broches de l'autre. Les PC récents n'ont plus de prise série, il la remplace.</dd>
+<dt>RS232, RS485, TTL</dt><dd>Trois façons différentes de transmettre des données sur des fils. Elles ne sont pas compatibles entre elles. Pour l'affichage, il faut <b>RS232</b>.</dd>
+<dt>DB9, DB25</dt><dd>La forme des prises : 9 ou 25 broches, en trapèze. « Mâle » : avec des broches. « Femelle » : avec des trous.</dd>
+<dt>Port COM</dt><dd>Le nom que Windows donne à l'adaptateur : COM3, COM4, COM7… Le numéro change d'un PC à l'autre.</dd>
+<dt>Pilote</dt><dd>Le petit programme qui permet à Windows d'utiliser l'adaptateur.</dd>
+<dt>Bauds, 7E1</dt><dd>Les réglages de la transmission : 9600 bauds (la vitesse), 7 bits de données, parité paire (E), 1 bit d'arrêt. Il suffit de ne pas les changer.</dd>
+<dt>RTS, CTS</dt><dd>Deux fils de commande du câble, qui autorisent la réponse.</dd>
+<dt>Relecture</dt><dd>Après l'envoi, FlapFlap demande au tableau ce qu'il affiche et compare.</dd>
+<dt>Trame</dt><dd>Un message complet, tel qu'il passe sur le câble.</dd>
+<dt>Simulateur</dt><dd>Un faux tableau à l'intérieur de FlapFlap, pour s'entraîner sans rien risquer.</dd></dl>

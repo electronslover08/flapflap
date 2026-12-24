@@ -1,0 +1,81 @@
+@page { size:A4; margin:17mm 17mm 18mm;
+  @bottom-left { content:"FlapFlap {{VERSION}} · mode d'emploi"; font:8pt "Segoe UI",Arial,sans-serif; color:#5a6072; }
+  @bottom-right { content:counter(page); font:600 9.5pt "Segoe UI",Arial,sans-serif; color:#2d327d; } }
+@page couverture { margin:0; @bottom-left { content:none; } @bottom-right { content:none; } }
+:root { --bleu:#2d327d; --nuit:#0d0f16; --encre:#1c1f2b; --gris:#5a6072; --trait:#cfd3df; --fond:#f3f4f9; --rouge:#c4161c; --vert:#1d7a3e; --ambre:#9a5b00; --jaune:#ffd200; }
+* { box-sizing:border-box; }
+body { margin:0; font:10.6pt/1.55 "Segoe UI",Arial,sans-serif; color:var(--encre); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+p,li { orphans:2; widows:2; }
+h2 { font-size:15pt; line-height:1.25; margin:8mm 0 2.6mm; color:var(--bleu); break-after:avoid; }
+h3 { font-size:11.6pt; margin:5mm 0 1.4mm; break-after:avoid; }
+p { margin:0 0 2.8mm; } ul,ol { margin:0 0 3.2mm; padding-left:6mm; } li { margin:0 0 1.4mm; }
+b,strong { font-weight:650; } a { color:inherit; text-decoration:none; } .renvoi { color:var(--bleu); font-weight:600; }
+code { font:9.3pt Consolas,monospace; background:var(--fond); padding:0 1mm; border-radius:1mm; overflow-wrap:anywhere; }
+kbd { font:600 9pt "Segoe UI",Arial,sans-serif; border:.3mm solid #9aa0b3; border-bottom-width:.6mm; border-radius:1mm; padding:0 1.5mm; background:#fff; white-space:nowrap; }
+.legende { color:var(--gris); font-size:9.3pt; }
+/* couverture */
+.couverture { page:couverture; height:296.5mm; position:relative; overflow:hidden; display:flex; flex-direction:column; }
+.panneau { background:var(--nuit); color:#fff; padding:30mm 18mm 17mm; }
+.volets { display:grid; grid-template-columns:repeat(8,1fr); gap:2.2mm; margin-bottom:13mm; }
+.volets span { aspect-ratio:3/4.1; border-radius:1.2mm; display:grid; place-items:center; font:700 44pt/1 Arial,sans-serif; background:linear-gradient(var(--bleu) 0 49.4%,#05060b 49.4% 50.6%,var(--bleu) 50.6%); }
+.couverture h1 { font-size:38pt; line-height:1.08; margin:0 0 3mm; letter-spacing:-.5px; font-weight:650; }
+.couverture .sous { font-size:13.5pt; line-height:1.45; color:#cfd3ee; margin:0; max-width:150mm; }
+.version { font-size:10pt; color:var(--jaune); margin:7mm 0 0; }
+.essentiel { padding:11mm 18mm 0; flex:1; }
+/* en-tête de chapitre */
+.chapitre { break-before:page; display:flex; align-items:center; gap:5.5mm; border-bottom:1.2mm solid var(--bleu); padding-bottom:4mm; margin-bottom:6mm; }
+.chapitre h1 { font-size:24pt; line-height:1.12; margin:0; color:var(--bleu); letter-spacing:-.3px; } .chapitre p { margin:1mm 0 0; color:var(--gris); font-size:11.4pt; }
+.chapitre small { display:block; color:var(--gris); font-size:8.8pt; font-weight:600; margin-bottom:.6mm; }
+.chapitre + h2, .chapitre + p + h2 { margin-top:0; }
+.num { flex:none; min-width:15mm; height:18.5mm; border-radius:1.2mm; color:#fff; font:700 24pt/1 Arial,sans-serif; display:grid; place-items:center; background:linear-gradient(var(--bleu) 0 49%,#11143a 49% 51%,var(--bleu) 51%); padding:0 1.5mm; }
+.num.petit { min-width:7.4mm; height:8.6mm; font-size:10.5pt; border-radius:.8mm; padding:0 .8mm; }
+.bloc { break-inside:avoid; } .saut { break-before:page; }
+/* étapes numérotées */
+ol.etapes { list-style:none; padding:0; counter-reset:e; } ol.etapes>li { counter-increment:e; position:relative; padding-left:10mm; margin-bottom:3mm; break-inside:avoid; }
+ol.etapes>li::before { content:counter(e); position:absolute; left:0; top:.1mm; width:6.6mm; height:6.6mm; border-radius:.9mm; background:var(--bleu); color:#fff; font:700 10pt/6.6mm Arial,sans-serif; text-align:center; }
+ol.etapes p { margin:1mm 0 0; } ol.etapes ul { margin:1.2mm 0 0; }
+ol.etapes.suite { counter-reset:none; }
+/* encadrés : le mot en tête dit de quoi il s'agit, la couleur le rappelle */
+.note { border:.3mm solid var(--trait); background:var(--fond); border-radius:1.8mm; padding:3.2mm 4.2mm; margin:3.5mm 0 4.5mm; break-inside:avoid; }
+.note>*:last-child { margin-bottom:0; } .note>b:first-child { display:block; margin-bottom:.8mm; }
+.danger { border:.5mm solid var(--rouge); background:#fdf1f1; } .danger>b:first-child { color:var(--rouge); }
+.stop { border:.5mm solid var(--ambre); background:#fff8ec; } .stop>b:first-child { color:var(--ambre); }
+.vois { border-color:var(--vert); background:#eff8f2; } .vois>b:first-child { color:var(--vert); }
+.mot { border-color:#aab0dc; background:#eef0fb; } .mot>b:first-child { color:var(--bleu); }
+.vrai,.sim { display:inline-block; font-size:8.2pt; font-weight:650; line-height:1.55; border-radius:3mm; padding:0 2.2mm; white-space:nowrap; vertical-align:.3mm; }
+.vrai { color:#fff; background:var(--vert); } .sim { color:var(--ambre); background:#fff; border:.3mm solid var(--ambre); }
+/* tableaux */
+table { width:100%; border-collapse:collapse; margin:2.5mm 0 4.5mm; font-size:9.8pt; line-height:1.46; } thead { display:table-header-group; } tr { break-inside:avoid; }
+th,td { border-bottom:.25mm solid var(--trait); padding:1.9mm 2.4mm; text-align:left; vertical-align:top; } th { background:var(--bleu); color:#fff; font-weight:600; }
+td>ul,td>ol { margin:0; padding-left:4.5mm; } td p { margin:0 0 1.2mm; } .cle td:first-child { font-weight:650; }
+.a-remplir td { height:9.5mm; }
+.deux { display:grid; grid-template-columns:1fr 1fr; gap:7mm; align-items:start; margin-bottom:3mm; } .deux>*>:first-child { margin-top:0; } .deux figure { margin-top:0; }
+/* captures 1100 x 700 recadrées : --x --y --w --h en pixels ; repères : --a --b en pixels */
+figure { margin:3.5mm auto 5mm; break-inside:avoid; } figcaption { font-size:9.2pt; line-height:1.45; color:var(--gris); margin-top:1.6mm; }
+.vue { position:relative; border:.3mm solid var(--trait); border-radius:1.2mm; aspect-ratio:var(--w)/var(--h); background-repeat:no-repeat;
+  background-size:calc(1100/var(--w)*100%) auto; background-position:calc(var(--x)/(1100.001 - var(--w))*100%) calc(var(--y)/(700.001 - var(--h))*100%); }
+.vue i,.reperes li>i { width:5.6mm; height:5.6mm; border-radius:50%; background:var(--jaune); color:#000; border:.35mm solid #000; font:700 9pt/4.8mm Arial,sans-serif; text-align:center; }
+.vue i { position:absolute; left:calc((var(--a) - var(--x))/var(--w)*100%); top:calc((var(--b) - var(--y))/var(--h)*100%); transform:translate(-50%,-50%); }
+.reperes { list-style:none; padding:0; } .reperes li { position:relative; padding-left:8.5mm; break-inside:avoid; margin-bottom:2mm; } .reperes li>i { position:absolute; left:0; top:.2mm; }
+.reperes.colonnes { columns:2; column-gap:8mm; }
+.photo { border:.3mm solid var(--trait); border-radius:1.2mm; display:block; width:100%; height:auto; }
+svg { width:100%; height:auto; display:block; } svg text { font-family:"Segoe UI",Arial,sans-serif; }
+/* dessins de fenêtres de Windows */
+.fen { border:.35mm solid #9aa0b3; border-radius:1.6mm; overflow:hidden; font-size:9.6pt; background:#fff; } .fen>b:first-child { display:block; background:#e9ebf4; padding:1.4mm 3mm; font-weight:600; border-bottom:.25mm solid var(--trait); } .fen>div { padding:3mm 4mm; }
+.arbre { list-style:none; margin:0; padding:0; } .arbre ul { list-style:none; padding-left:7mm; margin:0; } .arbre li { margin:0; line-height:1.7; } .arbre .ici { background:#dfe6ff; border-radius:.8mm; padding:0 1.4mm; font-weight:650; }
+.faux-bouton { display:inline-block; border:.3mm solid #9aa0b3; border-radius:1mm; padding:.6mm 4mm; background:#fff; margin-left:2mm; }
+/* journal de FlapFlap */
+.journal { font:8.7pt/1.6 Consolas,monospace; background:#f7f8fb; border:.3mm solid var(--trait); border-radius:1.2mm; padding:2.4mm 3mm; margin:2.5mm 0 4mm; white-space:pre-wrap; break-inside:avoid; } .journal .v { color:#107c10; } .journal .r { color:var(--rouge); } .journal .o { color:#8a5300; }
+/* sommaire */
+.sommaire-page { break-before:page; } .sommaire-page h1 { font-size:24pt; color:var(--bleu); margin:0 0 5mm; }
+.sommaire { columns:2; column-gap:9mm; } .som-titre { font-size:11.5pt; margin:0 0 1.5mm; padding-bottom:.8mm; border-bottom:.6mm solid var(--bleu); } .som-partie { margin-bottom:6mm; }
+.som-chapitre { display:flex; gap:2.6mm; align-items:center; margin:2.6mm 0 .6mm; font-size:10.4pt; line-height:1.25; break-after:avoid; break-inside:avoid; } .som-chapitre b { flex:1; }
+.som-section { display:flex; gap:2mm; font-size:8.9pt; line-height:1.4; color:#3a3f52; padding-left:10mm; margin-bottom:.35mm; break-inside:avoid; } .som-section span { flex:1; }
+.sommaire em { font:650 9.6pt "Segoe UI"; color:var(--bleu); }
+/* palettes, glossaire */
+.rouleau { margin-bottom:4.5mm; } .rouleau h3 { background:var(--bleu); color:#fff; padding:1mm 2.4mm; border-radius:.8mm; margin:0 0 1.8mm; } .rouleau small { font-weight:400; color:#cfd3ee; margin-left:2mm; }
+.rouleau ol { list-style:none; padding:0; margin:0; columns:3; column-gap:5mm; font-size:9pt; line-height:1.36; } .rouleau li { display:flex; gap:1.8mm; margin:0 0 .6mm; break-inside:avoid; } .rouleau li b { flex:none; width:6mm; text-align:right; color:var(--bleu); }
+dl.lexique { margin:0; } .lexique dt { font-weight:650; color:var(--bleu); margin-top:3mm; break-after:avoid; } .lexique dd { margin:.3mm 0 0; break-inside:avoid; }
+/* carte des parcours */
+.parcours { display:grid; grid-template-columns:repeat(3,1fr); gap:4mm; margin:3mm 0 5mm; } .parcours>div { border:.3mm solid var(--trait); border-top:1.4mm solid var(--bleu); border-radius:1.2mm; padding:3mm 3.6mm; break-inside:avoid; } .parcours h3 { margin:0 0 1.4mm; color:var(--bleu); } .parcours p { margin:0 0 1.6mm; font-size:9.8pt; line-height:1.45; }
+.case-a-cocher { list-style:none; padding:0; } .case-a-cocher li { position:relative; padding-left:8mm; } .case-a-cocher li::before { content:""; position:absolute; left:0; top:.7mm; width:4.2mm; height:4.2mm; border:.4mm solid var(--gris); border-radius:.6mm; }

@@ -1,0 +1,102 @@
+<partie titre="Afficher des départs">
+<chapitre id="fenetre" titre="La fenêtre, élément par élément" sous="La vue Affichage, celle qui s'ouvre au démarrage.">
+<vue src="relecture" alt="La fenêtre de FlapFlap avec des repères" rep="138,55;350,55;706,55;1027,85;284,290;812,290;1090,111;221,317;255,396;979,342;43,657;1078,657"></vue>
+<ol class="reperes">
+<li><i>1</i><b>Paramètres</b> : port, apparence, langue… (<kbd>Ctrl</kbd> <kbd>,</kbd>)</li>
+<li><i>2</i><b>Les deux vues</b> : Affichage (<kbd>Ctrl</kbd> <kbd>1</kbd>) et Modules (<kbd>Ctrl</kbd> <kbd>2</kbd>).</li>
+<li><i>3</i><b>État de la liaison</b> et port utilisé.</li>
+<li><i>4</i><b>Connecter</b> ou <b>Déconnecter</b>.</li>
+<li><i>5</i><b>À envoyer</b> : le dessin du tableau tel que tu le composes. Rien n'est encore parti.</li>
+<li><i>6</i><b>Relu sur le tableau</b> : ce que le tableau dit afficher. Absent en envoi seul.</li>
+<li><i>7</i><b>Détails techniques</b> : le message exact, en clair et en hexadécimal. Utile seulement pour dépanner.</li>
+<li><i>8</i><b>Composer l'affichage</b> : un champ par module.</li>
+<li><i>9</i><b>Maintenant</b> : met l'heure du PC dans Heure et Minute.</li>
+<li><i>10</i><b>Effacer</b>, <b>Lire l'état</b>, <b>Envoyer au tableau</b>.</li>
+<li><i>11</i><b>Journal</b>, puis le dernier message ou l'alerte en cours.</li>
+<li><i>12</i><b>?</b> : aide de la vue et raccourcis (<kbd>F1</kbd>).</li></ol>
+<chapitre id="composer" titre="Composer et envoyer un départ" sous="L'exemple complet, champ par champ.">
+<h2>Les huit champs</h2>
+<table class="cle"><tr><th style="width:36mm">Champ</th><th>Ce qu'on y met</th></tr>
+<tr><td>Heure</td><td>L'heure du départ, de 0 à 23.</td></tr>
+<tr><td>Minute</td><td>Les minutes, de 00 à 59.</td></tr>
+<tr><td>Retard</td><td>La mention de retard. Neutre s'il n'y en a pas.</td></tr>
+<tr><td>Catégorie</td><td>Le type de train (logo et couleur imprimés).</td></tr>
+<tr><td>Via 1, Via 2</td><td>Les gares desservies en route.</td></tr>
+<tr><td>Remarque</td><td>Une information complémentaire.</td></tr>
+<tr><td>Destination</td><td>La gare d'arrivée.</td></tr></table>
+<p>Tu ne peux afficher que ce qui est imprimé sur les palettes : on n'écrit pas de texte libre. La liste complète est dans [[palettes]].</p>
+<h2>Pas à pas</h2>
+<ol class="etapes"><li>Vérifie que le point en haut à droite est « Connecté ».</li>
+<li>Clique sur le champ <b>Heure</b> et choisis l'heure ; puis le champ <b>Minute</b>. Ou clique sur <b>Maintenant</b>.</li>
+<li>Clique sur <b>Catégorie</b> et choisis le type de train.</li>
+<li>Clique sur <b>Destination</b>. La liste s'ouvre : chaque ligne montre la palette comme elle est imprimée, avec son numéro (<b>#13</b>).</li>
+<li>Tape quelques lettres pour chercher : « gen » trouve Genève, sans accents ni majuscules. Flèches pour choisir, <kbd>Entrée</kbd> pour valider, <kbd>Échap</kbd> pour annuler. La molette fait défiler.</li>
+<li>Remplis de même Via 1, Via 2 et Remarque. Laisse les champs inutiles sur <b>(neutre)</b>.</li>
+<li>Regarde l'aperçu « À envoyer » : c'est ce que tu vas obtenir.</li>
+<li>Clique sur <b>Envoyer au tableau</b>, ou <kbd>Ctrl</kbd> <kbd>Entrée</kbd>. Les palettes tournent, 12 secondes au plus.</li>
+<li>Avec relecture, attends la vérification (13 secondes d'origine). Le résultat s'affiche au-dessus de l'aperçu.</li>
+<li>Lève les yeux et compare le tableau avec l'aperçu.</li></ol>
+<vue src="liste" x="553" y="102" w="319" h="338" alt="La liste des palettes de Destination" larg="50">La recherche « gen » dans Destination.</vue>
+<p>Ta composition est gardée d'un lancement à l'autre, mais rien n'est envoyé tout seul au démarrage.</p>
+<chapitre id="apres" titre="Vérifier, garder, effacer" sous="Ce qui se passe après l'envoi.">
+<h2>Le résultat de la relecture</h2>
+<vue src="relecture-ecart" x="12" y="92" w="1070" h="200" alt="Relecture avec un écart sur Via 2">Un écart : Via 2 devrait montrer Lausanne, le tableau répond Basel.</vue>
+<table class="cle"><tr><th style="width:62mm">Message</th><th>Sens et suite</th></tr>
+<tr><td>Relu : identique à l'envoi.</td><td>Chaque module dit être à la position demandée.</td></tr>
+<tr><td>Relu : 1 écart — Via 2 : « Basel » au lieu de « Lausanne »</td><td>Un module n'est pas arrivé. <b>Lire l'état</b> après quelques secondes, puis renvoie. S'il persiste : [[depannage]].</td></tr>
+<tr><td>Pas encore relu.</td><td>Aucune lecture depuis la connexion : <b>Lire l'état</b>.</td></tr>
+<tr><td>Relecture indisponible en « envoi seul ».</td><td><b>Activer la relecture</b>.</td></tr>
+<tr><td>Réponse du tableau illisible (R2).</td><td>Refais « Lire l'état » ; si cela dure : [[depannage]].</td></tr></table>
+<div class="note stop"><b>La relecture ne voit pas les palettes</b><p>Le module annonce la position où il <b>croit</b> être. Avec une calibration fausse, FlapFlap dira « identique » alors que l'œil voit autre chose : c'est l'œil qui a raison ([[calibrer]]).</p></div>
+<h2>Garder l'affichage</h2>
+<p>Sans dialogue avec le PC pendant <b>8 minutes</b>, le tableau se met tout seul au neutre : c'est prévu par le fabricant. Pour l'éviter :</p>
+<ol class="etapes"><li>Paramètres, Connexion : coche <b>Maintenir l'affichage</b>. En envoi seul, FlapFlap renvoie l'affichage toutes les 3 minutes ; avec relecture, il interroge le tableau chaque minute.</li>
+<li>Laisse FlapFlap ouvert, connecté, dans la vue Affichage.</li>
+<li>Empêche la mise en veille : Paramètres de Windows, Système, Alimentation, mise en veille « Jamais » (sur secteur).</li></ol>
+<h2>Effacer</h2><p><b>Effacer</b> met les huit modules au neutre. Ta composition reste à l'écran : « Envoyer au tableau » la remet.</p>
+<h2>Mettre un module hors service</h2><p>Choisis <b>(module absent)</b>, noté @, dans la liste de son champ, puis envoie : le contrôleur ne le commande plus. Utile pour un module qui tourne sans arrêt, en attendant la réparation.</p>
+<h2>Le journal</h2>
+<p><kbd>Ctrl</kbd> <kbd>J</kbd> l'ouvre en bas de la fenêtre. Il date chaque action et chaque réponse. La case <b>Détail (octets)</b> ajoute les messages exacts. Pour copier : sélectionne avec la souris, puis <kbd>Ctrl</kbd> <kbd>C</kbd>. Il disparaît à la fermeture de FlapFlap.</p>
+<vue src="etat-journal" alt="Le journal après Lire l'état">Le journal après « Lire l'état ».</vue>
+<chapitre id="quotidien" titre="L'usage quotidien" sous="La fiche à garder près du tableau.">
+<ol class="etapes"><li>Allume le tableau, branche l'adaptateur, ouvre <b>FlapFlap</b>.</li><li>Clique sur <b>Connecter</b>. Le point devient vert.</li><li>Choisis heure, catégorie, gares.</li><li><b>Envoyer au tableau</b> (<kbd>Ctrl</kbd> <kbd>Entrée</kbd>).</li><li>Regarde le tableau.</li></ol>
+<h2>Pour terminer</h2>
+<ol class="etapes"><li><b>Effacer</b> si tu veux un tableau vide.</li><li><b>Déconnecter</b>, puis ferme FlapFlap.</li><li>Coupe le tableau comme tu le fais d'habitude.</li></ol>
+<div class="note"><b>En cas de problème, les quatre réflexes</b><ol><li>Lis le message en bas de la fenêtre.</li><li>Interrupteur de la carte contrôleur en bas ?</li><li>« Réglages actuels : conformes. » ?</li><li>Bloc 30 V sur 0 pendant une minute, puis sur 1.</li></ol></div>
+<chapitre id="reglages" titre="Tous les paramètres" sous="Chaque réglage, sa valeur conseillée, et comment revenir en arrière.">
+<p>Ouvre avec le bouton en haut à gauche ou <kbd>Ctrl</kbd> <kbd>,</kbd>. Un changement s'applique tout de suite, sans bouton « Enregistrer ». Le champ <b>Rechercher un paramètre</b> cherche dans toutes les sections.</p>
+<h2>Général</h2>
+<table class="cle"><tr><th style="width:52mm">Réglage</th><th>Effet</th></tr><tr><td>Langue</td><td>Celle de Windows, français, allemand, italien ou anglais. Le contenu des palettes n'est jamais traduit.</td></tr><tr><td>Relancer l'assistant de démarrage</td><td>Rouvre les quatre étapes ([[premier]]).</td></tr></table>
+<h2>Connexion</h2>
+<table class="cle"><tr><th style="width:52mm">Réglage</th><th>Effet et valeur conseillée</th></tr>
+<tr><td>Port</td><td>Le port COM de l'adaptateur.</td></tr>
+<tr><td>Vitesse, Format</td><td><b>9600</b> et <b>7E1</b>. Ne change pas.</td></tr>
+<tr><td>Liaison</td><td>« Avec relecture » ([[connecter]]).</td></tr>
+<tr><td>Adresse</td><td><b>020</b>.</td></tr>
+<tr><td>RTS seulement pendant l'émission</td><td><b>Décoché.</b> Coché, rien ne s'affichait sur le tableau de référence.</td></tr>
+<tr><td>Vérifier après (délai)</td><td>De 12 à 60 secondes, <b>13</b> d'origine. En dessous de 12, les palettes tournent encore.</td></tr>
+<tr><td>Maintenir l'affichage</td><td>Voir [[apres]].</td></tr>
+<tr><td>Chercher l'adresse du tableau</td><td>Essaie les 256 adresses, environ 45 secondes. Connecté, avec relecture.</td></tr>
+<tr><td>Réinitialiser (BREAK)</td><td>Sans effet constaté sur le tableau de référence : coupe plutôt le bloc 30 V une minute.</td></tr></table>
+<h2>Apparence, accessibilité, disposition</h2>
+<table class="cle"><tr><th style="width:52mm">Réglage</th><th>Effet</th></tr>
+<tr><td>Mode</td><td>Système, clair ou sombre.</td></tr>
+<tr><td>Jeu de couleurs</td><td>Windows clair, Windows sombre, Contraste élevé, Dracula ; couleur d'accent. Tu peux créer, importer et exporter tes jeux ; FlapFlap signale les contrastes trop faibles.</td></tr>
+<tr><td>Taille du texte</td><td>90 à 125 %.</td></tr>
+<tr><td>Animations, bordures renforcées</td><td>Pour le confort visuel. Les animations sont coupées si Windows demande à les réduire.</td></tr>
+<tr><td>Densité</td><td>Normale ou compacte (contrôles plus bas).</td></tr>
+<tr><td>Détails techniques</td><td>Ouverts d'office sous l'aperçu.</td></tr></table>
+<vue src="apparence" x="215" y="145" w="875" h="475" alt="La section Apparence">Apparence : l'aperçu de droite suit chaque réglage.</vue>
+<h2>Journal, confidentialité, mises à jour</h2>
+<table class="cle"><tr><th style="width:52mm">Réglage</th><th>Effet</th></tr>
+<tr><td>Journal ouvert au démarrage, détail des octets</td><td>Utiles pendant un dépannage.</td></tr>
+<tr><td>Nombre de lignes gardées</td><td>De 1000 à 20 000.</td></tr>
+<tr><td>Confidentialité</td><td>La liste des fichiers écrits sur le PC, et <b>Ouvrir le dossier</b>.</td></tr>
+<tr><td>Chercher les mises à jour au démarrage</td><td>Voir [[installer]].</td></tr></table>
+<h2>Avancé et À propos</h2>
+<table class="cle"><tr><th style="width:52mm">Réglage</th><th>Effet</th></tr>
+<tr><td>Simulateur</td><td>Redémarre avec un faux tableau.</td></tr>
+<tr><td>Exporter / Importer les paramètres</td><td>Un fichier pour un autre PC. À l'import, le port et la composition de ce PC sont gardés ; une seule valeur fausse fait refuser tout le fichier.</td></tr>
+<tr><td>Mode développeur</td><td>Pour les traductions seulement.</td></tr>
+<tr><td>Exporter un diagnostic…</td><td>Pour demander de l'aide ([[fichiers]]).</td></tr></table>
+<h2>Revenir en arrière</h2><ul><li><b>Annuler les modifications</b> : retour à l'état d'ouverture de la page.</li><li><b>Réinitialiser la section</b> : cette section seulement.</li><li><b>Tout réinitialiser</b> : tout, sauf la connexion, ta composition et tes jeux de couleurs.</li></ul>

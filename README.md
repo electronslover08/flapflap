@@ -22,10 +22,15 @@ Il est publié pour aider les personnes qui ont récupéré un tableau semblable
 
 Le tableau est raccordé au secteur, et un gros condensateur garde de l'énergie
 après la coupure. Avant de toucher au câblage : fiche retirée, ou disjoncteur
-coupé et bloqué. La page 3 du [mode d'emploi](MODE_EMPLOI.pdf) donne les trois
+coupé et bloqué. La page 4 du [mode d'emploi](MODE_EMPLOI.pdf) donne les trois
 points à contrôler. En cas de doute, demande à une personne qualifiée.
 
 ## Est-ce que ça marchera avec mon tableau ?
+
+**FlapFlap et son mode d'emploi fonctionnent uniquement avec un tableau qui a
+physiquement la même configuration que le nôtre** : P5v(3) à une face, contrôleur
+COTAP-I, huit modules aux mêmes places, mêmes palettes. La page 3 du mode d'emploi
+permet de comparer point par point.
 
 | Ton tableau | Ce que tu peux attendre |
 |---|---|
@@ -42,7 +47,8 @@ points à contrôler. En cas de doute, demande à une personne qualifiée.
    Windows affiche « Windows a protégé votre ordinateur », clique sur
    *Informations complémentaires*, puis *Exécuter quand même*.
 2. Relie le PC à la prise DB25 « PC RS232 » du COTAP-I avec un adaptateur
-   USB-série **RS232** (pas TTL ni RS485).
+   USB-série **RS232** (pas TTL ni RS485) et un câble croisé. Le brochage est à la
+   page 4 du mode d'emploi.
 3. Suis le **[mode d'emploi](MODE_EMPLOI.pdf)** : connexion, affichage, réglage
    des modules, dépannage par symptôme.
 
@@ -168,7 +174,7 @@ inscrit sur le contrôleur, le nombre de modules et des photos.
 
 | Chemin | Rôle |
 |---|---|
-| `MODE_EMPLOI.pdf` | Mode d'emploi, 22 pages (source : `outils/mode_emploi/`) |
+| `MODE_EMPLOI.pdf` | Mode d'emploi (source : `outils/mode_emploi/`) |
 | `app/` | Application Windows (Tauri 2 : cœur Rust, interface TypeScript) |
 | `fia_flapflap.py` | Protocole du COTAP-I et ligne de commande |
 | `fia_modules.py` | Protocole du bus des modules et ligne de commande |
@@ -207,11 +213,15 @@ py test_tables_app.py
 Sous Windows, les tests Python qui ont besoin de ports série virtuels sont
 sautés ; ils tournent sous Linux.
 
+## Licence
+
+[MIT](LICENSE) : tu peux utiliser, modifier et redistribuer ce projet, en gardant
+la mention de l'auteur. Elle ne couvre ni les marques et logos cités, ni les
+composants tiers, qui gardent leur licence (`app/licences/`).
+
 ## À savoir
 
 Projet personnel, sans lien avec les CFF ni avec le fabricant du tableau. Les
 noms et logos cités appartiennent à leurs propriétaires. Aucune garantie : tu
 interviens sur ton matériel à tes risques. La documentation d'origine du
 fabricant n'est pas dans ce dépôt et ne peut pas être fournie.
-
-Les composants tiers gardent leur licence (`app/licences/`).

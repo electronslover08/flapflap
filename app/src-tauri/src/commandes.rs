@@ -13,7 +13,6 @@ use flapflap_core::palinc::{Action, Assistant, Champs, LigneModule, Maj};
 use flapflap_core::port::InfoPort;
 use flapflap_core::preferences;
 use flapflap_core::reglages::{ecrire_reglages, Reglages};
-use flapflap_core::reparation::type_sierre;
 use flapflap_core::service::{self, EtatService, FabriqueSimulee, Operation, Parametres, ParametresConnexion, Resultat, Service};
 use flapflap_core::tables::champs;
 use serde::Serialize;
@@ -472,12 +471,6 @@ pub fn simulateur(etat: State<'_, Etat>, action: String) -> Res<()> {
         // Destination réglée par erreur sur 40 palettes et à l'adresse 012
         "module_deregle" => {
             let mut bus = f.bus.appareil();
-            bus.modules.remove(&255);
-            for (i, c) in champs().iter().enumerate() {
-                if let (Some(m), Some(t)) = (bus.modules.get_mut(&(i as u8)), type_sierre(c)) {
-                    m.type_module = t;
-                }
-            }
             if let Some(mut m) = bus.modules.remove(&7) {
                 (m.type_module, m.serie, m.position) = (0x01, [0x00, 0x01, 0xE2, 0x40], 39);
                 bus.modules.insert(12, m);

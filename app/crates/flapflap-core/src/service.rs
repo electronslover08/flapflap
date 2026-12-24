@@ -167,15 +167,12 @@ pub const PORT_SIMULE: &str = "COM-SIM";
 
 impl FabriqueSimulee {
     pub fn new(horloge: Arc<dyn Horloge>) -> Self {
-        let mut modules: Vec<(u8, ModuleSimule)> = champs()
-            .iter()
-            .enumerate()
-            .map(|(i, c)| {
-                let type_module = if c.positions == 40 { 1 } else { 2 };
-                (i as u8, ModuleSimule::new(c.neutre() as u8, type_module, [0x10 + i as u8, 0x27, 0x3F, 0]))
-            })
-            .collect();
-        modules.push((255, ModuleSimule::new(0, 2, [0x99, 0x27, 0x3F, 0])));
+        // huit modules, avec les types lus sur le tableau de référence : Retard y
+        // répond 01, pas le type 41 prévu par sa largeur
+        let modules = champs().iter().enumerate().map(|(i, c)| {
+            let type_module = if c.cle == "retard" { 0x01 } else { crate::reparation::type_sierre(c).unwrap_or(0x02) };
+            (i as u8, ModuleSimule::new(c.neutre() as u8, type_module, [0, 0, 0x4E, 0x21 + i as u8]))
+        });
         // --simulateur répond comme le vrai tableau (2 faces, la 2e absente)
         let mut cotapi = Cotapi::new(ADRESSE_DEFAUT, 2);
         cotapi.comme_sierre = true;

@@ -139,7 +139,110 @@ export async function jouerCapture(app: App, scenario: string): Promise<void> {
   etat.pret = true;
 }
 
+/** Écrans du mode d'emploi seulement (outils/mode_emploi), montrés dans
+ *  l'ordre où un débutant les rencontre. Renvoie le calque attendu. */
+async function jouerGuide(app: App, etape: string): Promise<string | null> {
+  const m = app.modules;
+  const accepter = () => document.querySelector<HTMLButtonElement>("dialog[open] .pied button")?.click();
+  const demande = async () => {
+    while (!document.querySelector("dialog[open]")) await pause(100);
+  };
+  switch (etape) {
+    case "connecte":
+    case "journal":
+      relecture(app, true);
+      await connecter(app);
+      if (etape === "connecte") return null;
+      await composer(app);
+      await app.afficher();
+      await libre(app);
+      return null;
+    case "etat-journal":
+      relecture(app);
+      await connecter(app);
+      await composer(app);
+      await app.afficher();
+      await libre(app);
+      app.journal.vider();
+      await app.lireEtat();
+      await libre(app);
+      return null;
+    case "details":
+      await composer(app);
+      app.prefs.set("disposition.details_techniques", true);
+      return null;
+    case "liste-minute":
+    case "liste-via1":
+    case "liste-categorie":
+      await composer(app);
+      app.liste.ouvrir(app.affichage.selecteurs[etape.slice("liste-".length) as Cle], "");
+      return "liste";
+  }
+  if (etape.startsWith("parametres-")) {
+    app.ouvrirParametres(etape.slice("parametres-".length));
+    return null;
+  }
+  // modules, par le contrôleur, réglages justes
+  app.montrerVue("modules");
+  await app.demarrer();
+  await libre(app);
+  if (etape === "modules-demarre") return null;
+  app.chercherModules();
+  await pause(300);
+  if (etape === "modules-en-recherche") return null;
+  await libre(app);
+  const ligne = () => m.element.querySelector<HTMLElement>('tr[data-adresse="7"]');
+  for (let i = 0; i < 100 && !ligne(); i++) await pause(50);
+  if (etape === "modules-huit") return null;
+  ligne()?.click();
+  m.champModule.value = "destination";
+  m.champModule.dispatchEvent(new Event("change"));
+  await app.palinc("lire");
+  if (etape === "modules-choisi") return null;
+  if (etape === "modules-aller") {
+    m.posEssai.definir(12);
+    await app.palinc("aller");
+    await app.palinc("lire");
+    return null;
+  }
+  if (etape === "modules-test-journal") {
+    void app.palinc("tester");
+    await pause(6000);
+    return null;
+  }
+  await app.palinc("suivant");
+  if (etape === "calibrer-tourner") return null;
+  const calibration = app.palinc("suivant");
+  await demande();
+  if (etape === "calibrer-accord") return null;
+  accepter();
+  await calibration;
+  await libre(app);
+  if (etape === "calibrer-step") return null;
+  await app.palinc("pas");
+  await app.palinc("suivant");
+  await app.palinc("pulse1");
+  await app.palinc("pulse1");
+  m.posCalib.value = "17";
+  m.posCalib.dispatchEvent(new Event("input"));
+  if (etape === "calibrer-palette") return null;
+  const palette = app.palinc("suivant");
+  await demande();
+  if (etape === "calibrer-palette-accord") return null;
+  accepter();
+  await palette;
+  await libre(app);
+  for (let i = 0; i < 9; i++) await app.palinc("pulse2");
+  if (etape === "calibrer-fin") return null;
+  await app.palinc("suivant");
+  return null;
+}
+
 async function jouer(app: App, scenario: string, etat: EtatScenario): Promise<void> {
+  if (scenario.startsWith("guide-")) {
+    etat.attendu = await jouerGuide(app, scenario.slice("guide-".length));
+    return;
+  }
   let attendu: string | null = null;
   switch (scenario) {
     case "affichage":

@@ -86,6 +86,9 @@ public static class Fenetre {
 [void][Fenetre]::SetProcessDpiAwarenessContext([IntPtr]-4)
 
 $Exe = (Resolve-Path $Exe).Path
+# WebView2 met au ralenti les fenêtres recouvertes : sans cela, des captures
+# lancées en parallèle (plusieurs fois ce script) attendaient jusqu'à 60 s
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--disable-features=CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
 New-Item -ItemType Directory -Force $Sortie | Out-Null
 $temp = Join-Path ([IO.Path]::GetTempPath()) ("flapflap-captures-" + [Guid]::NewGuid())
 New-Item -ItemType Directory -Force $temp | Out-Null

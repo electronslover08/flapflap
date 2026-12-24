@@ -29,7 +29,7 @@ Catégories : **Ajouté**, **Modifié**, **Corrigé**, **Retiré**.
 ### Modifié
 - Confidentialité et À propos : la recherche de mises à jour est le seul accès
   à Internet ; GitHub voit alors l'adresse IP du PC.
-- Le mode d'emploi est réécrit pour quelqu'un qui n'a jamais vu ce matériel.
+- Le mode d'emploi décrit les mises à jour.
 
 La 0.6.1 et les versions d'avant ne savent pas se mettre à jour : la 0.7.0
 s'installe encore avec son installateur.

@@ -1,10 +1,10 @@
 <!doctype html>
 <!-- Source de MODE_EMPLOI.pdf. Refaire le PDF : py outils/mode_emploi/faire_pdf.py
      Les numéros de page du sommaire sont écrits à la main : les vérifier après une modification. -->
-<html lang="fr" data-version="0.6.1"><head><meta charset="utf-8"><title>FlapFlap : mode d'emploi</title>
+<html lang="fr" data-version="0.7.0"><head><meta charset="utf-8"><title>FlapFlap : mode d'emploi</title>
 <style>
 @page { size:A4; margin:15mm 16mm 17mm;
-  @bottom-left { content:"FlapFlap 0.6.1 · mode d'emploi"; font:8pt "Segoe UI",Arial,sans-serif; color:#5a6072; }
+  @bottom-left { content:"FlapFlap 0.7.0 · mode d'emploi"; font:8pt "Segoe UI",Arial,sans-serif; color:#5a6072; }
   @bottom-right { content:counter(page); font:600 9pt "Segoe UI",Arial,sans-serif; color:#2d327d; } }
 @page couverture { margin:0; @bottom-left { content:none; } @bottom-right { content:none; } }
 :root { --bleu:#2d327d; --nuit:#0d0f16; --encre:#1c1f2b; --gris:#5a6072; --trait:#cfd3df; --fond:#f3f4f9; --rouge:#c4161c; --vert:#1d7a3e; --ambre:#9a5b00; --jaune:#ffd200; }
@@ -72,7 +72,7 @@ svg { width:100%; height:auto; display:block; } svg text { font-family:"Segoe UI
 <div class="volets" aria-hidden="true"><span>F</span><span>L</span><span>A</span><span>P</span><span>F</span><span>L</span><span>A</span><span>P</span></div>
 <h1>Mode d'emploi</h1>
 <p class="sous">Afficher un départ, régler les modules et dépanner un tableau à palettes CFF de type P5v(3), avec contrôleur COTAP-I.</p>
-<p class="version">FlapFlap 0.6.1 pour Windows · 24 décembre 2026</p>
+<p class="version">FlapFlap 0.7.0 pour Windows · 24 décembre 2026</p>
 </div>
 <div class="essentiel"><div class="note stop" style="margin:0 0 6mm"><p><b>Pour un tableau identique seulement.</b> Ce mode d'emploi fonctionne uniquement si ton tableau a physiquement la même configuration que le nôtre. Compare-le d'abord point par point : page 3.</p></div><h2>L'essentiel en quatre gestes</h2>
 <div class="gestes">
@@ -135,7 +135,7 @@ svg { width:100%; height:auto; display:block; } svg text { font-family:"Segoe UI
 <g fill="#2d327d"><rect x="546" y="14" width="34" height="34" rx="2"/><rect x="584" y="14" width="34" height="34" rx="2"/><rect x="622" y="14" width="34" height="34" rx="2"/><rect x="660" y="14" width="34" height="34" rx="2"/><rect x="546" y="54" width="34" height="34" rx="2"/><rect x="584" y="54" width="34" height="34" rx="2"/><rect x="622" y="54" width="34" height="34" rx="2"/><rect x="660" y="54" width="34" height="34" rx="2"/></g>
 <g fill="#fff" font-weight="700" font-size="14"><text x="563" y="36">0</text><text x="601" y="36">1</text><text x="639" y="36">2</text><text x="677" y="36">3</text><text x="563" y="76">4</text><text x="601" y="76">5</text><text x="639" y="76">6</text><text x="677" y="76">7</text></g><text x="620" y="106" fill="#5a6072">huit modules, adresses 0 à 7</text></g></svg>
 <table class="cle"><tr><th style="width:43mm">Élément</th><th>Ce qu'il faut</th></tr>
-<tr><td>PC</td><td>Windows 10 ou 11, une prise USB. Aucune connexion Internet nécessaire.</td></tr>
+<tr><td>PC</td><td>Windows 10 ou 11, une prise USB. Internet seulement pour les mises à jour.</td></tr>
 <tr><td>Adaptateur</td><td>USB-série <b>RS232</b> (pas TTL, pas RS485). Windows lui donne un nom : COM3, COM4…</td></tr>
 <tr><td>Prise du tableau</td><td>« PC RS232 » (DB25), sur la face avant du COTAP-I.</td></tr>
 <tr><td>Réglages de la liaison</td><td>9600 bauds, 7E1, RTS levé en permanence, adresse <b>020</b>. Ce sont les valeurs d'origine de FlapFlap.</td></tr>
@@ -156,7 +156,7 @@ svg { width:100%; height:auto; display:block; } svg text { font-family:"Segoe UI
 <div class="partie" id="p2"><span class="num">2</span><div><h1>Installer FlapFlap</h1><p>Une fois par PC. Aucun droit d'administrateur nécessaire.</p></div></div>
 <ol class="etapes">
 <li>Ferme FlapFlap s'il est ouvert.</li>
-<li>Double-clique sur <code>FLAPFLAP_0.6.1_x64-setup.exe</code>. Windows peut afficher « Windows a protégé votre ordinateur », car le programme n'est pas signé : <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</li>
+<li>Double-clique sur <code>FLAPFLAP_0.7.0_x64-setup.exe</code>. Windows peut afficher « Windows a protégé votre ordinateur », car le programme n'est pas signé : <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</li>
 <li>Choisis la langue, puis va jusqu'au bout. Le raccourci <b>FLAPFLAP</b> est dans le menu Démarrer.</li></ol>
 <div class="deux suite"><div><h2>Le premier démarrage</h2>
 <p>Tant qu'aucun port n'est choisi, l'assistant s'ouvre tout seul. Il compte quatre étapes :</p>
@@ -164,7 +164,7 @@ svg { width:100%; height:auto; display:block; } svg text { font-family:"Segoe UI
 <p>« Passer l'assistant » le ferme. Il se relance depuis Paramètres, section Général.</p></div>
 <figure><div class="vue" style="--x:231;--y:131;--w:638;--h:469;background-image:url(assistant-connexion.png)" role="img" aria-label="Étape de connexion de l'assistant"></div><figcaption>L'étape 3 : port, liaison et test.</figcaption></figure></div>
 <h2>Mettre à jour</h2>
-<p>Lance le nouvel installateur. S'il propose « Désinstaller avant d'installer », garde ce choix. Tes réglages, préférences et sauvegardes de modules sont gardés. FlapFlap ne se met jamais à jour tout seul. Ta version est affichée dans Paramètres, section À propos.</p>
+<p>FlapFlap demande une fois s'il doit chercher les nouvelles versions au démarrage. S'il en trouve une, un bandeau propose <b>Installer</b> : il la télécharge, se ferme, l'installe et se rouvre. Rien ne s'installe sans ton clic, et tes réglages sont gardés. Le bouton reste gris pendant une opération ou quand les modules sont connectés. Choix et bouton « Chercher maintenant » : Paramètres, Mises à jour. Internet n'est utilisé que pour cela ; GitHub voit alors l'adresse IP du PC.</p>
 <h2>Désinstaller</h2>
 <p>Paramètres de Windows, Applications, FLAPFLAP. Le dossier <code>%APPDATA%\FlapFlap</code> reste : il contient tes réglages et les sauvegardes des modules. <span class="sim">lu dans l'installateur, pas essayé</span></p>
 <h2>Essayer sans le tableau</h2>
@@ -235,7 +235,7 @@ svg { width:100%; height:auto; display:block; } svg text { font-family:"Segoe UI
 <tr><td>Accessibilité</td><td>Taille du texte (90 à 125 %), animations, bordures renforcées.</td></tr>
 <tr><td>Disposition</td><td>Densité normale ou compacte, détails techniques ouverts d'office.</td></tr>
 <tr><td>Journal</td><td>Journal ouvert au démarrage, détail des octets, nombre de lignes gardées (1000 à 20 000).</td></tr>
-<tr><td>Confidentialité</td><td>La liste des fichiers écrits sur le PC, et « Ouvrir le dossier ». Rien ne quitte l'ordinateur.</td></tr>
+<tr><td>Confidentialité</td><td>La liste des fichiers écrits sur le PC, et « Ouvrir le dossier ». Seul accès à Internet : la recherche de mise à jour.</td></tr>
 <tr><td>Avancé</td><td>Simulateur, « Exporter les paramètres… » et « Importer des paramètres… », mode développeur (pour les traductions).</td></tr>
 <tr><td>À propos</td><td>Version, « Exporter un diagnostic… », licences des composants tiers.</td></tr></table>
 <div class="deux"><figure><div class="vue" style="--x:215;--y:145;--w:875;--h:475;background-image:url(apparence.png)" role="img" aria-label="La section Apparence"></div><figcaption>Apparence : l'aperçu de droite suit chaque réglage.</figcaption></figure>

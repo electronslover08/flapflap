@@ -1,0 +1,191 @@
+/* Base : remise à zéro, typographie, focus, défilement, utilitaires. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-fond);
+  color: var(--c-texte);
+  font: var(--t-corps) / var(--l-corps) var(--police);
+  user-select: none;
+  cursor: default;
+}
+
+input,
+textarea,
+.selectionnable {
+  user-select: text;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+p {
+  margin: 0;
+}
+
+/* Focus clavier : anneau double comme WinUI (extérieur contrasté, intérieur clair). */
+:focus-visible,
+[data-focus-capture] {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--c-focus-interieur);
+}
+
+::selection {
+  color: var(--c-selection-texte);
+  background: var(--c-selection-fond);
+}
+
+/* Barres de défilement : barre fine en surimpression (fluentOverlay, WebView2
+   ≥ 125) ; ces couleurs servent quand la WebView dessine la barre classique. */
+* {
+  scrollbar-color: var(--c-defilement) transparent;
+  scrollbar-width: thin;
+}
+
+/* ------------------------------------------------------------ typographie */
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: var(--g-fort);
+}
+
+.titre {
+  font: var(--g-fort) var(--t-titre) / var(--l-titre) var(--police-titre);
+}
+
+.sous-titre {
+  font: var(--g-fort) var(--t-sous-titre) / var(--l-sous-titre) var(--police-titre);
+}
+
+.corps-grand {
+  font-size: var(--t-corps-grand);
+  line-height: var(--l-corps-grand);
+}
+
+.corps-fort {
+  font-weight: var(--g-fort);
+}
+
+.legende {
+  font-size: var(--t-legende);
+  line-height: var(--l-legende);
+}
+
+.secondaire {
+  color: var(--c-texte-2);
+}
+
+.tertiaire {
+  color: var(--c-texte-3);
+}
+
+.mono {
+  font: var(--t-mono) / var(--l-mono) var(--police-mono);
+}
+
+.erreur {
+  color: var(--c-erreur);
+}
+
+.alerte {
+  color: var(--c-alerte);
+}
+
+.ok {
+  color: var(--c-succes);
+}
+
+.texte-long {
+  max-width: 72ch;
+}
+
+/* Icônes SVG locales (Fluent UI System Icons, MIT) : couleur du texte. */
+.icone {
+  display: block;
+  flex: none;
+  width: var(--icone);
+  height: var(--icone);
+  fill: currentColor;
+}
+
+.icone.petite {
+  width: var(--icone-petite);
+  height: var(--icone-petite);
+}
+
+/* Lecteur d'écran seulement. */
+.lecteur {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ mise en page */
+.ligne {
+  display: flex;
+  gap: var(--e-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ligne.serree {
+  flex-wrap: nowrap;
+}
+
+.colonne {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  align-items: flex-start;
+}
+
+.espace {
+  flex: 1;
+}
+
+.pleine-ligne {
+  grid-column: 1 / -1;
+}
+
+/* ------------------------------------------------------------ thème de contraste Windows */
+/* Windows impose ses couleurs système (forced-colors) quel que soit le jeu
+   choisi. Les objets physiques (palettes, boîtier, étiquette, pastilles de
+   couleur) gardent les leurs ; les états qui reposaient sur un fond seul
+   reçoivent un contour aux couleurs système. */
+@media (forced-colors: active) {
+  canvas {
+    forced-color-adjust: none;
+  }
+
+  .segmente button[aria-checked="true"],
+  .option-palette.surligne,
+  .table tbody tr[aria-selected="true"],
+  .teinte[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .bouton.accent {
+    border: 2px solid ButtonText;
+  }
+
+  .activite {
+    border-top-color: Highlight;
+  }
+
+  .pastille .point {
+    border: 1px solid CanvasText;
+  }
+}

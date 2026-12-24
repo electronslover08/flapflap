@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.log
+.venv/
+# application Tauri (app/)
+app/target/
+app/node_modules/
+app/dist/
+app/src-tauri/gen/
+# fiches de suivi des agents (panneau de la classe)
+avancement/
+# documentation du fabricant : confidentielle, sur le disque seulement
+docs/

@@ -1,0 +1,1491 @@
+// Point d'entrée de l'interface : en-tête (Paramètres, vues, état de la
+// liaison, Connecter), vues Affichage et Programmation des modules, journal
+// repliable, barre d'état. Logique des boutons reprise de fia_gui.py ; toute
+// opération série passe par le fil série Rust.
+
+import "./styles/jetons.css";
+import "./styles/base.css";
+import "./styles/composants.css";
+import "./styles/vues.css";
+import { api, messageErreur, texteErreur } from "./api";
+import { appliquer, calculer, type AccentSysteme, type Apparence, type Calcul, type Jeu, type Mode } from "./apparence/theme";
+import { deroulante, h, icone, option, paragraphes, type Icone } from "./dom";
+import {
+  LANGUES,
+  PSEUDO,
+  definirLangue,
+  langue,
+  m,
+  nomLangue,
+  rendre,
+  resoudreLangue,
+  t,
+  traduireMessage,
+  traduireParam,
+  type Cle as CleTexte,
+  type MessageCle,
+  type Texte,
+} from "./i18n";
+import { Preferences, clesAReinitialiser, defauts, estReglage } from "./preferences";
+import { PageApparence } from "./vues/apparence";
+import { Assistant, type ResultatTest } from "./vues/assistant";
+import { PageParametres, type SectionParametres } from "./vues/parametres";
+import { LigneReglage, sourcePreference, type Source } from "./composants/reglage";
+import { confirmer } from "./composants/dialogue";
+import { calqueOuvert, fermerCalque, ouvrirCalque } from "./composants/calques";
+import { Journal, heureLocale } from "./composants/journal";
+import { champNombre, type ChampNombre } from "./composants/nombre";
+import { Segmente } from "./composants/segmente";
+import { ListePalettes } from "./composants/selecteur";
+import { mesureurCanvas } from "./palettes/rendu";
+import { RACCOURCIS, action as actionRaccourci, utilisable, type Action as ActionRaccourci } from "./raccourcis";
+import { LICENCES, texteLicences } from "./licences";
+import { ouvrirDocument } from "./composants/document";
+import { CHAMPS, neutre, positionMinute, tables } from "./tables";
+import type { ActionPalinc, Cible, Demarrage, EtatService, Geometrie, InfoPort, Liaison, Niveau, Reglages, Theme, Vue } from "./types";
+import { VueAffichage } from "./vues/affichage";
+import { VueModules } from "./vues/modules";
+import { jouerCapture } from "./capture";
+import { actionStatut, pourStatut, premierePhrase, resumeAlerte, suiviDeconnexion, type ActionStatut } from "./statut";
+
+const T = tables.textes;
+const K = tables.constantes;
+const BAUDS = ["1200", "2400", "4800", "7200", "9600", "14400", "19200"];
+const FORMATS = ["7E1", "8N1", "8N2", "7O1", "8E1"];
+/** Vitesse et format vérifiés : à travers le contrôleur, ceux du tableau. */
+const profil = (c: Cible) => T.profils[c === "modules" ? "modules" : "tableau"];
+const THEMES: Theme[] = ["system", "light", "dark"];
+
+export class App {
+  readonly racine = document.getElementById("app") as HTMLElement;
+  readonly mesureur = mesureurCanvas();
+  readonly liste = new ListePalettes(this.mesureur);
+  etat: EtatService = { connecte: false, cible: null, port: null, occupe: false, recherche: null, simulateur: false };
+  vue: Vue = "affichage";
+  journalOuvert = false;
+  /** Mode capture seulement : dernières touches vues par les raccourcis. */
+  touchesRecues: string[] = [];
+  readonly assistant: Assistant;
+  /** Test de liaison de l'assistant : messages du journal reçus pendant la connexion. */
+  private espionJournal: ((texte: Texte) => void) | null = null;
+  /** La liaison est tombée sans que l'utilisateur l'ait demandé. */
+  liaisonPerdue = false;
+  private deconnexionDemandee = false;
+  private minuterieSauvegarde: number | undefined;
+  private pret = false;
+  private readonly textes: { el: HTMLElement; cle: CleTexte; attribut?: string }[] = [];
+
+  // en-tête
+  readonly btParametres: HTMLButtonElement;
+  readonly vues: Segmente<Vue>;
+  readonly etatLiaison = h("span", { class: "pastille", role: "status" });
+  readonly activite = h("span", { class: "activite", hidden: true });
+  readonly badge = h("span", { class: "badge", hidden: true });
+  readonly btConnecter = h("button", { type: "button", class: "bouton accent bouton-connecter" });
+  // paramètres (page, lot 4)
+  readonly parametres: PageParametres;
+  readonly port = h("select", { class: "champ", id: "port" });
+  /** Nom Windows de l'adaptateur, sous la liste (jamais tronqué). */
+  readonly descriptionPort = h("span", { class: "secondaire legende suite" });
+  private ports: InfoPort[] = [];
+  readonly btPorts = h("button", { type: "button", class: "bouton carre" }, icone("arrow_clockwise"));
+  readonly baud = h("select", { class: "champ", id: "baud" }, ...BAUDS.map((b) => option(b)));
+  readonly format = h("select", { class: "champ", id: "format" }, ...FORMATS.map((f) => option(f)));
+  readonly liaisons: Record<Liaison, HTMLInputElement> = {
+    envoi_seul: h("input", { type: "radio", name: "liaison", id: "liaison-envoi", value: "envoi_seul" }),
+    relecture: h("input", { type: "radio", name: "liaison", id: "liaison-relecture", value: "relecture" }),
+  };
+  readonly adresse: ChampNombre;
+  readonly rts = h("input", { type: "checkbox", id: "rts" });
+  readonly verifier = h("input", { type: "checkbox", id: "verifier", checked: true });
+  readonly delai: ChampNombre;
+  readonly maintenir = h("input", { type: "checkbox", id: "maintenir" });
+  readonly btReinit = h("button", { type: "button", class: "bouton" });
+  readonly btChercher = h("button", { type: "button", class: "bouton" });
+  /** Mode (clé `theme` de reglages.json) : état seul, choisi dans la section
+   *  Apparence (contrôle segmenté de la page Apparence). */
+  readonly theme = h("select", { class: "champ", id: "theme" }, ...THEMES.map((v) => option(v)));
+  readonly langue = h("select", { class: "champ", id: "langue" });
+  // calques
+  readonly aide = h("div", { class: "calque aide", popover: "manual", role: "dialog" });
+  // barre d'état
+  readonly btJournal = h("button", { type: "button", class: "bouton discret petit", "aria-expanded": "false" });
+  readonly alerte = h("button", { type: "button", class: "alerte-tableau", hidden: true });
+  readonly statut = h("span", { class: "statut", role: "status" });
+  /** Action proposée pour le message ou l'alerte affichés (hors role=status :
+   *  un bouton dans une zone annoncée serait relu à chaque message). */
+  readonly btAction = h("button", { type: "button", class: "bouton discret petit action-statut", hidden: true });
+  /** Alerte du tableau annoncée aux lecteurs d'écran : le bouton d'alerte
+   *  remplace la zone role=status, il ne serait pas lu. */
+  private readonly annonceAlerte = h("span", { class: "lecteur", role: "alert" });
+  private actionCourante: ActionStatut | null = null;
+  readonly resume = h("span", { class: "resume" });
+  readonly btAide = h("button", { type: "button", class: "bouton petit carre", "aria-expanded": "false" }, icone("question_circle", undefined, true));
+  /** Statut et alertes gardés en codes : retraduits au changement de langue. */
+  private statutTexte: Texte = m("etat.pret");
+  private statutNiveau: Niveau = "info";
+  private alertesCourantes: Texte[] = [];
+  // vues
+  readonly journal: Journal;
+  readonly affichage: VueAffichage;
+  readonly modules: VueModules;
+  // apparence (lot 2)
+  readonly prefs: Preferences;
+  pageApparence: PageApparence;
+  accentSysteme: AccentSysteme | null;
+  /** Jeu en cours d'édition, montré en direct (null : aucun). */
+  private jeuApercu: Jeu | null = null;
+  calculCourant: Calcul;
+  /** Carte « Valeurs vérifiées sur le tableau » (C14), section Connexion. */
+  private readonly carteVerifiee = h("div", { class: "groupe-parametres carte-verifiee" });
+  private readonly confidentialite = h("div", { class: "colonne" });
+  private readonly apropos = h("div", { class: "colonne" });
+  /** Ligne « Journal ouvert » des paramètres, prévenue quand le journal bascule. */
+  private surJournalBascule: (() => void) | null = null;
+  /** État des paramètres à l'ouverture de la page (« Annuler les modifications »). */
+  private instantane: { prefs: Record<string, unknown>; theme: Theme; journal: boolean } | null = null;
+  /** Réapplications regroupées : une rafale de changements = un seul passage. */
+  private readonly differes = new Set<() => void>();
+  private readonly reappliquer = (): void => void this.appliquerApparence();
+  private readonly relangue = (): void => this.changerLangue();
+
+  constructor(readonly d: Demarrage) {
+    // couleurs appliquées avant toute construction : la fenêtre, encore
+    // invisible, n'apparaît qu'avec les bonnes couleurs (contrainte 7)
+    this.prefs = new Preferences(d.preferences, async (v) => {
+      try {
+        const refus = await api.enregistrerPreferences(v);
+        for (const x of refus) this.log(m("preferences.erreur", { chemin: this.d.chemin_preferences, erreur: x }), "alerte");
+      } catch (e) {
+        this.log(messageErreur(e), "alerte");
+      }
+    });
+    // langue choisie avant toute construction (textes, titre : contrainte 7)
+    definirLangue(this.langueEffective());
+    this.accentSysteme = d.accent_systeme;
+    this.theme.value = d.reglages.theme;
+    this.calculCourant = this.appliquerApparence();
+    this.btParametres = h("button", { type: "button", class: "bouton discret", "aria-expanded": "false" }, icone("navigation"), this.fixe(h("span", {}), "entete.parametres"));
+    this.vues = new Segmente<Vue>(
+      [
+        { valeur: "affichage", texte: t("vue.affichage") },
+        { valeur: "modules", texte: t("vue.modules") },
+      ],
+      "affichage",
+      t("vue.choix"),
+      (v) => this.montrerVue(v),
+    );
+    this.adresse = champNombre({ mini: 0, maxi: 255, defaut: K.adresse_defaut, id: "adresse", chiffres: 3, auChangement: () => this.adresseChangee() });
+    this.delai = champNombre({
+      mini: K.delai_verif_min_s, maxi: K.delai_verif_max_s, defaut: K.delai_verif_s, id: "delai",
+      auChangement: () => this.planifierSauvegarde(),
+    });
+    this.journal = new Journal((actif) => this.prefs.set("journal.detail_octets", actif));
+    this.affichage = new VueAffichage(this.mesureur, this.liste, {
+      composition: () => {
+        void this.composer();
+        this.planifierSauvegarde();
+      },
+      afficher: () => void this.afficher(),
+      effacer: () => void this.operation(api.effacer()),
+      lireEtat: () => void this.lireEtat(),
+      maintenant: () => this.maintenant(),
+      activerRelecture: () => {
+        this.liaisons.relecture.checked = true;
+        this.changerLiaison();
+      },
+      detailsBascules: (ouverts) => this.prefs.set("disposition.details_techniques", ouverts),
+    });
+    this.modules = new VueModules({
+      cheminChange: () => {
+        if (!this.etat.connecte) this.appliquerProfil();
+        this.majBoutons();
+      },
+      palinc: (a) => void this.palinc(a),
+      demarrer: () => void this.demarrer(),
+      chercher: () => this.chercherModules(),
+      ouvrirDossier: () => api.ouvrirDossierPalinc().catch((e) => this.log(messageErreur(e), "erreur")),
+    });
+    this.pageApparence = this.creerPageApparence();
+    this.parametres = new PageParametres(this.construireSections(), {
+      quitter: () => this.fermerParametres(),
+      annuler: () => this.annulerParametres(),
+      toutReinitialiser: () => void this.toutReinitialiser(),
+    });
+    this.assistant = this.creerAssistant();
+    this.construire();
+    this.traduire();
+    this.prefs.abonner((cle) => {
+      if (cle.startsWith("apparence.")) this.differer(this.reappliquer);
+      if (cle === "general.langue" || cle === "avance.mode_developpeur") this.differer(this.relangue);
+      if (cle === "disposition.details_techniques") this.affichage.montrerDetails(this.prefs.get<boolean>(cle));
+      if (cle === "journal.detail_octets") this.appliquerDetailOctets();
+      if (cle === "journal.lignes_max") this.journal.definirMax(this.prefs.get<number>(cle));
+    });
+    this.affichage.montrerDetails(this.prefs.get<boolean>("disposition.details_techniques"));
+    this.journal.definirMax(this.prefs.get<number>("journal.lignes_max"));
+    // mode Système : Windows passe en clair / sombre ; thème de contraste Windows
+    for (const requete of ["(prefers-color-scheme: dark)", "(forced-colors: active)"]) {
+      window.matchMedia(requete).addEventListener("change", () => this.appliquerApparence());
+    }
+  }
+
+  /** Exécute f une fois, après la rafale de changements en cours. */
+  private differer(f: () => void): void {
+    if (!this.differes.size) {
+      queueMicrotask(() => {
+        const l = [...this.differes];
+        this.differes.clear();
+        for (const g of l) g();
+      });
+    }
+    this.differes.add(f);
+  }
+
+  /** « Détail (octets) » : case du journal et fil série d'après la préférence. */
+  private appliquerDetailOctets(): void {
+    const actif = this.prefs.get<boolean>("journal.detail_octets");
+    this.journal.detail.checked = actif;
+    void api.detailOctets(actif).catch(() => undefined);
+  }
+
+  /** Page Apparence (reconstruite au changement de langue, page fermée). */
+  private creerPageApparence(): PageApparence {
+    return new PageApparence({
+      prefs: this.prefs,
+      theme: () => this.theme.value as Theme,
+      choisirTheme: (v) => void this.choisirTheme(v),
+      accentSysteme: () => this.accentSysteme,
+      calcul: () => this.calculCourant,
+      previsualiser: (j) => {
+        this.jeuApercu = j;
+        this.appliquerApparence();
+      },
+      exporter: async (j) => {
+        try {
+          const chemin = await api.exporterJeu(j, `${j.id}.json`, t("apparence.perso.exporter_titre"), t("apparence.perso.filtre"));
+          if (chemin) this.log(m("apparence.perso.exporte", { chemin }), "ok");
+        } catch (e) {
+          const erreurs = Array.isArray(e) ? e.map((m) => traduireMessage(m as never)).join(" ") : texteErreur(e);
+          this.log(erreurs, "erreur");
+        }
+      },
+      importer: () => api.importerJeu(t("apparence.perso.importer_titre"), t("apparence.perso.filtre")),
+    });
+  }
+
+  // ================================================================== assistant
+  /** Assistant de démarrage : mêmes contrôles et chemins que la page
+   *  Paramètres (langue, mode, port, liaison) et que « Connecter ». */
+  private creerAssistant(): Assistant {
+    return new Assistant({
+      langues: () => [...this.langue.options].map((o) => ({ valeur: o.value, libelle: o.text, lang: o.lang })),
+      langue: () => this.prefs.get<string>("general.langue"),
+      choisirLangue: (v) => this.prefs.set("general.langue", v),
+      theme: () => this.theme.value as Theme,
+      choisirTheme: (v) => void this.choisirTheme(v),
+      ports: () => [...this.port.options].map((o) => ({ nom: o.value, libelle: o.text })),
+      port: () => this.portChoisi(),
+      choisirPort: (v) => {
+        this.port.value = v;
+        this.port.dispatchEvent(new Event("change"));
+      },
+      actualiserPorts: () => this.rafraichirPorts(),
+      liaison: () => (this.envoiSeul() ? "envoi_seul" : "relecture"),
+      choisirLiaison: (v) => {
+        this.liaisons[v].checked = true;
+        this.changerLiaison();
+      },
+      connecte: () => this.etat.connecte,
+      testImpossible: () => (this.etat.connecte ? t("assistant.test.connecte", { port: this.etat.port ?? "" }) : this.etat.occupe ? t("assistant.test.occupe") : null),
+      tester: () => this.testerLiaison(),
+      // en capture (toujours simulée) : montré pour vérifier sa mise en page,
+      // jamais cliqué
+      simulateurPropose: () => !this.d.simulateur || this.d.capture !== null,
+      essayerSimulateur: () => void this.relancer(true),
+      fait: () => {
+        this.prefs.set("general.assistant_fait", true);
+        void this.prefs.maintenant();
+      },
+    });
+  }
+
+  /** Ouvre l'assistant (vue Affichage : profil du tableau, 9600 7E1). */
+  ouvrirAssistant(etape?: string): void {
+    if (this.parametres.ouverte()) this.fermerParametres();
+    fermerCalque();
+    if (this.vue !== "affichage" && !this.etat.connecte) this.montrerVue("affichage");
+    this.assistant.ouvrir(etape);
+  }
+
+  /** Test de l'assistant : la connexion de « Connecter » (jamais d'affichage
+   *  envoyé) ; résultat lu dans les messages du journal reçus jusqu'à l'état
+   *  « connecté, libre », publié après eux par le fil série. */
+  private async testerLiaison(): Promise<ResultatTest> {
+    const port = this.portChoisi();
+    const vus: Texte[] = [];
+    this.espionJournal = (x) => vus.push(x);
+    try {
+      this.pousserParametres();
+      await api.connecter({ port, bauds: Number(this.baud.value), format: this.format.value, cible: "tableau", rts_emission: this.rts.checked });
+      for (let i = 0; i < 60 && !(this.etat.connecte && !this.etat.occupe); i++) await new Promise((r) => window.setTimeout(r, 50));
+    } catch (e) {
+      return { niveau: "erreur", texte: messageErreur(e) };
+    } finally {
+      this.espionJournal = null;
+    }
+    if (this.envoiSeul()) return { niveau: "ok", texte: m("assistant.test.ouvert", { port }) };
+    const cle = (c: string) => vus.find((x): x is MessageCle => typeof x !== "string" && x.cle === c);
+    const silence = cle("service.pas_de_reponse");
+    const alerte = cle("service.alerte");
+    if (!silence && !alerte) return { niveau: "ok", texte: m("assistant.test.repond", { port, adresse: String(this.adresse.valeur()).padStart(3, "0") }) };
+    // échec : port refermé (chemin de « Déconnecter » : pas une liaison
+    // perdue) pour pouvoir changer de port ou d'interrupteur et refaire le test
+    await this.basculerConnexion();
+    for (let i = 0; i < 60 && (this.etat.connecte || this.etat.occupe); i++) await new Promise((r) => window.setTimeout(r, 50));
+    if (silence) return { niveau: "erreur", texte: silence };
+    return { niveau: "alerte", texte: m("assistant.test.alerte", { port, alerte: alerte?.params?.alerte ?? "" }) };
+  }
+
+  /** Relance avec ou sans le simulateur : enregistrée comme à la fermeture. */
+  async relancer(simulateur: boolean): Promise<void> {
+    if (this.pret) {
+      await this.memoriserFenetre();
+      await Promise.all([this.sauvegarder(), this.prefs.maintenant()]);
+    }
+    try {
+      await api.relancer(simulateur);
+    } catch (e) {
+      this.log(messageErreur(e), "erreur");
+    }
+  }
+
+  // ================================================================== langue
+  /** Langues préférées de Windows (lues par le Rust), sinon celles de WebView2. */
+  private languesSysteme(): readonly string[] {
+    return this.d.langues_systeme.length ? this.d.langues_systeme : navigator.languages;
+  }
+
+  /** Langue effective : le choix des préférences ; la pseudo-langue
+   *  seulement en mode développeur. */
+  private langueEffective(): string {
+    const choix = this.prefs.get<string>("general.langue");
+    const permis = choix !== PSEUDO || this.prefs.get<boolean>("avance.mode_developpeur");
+    return resoudreLangue(permis ? choix : "systeme", this.languesSysteme());
+  }
+
+  /** Liste des langues, chacune nommée dans sa langue (attribut lang). */
+  private remplirLangues(): void {
+    const choix = this.prefs.get<string>("general.langue");
+    const systeme = resoudreLangue("systeme", this.languesSysteme());
+    const options = [option("systeme", t("langue.systeme", { langue: nomLangue(systeme) }))];
+    for (const l of LANGUES) {
+      const o = option(l, nomLangue(l));
+      o.lang = l;
+      options.push(o);
+    }
+    if (this.prefs.get<boolean>("avance.mode_developpeur") || choix === PSEUDO) options.push(option(PSEUDO, t("langue.pseudo")));
+    this.langue.replaceChildren(...options);
+    this.langue.value = choix;
+  }
+
+  /** Changement de langue à chaud (application non relancée) : toutes les vues se retraduisent,
+   *  le journal et la barre d'état aussi (gardés en codes). */
+  changerLangue(): void {
+    definirLangue(this.langueEffective());
+    void api.definirLangue(langue()).catch(() => undefined);
+    // page Apparence reconstruite (textes construits une fois), même visible
+    const ancienne = this.pageApparence;
+    this.pageApparence = this.creerPageApparence();
+    ancienne.detruire();
+    this.parametres.remplacerContenu("apparence", this.pageApparence.element);
+    this.traduire();
+  }
+
+  /** Élément dont le texte (ou un attribut) vient d'une clé : retraduit au changement de langue. */
+  private fixe<E extends HTMLElement>(el: E, cle: CleTexte, attribut?: string): E {
+    this.textes.push(attribut ? { el, cle, attribut } : { el, cle });
+    return el;
+  }
+
+  // ================================================================== construction
+  private construire(): void {
+    const barre = h(
+      "header",
+      { class: "barre" },
+      this.btParametres,
+      h("span", { class: "separateur" }),
+      this.vues.element,
+      h("span", { class: "espace" }),
+      this.badge,
+      this.activite,
+      this.etatLiaison,
+      this.btConnecter,
+    );
+    const zone = h("main", { class: "zone" }, this.affichage.element, this.modules.element, this.parametres.element);
+    this.journal.element.hidden = true;
+    const etat = h("footer", { class: "barre-etat" }, this.btJournal, this.alerte, this.statut, this.btAction, this.resume, this.btAide, this.annonceAlerte);
+    this.racine.replaceChildren(barre, zone, this.journal.element, etat);
+    document.body.append(this.aide);
+
+    this.btParametres.addEventListener("click", () => this.basculerParametres());
+    this.btConnecter.addEventListener("click", () => void this.basculerConnexion());
+    this.btJournal.addEventListener("click", () => this.basculerJournal());
+    this.alerte.addEventListener("click", () => this.basculerJournal(true));
+    this.btAide.addEventListener("click", () => this.basculerAide());
+    this.btAction.addEventListener("click", () => this.executerAction());
+    this.badge.hidden = !this.d.simulateur;
+    // phase de capture : avant les contrôles (Ctrl+Entrée n'ouvre pas la
+    // liste d'un sélecteur) et même si un contrôle arrête la propagation
+    window.addEventListener("keydown", (e) => this.raccourci(e), true);
+    // menu contextuel de WebView2 : entrées du navigateur partout (raccourcis.ts)
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  // ================================================================== raccourcis
+  private raccourci(e: KeyboardEvent): void {
+    const r = actionRaccourci(e, {
+      dialogue: document.querySelector("dialog[open]") !== null,
+      liste: calqueOuvert()?.classList.contains("liste-palettes") ?? false,
+      parametres: this.parametres.ouverte(),
+    });
+    // témoin de capture (outils/verifier_touches.ps1) : touches reçues
+    if (this.d.capture) this.touchesRecues = [...this.touchesRecues.slice(-11), `${e.ctrlKey ? "C+" : ""}${e.altKey ? "A+" : ""}${e.shiftKey ? "M+" : ""}${e.key}/${e.code}=${r ?? "-"}`];
+    if (!r) return;
+    e.preventDefault();
+    if (r === "bloquer") return;
+    e.stopPropagation();
+    this.executer(r);
+  }
+
+  /** Exécute un raccourci par le vrai contrôle : rien s'il est inactif ou caché. */
+  executer(a: ActionRaccourci): void {
+    if (a === "vue-affichage" || a === "vue-modules") {
+      const v: Vue = a === "vue-affichage" ? "affichage" : "modules";
+      if (this.vue !== v) this.montrerVue(v);
+      return;
+    }
+    const b = { envoyer: this.affichage.btAfficher, lire: this.affichage.btEtat, journal: this.btJournal, parametres: this.btParametres, aide: this.btAide }[a];
+    if (utilisable(b)) b.click();
+  }
+
+  /** Raccourcis annoncés : aria-keyshortcuts et infobulle « action (touches) ». */
+  private majRaccourcis(): void {
+    const boutons: [HTMLButtonElement, ActionRaccourci][] = [
+      [this.affichage.btAfficher, "envoyer"],
+      [this.affichage.btEtat, "lire"],
+      [this.btJournal, "journal"],
+      [this.btParametres, "parametres"],
+      [this.btAide, "aide"],
+    ];
+    for (const [b, a] of boutons) {
+      const r = RACCOURCIS[a];
+      b.setAttribute("aria-keyshortcuts", r.aria);
+      b.title = t("raccourci.infobulle", { action: t(a === "aide" ? "aide.titre" : r.libelle), touches: t(r.touches) });
+    }
+  }
+
+  /** Liste des raccourcis (aide « ? »). */
+  private listeRaccourcis(): HTMLElement {
+    const lignes = (Object.keys(RACCOURCIS) as ActionRaccourci[]).flatMap((a) => [h("dt", {}, t(RACCOURCIS[a].touches)), h("dd", {}, t(RACCOURCIS[a].libelle))]);
+    return h("div", {}, h("h3", {}, t("raccourci.titre")), h("dl", { class: "raccourcis" }, ...lignes));
+  }
+
+  /** Sections de la page Paramètres : contrôles de l'App (déplacés, pas
+   *  recréés) et page Apparence intégrée. */
+  private construireSections(): SectionParametres[] {
+    this.port.addEventListener("change", () => {
+      const p = this.ports.find((x) => x.nom === this.portChoisi());
+      const description = p ? traduireParam(p.description) : "";
+      this.descriptionPort.textContent = p ? (description === p.nom ? "" : description) : this.portChoisi() ? t("ports.absent_aide") : "";
+      this.descriptionPort.hidden = !this.descriptionPort.textContent;
+      this.majResume();
+      this.modules.port.textContent = this.portChoisi() || t("ports.aucun");
+      this.planifierSauvegarde();
+    });
+    this.btPorts.addEventListener("click", () => void this.rafraichirPorts());
+    for (const s of [this.baud, this.format]) s.addEventListener("change", () => this.majResume());
+    for (const r of Object.values(this.liaisons)) r.addEventListener("change", () => this.changerLiaison());
+    this.verifier.addEventListener("change", () => this.majBoutons());
+    this.maintenir.addEventListener("change", () => {
+      this.pousserParametres();
+      this.planifierSauvegarde();
+    });
+    this.btReinit.addEventListener("click", () => void this.operation(api.reinitialiser()));
+    this.btChercher.addEventListener("click", () => this.chercherTableau());
+    this.langue.addEventListener("change", () => this.prefs.set("general.langue", this.langue.value));
+    this.rts.addEventListener("change", () => this.majVerifie());
+    this.delai.input.addEventListener("change", () => this.majVerifie());
+    const libelle = (pour: string, cle: CleTexte, haut = false) => this.fixe(h("label", { for: pour, class: haut ? "haut" : undefined }), cle);
+    const p = this.prefs;
+    const ligne = (cle: string, source: Source = sourcePreference(p, cle), controle?: HTMLElement) => new LigneReglage(cle, source, controle);
+    const groupe = (...lignes: LigneReglage[]) => h("div", { class: "groupe-parametres" }, ...lignes.map((l) => l.element));
+    const generique = (id: string, titre: CleTexte, ic: Icone, cles: string[]): SectionParametres => {
+      const lignes = cles.map((c) => ligne(c));
+      return { id, titre, icone: ic, contenu: h("div", { class: "colonne" }, groupe(...lignes)), lignes, reinitialiser: () => p.reinitialiser(cles) };
+    };
+    const langue = ligne("general.langue", sourcePreference(p, "general.langue"), deroulante(this.langue));
+    const dev = ligne("avance.mode_developpeur");
+    const journalOuvert: Source = {
+      lire: () => this.journalOuvert,
+      ecrire: (v) => this.basculerJournal(v === true),
+      defaut: false,
+      abonner: (f) => {
+        this.surJournalBascule = f;
+        return () => (this.surJournalBascule = null);
+      },
+    };
+    const lignesJournal = [ligne("journal.ouvert", journalOuvert), ligne("journal.detail_octets"), ligne("journal.lignes_max")];
+    const connexion = h(
+      "div",
+      { class: "colonne" },
+      this.carteVerifiee,
+      h(
+        "div",
+        { class: "groupe-parametres" },
+        h(
+          "div",
+          { class: "grille" },
+          libelle("port", "parametres.port"),
+          h("div", { class: "ligne serree" }, deroulante(this.port, "espace"), this.btPorts),
+          this.descriptionPort,
+          libelle("baud", "parametres.vitesse"),
+          h("div", { class: "ligne serree" }, deroulante(this.baud), deroulante(this.format)),
+          this.fixe(h("span", { class: "haut" }), "parametres.liaison"),
+          h(
+            "div",
+            { class: "colonne", role: "radiogroup" },
+            h("label", { class: "case", for: "liaison-envoi" }, this.liaisons.envoi_seul, this.fixe(h("span", {}), "liaison.envoi_seul")),
+            h("label", { class: "case", for: "liaison-relecture" }, this.liaisons.relecture, this.fixe(h("span", {}), "liaison.relecture")),
+          ),
+          libelle("adresse", "parametres.adresse"),
+          h("div", {}, this.adresse.element),
+          h("span", {}),
+          h("label", { class: "case", for: "rts" }, this.rts, this.fixe(h("span", {}), "parametres.rts")),
+        ),
+      ),
+      h(
+        "div",
+        { class: "groupe-parametres" },
+        this.fixe(h("h3", {}), "parametres.affichage"),
+        h(
+          "div",
+          { class: "colonne" },
+          h("div", { class: "ligne serree" }, h("label", { class: "case", for: "verifier" }, this.verifier, this.fixe(h("span", {}), "parametres.verifier")), this.delai.element, this.fixe(h("span", {}), "commun.secondes")),
+          this.fixe(h("label", { class: "case", for: "maintenir" }, this.maintenir, this.fixe(h("span", {}), "parametres.maintenir")), "parametres.maintenir_aide", "title"),
+        ),
+      ),
+      h("div", { class: "groupe-parametres" }, this.fixe(h("h3", {}), "parametres.maintenance"), h("div", { class: "ligne" }, this.btReinit, this.btChercher)),
+    );
+    return [
+      {
+        id: "general",
+        icone: "settings",
+        titre: "parametres.general",
+        contenu: h("div", { class: "colonne" }, groupe(langue), this.groupeAssistant()),
+        lignes: [langue],
+        reinitialiser: () => p.reinitialiser(["general.langue"]),
+      },
+      { id: "connexion", titre: "parametres.connexion", icone: "plug_connected", contenu: connexion },
+      {
+        id: "apparence",
+        icone: "paint_brush",
+        titre: "apparence.titre",
+        contenu: this.pageApparence.element,
+        reinitialiser: () => this.pageApparence.reinitialiser(),
+        montree: () => this.pageApparence.ouvrir(),
+        cachee: () => this.pageApparence.fermer(),
+      },
+      generique("accessibilite", "parametres.accessibilite", "accessibility", ["apparence.taille_texte", "apparence.animations", "apparence.contraste_bordures"]),
+      generique("disposition", "parametres.disposition", "layout_row_two", ["apparence.densite", "disposition.details_techniques"]),
+      {
+        id: "journal",
+        icone: "document_text",
+        titre: "parametres.journal",
+        contenu: h("div", { class: "colonne" }, groupe(...lignesJournal)),
+        lignes: lignesJournal,
+        reinitialiser: () => p.reinitialiser(["journal.detail_octets", "journal.lignes_max"]),
+      },
+      { id: "confidentialite", titre: "parametres.confidentialite", icone: "shield_checkmark", contenu: h("div", { class: "colonne" }, h("div", { class: "groupe-parametres" }, this.confidentialite)) },
+      {
+        id: "avance",
+        titre: "parametres.avance",
+        icone: "wrench",
+        contenu: h("div", { class: "colonne" }, groupe(dev), this.groupeTransfert(), this.groupeSimulateur()),
+        lignes: [dev],
+        reinitialiser: () => p.reinitialiser(["avance.mode_developpeur"]),
+      },
+      { id: "apropos", titre: "parametres.apropos", icone: "info", contenu: this.apropos },
+    ];
+  }
+
+  /** À propos : version (une source : Cargo.toml), build, Windows, WebView2,
+   *  mises à jour (aucune automatique, C6), diagnostic. */
+  private majApropos(): void {
+    const d = this.d;
+    const b = d.build;
+    const build = !b.empreinte ? t("apropos.build_inconnu") : t(b.modifie ? "apropos.build_modifie" : "apropos.build", { empreinte: b.empreinte, date: b.date });
+    this.apropos.replaceChildren(
+      h(
+        "div",
+        { class: "groupe-parametres" },
+        h("h3", {}, "FLAPFLAP"),
+        h("p", {}, t("apropos.description")),
+        h("p", { class: "selectionnable" }, t("apropos.version", { version: d.version })),
+        h("p", { class: "secondaire selectionnable" }, build),
+        ...(d.windows ? [h("p", { class: "secondaire selectionnable" }, t("apropos.windows", { version: d.windows }))] : []),
+        ...(d.webview ? [h("p", { class: "secondaire selectionnable" }, t("apropos.webview", { version: d.webview }))] : []),
+        h("p", { class: "secondaire" }, t("apropos.mises_a_jour")),
+      ),
+      this.groupeLicences(),
+      h(
+        "div",
+        { class: "groupe-parametres" },
+        h("h3", {}, t("diagnostic.titre")),
+        h("p", { class: "legende secondaire" }, t("diagnostic.aide")),
+        h("div", { class: "ligne" }, h("button", { type: "button", class: "bouton", onclick: () => void this.exporterDiagnostic() }, icone("arrow_download"), t("diagnostic.exporter"))),
+      ),
+    );
+  }
+
+  private async exporterDiagnostic(): Promise<void> {
+    try {
+      const lignes = this.journal.contenu().split("\n").filter((l) => l.length > 0);
+      const chemin = await api.exporterDiagnostic(lignes, this.prefs.tout(), this.reglagesActuels(), langue(), "flapflap-diagnostic.txt", t("diagnostic.exporter_titre"), t("diagnostic.filtre"));
+      if (chemin) this.parametres.signaler(t("diagnostic.exporte", { chemin }));
+    } catch (e) {
+      this.parametres.signaler(texteErreur(e));
+    }
+  }
+
+  /** Avancé : exporter / importer tous les paramètres (fichier JSON). */
+  /** À propos > Licences tierces, dans la visionneuse. */
+  private groupeLicences(): HTMLElement {
+    const bouton = h("button", { type: "button", class: "bouton", "data-document": "licences", onclick: () => ouvrirDocument(t("licences.titre"), this.licencesTierces()) }, icone("document_text"), h("span", {}, t("licences.titre")));
+    return h("div", { class: "groupe-parametres" }, h("h3", {}, t("licences.titre")), h("p", { class: "legende secondaire" }, t("licences.aide")), h("div", { class: "ligne" }, bouton));
+  }
+
+  /** Licences tierces : trois fichiers générés (outils/generer_licences.py),
+   *  chargés à la demande. */
+  private async licencesTierces(): Promise<HTMLElement> {
+    const textes = await Promise.all(LICENCES.map((l) => texteLicences(l)));
+    return h(
+      "div",
+      { class: "document-texte licences-corps" },
+      h("p", { class: "secondaire" }, t("licences.aide")),
+      ...LICENCES.flatMap((l, i) => [h("h3", {}, t(`licences.${l}`)), h("pre", { class: "licences selectionnable" }, textes[i] ?? "")]),
+    );
+  }
+
+  /** Général : relancer l'assistant de démarrage. */
+  private groupeAssistant(): HTMLElement {
+    const bouton = h("button", { type: "button", class: "bouton", onclick: () => this.ouvrirAssistant() }, this.fixe(h("span", {}), "assistant.relancer"));
+    return h("div", { class: "groupe-parametres" }, this.fixe(h("h3", {}), "assistant.titre"), this.fixe(h("p", { class: "legende secondaire" }), "assistant.relancer.aide"), h("div", { class: "ligne" }, bouton));
+  }
+
+  /** Avancé : redémarrer avec le matériel simulé, ou revenir au vrai matériel. */
+  private groupeSimulateur(): HTMLElement {
+    const sim = this.d.simulateur;
+    const bouton = h(
+      "button",
+      { type: "button", class: "bouton", "data-relance": "", onclick: () => void this.relancer(!sim), disabled: this.d.capture !== null },
+      icone("arrow_clockwise"),
+      this.fixe(h("span", {}), sim ? "simulateur.relancer.vers_materiel" : "simulateur.relancer.vers_simulateur"),
+    );
+    return h(
+      "div",
+      { class: "groupe-parametres" },
+      this.fixe(h("h3", {}), "simulateur.relancer.titre"),
+      this.fixe(h("p", { class: "legende secondaire" }), sim ? "simulateur.relancer.aide_sim" : "simulateur.relancer.aide"),
+      h("div", { class: "ligne" }, bouton),
+    );
+  }
+
+  private groupeTransfert(): HTMLElement {
+    const titre = this.fixe(h("h3", {}), "parametres.transfert");
+    const aide = this.fixe(h("p", { class: "legende secondaire" }), "parametres.transfert.aide");
+    const exporter = h("button", { type: "button", class: "bouton", onclick: () => void this.exporterParametres() }, icone("arrow_download"), this.fixe(h("span", {}), "parametres.exporter"));
+    const importer = h("button", { type: "button", class: "bouton", onclick: () => void this.importerParametres() }, icone("arrow_upload"), this.fixe(h("span", {}), "parametres.importer"));
+    return h("div", { class: "groupe-parametres" }, titre, aide, h("div", { class: "ligne" }, exporter, importer));
+  }
+
+  private async exporterParametres(): Promise<void> {
+    try {
+      const chemin = await api.exporterParametres(this.prefs.tout(), this.reglagesActuels(), "flapflap-parametres.json", t("parametres.exporter_titre"), t("parametres.filtre"));
+      if (chemin) this.parametres.signaler(t("parametres.exporte", { chemin }));
+    } catch (e) {
+      this.parametres.signaler(texteErreur(e));
+    }
+  }
+
+  /** Import tout ou rien : préférences remplacées, réglages appliqués sauf le
+   *  port et la composition (propres à ce PC), puis enregistrés. */
+  private async importerParametres(): Promise<void> {
+    let r;
+    try {
+      r = await api.importerParametres(t("parametres.importer_titre"), t("parametres.filtre"));
+    } catch (e) {
+      this.parametres.signaler(texteErreur(e));
+      return;
+    }
+    if (r.resultat === "annule") return;
+    if (r.resultat === "refus") {
+      this.parametres.signaler(`${t("parametres.import_refuse")} ${r.erreurs.map(traduireMessage).join(" ")}`);
+      return;
+    }
+    const lire = (cle: string) => cle.split(".").reduce<unknown>((acc, k) => (acc as Record<string, unknown> | undefined)?.[k], r.preferences);
+    for (const cle of this.prefs.cles().filter(estReglage)) {
+      const v = lire(cle);
+      if (v !== undefined) this.prefs.set(cle, structuredClone(v));
+    }
+    const g = r.reglages;
+    this.liaisons[g.liaison].checked = true;
+    this.changerLiaison(false);
+    this.adresse.definir(g.adresse);
+    this.adresseChangee();
+    this.delai.definir(g.delai_verif);
+    this.maintenir.checked = g.maintenir;
+    this.pousserParametres();
+    if (this.theme.value !== g.theme) void this.choisirTheme(g.theme);
+    this.basculerJournal(g.journal_ouvert);
+    this.planifierSauvegarde();
+    this.majResume();
+    this.parametres.signaler(t("parametres.importe"));
+  }
+
+  /** Section Confidentialité : ce qui est enregistré, et où (rien n'est envoyé). */
+  private majConfidentialite(): void {
+    const chemin = (cle: CleTexte, c: string) => h("p", { class: "selectionnable" }, t(cle, { chemin: c }));
+    this.confidentialite.replaceChildren(
+      h("p", {}, t("confidentialite.intro")),
+      chemin("confidentialite.reglages", this.d.chemin_reglages),
+      chemin("confidentialite.preferences", this.d.chemin_preferences),
+      chemin("confidentialite.protocole", this.d.chemin_protocole),
+      h("p", { class: "secondaire" }, t("confidentialite.journal")),
+      h(
+        "div",
+        { class: "ligne" },
+        h("button", { type: "button", class: "bouton", onclick: () => void api.ouvrirDossierPalinc().catch((e) => this.log(messageErreur(e), "erreur")) }, icone("folder_open"), t("confidentialite.ouvrir")),
+      ),
+    );
+  }
+
+  /** Valeurs vérifiées sur le tableau (C14) : rappel, écart, retour. Profil
+   *  de la cible courante (tables Python) : la vue Modules compare au bus. */
+  private majVerifie(): void {
+    const cible = this.etat.cible ?? this.cibleVue();
+    const [bauds, format] = profil(cible);
+    const ecarts: string[] = [];
+    if (this.baud.value !== bauds) ecarts.push(t("verifie.vitesse", { valeur: this.baud.value }));
+    if (this.format.value !== format) ecarts.push(t("verifie.format", { valeur: this.format.value }));
+    if (cible === "tableau") {
+      if (this.adresse.valeur() !== K.adresse_defaut) ecarts.push(t("verifie.adresse", { valeur: String(this.adresse.valeur()).padStart(3, "0") }));
+      if (this.rts.checked) ecarts.push(t("verifie.rts"));
+      if (this.delai.valeur() !== K.delai_verif_s) ecarts.push(t("verifie.delai", { valeur: this.delai.valeur() }));
+    }
+    const [bt, ft] = T.profils.tableau;
+    const [bm, fm] = T.profils.modules;
+    const contenu: Node[] = [
+      h("h3", {}, t("verifie.titre")),
+      h("p", {}, t("verifie.tableau", { bauds: bt, format: ft, adresse: String(K.adresse_defaut).padStart(3, "0") })),
+      h("p", {}, t("verifie.modules", { bauds: bm, format: fm })),
+      h("p", { class: "secondaire" }, t("verifie.delais", { delai: K.delai_verif_s, renvoi: K.intervalle_renvoi_s, maintien: K.intervalle_maintien_s, essais: K.essais_question })),
+    ];
+    if (!ecarts.length) contenu.push(h("p", { class: "message", "data-niveau": "succes" }, icone("checkmark_circle", undefined, true), h("span", {}, t("verifie.conforme"))));
+    else {
+      const verrouille = this.baud.disabled && (this.baud.value !== bauds || this.format.value !== format);
+      contenu.push(
+        h("p", { class: "message", "data-niveau": "alerte" }, icone("warning", undefined, true), h("span", {}, t("verifie.ecart", { liste: ecarts.join(", ") }))),
+        h(
+          "div",
+          { class: "ligne" },
+          h("button", { type: "button", class: "bouton", onclick: () => this.revenirAuxValeursVerifiees() }, t("verifie.revenir")),
+          ...(verrouille ? [h("span", { class: "secondaire legende" }, t("verifie.connecte"))] : []),
+        ),
+      );
+    }
+    this.carteVerifiee.replaceChildren(...contenu);
+  }
+
+  /** Remet les valeurs vérifiées dans les contrôles modifiables (port
+   *  connecté : vitesse et format restent, la carte le dit). */
+  private revenirAuxValeursVerifiees(): void {
+    const cible = this.etat.cible ?? this.cibleVue();
+    const [bauds, format] = profil(cible);
+    if (!this.baud.disabled) this.baud.value = bauds;
+    if (!this.format.disabled) this.format.value = format;
+    if (cible === "tableau") {
+      if (!this.rts.disabled) this.rts.checked = false;
+      if (this.adresse.valeur() !== K.adresse_defaut) {
+        this.adresse.definir(K.adresse_defaut);
+        this.adresseChangee();
+      }
+      this.delai.definir(K.delai_verif_s);
+      this.planifierSauvegarde();
+    }
+    this.majResume();
+  }
+
+  /** Paramètres de l'ouverture de la page : préférences, mode, journal. */
+  private annulerParametres(): void {
+    const s = this.instantane;
+    if (!s) return;
+    for (const cle of this.prefs.cles().filter(estReglage)) {
+      const v = cle.split(".").reduce<unknown>((acc, k) => (acc as Record<string, unknown> | undefined)?.[k], s.prefs);
+      if (v !== undefined) this.prefs.set(cle, structuredClone(v));
+    }
+    if (this.theme.value !== s.theme) void this.choisirTheme(s.theme);
+    if (this.journalOuvert !== s.journal) this.basculerJournal(s.journal);
+    this.parametres.signaler(t("parametres.annule"));
+  }
+
+  /** Tout réinitialiser (confirmation) : toutes les préférences sauf les jeux
+   *  personnalisés, et le mode « Système » (seule clé de reglages.json touchée). */
+  private async toutReinitialiser(): Promise<void> {
+    const ok = await confirmer({
+      titre: t("parametres.confirmer.titre"),
+      message: t("parametres.confirmer.message"),
+      action: t("parametres.tout_reinitialiser"),
+      danger: true,
+    });
+    if (!ok) return;
+    this.prefs.reinitialiser(clesAReinitialiser(this.prefs.cles()));
+    if (this.theme.value !== "system") void this.choisirTheme("system");
+    this.parametres.signaler(t("parametres.reinitialise"));
+  }
+
+  /** Textes fixes (au démarrage, puis au changement de langue au lot 3). */
+  traduire(): void {
+    for (const { el, cle, attribut } of this.textes) {
+      if (attribut) el.setAttribute(attribut, t(cle));
+      else el.textContent = t(cle);
+    }
+    this.btParametres.setAttribute("aria-label", t("entete.parametres"));
+    this.badge.textContent = t("simulateur.badge");
+    this.badge.title = t("simulateur.info");
+    this.activite.title = t("etat.occupe");
+    this.btPorts.setAttribute("aria-label", t("ports.actualiser"));
+    this.btPorts.title = t("ports.actualiser");
+    this.baud.setAttribute("aria-label", t("parametres.bauds"));
+    this.format.setAttribute("aria-label", t("parametres.format"));
+    this.delai.input.setAttribute("aria-label", t("parametres.delai"));
+    this.btReinit.textContent = t("parametres.reinitialiser");
+    this.aide.setAttribute("aria-label", t("aide.titre"));
+    this.alerte.title = t("journal.ouvrir");
+    this.btAide.setAttribute("aria-label", t("aide.titre"));
+    this.parametres.traduire();
+    this.remplirLangues();
+    this.majConfidentialite();
+    this.majApropos();
+    this.rendreStatut();
+    this.montrerAlertes(this.alertesCourantes);
+    this.vues.renommer({ affichage: t("vue.affichage"), modules: t("vue.modules") });
+    this.vues.element.setAttribute("aria-label", t("vue.choix"));
+    this.basculerJournal(this.journalOuvert);
+    this.journal.traduire();
+    this.affichage.traduire();
+    this.modules.traduire();
+    this.majRaccourcis();
+    this.assistant.traduire();
+    this.majResume();
+    this.majBoutons();
+  }
+
+  // ================================================================== démarrage
+  async initialiser(): Promise<void> {
+    const r = this.d.reglages;
+    this.modules.definirChemin(this.d.chemin_protocole);
+    this.liaisons[r.liaison].checked = true;
+    this.adresse.definir(r.adresse);
+    this.delai.definir(r.delai_verif);
+    this.maintenir.checked = r.maintenir;
+    this.theme.value = r.theme;
+    this.basculerJournal(r.journal_ouvert);
+    CHAMPS.forEach((c) => {
+      const pos = r.composition[c.cle];
+      this.affichage.selecteurs[c.cle].definir(pos ?? neutre(c.cle));
+    });
+    await Promise.all([
+      api.surJournal((l) => this.log(l.message, l.niveau, l.heure)),
+      api.surEtat((e) => this.majEtat(e)),
+      api.surAlertes((a) => this.montrerAlertes(a)),
+      api.surRelu((p) => this.affichage.mettreAJourRelu(p)),
+      api.surProgression((a) => this.modules.definirProgression(a)),
+      api.surFermeture(() => void this.fermer()),
+    ]);
+    for (const e of this.d.erreurs_reglages) this.log(m("reglages.erreur", { chemin: this.d.chemin_reglages, erreur: e }), "alerte");
+    for (const x of this.d.erreurs_preferences) this.log(m("preferences.erreur", { chemin: this.d.chemin_preferences, erreur: x }), "alerte");
+    void api.surAccent((a) => {
+      this.accentSysteme = a;
+      this.appliquerApparence();
+      this.pageApparence.rafraichir();
+    });
+    this.appliquerDetailOctets();
+    this.majEtat(await api.etatService());
+    this.montrerVue("affichage"); // au démarrage : toujours Affichage
+    this.changerLiaison(false);
+    await this.composer();
+    await this.rafraichirPorts(r.port);
+    this.pret = true;
+    // vrai matériel seulement (ports déjà listés) : premier lancement (aucun
+    // port enregistré, assistant jamais terminé ni passé) : assistant
+    if (!this.d.simulateur && !this.d.capture && !r.port && !this.prefs.get<boolean>("general.assistant_fait")) this.ouvrirAssistant();
+  }
+
+  // ================================================================== journal, statut
+  log(texte: Texte, niveau: Niveau = "info", heure = heureLocale()): void {
+    this.espionJournal?.(texte);
+    this.journal.ajouter(heure, texte, niveau);
+    if (pourStatut(rendre(texte), niveau)) {
+      this.statutTexte = texte;
+      this.statutNiveau = niveau;
+      this.rendreStatut();
+    }
+  }
+
+  /** Barre d'état : première ligne du dernier message, dans la langue courante. */
+  private rendreStatut(): void {
+    // première phrase seulement (K4) ; le message entier en info-bulle et au journal
+    const premiere = (rendre(this.statutTexte).split("\n")[0] ?? "").trim();
+    this.statut.textContent = premierePhrase(premiere);
+    this.statut.title = premiere;
+    this.statut.className = `statut${this.statutNiveau === "info" ? "" : ` ${this.statutNiveau}`}`;
+    this.majAction();
+  }
+
+  /** Alertes du tableau : en rouge dans la barre d'état (clic : journal). */
+  montrerAlertes(alertes: Texte[]): void {
+    const nouvelles = alertes.map(rendre).join("\n") !== this.alertesCourantes.map(rendre).join("\n");
+    this.alertesCourantes = alertes;
+    const textes = alertes.map(rendre);
+    // annoncée une fois par nouvel ensemble d'alertes (pas à chaque relecture)
+    if (nouvelles) this.annonceAlerte.textContent = textes.length ? t("etat.alerte", { texte: textes[0] ?? "" }) : "";
+    if (textes.length) {
+      const plus = textes.length > 1 ? ` (+${textes.length - 1})` : "";
+      this.alerte.replaceChildren(icone("warning", undefined, true), h("span", {}, t("etat.alerte", { texte: resumeAlerte(textes[0] ?? "") }) + plus));
+      this.alerte.title = textes.join("\n");
+      this.alerte.hidden = false;
+      this.statut.hidden = true;
+    } else {
+      this.alerte.hidden = true;
+      this.statut.hidden = false;
+    }
+    this.majAction();
+  }
+
+  /** Bouton d'action de la barre d'état : celle du message affiché (alerte
+   *  du tableau d'abord), seulement si elle est possible maintenant. */
+  private majAction(): void {
+    const e = this.etat;
+    let a = actionStatut(this.alertesCourantes.length ? this.alertesCourantes[0] : this.statutTexte);
+    if (a === "reconnecter" && (e.connecte || e.occupe || !this.portChoisi())) a = null;
+    if (a === "actualiser_ports" && e.connecte) a = null; // liste des ports figée connecté
+    this.actionCourante = a;
+    this.btAction.hidden = a === null;
+    if (a) this.btAction.textContent = t(`action.${a}`);
+  }
+
+  private executerAction(): void {
+    switch (this.actionCourante) {
+      case "actualiser_ports":
+        void this.rafraichirPorts();
+        break;
+      case "connexion":
+        this.ouvrirParametres("connexion");
+        break;
+      case "reconnecter":
+        void this.basculerConnexion();
+        break;
+      case "aide":
+        if (calqueOuvert() !== this.aide) this.basculerAide();
+        break;
+      case null:
+        break;
+    }
+  }
+
+  basculerJournal(ouvrir?: boolean): void {
+    this.journalOuvert = ouvrir ?? !this.journalOuvert;
+    this.surJournalBascule?.();
+    this.journal.element.hidden = !this.journalOuvert;
+    this.racine.classList.toggle("journal-ouvert", this.journalOuvert);
+    this.btJournal.replaceChildren(icone(this.journalOuvert ? "chevron_down" : "chevron_right", undefined, true), t("journal.titre"));
+    this.btJournal.setAttribute("aria-expanded", String(this.journalOuvert));
+    if (this.pret) this.planifierSauvegarde();
+  }
+
+  // ================================================================== calques
+  basculerParametres(): void {
+    if (this.parametres.ouverte()) this.fermerParametres();
+    else this.ouvrirParametres();
+  }
+
+  /** Page Paramètres, sur une section (par défaut : la dernière ouverte). */
+  ouvrirParametres(section?: string): void {
+    fermerCalque();
+    if (!this.parametres.ouverte()) this.instantane = { prefs: this.prefs.tout(), theme: this.theme.value as Theme, journal: this.journalOuvert };
+    this.parametres.ouvrir(section);
+    this.btParametres.setAttribute("aria-expanded", "true");
+  }
+
+  fermerParametres(): void {
+    this.parametres.fermer();
+    this.btParametres.setAttribute("aria-expanded", "false");
+    this.btParametres.focus();
+  }
+
+  basculerAide(): void {
+    if (calqueOuvert() === this.aide) {
+      fermerCalque();
+      return;
+    }
+    const fichier = this.vue === "affichage" ? t("aide.fichier_reglages", { chemin: this.d.chemin_reglages }) : t("aide.fichier_protocole", { chemin: this.d.chemin_protocole });
+    this.aide.replaceChildren(
+      h("h2", {}, t(this.vue === "affichage" ? "aide.affichage.titre" : "aide.modules.titre")),
+      ...paragraphes(t(this.vue === "affichage" ? "aide.affichage.texte" : "aide.modules.texte")),
+      h("p", { class: "secondaire legende selectionnable" }, fichier),
+      this.listeRaccourcis(),
+    );
+    ouvrirCalque(this.aide, this.btAide);
+    const r = this.btAide.getBoundingClientRect();
+    const c = this.aide.getBoundingClientRect();
+    this.aide.style.left = `${Math.max(8, r.right - c.width)}px`;
+    this.aide.style.top = `${Math.max(8, r.top - c.height - 8)}px`;
+  }
+
+  // ================================================================== vues
+  /** Affiche une vue ; hors connexion, la liaison prend les réglages de la
+   *  vue : 9600 7E1 (tableau, ou modules par le contrôleur) ou 19200 8N2
+   *  (bus des modules en direct). */
+  montrerVue(v: Vue): void {
+    this.vue = v;
+    this.vues.definir(v);
+    this.affichage.element.hidden = v !== "affichage";
+    this.modules.element.hidden = v !== "modules";
+    if (!this.etat.connecte) this.appliquerProfil();
+    this.majBoutons();
+    // l'aperçu caché n'a pas de taille : disposé et redessiné quand il réapparaît
+    if (v === "affichage") requestAnimationFrame(() => {
+      this.affichage.disposer();
+      this.affichage.apercu.dessiner();
+      this.affichage.relu.dessiner();
+    });
+  }
+
+  /** Cible de la vue affichée ; pour les modules, la liaison de l'étape 00. */
+  private cibleVue(): Cible {
+    return this.vue === "affichage" ? "tableau" : this.modules.liaisonChoisie();
+  }
+
+  private appliquerProfil(): void {
+    const [baud, format] = profil(this.cibleVue());
+    this.baud.value = baud;
+    this.format.value = format;
+    this.majResume();
+  }
+
+  liaison(): Liaison {
+    return this.liaisons.relecture.checked ? "relecture" : "envoi_seul";
+  }
+
+  envoiSeul(): boolean {
+    return this.liaison() === "envoi_seul";
+  }
+
+  changerLiaison(sauver = true): void {
+    this.affichage.definirRelecture(!this.envoiSeul());
+    this.pousserParametres();
+    this.majBoutons();
+    if (sauver) this.planifierSauvegarde();
+  }
+
+  private adresseChangee(): void {
+    void this.composer();
+    this.pousserParametres();
+    this.planifierSauvegarde();
+  }
+
+  pousserParametres(): void {
+    void api.parametres({ envoi_seul: this.envoiSeul(), maintenir: this.maintenir.checked, adresse: this.adresse.valeur() });
+    this.majResume();
+  }
+
+  portChoisi(): string {
+    return this.port.value;
+  }
+
+  /** Résumé de la liaison, à droite de la barre d'état. */
+  private majResume(): void {
+    const cible = this.etat.cible ?? this.cibleVue();
+    const parties = [this.portChoisi() || t("ports.aucun_port"), `${this.baud.value} ${this.format.value}`];
+    if (cible === "tableau") parties.push(t(this.envoiSeul() ? "liaison.envoi_seul" : "liaison.relecture"), t("resume.adresse", { adresse: String(this.adresse.valeur()).padStart(3, "0") }));
+    else if (cible === "modules_cotapi") parties.push(t("resume.cotapi"), t("resume.adresse", { adresse: String(this.adresse.valeur()).padStart(3, "0") }));
+    else parties.push(t("resume.bus"));
+    this.resume.textContent = parties.join("  ·  ");
+    this.majVerifie();
+  }
+
+  majEtat(e: EtatService): void {
+    const deconnexion = this.etat.connecte && !e.connecte;
+    // fin d'opération : un statut « en cours… » ne doit pas rester affiché (V10)
+    if (this.etat.occupe && !e.occupe && /(\.\.\.|…)$/.test(this.statut.textContent ?? "")) {
+      this.statutTexte = m("etat.termine");
+      this.statutNiveau = "info";
+      this.rendreStatut();
+    }
+    const suivi = suiviDeconnexion(this.etat.connecte, e, this.deconnexionDemandee, this.liaisonPerdue);
+    this.deconnexionDemandee = suivi.demandee;
+    this.liaisonPerdue = suivi.perdue;
+    this.etat = e;
+    if (deconnexion) this.appliquerProfil(); // réglages de la vue affichée
+    this.majBoutons();
+    this.assistant.etatChange();
+  }
+
+  majBoutons(): void {
+    const e = this.etat;
+    const tableau = e.connecte && e.cible === "tableau";
+    const modules = e.connecte && e.cible !== null && e.cible !== "tableau" ? e.cible : null;
+    const libre = !e.occupe;
+    const a = this.affichage;
+    for (const b of [a.btAfficher, a.btEffacer, a.btEtat, this.btReinit]) b.disabled = !(tableau && libre);
+    a.definirAide(
+      !e.connecte ? t("affichage.aide_connecter")
+        : modules ? t("affichage.aide_modules")
+          : !libre ? t("etat.occupe")
+            : "",
+    );
+    this.verifier.disabled = this.envoiSeul();
+    this.delai.activer(!this.envoiSeul());
+    this.btChercher.disabled = !(tableau && !this.envoiSeul() && (libre || e.recherche === "tableau"));
+    this.btChercher.textContent = e.recherche === "tableau" ? t("commun.arreter") : t("parametres.chercher");
+    this.modules.majBoutons(modules, libre, e.recherche === "modules");
+    // l'accent marque l'action suivante : « Connecter », pas « Déconnecter » (V05)
+    this.btConnecter.textContent = e.connecte ? t("liaison.deconnecter") : t("liaison.connecter");
+    this.btConnecter.classList.toggle("accent", !e.connecte);
+    this.btConnecter.disabled = !libre;
+    for (const w of [this.port, this.btPorts, this.baud, this.format, this.rts]) w.disabled = e.connecte;
+    for (const r of Object.values(this.liaisons)) r.disabled = this.vue !== "affichage";
+    const etat = e.connecte ? "connecte" : this.liaisonPerdue ? "perdue" : "deconnecte";
+    this.etatLiaison.dataset.etat = etat;
+    this.etatLiaison.replaceChildren(
+      h("span", { class: "point" }),
+      e.connecte ? t("liaison.connecte", { port: e.port ?? "" }) : t(this.liaisonPerdue ? "liaison.perdue" : "liaison.deconnecte"),
+    );
+    this.activite.hidden = libre;
+    this.modules.port.textContent = this.portChoisi() || t("ports.aucun");
+    this.modules.definirControleur(this.adresse.valeur());
+    this.majResume();
+    this.majAction();
+  }
+
+  // ================================================================== ports
+  /** Liste les ports ; garde le port choisi (ou enregistré) : s'il est absent, il
+   *  reste choisi, marqué « absent », pour ne pas basculer sur un autre port. */
+  async rafraichirPorts(voulu = this.portChoisi()): Promise<void> {
+    let ports: InfoPort[];
+    try {
+      ports = await api.listerPorts();
+    } catch (e) {
+      this.log(messageErreur(e), "erreur");
+      return;
+    }
+    this.ports = ports;
+    const options = ports.map((p) => option(p.nom));
+    const present = ports.some((p) => p.nom === voulu);
+    if (voulu && !present) options.unshift(option(voulu, t("ports.absent", { port: voulu })));
+    this.port.replaceChildren(...options);
+    if (voulu) this.port.value = voulu;
+    if (!ports.length) this.log(m("ports.aucun_detecte"), "alerte");
+    else if (voulu && !present) this.log(m("ports.absent_journal", { port: voulu }), "alerte");
+    this.port.dispatchEvent(new Event("change"));
+  }
+
+  // ================================================================== actions
+  /** Une opération série : erreurs déjà écrites au journal par le Rust. */
+  operation<R>(p: Promise<R>): Promise<R | undefined> {
+    return p.catch(() => undefined);
+  }
+
+  async basculerConnexion(): Promise<void> {
+    if (this.etat.connecte) {
+      this.deconnexionDemandee = true;
+      await this.operation(api.deconnecter());
+      return;
+    }
+    this.pousserParametres();
+    await this.operation(
+      api.connecter({
+        port: this.portChoisi(),
+        bauds: Number(this.baud.value),
+        format: this.format.value,
+        cible: this.cibleVue(),
+        rts_emission: this.rts.checked,
+      }),
+    );
+  }
+
+  /** Met à jour l'aperçu et la trame ; renvoie false si la composition est invalide. */
+  async composer(): Promise<boolean> {
+    const positions = this.affichage.positions();
+    try {
+      const tr = await api.composer(positions, this.adresse.valeur());
+      this.affichage.definirErreur("");
+      this.affichage.trame.value = tr.lisible;
+      this.affichage.hexa.value = tr.hexa;
+      this.affichage.montrerComposition(positions);
+      return true;
+    } catch (e) {
+      this.affichage.definirErreur(texteErreur(e));
+      this.affichage.trame.value = "";
+      this.affichage.hexa.value = "";
+      return false;
+    }
+  }
+
+  async afficher(): Promise<void> {
+    if (!(await this.composer())) {
+      this.log(m("affichage.impossible", { erreur: this.affichage.erreur.textContent ?? "" }), "erreur");
+      return;
+    }
+    const verifier = this.verifier.checked && !this.envoiSeul();
+    const positions = this.affichage.positions();
+    try {
+      await api.afficher(positions, verifier, this.delai.valeur());
+      this.affichage.dernierEnvoi = positions;
+    } catch {
+      // erreur déjà écrite au journal par le Rust
+    }
+  }
+
+  lireEtat(): Promise<void | undefined> {
+    return this.operation(api.lireEtat());
+  }
+
+  chercherTableau(): void {
+    if (this.etat.recherche === "tableau") {
+      void api.arreterRecherche();
+      return;
+    }
+    void this.operation(api.chercherTableau()).then((a) => {
+      if (a !== undefined && a !== null) {
+        this.adresse.definir(a);
+        this.adresseChangee();
+      }
+    });
+  }
+
+  maintenant(): void {
+    const d = new Date();
+    this.affichage.selecteurs.heure.definir(d.getHours());
+    this.affichage.selecteurs.minute.choisir(positionMinute(d.getMinutes()));
+  }
+
+  // ------------------------------------------------------------ modules
+  /** Action de l'assistant ; un changement d'adresse est d'abord confirmé. */
+  async palinc(action: ActionPalinc): Promise<void> {
+    let r = await this.operation(api.palinc(action, this.modules.champs()));
+    if (!r) return;
+    if (r.maj.confirmer) {
+      const titre = traduireMessage(r.maj.confirmer.titre);
+      const ok = await confirmer({ titre, message: traduireMessage(r.maj.confirmer.message), action: titre });
+      if (!ok) return;
+      r = await this.operation(api.palinc(action, this.modules.champs(true)));
+      if (!r) return;
+    }
+    const pageAvant = this.modules.assistant.page;
+    this.modules.rendre(r.assistant);
+    this.modules.appliquer(r.maj);
+    // nouvelle étape : l'ancien statut ne la concerne plus (V10)
+    if (r.assistant.page !== pageAvant && !r.assistant.message) this.effacerStatut();
+  }
+
+  private effacerStatut(): void {
+    this.statutTexte = m("etat.pret");
+    this.statutNiveau = "info";
+    this.rendreStatut();
+  }
+
+  /** Étape 00 : ouvre le port avec la liaison choisie, puis étape 01. */
+  async demarrer(): Promise<void> {
+    if (!this.etat.connecte) {
+      if (this.vue !== "modules") this.montrerVue("modules");
+      await this.basculerConnexion();
+    }
+    await this.palinc("demarrer");
+  }
+
+  chercherModules(): void {
+    if (this.etat.recherche === "modules") {
+      void api.arreterRecherche();
+      return;
+    }
+    this.modules.viderTable();
+    void this.operation(api.chercherModules()).then((r) => {
+      this.modules.definirProgression(null);
+      if (r) this.modules.resultatsRecherche(r);
+    });
+  }
+
+  // ================================================================== réglages
+  reglagesActuels(): Reglages {
+    const composition: Record<string, number | null> = {};
+    for (const c of CHAMPS) {
+      const pos = this.affichage.selecteurs[c.cle].position;
+      composition[c.cle] = pos === neutre(c.cle) ? null : pos;
+    }
+    return {
+      version: K.version_reglages,
+      port: this.portChoisi(),
+      liaison: this.liaison(),
+      adresse: this.adresse.valeur(),
+      delai_verif: this.delai.valeur(),
+      maintenir: this.maintenir.checked,
+      theme: this.theme.value as Theme,
+      journal_ouvert: this.journalOuvert,
+      composition,
+    };
+  }
+
+  /** Toute modification enregistre les réglages 1 s plus tard. */
+  planifierSauvegarde(): void {
+    if (!this.pret) return;
+    window.clearTimeout(this.minuterieSauvegarde);
+    this.minuterieSauvegarde = window.setTimeout(() => void this.sauvegarder(), K.delai_sauvegarde_ms);
+  }
+
+  async sauvegarder(): Promise<void> {
+    window.clearTimeout(this.minuterieSauvegarde);
+    this.minuterieSauvegarde = undefined;
+    try {
+      await api.enregistrerReglages(this.reglagesActuels());
+    } catch (e) {
+      this.log(messageErreur(e), "alerte");
+    }
+  }
+
+  /** La croix : réglages et préférences enregistrés, puis fermeture. */
+  /** Position et taille pour le prochain démarrage : jamais réduite ;
+   *  agrandie : on garde la dernière position normale connue. */
+  private async memoriserFenetre(): Promise<void> {
+    if (this.d.capture) return;
+    const g = await api.geometrieFenetre().catch(() => null);
+    if (!g) return;
+    const avant = this.prefs.get<Geometrie | null>("disposition.fenetre");
+    if (!g.agrandie) this.prefs.set("disposition.fenetre", g);
+    else if (avant) this.prefs.set("disposition.fenetre", { ...avant, agrandie: true });
+  }
+
+  async fermer(): Promise<void> {
+    if (this.pret) {
+      await this.memoriserFenetre();
+      await Promise.all([this.sauvegarder(), this.prefs.maintenant()]);
+    }
+    await api.quitter();
+  }
+
+  // ================================================================== apparence
+  apparence(): Apparence {
+    const p = this.prefs;
+    return {
+      jeu_clair: p.get("apparence.jeu_clair"),
+      jeu_sombre: p.get("apparence.jeu_sombre"),
+      accent: p.get("apparence.accent"),
+      accent_barre_titre: p.get("apparence.accent_barre_titre"),
+      densite: p.get("apparence.densite"),
+      taille_texte: p.get("apparence.taille_texte"),
+      animations: p.get("apparence.animations"),
+      contraste_bordures: p.get("apparence.contraste_bordures"),
+      jeux_perso: p.get("apparence.jeux_perso"),
+    };
+  }
+
+  /** Mode effectif : clé `theme` de reglages.json, « system » suit Windows. */
+  mode(): Mode {
+    const theme = (this.theme?.value ?? this.d.reglages.theme) as Theme;
+    if (theme === "light") return "clair";
+    if (theme === "dark") return "sombre";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "sombre" : "clair";
+  }
+
+  /** Calcule et pose les couleurs (et la barre de titre) d'après les préférences. */
+  appliquerApparence(): Calcul {
+    let a = this.apparence();
+    let mode = this.mode();
+    const j = this.jeuApercu;
+    if (j) {
+      // jeu en cours d'édition : montré dans son mode, comme s'il était choisi
+      mode = j.mode;
+      a = { ...a, jeux_perso: [...a.jeux_perso.filter((x) => x.id !== j.id), j], [mode === "clair" ? "jeu_clair" : "jeu_sombre"]: j.id };
+    }
+    const contrasteWindows = window.matchMedia("(forced-colors: active)").matches;
+    const calcul = calculer(a, mode, this.accentSysteme, contrasteWindows);
+    const echelleAvant = document.documentElement.style.getPropertyValue("--echelle");
+    appliquer(calcul, a, !!this.d.capture);
+    this.calculCourant = calcul;
+    void api.appliquerFenetre(calcul.couleurs.fond ?? "", calcul.barre).catch(() => undefined);
+    // taille du texte changée : palettes des sélecteurs et aperçu redessinés
+    if (this.affichage && echelleAvant !== document.documentElement.style.getPropertyValue("--echelle")) {
+      for (const s of Object.values(this.affichage.selecteurs)) s.dessiner();
+      requestAnimationFrame(() => this.affichage.disposer());
+    }
+    this.pageApparence?.rafraichir();
+    return calcul;
+  }
+
+  /** Mode choisi (Paramètres ou page Apparence) : reglages.json, puis couleurs. */
+  async choisirTheme(v: Theme): Promise<void> {
+    this.theme.value = v;
+    await api.choisirTheme(v);
+    this.appliquerApparence();
+    this.planifierSauvegarde();
+  }
+
+  ouvrirApparence(): void {
+    this.ouvrirParametres("apparence");
+  }
+}
+
+function ecranFatal(texte: string): void {
+  document.getElementById("app")?.replaceChildren(
+    h("main", { class: "fatal" }, h("h2", { class: "sous-titre erreur" }, t("demarrage.erreur")), h("p", { class: "selectionnable" }, texte)),
+  );
+}
+
+/** Couleurs par défaut (avant le démarrage ou si le démarrage échoue). */
+function apparenceParDefaut(): void {
+  const p = new Preferences(defauts(), () => Promise.resolve());
+  const a: Apparence = {
+    jeu_clair: p.get("apparence.jeu_clair"),
+    jeu_sombre: p.get("apparence.jeu_sombre"),
+    accent: "jeu",
+    accent_barre_titre: false,
+    densite: "normale",
+    taille_texte: 100,
+    animations: true,
+    contraste_bordures: false,
+    jeux_perso: [],
+  };
+  const sombre = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  appliquer(calculer(a, sombre ? "sombre" : "clair", null), a);
+}
+
+async function main(): Promise<void> {
+  apparenceParDefaut();
+  // avant les préférences : langue de WebView2 (écran d'erreur au démarrage)
+  definirLangue(resoudreLangue("systeme", navigator.languages));
+  try {
+    const d = await api.demarrage();
+    if (d.capture) document.documentElement.toggleAttribute("data-sans-animation", true);
+    const app = new App(d);
+    await app.initialiser();
+    // capture d'écran (--capture) : après le redimensionnement par le script
+    if (d.capture) window.setTimeout(() => void jouerCapture(app, d.capture ?? ""), 1500);
+  } catch (e) {
+    ecranFatal(texteErreur(e));
+  }
+  // la fenêtre n'apparaît qu'une fois l'interface dessinée
+  requestAnimationFrame(() => void api.uiPrete());
+}
+
+void main();

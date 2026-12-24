@@ -1,0 +1,834 @@
+/*
+ * Composants homogènes et leurs états : repos, survol, appui, focus (base.css),
+ * désactivé, erreur, coché, occupé. Les états désactivés passent par des jetons
+ * (plus d'opacité). Aucune couleur littérale : jetons --c-* seulement.
+ */
+
+/* ------------------------------------------------------------ boutons */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  min-height: var(--h-controle);
+  padding: 0 var(--e-3);
+  font: inherit;
+  color: var(--c-texte);
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-controle);
+  white-space: nowrap;
+  cursor: default;
+  transition: background-color var(--d-rapide), border-color var(--d-rapide);
+}
+
+.bouton:hover:not(:disabled) {
+  background: var(--c-surface-survol);
+}
+
+.bouton:active:not(:disabled) {
+  color: var(--c-texte-2);
+  background: var(--c-surface-appui);
+}
+
+.bouton:disabled {
+  color: var(--c-texte-desactive);
+  background: var(--c-surface-desactivee);
+}
+
+.bouton.accent {
+  color: var(--c-sur-accent);
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+
+.bouton.accent:hover:not(:disabled) {
+  background: var(--c-accent-survol);
+  border-color: var(--c-accent-survol);
+}
+
+.bouton.accent:active:not(:disabled) {
+  color: var(--c-sur-accent);
+  background: var(--c-accent-appui);
+  border-color: var(--c-accent-appui);
+}
+
+.bouton.accent:disabled {
+  color: var(--c-sur-accent-desactive);
+  background: var(--c-accent-desactive);
+  border-color: transparent;
+}
+
+.bouton.discret {
+  background: transparent;
+  border-color: transparent;
+}
+
+.bouton.discret:hover:not(:disabled) {
+  background: var(--c-surface-survol);
+}
+
+.bouton.discret:active:not(:disabled) {
+  background: var(--c-surface-appui);
+}
+
+.bouton.discret:disabled {
+  background: transparent;
+}
+
+.bouton.carre {
+  min-width: var(--h-controle);
+  padding: 0;
+}
+
+.bouton.petit {
+  min-height: var(--h-petit);
+  padding: 0 var(--e-2);
+}
+
+.bouton.petit.carre {
+  min-width: var(--h-petit);
+  padding: 0;
+}
+
+/* ------------------------------------------------------------ champs */
+.champ {
+  min-height: var(--h-controle);
+  min-width: 0;
+  padding: 0 var(--e-3);
+  font: inherit;
+  color: var(--c-texte);
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure);
+  border-bottom-color: var(--c-bordure-controle);
+  border-radius: var(--r-controle);
+}
+
+.champ:hover:not(:disabled):not([readonly]):not(:focus) {
+  background: var(--c-surface-survol);
+}
+
+.champ:focus {
+  outline: none;
+  box-shadow: inset 0 -1px 0 var(--c-accent);
+  border-bottom-color: var(--c-accent);
+}
+
+.champ::placeholder {
+  color: var(--c-texte-3);
+}
+
+.champ:disabled {
+  color: var(--c-texte-desactive);
+  background: var(--c-surface-desactivee);
+  border-bottom-color: var(--c-bordure);
+}
+
+.champ[readonly] {
+  color: var(--c-texte-2);
+  background: transparent;
+  border-bottom-color: var(--c-bordure);
+}
+
+.champ[aria-invalid="true"] {
+  border-bottom-color: var(--c-erreur);
+  box-shadow: inset 0 -1px 0 var(--c-erreur);
+}
+
+.champ.court {
+  width: calc(80px * var(--echelle));
+}
+
+.champ.moyen {
+  width: calc(160px * var(--echelle));
+}
+
+.champ.large {
+  width: calc(320px * var(--echelle));
+}
+
+.champ.centre {
+  text-align: center;
+}
+
+/* Liste déroulante : <select> natif + chevron SVG (couleur du thème). */
+.deroulante {
+  position: relative;
+  display: inline-flex;
+}
+
+.deroulante select {
+  appearance: none;
+  width: 100%;
+  padding-right: calc(var(--e-3) + var(--icone-petite) + var(--e-2));
+}
+
+.deroulante .icone {
+  position: absolute;
+  right: var(--e-3);
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--c-texte-2);
+  pointer-events: none;
+}
+
+.deroulante:has(select:disabled) .icone {
+  color: var(--c-texte-desactive);
+}
+
+/* ------------------------------------------------------------ cases, radios, interrupteur */
+.case {
+  display: inline-flex;
+  gap: var(--e-2);
+  align-items: center;
+}
+
+.case input {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: calc(20px * var(--echelle));
+  height: calc(20px * var(--echelle));
+  margin: 0;
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure-controle);
+  border-radius: var(--r-controle);
+  transition: background-color var(--d-rapide);
+}
+
+.case input[type="radio"] {
+  border-radius: 50%;
+}
+
+.case input:hover:not(:disabled) {
+  background: var(--c-surface-survol);
+}
+
+.case input:checked {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+
+.case input:checked:hover:not(:disabled) {
+  background: var(--c-accent-survol);
+}
+
+/* coche : tracé checkmark_12_filled (Fluent UI System Icons, MIT) en masque */
+.case input[type="checkbox"]:checked::after {
+  content: "";
+  width: calc(12px * var(--echelle));
+  height: calc(12px * var(--echelle));
+  background: var(--c-sur-accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M9.76 3.2c.3.29.32.76.04 1.06l-4.25 4.5a.75.75 0 0 1-1.08.02L2.22 6.53a.75.75 0 0 1 1.06-1.06l1.7 1.7L8.7 3.24a.75.75 0 0 1 1.06-.04'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.case input[type="radio"]:checked::after {
+  content: "";
+  width: calc(8px * var(--echelle));
+  height: calc(8px * var(--echelle));
+  border-radius: 50%;
+  background: var(--c-sur-accent);
+}
+
+.case input:disabled {
+  background: var(--c-surface-desactivee);
+  border-color: var(--c-texte-desactive);
+}
+
+.case input:checked:disabled {
+  background: var(--c-accent-desactive);
+  border-color: var(--c-accent-desactive);
+}
+
+.case:has(input:disabled) {
+  color: var(--c-texte-desactive);
+}
+
+/* Interrupteur (case à cocher role="switch"). */
+.case input.interrupteur {
+  width: calc(40px * var(--echelle));
+  border-radius: calc(10px * var(--echelle));
+  place-content: center start;
+  padding: 0 calc(4px * var(--echelle));
+}
+
+.case input.interrupteur::after {
+  content: "";
+  width: calc(12px * var(--echelle));
+  height: calc(12px * var(--echelle));
+  border-radius: 50%;
+  background: var(--c-texte-2);
+  transition: translate var(--d-rapide);
+}
+
+.case input.interrupteur:checked::after {
+  mask: none;
+  background: var(--c-sur-accent);
+  translate: calc(18px * var(--echelle)) 0;
+}
+
+.case input.interrupteur:disabled::after {
+  background: var(--c-texte-desactive);
+}
+
+/* ------------------------------------------------------------ champ numérique (NumberBox) */
+.nombre {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: var(--h-controle);
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure);
+  border-bottom-color: var(--c-bordure-controle);
+  border-radius: var(--r-controle);
+}
+
+.nombre:focus-within {
+  box-shadow: inset 0 -1px 0 var(--c-accent);
+  border-bottom-color: var(--c-accent);
+}
+
+.nombre input {
+  width: calc(48px * var(--echelle));
+  padding: 0 var(--e-1);
+  font: inherit;
+  text-align: center;
+  color: var(--c-texte);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.nombre button {
+  display: inline-grid;
+  place-content: center;
+  width: calc(28px * var(--echelle));
+  padding: 0;
+  color: var(--c-texte-2);
+  background: transparent;
+  border: none;
+  border-radius: var(--r-controle);
+}
+
+.nombre button:hover:not(:disabled) {
+  background: var(--c-surface-survol);
+}
+
+.nombre:has(input:disabled) {
+  background: var(--c-surface-desactivee);
+  border-bottom-color: var(--c-bordure);
+}
+
+.nombre:has(input:disabled) input,
+.nombre button:disabled {
+  color: var(--c-texte-desactive);
+}
+
+/* ------------------------------------------------------------ sélecteur segmenté */
+.segmente {
+  display: inline-flex;
+  gap: var(--e-05);
+  padding: var(--e-05);
+  background: var(--c-fond);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-controle);
+}
+
+.segmente button {
+  position: relative;
+  min-height: calc(var(--h-controle) - 6px);
+  padding: 0 var(--e-3);
+  font: inherit;
+  color: var(--c-texte-2);
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-controle);
+  transition: background-color var(--d-rapide);
+}
+
+.segmente button:hover:not([aria-checked="true"]) {
+  color: var(--c-texte);
+  background: var(--c-surface-survol);
+}
+
+.segmente button[aria-checked="true"] {
+  color: var(--c-texte);
+  font-weight: var(--g-fort);
+  background: var(--c-surface);
+  border-color: var(--c-bordure);
+}
+
+.segmente button[aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 16px;
+  height: 3px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: var(--c-accent);
+}
+
+/* ------------------------------------------------------------ état, badge, activité */
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  white-space: nowrap;
+}
+
+.pastille .point {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-texte-3);
+}
+
+.pastille[data-etat="connecte"] .point {
+  background: var(--c-succes);
+}
+
+.pastille[data-etat="perdue"] .point {
+  background: var(--c-erreur);
+}
+
+.pastille[data-etat="perdue"] {
+  color: var(--c-erreur);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--e-2);
+  min-height: var(--h-petit);
+  font-size: var(--t-legende);
+  line-height: var(--l-legende);
+  color: var(--c-info);
+  background: var(--c-info-fond);
+  border: 1px solid currentColor;
+  border-radius: var(--r-controle);
+  white-space: nowrap;
+}
+
+/* Indicateur d'activité : anneau qui tourne (immobile si animations coupées). */
+.activite {
+  flex: none;
+  width: var(--icone-petite);
+  height: var(--icone-petite);
+  border: 2px solid var(--c-separateur);
+  border-top-color: var(--c-accent);
+  border-radius: 50%;
+  animation: tourner 1s linear infinite;
+}
+
+:root[data-sans-animation] .activite {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activite {
+    animation: none;
+  }
+}
+
+@keyframes tourner {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* ------------------------------------------------------------ messages (InfoBar) */
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  color: var(--c-texte);
+  background: var(--c-info-fond);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-controle);
+}
+
+.message > .icone {
+  margin-top: calc((var(--l-corps) - var(--icone)) / 2);
+  color: var(--c-info);
+}
+
+.message[data-niveau="succes"] {
+  background: var(--c-succes-fond);
+}
+
+.message[data-niveau="succes"] > .icone {
+  color: var(--c-succes);
+}
+
+.message[data-niveau="alerte"] {
+  background: var(--c-alerte-fond);
+}
+
+.message[data-niveau="alerte"] > .icone {
+  color: var(--c-alerte);
+}
+
+.message[data-niveau="erreur"] {
+  background: var(--c-erreur-fond);
+}
+
+.message[data-niveau="erreur"] > .icone {
+  color: var(--c-erreur);
+}
+
+.message .texte {
+  flex: 1;
+  min-width: 0;
+  padding-top: calc((var(--h-petit) - var(--l-corps)) / 2);
+}
+
+/* ------------------------------------------------------------ calques (popovers) */
+.calque {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: var(--e-1);
+  color: var(--c-texte);
+  background: var(--c-calque);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-calque);
+  box-shadow: var(--ombre-calque);
+  overflow: visible;
+}
+
+/* Calque fermé : caché. Sans cette règle, le « display » donné par une règle de
+   l'application l'emporte sur le « display: none » d'un popover fermé. */
+.calque:not(:popover-open) {
+  display: none;
+}
+
+/* ------------------------------------------------------------ dialogue */
+.dialogue {
+  width: min(480px, calc(100vw - 48px));
+  padding: 0;
+  color: var(--c-texte);
+  background: var(--c-calque);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-calque);
+  box-shadow: var(--ombre-dialogue);
+}
+
+.dialogue::backdrop {
+  background: color-mix(in srgb, var(--c-voile) 30%, transparent);
+}
+
+.dialogue .contenu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  padding: var(--e-6);
+}
+
+.dialogue .pied {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--e-2);
+  padding: var(--e-6);
+  background: var(--c-fond);
+  border-top: 1px solid var(--c-separateur);
+  border-radius: 0 0 var(--r-calque) var(--r-calque);
+}
+
+.dialogue .pied .bouton {
+  min-width: calc(120px * var(--echelle));
+}
+
+/* ------------------------------------------------------------ table */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  padding: var(--e-1) var(--e-3);
+  font-weight: var(--g-fort);
+  text-align: left;
+  color: var(--c-texte-2);
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-separateur);
+}
+
+.table td {
+  padding: var(--e-1) var(--e-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.table tbody tr:hover {
+  background: var(--c-surface-survol);
+}
+
+.table tbody tr[aria-selected="true"] {
+  color: var(--c-selection-texte);
+  background: var(--c-selection-fond);
+}
+
+.table .vide td {
+  color: var(--c-texte-2);
+}
+
+/* ------------------------------------------------------------ détails repliables */
+.details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  min-height: var(--h-petit);
+  padding: 0 var(--e-1);
+  color: var(--c-texte-2);
+  border-radius: var(--r-controle);
+  list-style: none;
+}
+
+.details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.details > summary:hover {
+  color: var(--c-texte);
+  background: var(--c-surface-survol);
+}
+
+.details > summary .icone {
+  transition: rotate var(--d-rapide);
+}
+
+.details[open] > summary .icone {
+  rotate: 90deg;
+}
+
+/* ------------------------------------------------------------ sélecteur d'une palette */
+.selecteur {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: var(--h-grand);
+  padding: 0 var(--e-2) 0 var(--e-1);
+  font: inherit;
+  color: var(--c-texte-2);
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure);
+  border-bottom-color: var(--c-bordure-controle);
+  border-radius: var(--r-controle);
+}
+
+.selecteur:hover {
+  background: var(--c-surface-survol);
+}
+
+.selecteur[aria-expanded="true"] {
+  box-shadow: inset 0 -1px 0 var(--c-accent);
+  border-bottom-color: var(--c-accent);
+}
+
+.selecteur canvas {
+  display: block;
+  border-radius: 2px;
+}
+
+.selecteur .numero {
+  min-width: calc(32px * var(--echelle));
+  font-size: var(--t-legende);
+  text-align: left;
+}
+
+:root:not([data-numeros]) .selecteur .numero {
+  display: none;
+}
+
+/* Liste déroulante des palettes. */
+.liste-palettes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  padding: var(--e-2);
+}
+
+.liste-palettes .champ {
+  width: 100%;
+}
+
+.liste-palettes [role="listbox"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.option-palette {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: calc(48px * var(--echelle));
+  padding: 0 var(--e-2);
+  border-radius: var(--r-controle);
+  color: var(--c-texte-2);
+  font-size: var(--t-legende);
+}
+
+.option-palette.surligne {
+  background: var(--c-surface-survol);
+}
+
+.option-palette[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--c-accent);
+}
+
+.option-palette canvas {
+  display: block;
+  flex: none;
+}
+
+.liste-vide {
+  padding: var(--e-3) var(--e-2);
+  color: var(--c-texte-2);
+}
+
+/* ------------------------------------------------------------ journal */
+.journal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--e-3);
+  min-height: 0;
+  padding: var(--e-2) var(--e-3) var(--e-2) var(--e-4);
+  background: var(--c-fond-barre);
+  border-top: 1px solid var(--c-separateur);
+}
+
+.journal-texte {
+  min-height: 0;
+  margin: 0;
+  padding: var(--e-1) var(--e-2);
+  overflow: auto;
+  font: var(--t-mono) / var(--l-mono) var(--police-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--c-journal-texte);
+  background: var(--c-journal-fond);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-controle);
+  user-select: text;
+}
+
+.journal-texte .erreur {
+  color: var(--c-erreur);
+}
+
+.journal-texte .alerte {
+  color: var(--c-journal-alerte);
+}
+
+.journal-texte .ok {
+  color: var(--c-succes);
+}
+
+.journal-texte .octets {
+  color: var(--c-journal-octets);
+}
+
+.journal-texte .envoi {
+  color: var(--c-journal-envoi);
+}
+
+.journal-texte .reception {
+  color: var(--c-journal-reception);
+}
+
+/* ------------------------------------------------------------ barre d'état */
+.barre-etat {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: var(--h-etat);
+  padding: 0 var(--e-2);
+  font-size: var(--t-legende);
+  line-height: var(--l-legende);
+  background: var(--c-fond-barre);
+  border-top: 1px solid var(--c-separateur);
+}
+
+.barre-etat .statut {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--c-texte-2);
+}
+
+.barre-etat .statut.erreur {
+  color: var(--c-erreur);
+}
+
+.barre-etat .statut.alerte {
+  color: var(--c-alerte);
+}
+
+.barre-etat .statut.ok {
+  color: var(--c-succes);
+}
+
+.barre-etat .alerte-tableau {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
+  font-weight: var(--g-fort);
+  text-align: left;
+  color: var(--c-erreur);
+  background: none;
+  border: none;
+}
+
+.barre-etat .resume {
+  color: var(--c-texte-2);
+  white-space: nowrap;
+}
+
+.barre-etat .bouton {
+  min-height: var(--h-petit);
+  font-size: var(--t-legende);
+}
+
+/* action proposée pour le message affiché (paire accent-texte / fond-barre
+   contrôlée) */
+.barre-etat .action-statut {
+  flex: none;
+  white-space: nowrap;
+  color: var(--c-accent-texte);
+}
+
+/* Étiquette jaune collée sur le module (objet physique : couleurs des tables,
+   posées par le code depuis tables/flapflap.json, jamais thémées). */
+.etiquette {
+  display: inline-block;
+  min-width: 60px;
+  padding: var(--e-1) var(--e-3);
+  text-align: center;
+  font-weight: var(--g-fort);
+  forced-color-adjust: none;
+}

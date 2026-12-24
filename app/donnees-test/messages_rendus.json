@@ -1,0 +1,4165 @@
+[
+  {
+    "message": {
+      "cle": "service.pas_connecte_tableau"
+    },
+    "rendu": "Pas connecté au tableau."
+  },
+  {
+    "message": {
+      "cle": "service.ouverture_impossible",
+      "params": {
+        "erreur": {
+          "cle": "port.format_attendu",
+          "params": {
+            "exemple": "7E1 ou 8N1"
+          }
+        },
+        "port": "COM-SIM"
+      }
+    },
+    "rendu": "Impossible d'ouvrir COM-SIM : format série attendu du type 7E1 ou 8N1"
+  },
+  {
+    "message": {
+      "cle": "service.deja_connecte"
+    },
+    "rendu": "Déjà connecté : [Déconnecter] d'abord."
+  },
+  {
+    "message": {
+      "cle": "service.affichage_impossible",
+      "params": {
+        "erreur": {
+          "cle": "cotapi.position_hors_plage",
+          "params": {
+            "max": "39",
+            "position": "99",
+            "positions": "40"
+          }
+        }
+      }
+    },
+    "rendu": "Affichage impossible : position 99 hors plage 0-39 pour un module 40 positions"
+  },
+  {
+    "message": {
+      "cle": "service.erreur_operation",
+      "params": {
+        "erreur": {
+          "cle": "simulateur.debranche"
+        },
+        "operation": {
+          "cle": "operation.lecture"
+        }
+      }
+    },
+    "rendu": "Lecture : erreur : adaptateur débranché (simulé)"
+  },
+  {
+    "message": {
+      "cle": "service.port_non_ouvert"
+    },
+    "rendu": "Port non ouvert : voir le journal."
+  },
+  {
+    "message": {
+      "cle": "service.materiel_simule"
+    },
+    "rendu": "Matériel simulé"
+  },
+  {
+    "message": {
+      "cle": "service.port_ouvert",
+      "params": {
+        "bauds": "9600",
+        "cible": {
+          "cle": "cible.tableau"
+        },
+        "format": "7E1",
+        "port": "COM-SIM"
+      }
+    },
+    "rendu": "Port COM-SIM ouvert (9600 bauds, 7E1) - cible : Tableau (contrôleur COTAP-I)."
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>M2<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>M2<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 4D 32 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 4D 32 04"
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>S0<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>S0<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 53 30 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 53 30 04"
+  },
+  {
+    "message": {
+      "cle": "liaison.echo_ignore"
+    },
+    "rendu": "  (écho de l'adaptateur ignoré)"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": "<SOH><DC2>020<STX>S0<EOT><EOT>"
+      }
+    },
+    "rendu": "  <- <SOH><DC2>020<STX>S0<EOT><EOT>"
+  },
+  {
+    "message": {
+      "cle": "liaison.essai",
+      "params": {
+        "essai": "1",
+        "essais": "3",
+        "question": "S0",
+        "reponse": "S0"
+      }
+    },
+    "rendu": "  (S0 : réponse absente ou incomplète « S0 », essai 1/3)"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": "<SOH><DC2>020<STX>S0@<EOT><EOT>"
+      }
+    },
+    "rendu": "  <- <SOH><DC2>020<STX>S0@<EOT><EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>S1<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>S1<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 53 31 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 53 31 04"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": "<SOH><DC2>020<STX>S1@<EOT><EOT>"
+      }
+    },
+    "rendu": "  <- <SOH><DC2>020<STX>S1@<EOT><EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>S3<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>S3<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 53 33 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 53 33 04"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": "<SOH><DC2>020<STX>S3@<EOT><EOT>"
+      }
+    },
+    "rendu": "  <- <SOH><DC2>020<STX>S3@<EOT><EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>S4<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>S4<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 53 34 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 53 34 04"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": "<SOH><DC2>020<STX>S4A<EOT><EOT>"
+      }
+    },
+    "rendu": "  <- <SOH><DC2>020<STX>S4A<EOT><EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>R4<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>R4<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 52 34 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 52 34 04"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": "<SOH><DC2>020<STX>46466666<EOT><EOT>"
+      }
+    },
+    "rendu": "  <- <SOH><DC2>020<STX>46466666<EOT><EOT>"
+  },
+  {
+    "message": {
+      "cle": "cotapi.status",
+      "params": {
+        "caractere": "@",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.s0.ok"
+            }
+          ],
+          "sep": "liste.point_virgule"
+        },
+        "question": "S0"
+      }
+    },
+    "rendu": "  S0 = '@' : OK"
+  },
+  {
+    "message": {
+      "cle": "cotapi.status",
+      "params": {
+        "caractere": "@",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.s1.ok"
+            }
+          ],
+          "sep": "liste.point_virgule"
+        },
+        "question": "S1"
+      }
+    },
+    "rendu": "  S1 = '@' : transmission OK"
+  },
+  {
+    "message": {
+      "cle": "cotapi.status",
+      "params": {
+        "caractere": "@",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.s3.aucune"
+            }
+          ],
+          "sep": "liste.point_virgule"
+        },
+        "question": "S3"
+      }
+    },
+    "rendu": "  S3 = '@' : aucune entrée active"
+  },
+  {
+    "message": {
+      "cle": "cotapi.status",
+      "params": {
+        "caractere": "A",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.s4.balayage"
+            }
+          ],
+          "sep": "liste.point_virgule"
+        },
+        "question": "S4"
+      }
+    },
+    "rendu": "  S4 = 'A' : balayage cyclique actif (mode normal piloté par PC)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r4.titre"
+    },
+    "rendu": "  R4 (configuration des modules) :"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r4.face",
+      "params": {
+        "codes": "46466666",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.r4.c4"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c4"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            }
+          ],
+          "sep": "liste.virgule"
+        },
+        "face": "1"
+      }
+    },
+    "rendu": "    Face 1 : « 46466666 »  (40 pos., 62 pos., 40 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos.)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r4.une_face"
+    },
+    "rendu": "    -> contrôleur configuré pour 1 face."
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<STX><ERP>O\"<_>%0/)-<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<STX><ERP>O\"<_>%0/)-<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 02 0C 4F 22 20 25 30 2F 29 2D 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 02 0C 4F 22 20 25 30 2F 29 2D 04"
+  },
+  {
+    "message": {
+      "cle": "service.envoye",
+      "params": {
+        "trame": "<SOH><DC2>020<STX><ERP>O\"<_>%0/)-<EOT>"
+      }
+    },
+    "rendu": "Envoyé : <SOH><DC2>020<STX><ERP>O\"<_>%0/)-<EOT>"
+  },
+  {
+    "message": {
+      "cle": "service.verification",
+      "params": {
+        "delai": "13"
+      }
+    },
+    "rendu": "Vérification dans 13 s (rotation des palettes)..."
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>R1<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>R1<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 52 31 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 52 31 04"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": "<SOH><DC2>020<STX>00000000<EOT><EOT>"
+      }
+    },
+    "rendu": "  <- <SOH><DC2>020<STX>00000000<EOT><EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>R2<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>R2<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 52 32 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 52 32 04"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": "<SOH><DC2>020<STX>O\"<_>%0/)-<EOT><EOT>"
+      }
+    },
+    "rendu": "  <- <SOH><DC2>020<STX>O\"<_>%0/)-<EOT><EOT>"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r1.titre"
+    },
+    "rendu": "  R1 (0 = palette OK, 1 = mal positionnée) :"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r1.face",
+      "params": {
+        "codes": "00000000",
+        "face": "1"
+      }
+    },
+    "rendu": "    Face 1 : « 00000000 »"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.titre"
+    },
+    "rendu": "  R2 (palettes réellement affichées) :"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.face",
+      "params": {
+        "codes": "O\" %0/)-",
+        "face": "1"
+      }
+    },
+    "rendu": "  Face 1 : codes « O\" %0/)- »"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.module",
+      "params": {
+        "code": "O",
+        "module": {
+          "cle": "module.heure"
+        },
+        "pos": "14",
+        "texte": "14."
+      }
+    },
+    "rendu": "    Heure        'O' -> pos 14 : 14."
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.module",
+      "params": {
+        "code": "\"",
+        "module": {
+          "cle": "module.minute"
+        },
+        "pos": "1",
+        "texte": "32"
+      }
+    },
+    "rendu": "    Minute       '\"' -> pos 1 : 32"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.module",
+      "params": {
+        "code": " ",
+        "module": {
+          "cle": "module.retard"
+        },
+        "pos": "39",
+        "texte": {
+          "cle": "cotapi.neutre"
+        }
+      }
+    },
+    "rendu": "    Retard       ' ' -> pos 39 : (neutre)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.module",
+      "params": {
+        "code": "%",
+        "module": {
+          "cle": "module.categorie"
+        },
+        "pos": "4",
+        "texte": "IC"
+      }
+    },
+    "rendu": "    Catégorie    '%' -> pos 4 : IC"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.module",
+      "params": {
+        "code": "0",
+        "module": {
+          "cle": "module.via1"
+        },
+        "pos": "15",
+        "texte": "Sion"
+      }
+    },
+    "rendu": "    Via 1        '0' -> pos 15 : Sion"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.module",
+      "params": {
+        "code": "/",
+        "module": {
+          "cle": "module.remarque"
+        },
+        "pos": "14",
+        "texte": "Secteur A"
+      }
+    },
+    "rendu": "    Remarque     '/' -> pos 14 : Secteur A"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.module",
+      "params": {
+        "code": ")",
+        "module": {
+          "cle": "module.via2"
+        },
+        "pos": "8",
+        "texte": "Lausanne"
+      }
+    },
+    "rendu": "    Via 2        ')' -> pos 8 : Lausanne"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.module",
+      "params": {
+        "code": "-",
+        "module": {
+          "cle": "module.destination"
+        },
+        "pos": "12",
+        "texte": "Genève Aéroport"
+      }
+    },
+    "rendu": "    Destination  '-' -> pos 12 : Genève Aéroport"
+  },
+  {
+    "message": {
+      "cle": "service.palettes_en_place"
+    },
+    "rendu": "Toutes les palettes sont en place."
+  },
+  {
+    "message": {
+      "cle": "service.lecture_etat",
+      "params": {
+        "adresse": "020"
+      }
+    },
+    "rendu": "Lecture de l'état du tableau 020..."
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>S2<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>S2<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 53 32 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 53 32 04"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": "<SOH><DC2>020<STX>S2@<EOT><EOT>"
+      }
+    },
+    "rendu": "  <- <SOH><DC2>020<STX>S2@<EOT><EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>R3<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>R3<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 52 33 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 52 33 04"
+  },
+  {
+    "message": {
+      "cle": "cotapi.status",
+      "params": {
+        "caractere": "@",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.s2.off"
+            }
+          ],
+          "sep": "liste.point_virgule"
+        },
+        "question": "S2"
+      }
+    },
+    "rendu": "  S2 = '@' : toutes sorties OFF"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r3.titre"
+    },
+    "rendu": "  R3 (codes reçus du PC et mémorisés) :"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": "<SOH><DC2>020<STX>S0D<EOT><EOT>"
+      }
+    },
+    "rendu": "  <- <SOH><DC2>020<STX>S0D<EOT><EOT>"
+  },
+  {
+    "message": {
+      "cle": "cotapi.status",
+      "params": {
+        "caractere": "D",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.s0.lc"
+            }
+          ],
+          "sep": "liste.point_virgule"
+        },
+        "question": "S0"
+      }
+    },
+    "rendu": "  S0 = 'D' : LC : tableau en mode LOCAL/TEST -> le texte envoyé est IGNORÉ"
+  },
+  {
+    "message": {
+      "cle": "service.alerte",
+      "params": {
+        "alerte": {
+          "cle": "cotapi.alerte.test"
+        }
+      }
+    },
+    "rendu": "Alerte : Le contrôleur est en mode TEST (interrupteur de la carte vers le HAUT) : il ignore le texte envoyé par le PC. Mets l'interrupteur vers le BAS (« Betrieb »), puis renvoie l'affichage."
+  },
+  {
+    "message": {
+      "cle": "cotapi.alerte.test"
+    },
+    "rendu": "Le contrôleur est en mode TEST (interrupteur de la carte vers le HAUT) : il ignore le texte envoyé par le PC. Mets l'interrupteur vers le BAS (« Betrieb »), puis renvoie l'affichage."
+  },
+  {
+    "message": {
+      "cle": "service.texte_ignore"
+    },
+    "rendu": "Le texte va être ignoré tant que le contrôleur est en mode TEST (interrupteur vers le haut)."
+  },
+  {
+    "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<STX><ERP><_><_><_><_><_><_><_><_><EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<STX><ERP><_><_><_><_><_><_><_><_><EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 02 0C 20 20 20 20 20 20 20 20 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 02 0C 20 20 20 20 20 20 20 20 04"
+  },
+  {
+    "message": {
+      "cle": "service.neutre"
+    },
+    "rendu": "Tableau mis au neutre."
+  },
+  {
+    "message": {
+      "cle": "liaison.break",
+      "params": {
+        "attente": "0.3"
+      }
+    },
+    "rendu": "  -> BREAK 250 ms, puis attente 0.3 s"
+  },
+  {
+    "message": {
+      "cle": "service.break_envoye"
+    },
+    "rendu": "BREAK envoyé : le contrôleur se réinitialise (doc. 0100.054.03 §2.6). Renvoie l'affichage."
+  },
+  {
+    "message": {
+      "cle": "service.liaison_perdue"
+    },
+    "rendu": "Liaison série perdue : reconnecte-toi."
+  },
+  {
+    "message": {
+      "cle": "assistant.entier_attendu",
+      "params": {
+        "champ": {
+          "cle": "assistant.champ.adresse"
+        },
+        "recu": "abc"
+      }
+    },
+    "rendu": "adresse de module : nombre entier attendu, reçu « abc »"
+  },
+  {
+    "message": {
+      "cle": "assistant.ne_repond_pas",
+      "params": {
+        "adresse": "009"
+      }
+    },
+    "rendu": "La palette ne répond pas (adresse 009)."
+  },
+  {
+    "message": {
+      "cle": "assistant.ne_tourne_pas",
+      "params": {
+        "adresse": "009"
+      }
+    },
+    "rendu": "Ne tourne pas : la palette 009 ne répond pas."
+  },
+  {
+    "message": {
+      "cle": "assistant.infos_module",
+      "params": {
+        "adresse": "001",
+        "description": {
+          "cle": "bus.type",
+          "params": {
+            "numero": "2",
+            "palettes": "62"
+          }
+        },
+        "position": "14",
+        "serie": "02 00 00 00  (= 2)",
+        "version": "01 07"
+      }
+    },
+    "rendu": "module 001 : position 14, type 2 (62 palettes), série 02 00 00 00  (= 2), version 01 07"
+  },
+  {
+    "message": {
+      "cle": "assistant.confirmer.titre"
+    },
+    "rendu": "Changer l'adresse"
+  },
+  {
+    "message": {
+      "cle": "assistant.confirmer.message",
+      "params": {
+        "ancienne": "001",
+        "nouvelle": "002"
+      }
+    },
+    "rendu": "Changer l'adresse du module 001 en 002 ?\n\nDeux modules à la même adresse se brouillent : le programme vérifie d'abord qu'aucun module ne répond à 002."
+  },
+  {
+    "message": {
+      "cle": "assistant.adresse_occupee",
+      "params": {
+        "adresse": "002"
+      }
+    },
+    "rendu": "Adresse erreur : un module répond déjà à l'adresse 002."
+  },
+  {
+    "message": {
+      "cle": "assistant.position_calib_hors_plage",
+      "params": {
+        "max": "61",
+        "position": "70"
+      }
+    },
+    "rendu": "2. Position 70 hors plage 0-61"
+  },
+  {
+    "message": {
+      "cle": "service.port_ouvert",
+      "params": {
+        "bauds": "19200",
+        "cible": {
+          "cle": "cible.modules"
+        },
+        "format": "8N2",
+        "port": "COM-SIM"
+      }
+    },
+    "rendu": "Port COM-SIM ouvert (19200 bauds, 8N2) - cible : Modules (programmation, bus direct)."
+  },
+  {
+    "message": {
+      "cle": "service.mode_modules"
+    },
+    "rendu": "Mode modules : le contrôleur COTAP-I doit être retiré du bus."
+  },
+  {
+    "message": {
+      "cle": "service.recherche_modules"
+    },
+    "rendu": "Recherche des modules 000 à 255 (~50 s ; recliquer pour arrêter)..."
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 00"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 00"
+  },
+  {
+    "message": {
+      "cle": "octets.reception",
+      "params": {
+        "trame": {
+          "cle": "octets.rien"
+        }
+      }
+    },
+    "rendu": "  <- (rien)"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 01"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 01"
+  },
+  {
+    "message": {
+      "cle": "bus.reception",
+      "params": {
+        "octets": "0E"
+      }
+    },
+    "rendu": "  <- 0E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF DD 01"
+      }
+    },
+    "rendu": "  -> BREAK FF DD 01"
+  },
+  {
+    "message": {
+      "cle": "bus.reception",
+      "params": {
+        "octets": "02"
+      }
+    },
+    "rendu": "  <- 02"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 02"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 02"
+  },
+  {
+    "message": {
+      "cle": "bus.reception",
+      "params": {
+        "octets": "03"
+      }
+    },
+    "rendu": "  <- 03"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF DD 02"
+      }
+    },
+    "rendu": "  -> BREAK FF DD 02"
+  },
+  {
+    "message": {
+      "cle": "bus.reception",
+      "params": {
+        "octets": "01"
+      }
+    },
+    "rendu": "  <- 01"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 03"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 03"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 04"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 04"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 05"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 05"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 06"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 06"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 07"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 07"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 08"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 08"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 09"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 09"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 0A"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 0A"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 0B"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 0B"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 0C"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 0C"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 0D"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 0D"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 0E"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 0E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 0F"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 0F"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 10"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 10"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 11"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 11"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 12"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 12"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 13"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 13"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 14"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 14"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 15"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 15"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 16"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 16"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 17"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 17"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 18"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 18"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 19"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 19"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 1A"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 1A"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 1B"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 1B"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 1C"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 1C"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 1D"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 1D"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 1E"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 1E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 1F"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 1F"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 20"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 20"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 21"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 21"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 22"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 22"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 23"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 23"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 24"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 24"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 25"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 25"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 26"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 26"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 27"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 27"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 28"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 28"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 29"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 29"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 2A"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 2A"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 2B"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 2B"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 2C"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 2C"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 2D"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 2D"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 2E"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 2E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 2F"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 2F"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 30"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 30"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 31"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 31"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 32"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 32"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 33"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 33"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 34"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 34"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 35"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 35"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 36"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 36"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 37"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 37"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 38"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 38"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 39"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 39"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 3A"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 3A"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 3B"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 3B"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 3C"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 3C"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 3D"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 3D"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 3E"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 3E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 3F"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 3F"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 40"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 40"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 41"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 41"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 42"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 42"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 43"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 43"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 44"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 44"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 45"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 45"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 46"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 46"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 47"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 47"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 48"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 48"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 49"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 49"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 4A"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 4A"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 4B"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 4B"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 4C"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 4C"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 4D"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 4D"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 4E"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 4E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 4F"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 4F"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 50"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 50"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 51"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 51"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 52"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 52"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 53"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 53"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 54"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 54"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 55"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 55"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 56"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 56"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 57"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 57"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 58"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 58"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 59"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 59"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 5A"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 5A"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 5B"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 5B"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 5C"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 5C"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 5D"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 5D"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 5E"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 5E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 5F"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 5F"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 60"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 60"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 61"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 61"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 62"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 62"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 63"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 63"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 64"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 64"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 65"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 65"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 66"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 66"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 67"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 67"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 68"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 68"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 69"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 69"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 6A"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 6A"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 6B"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 6B"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 6C"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 6C"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 6D"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 6D"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 6E"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 6E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 6F"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 6F"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 70"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 70"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 71"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 71"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 72"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 72"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 73"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 73"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 74"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 74"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 75"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 75"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 76"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 76"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 77"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 77"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 78"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 78"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 79"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 79"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 7A"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 7A"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 7B"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 7B"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 7C"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 7C"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 7D"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 7D"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 7E"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 7E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 7F"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 7F"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 80"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 80"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 81"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 81"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 82"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 82"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 83"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 83"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 84"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 84"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 85"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 85"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 86"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 86"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 87"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 87"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 88"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 88"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 89"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 89"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 8A"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 8A"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 8B"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 8B"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 8C"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 8C"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 8D"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 8D"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 8E"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 8E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 8F"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 8F"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 90"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 90"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 91"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 91"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 92"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 92"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 93"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 93"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 94"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 94"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 95"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 95"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 96"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 96"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 97"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 97"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 98"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 98"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 99"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 99"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 9A"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 9A"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 9B"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 9B"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 9C"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 9C"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 9D"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 9D"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 9E"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 9E"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 9F"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 9F"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 A0"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 A0"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 A1"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 A1"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 A2"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 A2"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 A3"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 A3"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 A4"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 A4"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 A5"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 A5"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 A6"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 A6"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 A7"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 A7"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 A8"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 A8"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 A9"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 A9"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 AA"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 AA"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 AB"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 AB"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 AC"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 AC"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 AD"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 AD"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 AE"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 AE"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 AF"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 AF"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 B0"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 B0"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 B1"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 B1"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 B2"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 B2"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 B3"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 B3"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 B4"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 B4"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 B5"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 B5"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 B6"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 B6"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 B7"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 B7"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 B8"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 B8"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 B9"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 B9"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 BA"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 BA"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 BB"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 BB"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 BC"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 BC"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 BD"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 BD"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 BE"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 BE"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 BF"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 BF"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 C0"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 C0"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 C1"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 C1"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 C2"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 C2"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 C3"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 C3"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 C4"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 C4"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 C5"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 C5"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 C6"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 C6"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 C7"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 C7"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 C8"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 C8"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 C9"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 C9"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 CA"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 CA"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 CB"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 CB"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 CC"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 CC"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 CD"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 CD"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 CE"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 CE"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 CF"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 CF"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 D0"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 D0"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 D1"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 D1"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 D2"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 D2"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 D3"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 D3"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 D4"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 D4"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 D5"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 D5"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 D6"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 D6"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 D7"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 D7"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 D8"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 D8"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 D9"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 D9"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 DA"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 DA"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 DB"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 DB"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 DC"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 DC"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 DD"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 DD"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 DE"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 DE"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 DF"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 DF"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 E0"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 E0"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 E1"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 E1"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 E2"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 E2"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 E3"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 E3"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 E4"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 E4"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 E5"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 E5"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 E6"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 E6"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 E7"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 E7"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 E8"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 E8"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 E9"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 E9"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 EA"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 EA"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 EB"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 EB"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 EC"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 EC"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 ED"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 ED"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 EE"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 EE"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 EF"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 EF"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 F0"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 F0"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 F1"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 F1"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 F2"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 F2"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 F3"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 F3"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 F4"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 F4"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 F5"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 F5"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 F6"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 F6"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 F7"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 F7"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 F8"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 F8"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 F9"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 F9"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 FA"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 FA"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 FB"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 FB"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 FC"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 FC"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 FD"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 FD"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 FE"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 FE"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D0 FF"
+      }
+    },
+    "rendu": "  -> BREAK FF D0 FF"
+  },
+  {
+    "message": {
+      "cle": "bus.reception",
+      "params": {
+        "octets": "00"
+      }
+    },
+    "rendu": "  <- 00"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF DD FF"
+      }
+    },
+    "rendu": "  -> BREAK FF DD FF"
+  },
+  {
+    "message": {
+      "cle": "service.module_trouve",
+      "params": {
+        "adresse": "001",
+        "description": {
+          "cle": "bus.type",
+          "params": {
+            "numero": "2",
+            "palettes": "62"
+          }
+        },
+        "position": "14"
+      }
+    },
+    "rendu": "Module 001 : position 14, type 2 (62 palettes)"
+  },
+  {
+    "message": {
+      "cle": "service.module_trouve",
+      "params": {
+        "adresse": "002",
+        "description": {
+          "cle": "bus.type",
+          "params": {
+            "numero": "1",
+            "palettes": "40"
+          }
+        },
+        "position": "3"
+      }
+    },
+    "rendu": "Module 002 : position 3, type 1 (40 palettes)"
+  },
+  {
+    "message": {
+      "cle": "service.module_trouve",
+      "params": {
+        "adresse": "255",
+        "description": {
+          "cle": "bus.type",
+          "params": {
+            "numero": "2",
+            "palettes": "62"
+          }
+        },
+        "position": "0"
+      }
+    },
+    "rendu": "Module 255 : position 0, type 2 (62 palettes)"
+  },
+  {
+    "message": {
+      "cle": "service.modules_recherche_terminee",
+      "params": {
+        "nombre": "3"
+      }
+    },
+    "rendu": "Recherche terminée : 3 module(s)."
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF DD 09"
+      }
+    },
+    "rendu": "  -> BREAK FF DD 09"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF DF 09"
+      }
+    },
+    "rendu": "  -> BREAK FF DF 09"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D4 09"
+      }
+    },
+    "rendu": "  -> BREAK FF D4 09"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF DF 01"
+      }
+    },
+    "rendu": "  -> BREAK FF DF 01"
+  },
+  {
+    "message": {
+      "cle": "bus.reception",
+      "params": {
+        "octets": "02 00 00 00"
+      }
+    },
+    "rendu": "  <- 02 00 00 00"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF D4 01"
+      }
+    },
+    "rendu": "  -> BREAK FF D4 01"
+  },
+  {
+    "message": {
+      "cle": "bus.reception",
+      "params": {
+        "octets": "01 07"
+      }
+    },
+    "rendu": "  <- 01 07"
+  },
+  {
+    "message": {
+      "cle": "assistant.module_type_serie",
+      "params": {
+        "adresse": "001",
+        "description": {
+          "cle": "bus.type",
+          "params": {
+            "numero": "2",
+            "palettes": "62"
+          }
+        },
+        "serie": "02 00 00 00  (= 2)"
+      }
+    },
+    "rendu": "Module 001 : 2 (62 palettes), série 02 00 00 00  (= 2)."
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF C0 01 0D"
+      }
+    },
+    "rendu": "  -> BREAK FF C0 01 0D"
+  },
+  {
+    "message": {
+      "cle": "assistant.un_tour",
+      "params": {
+        "adresse": "001",
+        "cible": "13",
+        "depart": "14",
+        "limite": "< 170"
+      }
+    },
+    "rendu": "Module 001 : un tour (position 14 -> 13). Mesurer le courant en mouvement (< 170 mA)."
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF CC 01"
+      }
+    },
+    "rendu": "  -> BREAK FF CC 01"
+  },
+  {
+    "message": {
+      "cle": "assistant.calibration_demarree",
+      "params": {
+        "adresse": "001"
+      }
+    },
+    "rendu": "Module 001 : calibration démarrée. [STEP] jusqu'à une palette imprimée, puis [Suivant]."
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF CB 01 05"
+      }
+    },
+    "rendu": "  -> BREAK FF CB 01 05"
+  },
+  {
+    "message": {
+      "cle": "bus.reception",
+      "params": {
+        "octets": "05"
+      }
+    },
+    "rendu": "  <- 05"
+  },
+  {
+    "message": {
+      "cle": "assistant.calibration_enregistree",
+      "params": {
+        "adresse": "001",
+        "lu": "5"
+      }
+    },
+    "rendu": "Module 001 : calibration enregistrée (position lue : 5)."
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF C0 01 00"
+      }
+    },
+    "rendu": "  -> BREAK FF C0 01 00"
+  },
+  {
+    "message": {
+      "cle": "assistant.retour_zero",
+      "params": {
+        "adresse": "001"
+      }
+    },
+    "rendu": "Module 001 : retour en position 0. Attendre l'arrêt, puis [PULSE] jusqu'à ce qu'un feuillet tombe."
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF C6 01"
+      }
+    },
+    "rendu": "  -> BREAK FF C6 01"
+  },
+  {
+    "message": {
+      "cle": "assistant.pas",
+      "params": {
+        "adresse": "001"
+      }
+    },
+    "rendu": "Module 001 : pas."
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF C5 01"
+      }
+    },
+    "rendu": "  -> BREAK FF C5 01"
+  },
+  {
+    "message": {
+      "cle": "assistant.zero",
+      "params": {
+        "adresse": "001"
+      }
+    },
+    "rendu": "Module 001 : zero."
+  },
+  {
+    "message": {
+      "cle": "assistant.position_hors_plage",
+      "params": {
+        "position": "99"
+      }
+    },
+    "rendu": "position 99 hors plage 0-79"
+  },
+  {
+    "message": {
+      "cle": "bus.envoi",
+      "params": {
+        "octets": "FF C0 01 1E"
+      }
+    },
+    "rendu": "  -> BREAK FF C0 01 1E"
+  },
+  {
+    "message": {
+      "cle": "assistant.aller",
+      "params": {
+        "adresse": "001",
+        "position": "30"
+      }
+    },
+    "rendu": "Module 001 : aller à la position 30."
+  },
+  {
+    "message": {
+      "cle": "cotapi.s0.ok"
+    },
+    "rendu": "OK"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s0.to"
+    },
+    "rendu": "TO : plus de dialogue depuis 8 min -> tableau mis au neutre"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s0.pf"
+    },
+    "rendu": "PF : redémarrage (mise sous tension ou BREAK)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s0.lc"
+    },
+    "rendu": "LC : tableau en mode LOCAL/TEST -> le texte envoyé est IGNORÉ"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s0.ad"
+    },
+    "rendu": "AD : au moins une palette mal positionnée"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s0.et"
+    },
+    "rendu": "ET : erreur de transmission (voir S1)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s1.ok"
+    },
+    "rendu": "transmission OK"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s1.pe"
+    },
+    "rendu": "PE : erreur de parité (le PC doit être en 7 bits parité PAIRE)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s1.oe"
+    },
+    "rendu": "OE : débordement"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s1.fe"
+    },
+    "rendu": "FE : erreur de trame (vitesse ou format série faux ?)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s2.off"
+    },
+    "rendu": "toutes sorties OFF"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s2.on",
+      "params": {
+        "sorties": {
+          "elements": [
+            {
+              "cle": "cotapi.s2.fsp0"
+            }
+          ],
+          "sep": "liste.virgule"
+        }
+      }
+    },
+    "rendu": "FSP0 relais ligne : ON"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s2.on",
+      "params": {
+        "sorties": {
+          "elements": [
+            {
+              "cle": "cotapi.s2.fsp1"
+            }
+          ],
+          "sep": "liste.virgule"
+        }
+      }
+    },
+    "rendu": "FSP1 sortie OUT0 : ON"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s2.on",
+      "params": {
+        "sorties": {
+          "elements": [
+            {
+              "cle": "cotapi.s2.fsp0"
+            },
+            {
+              "cle": "cotapi.s2.fsp1"
+            }
+          ],
+          "sep": "liste.virgule"
+        }
+      }
+    },
+    "rendu": "FSP0 relais ligne, FSP1 sortie OUT0 : ON"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s2.on",
+      "params": {
+        "sorties": {
+          "elements": [
+            {
+              "cle": "cotapi.s2.fsp2"
+            }
+          ],
+          "sep": "liste.virgule"
+        }
+      }
+    },
+    "rendu": "FSP2 sortie OUT1 : ON"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s2.on",
+      "params": {
+        "sorties": {
+          "elements": [
+            {
+              "cle": "cotapi.s2.fsp0"
+            },
+            {
+              "cle": "cotapi.s2.fsp2"
+            }
+          ],
+          "sep": "liste.virgule"
+        }
+      }
+    },
+    "rendu": "FSP0 relais ligne, FSP2 sortie OUT1 : ON"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s2.on",
+      "params": {
+        "sorties": {
+          "elements": [
+            {
+              "cle": "cotapi.s2.fsp1"
+            },
+            {
+              "cle": "cotapi.s2.fsp2"
+            }
+          ],
+          "sep": "liste.virgule"
+        }
+      }
+    },
+    "rendu": "FSP1 sortie OUT0, FSP2 sortie OUT1 : ON"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s2.on",
+      "params": {
+        "sorties": {
+          "elements": [
+            {
+              "cle": "cotapi.s2.fsp0"
+            },
+            {
+              "cle": "cotapi.s2.fsp1"
+            },
+            {
+              "cle": "cotapi.s2.fsp2"
+            }
+          ],
+          "sep": "liste.virgule"
+        }
+      }
+    },
+    "rendu": "FSP0 relais ligne, FSP1 sortie OUT0, FSP2 sortie OUT1 : ON"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s3.aucune"
+    },
+    "rendu": "aucune entrée active"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s3.test"
+    },
+    "rendu": "interrupteur TEST local actionné"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s3.avance"
+    },
+    "rendu": "bouton AVANCE actionné"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s3.neutre"
+    },
+    "rendu": "commande POSITION NEUTRE active"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s4.init"
+    },
+    "rendu": "état après initialisation (pas encore de S0 reçu)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s4.balayage"
+    },
+    "rendu": "balayage cyclique actif (mode normal piloté par PC)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s4.neutre"
+    },
+    "rendu": "position neutre (blanking)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s4.local"
+    },
+    "rendu": "test local"
+  },
+  {
+    "message": {
+      "cle": "cotapi.s4.auto"
+    },
+    "rendu": "test automatique"
+  },
+  {
+    "message": {
+      "cle": "cotapi.status",
+      "params": {
+        "caractere": "_",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.s0.et"
+            },
+            {
+              "cle": "cotapi.s0.ad"
+            },
+            {
+              "cle": "cotapi.s0.lc"
+            },
+            {
+              "cle": "cotapi.s0.pf"
+            },
+            {
+              "cle": "cotapi.s0.to"
+            }
+          ],
+          "sep": "liste.point_virgule"
+        },
+        "question": "S0"
+      }
+    },
+    "rendu": "  S0 = '_' : ET : erreur de transmission (voir S1) ; AD : au moins une palette mal positionnée ; LC : tableau en mode LOCAL/TEST -> le texte envoyé est IGNORÉ ; PF : redémarrage (mise sous tension ou BREAK) ; TO : plus de dialogue depuis 8 min -> tableau mis au neutre"
+  },
+  {
+    "message": {
+      "cle": "cotapi.status",
+      "params": {
+        "caractere": "G",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.s1.fe"
+            },
+            {
+              "cle": "cotapi.s1.oe"
+            },
+            {
+              "cle": "cotapi.s1.pe"
+            }
+          ],
+          "sep": "liste.point_virgule"
+        },
+        "question": "S1"
+      }
+    },
+    "rendu": "  S1 = 'G' : FE : erreur de trame (vitesse ou format série faux ?) ; OE : débordement ; PE : erreur de parité (le PC doit être en 7 bits parité PAIRE)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.status",
+      "params": {
+        "caractere": "\\",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.s3.test"
+            },
+            {
+              "cle": "cotapi.s3.avance"
+            },
+            {
+              "cle": "cotapi.s3.neutre"
+            }
+          ],
+          "sep": "liste.point_virgule"
+        },
+        "question": "S3"
+      }
+    },
+    "rendu": "  S3 = '\\' : interrupteur TEST local actionné ; bouton AVANCE actionné ; commande POSITION NEUTRE active"
+  },
+  {
+    "message": {
+      "cle": "cotapi.status",
+      "params": {
+        "caractere": "N",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.s4.auto"
+            },
+            {
+              "cle": "cotapi.s4.local"
+            },
+            {
+              "cle": "cotapi.s4.neutre"
+            }
+          ],
+          "sep": "liste.point_virgule"
+        },
+        "question": "S4"
+      }
+    },
+    "rendu": "  S4 = 'N' : test automatique ; test local ; position neutre (blanking)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r4.face",
+      "params": {
+        "codes": "R4246666666",
+        "details": {
+          "elements": [
+            "?R",
+            {
+              "cle": "cotapi.r4.c4"
+            },
+            {
+              "cle": "cotapi.r4.c2"
+            },
+            {
+              "cle": "cotapi.r4.c4"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            }
+          ],
+          "sep": "liste.virgule"
+        },
+        "face": "1"
+      }
+    },
+    "rendu": "    Face 1 : « R4246666666 »  (?R, 40 pos., 2 pos., 40 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos.)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r4.face",
+      "params": {
+        "codes": "2466666",
+        "details": {
+          "elements": [
+            {
+              "cle": "cotapi.r4.c2"
+            },
+            {
+              "cle": "cotapi.r4.c4"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            },
+            {
+              "cle": "cotapi.r4.c6"
+            }
+          ],
+          "sep": "liste.virgule"
+        },
+        "face": "2"
+      }
+    },
+    "rendu": "    Face 2 : « 2466666 »  (2 pos., 40 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos.)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r4.attendu",
+      "params": {
+        "config": "46466666"
+      }
+    },
+    "rendu": "    ! attendu pour Sierre P5v(3) : « 46466666 » (H, Min, Retard, Catég., Via1, Rem., Via2, Dest.)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r4.deux_faces"
+    },
+    "rendu": "    -> contrôleur configuré pour 2 faces ; le tableau de Sierre n'en a qu'une : seule la face 1 est envoyée."
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.face",
+      "params": {
+        "codes": "R3O\"20?7;",
+        "face": "1"
+      }
+    },
+    "rendu": "  Face 1 : codes « R3O\"20?7; »"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.longueur",
+      "params": {
+        "attendue": "8",
+        "longueur": "9"
+      }
+    },
+    "rendu": "    (longueur 9, 8 attendue : configuration différente de Sierre P5v(3) ?)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.face",
+      "params": {
+        "codes": "@@@@@@@@",
+        "face": "1"
+      }
+    },
+    "rendu": "  Face 1 : codes « @@@@@@@@ »"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r2.absents"
+    },
+    "rendu": "    (modules déclarés absents)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.r1.face",
+      "params": {
+        "codes": "00010000",
+        "face": "1"
+      }
+    },
+    "rendu": "    Face 1 : « 00010000 »"
+  },
+  {
+    "message": {
+      "cle": "cotapi.reponse",
+      "params": {
+        "question": "N0",
+        "reponse": "N020"
+      }
+    },
+    "rendu": "  N0 : « N020 »"
+  },
+  {
+    "message": {
+      "cle": "cotapi.reponses_manquantes",
+      "params": {
+        "questions": "9",
+        "reponses": "3"
+      }
+    },
+    "rendu": "  ! 3 réponse(s) pour 9 question(s)"
+  },
+  {
+    "message": {
+      "cle": "cotapi.alerte.transmission"
+    },
+    "rendu": "Erreur de transmission (voir S1) : vitesse ou format série faux ?"
+  },
+  {
+    "message": {
+      "cle": "cotapi.alerte.parite"
+    },
+    "rendu": "Erreur de parité : le PC doit être en 7 bits, parité PAIRE (7E1)."
+  },
+  {
+    "message": {
+      "cle": "cotapi.alerte.trame"
+    },
+    "rendu": "Erreur de trame : vitesse fausse (cavaliers J2) ou câblage A/B inversé."
+  },
+  {
+    "message": {
+      "cle": "cotapi.alerte.bleu"
+    },
+    "rendu": "Commande « position bleue » active (paire MSB+/MSB- ou entrée PN) : le tableau reste au neutre. Vérifie que la paire MSB n'est pas reliée à l'adaptateur ni court-circuitée."
+  },
+  {
+    "message": {
+      "cle": "reglages.cle_invalide",
+      "params": {
+        "cle": "port",
+        "defaut": "''",
+        "valeur": "3"
+      }
+    },
+    "rendu": "« port » invalide (3) : valeur par défaut ('')"
+  },
+  {
+    "message": {
+      "cle": "reglages.cle_invalide",
+      "params": {
+        "cle": "adresse",
+        "defaut": "20",
+        "valeur": "300"
+      }
+    },
+    "rendu": "« adresse » invalide (300) : valeur par défaut (20)"
+  },
+  {
+    "message": {
+      "cle": "reglages.position_invalide",
+      "params": {
+        "module": {
+          "cle": "module.heure"
+        },
+        "valeur": "99"
+      }
+    },
+    "rendu": "composition, Heure : position invalide (99) : neutre"
+  },
+  {
+    "message": {
+      "cle": "reglages.contenu_inattendu"
+    },
+    "rendu": "contenu inattendu (objet JSON attendu) : valeurs par défaut"
+  }
+]

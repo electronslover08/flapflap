@@ -1,0 +1,41 @@
+// Aperçu d'une face du tableau P5v(3), dessiné comme la liste de sérigraphie
+// (plaque de voie, disposition page 2, catégories page 3). Toile seule : le
+// titre est en HTML (figcaption), le fond autour du boîtier est transparent.
+// Redessiné à chaque changement de taille.
+
+import { h } from "../dom";
+import type { Mesureur } from "../palettes/ajuster";
+import { dessiner, planTableau, preparerCanvas } from "../palettes/rendu";
+
+export class ApercuTableau {
+  /** Zone de dessin (div.toile) ; le canvas la remplit. */
+  readonly element: HTMLDivElement;
+  readonly canvas: HTMLCanvasElement;
+  positions: (number | null)[] | null = null;
+
+  constructor(private readonly mesureur: Mesureur) {
+    this.canvas = h("canvas", { role: "img" });
+    this.element = h("div", { class: "toile" }, this.canvas);
+    new ResizeObserver(() => this.dessiner()).observe(this.element);
+  }
+
+  /** Nom accessible : description du contenu (lu par le Narrateur, V21). */
+  decrire(texte: string): void {
+    this.canvas.setAttribute("aria-label", texte);
+  }
+
+  mettreAJour(positions: (number | null)[] | null): void {
+    this.positions = positions;
+    this.dessiner();
+  }
+
+  dessiner(): void {
+    const w = this.element.clientWidth;
+    const hh = this.element.clientHeight;
+    if (w < 2 || hh < 2) return;
+    const ctx = preparerCanvas(this.canvas, w, hh);
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, hh);
+    dessiner(ctx, planTableau(this.mesureur, w, hh, this.positions));
+  }
+}

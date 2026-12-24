@@ -1,0 +1,883 @@
+/* Disposition de la fenêtre et des vues (décision C2 : piste 2, aperçu en bandeau). */
+
+/* Colonne bornée à la fenêtre : sans elle, la largeur minimale d'un statut long
+   (nowrap) élargissait toute la grille (texte 125 % : 1118 > 1098 px). */
+#app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: 100%;
+}
+
+/* Journal ouvert : au plus 25 % de la hauteur, la vue garde le reste (V01). */
+#app.journal-ouvert {
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, min(168px, 20vh)) auto;
+}
+
+/* ------------------------------------------------------------ en-tête */
+.barre {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: var(--h-barre);
+  padding: var(--e-1) var(--e-3) var(--e-1) var(--e-2);
+  background: var(--c-fond-barre);
+  border-bottom: 1px solid var(--c-separateur);
+}
+
+.barre .separateur {
+  align-self: center;
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--e-1);
+  background: var(--c-separateur);
+}
+
+.barre .bouton-connecter {
+  min-width: calc(120px * var(--echelle));
+}
+
+/* ------------------------------------------------------------ zone des vues */
+.zone {
+  position: relative;
+  min-height: 0;
+  display: grid;
+}
+
+.vue {
+  min-height: 0;
+  padding: var(--e-4) var(--e-6);
+  overflow: auto;
+}
+
+.entete-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--e-2) var(--e-4);
+  min-height: var(--h-controle);
+}
+
+.entete-section h2 {
+  font-size: var(--t-corps-grand);
+  line-height: var(--l-corps-grand);
+}
+
+.entete-section .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  margin-left: auto;
+}
+
+/* ------------------------------------------------------------ vue Affichage */
+.affichage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+
+.apercus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+
+/* Hauteur et disposition des boîtiers calculées par vues/affichage.ts selon la
+   place (largeur ET hauteur de la vue) : aucun vide sous le boîtier. */
+.zone-apercus {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--e-3);
+  min-height: 120px;
+  max-width: 100%;
+}
+
+.zone-apercus:not(.deux) figcaption {
+  display: none;
+}
+
+.entete-section .fin-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2) var(--e-4);
+  margin-left: auto;
+}
+
+.apercu .attente:not([hidden]) {
+  flex: 1;
+}
+
+.zone-apercus.cote-a-cote {
+  grid-template-columns: 1fr 1fr;
+}
+
+.apercu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+.apercu figcaption {
+  color: var(--c-texte-2);
+  font-size: var(--t-legende);
+  line-height: var(--l-legende);
+}
+
+.apercu .toile {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.apercu .toile canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.apercu .attente {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--e-2);
+  height: 100%;
+  min-height: 0;
+  padding: var(--e-3);
+  color: var(--c-texte-2);
+  text-align: center;
+  border: 1px dashed var(--c-bordure);
+  border-radius: var(--r-controle);
+}
+
+.etat-relu {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+}
+
+.etat-relu .icone {
+  color: var(--c-texte-2);
+}
+
+.etat-relu[data-etat="identique"] .icone {
+  color: var(--c-succes);
+}
+
+.etat-relu[data-etat="ecart"] .icone {
+  color: var(--c-alerte);
+}
+
+.trames {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--e-2) var(--e-3);
+  align-items: center;
+}
+
+.trames .champ {
+  width: 100%;
+  font: var(--t-mono) / var(--l-mono) var(--police-mono);
+}
+
+.composition {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  min-width: 0;
+  max-width: calc(1040px * var(--echelle));
+}
+
+.aide-actions {
+  color: var(--c-texte-2);
+}
+
+/* Sélecteurs rangés comme les modules du tableau : ligne 1 heure, minute,
+   retard | catégorie ; ligne 2 via 1 | remarque ; ligne 3 via 2 | destination. */
+.grille-compo {
+  display: grid;
+  grid-template-columns: max-content max-content max-content max-content;
+  gap: var(--e-3) var(--e-4);
+  align-items: center;
+  justify-content: start;
+}
+
+.grille-compo > label {
+  white-space: nowrap;
+}
+
+.grille-compo .cellule {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.grille-compo .cellule > label {
+  margin-left: var(--e-2);
+  white-space: nowrap;
+}
+
+/* Place insuffisante (grand texte, langue longue) : une seule colonne de
+   sélecteurs ; la bascule est mesurée par vues/affichage.ts (débordement). */
+.grille-compo.etroite {
+  grid-template-columns: max-content max-content;
+}
+
+/* ------------------------------------------------------------ vue Modules */
+.modules {
+  display: grid;
+  grid-template-columns: minmax(0, 800px) minmax(300px, 400px);
+  gap: var(--e-4) var(--e-8);
+  align-items: start;
+  justify-content: start;
+}
+
+.assistant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+  min-width: 0;
+}
+
+.assistant-titre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-05);
+  padding-bottom: var(--e-3);
+  border-bottom: 1px solid var(--c-separateur);
+}
+
+.etapes {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--e-2) var(--e-4);
+  align-items: center;
+}
+
+.etapes > .texte {
+  grid-column: 1;
+}
+
+.etapes > .valeur {
+  grid-column: 2;
+}
+
+.etapes > .seule {
+  grid-column: 1 / -1;
+}
+
+.radios {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--e-4);
+  align-items: center;
+}
+
+.compteur {
+  min-width: 24px;
+  font-weight: var(--g-fort);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.compteur.dans {
+  color: var(--c-succes);
+}
+
+.compteur.hors {
+  color: var(--c-erreur);
+}
+
+.message-palinc:empty {
+  display: none;
+}
+
+/* Collée en bas quand l'étape défile (texte 125 % dans la fenêtre minimale :
+   l'étape 5 dépasse la hauteur) : les boutons restent visibles. Le collage
+   se fait au bord du contenu de .vue : décalée de sa marge intérieure (e-4)
+   pour couvrir aussi cette bande. */
+.navigation {
+  position: sticky;
+  bottom: calc(-1 * var(--e-4));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--e-2);
+  padding-top: var(--e-4);
+  padding-bottom: var(--e-4);
+  border-top: 1px solid var(--c-separateur);
+  background: var(--c-fond);
+}
+
+.navigation .bouton {
+  min-width: calc(120px * var(--echelle));
+}
+
+.navigation .gauche {
+  margin-right: auto;
+}
+
+.cote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  min-width: 0;
+}
+
+.cote h2 {
+  margin-top: var(--e-3);
+  font-size: var(--t-corps);
+}
+
+.cote h2:first-child {
+  margin-top: 0;
+}
+
+.liste-modules {
+  min-height: 120px;
+  /* huit modules et l'en-tête : un module égaré arrive en dernière ligne */
+  max-height: 264px;
+  overflow: auto;
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-controle);
+}
+
+/* Fonctions rares, repliées sous l'assistant, où la hauteur reste libre */
+.gauche-modules {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.autres > .etapes {
+  margin-top: var(--e-2);
+}
+
+.autres > label {
+  display: block;
+}
+
+.info-module {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.info-module:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------------ page Paramètres (lot 4) */
+/* Navigation des sections à gauche (≈ 200 px), contenu à droite (≤ 720 px,
+   sauf la section Apparence et son aperçu). */
+.parametres-corps {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.parametres-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-05);
+  min-width: 0;
+  padding: var(--e-3);
+  overflow: auto;
+  border-right: 1px solid var(--c-separateur);
+}
+
+.onglet-section {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+
+.onglet-section[aria-current="true"] {
+  font-weight: var(--g-fort);
+  background: var(--c-surface-survol);
+  box-shadow: inset 3px 0 0 var(--c-accent);
+}
+
+.parametres-contenu {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--e-4) var(--e-6);
+  overflow: auto;
+  container-type: inline-size;
+}
+
+.section-parametres {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+  max-width: 720px;
+}
+
+.section-parametres:has(.apparence-integree) {
+  max-width: none;
+}
+
+.groupe-parametres {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--e-3);
+  padding: var(--e-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-calque);
+}
+
+.groupe-parametres h3 {
+  font-size: var(--t-corps-grand);
+  line-height: var(--l-corps-grand);
+}
+
+.entete-parametres {
+  align-items: center;
+}
+
+.recherche-parametres {
+  width: calc(240px * var(--echelle));
+}
+
+.retour-parametres {
+  padding: 0 var(--e-6);
+}
+
+.retour-parametres:empty {
+  display: none;
+}
+
+/* Une ligne de réglage : textes à gauche, contrôle à droite ; passe à la
+   ligne quand la place manque (texte agrandi, langue longue). */
+.ligne-parametre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2) var(--e-4);
+  padding: var(--e-2) 0;
+}
+
+.ligne-parametre + .ligne-parametre {
+  border-top: 1px solid var(--c-separateur);
+}
+
+.texte-parametre {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: var(--e-05);
+  min-width: 0;
+}
+
+.libelle-parametre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.controle-parametre {
+  display: flex;
+  align-items: center;
+  gap: var(--e-1);
+}
+
+.carte-verifiee .message {
+  align-self: flex-start;
+}
+
+.apparence-integree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+
+.corps-apparence {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) minmax(240px, 320px);
+  gap: var(--e-6);
+  align-items: start;
+}
+
+/* contenu étroit : aperçu sous les réglages. Seuil en em (taille du texte du
+   conteneur) : 59em = 826 px à 100 % (deux colonnes dans la fenêtre minimale),
+   908 px à 110 % et 1033 px à 125 % (une colonne : listes non rognées). */
+@container (max-width: 59em) {
+  .corps-apparence {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .corps-apparence .apercu-apparence {
+    position: static;
+  }
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--e-2) var(--e-3);
+  align-items: center;
+}
+
+.grille > .haut {
+  align-self: start;
+  padding-top: var(--e-1);
+}
+
+.grille > .suite {
+  grid-column: 2;
+}
+
+/* ------------------------------------------------------------ aide */
+.aide {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 96px);
+  overflow: auto;
+  padding: var(--e-4);
+}
+
+.aide h2 {
+  margin-bottom: var(--e-2);
+  font-size: var(--t-corps-grand);
+  line-height: var(--l-corps-grand);
+}
+
+.aide p {
+  margin: 0 0 var(--e-2);
+}
+
+.aide h3 {
+  margin: var(--e-3) 0 var(--e-1);
+  font-size: var(--t-corps);
+  line-height: var(--l-corps);
+  font-weight: 600;
+}
+
+.raccourcis {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--e-1) var(--e-4);
+  margin: 0;
+}
+
+.raccourcis dt {
+  font-family: var(--police-mono);
+  color: var(--c-texte-2);
+}
+
+.raccourcis dd {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------ écran d'erreur */
+.fatal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  padding: var(--e-6);
+}
+
+/* ------------------------------------------------------------ pages (Apparence, puis Paramètres) */
+.page {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--c-fond);
+}
+
+.page-entete {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  padding: var(--e-3) var(--e-6);
+  border-bottom: 1px solid var(--c-separateur);
+}
+
+.page-entete > .bouton:first-child .icone {
+  rotate: 180deg;
+}
+
+.reglages-apparence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+  min-width: 0;
+}
+
+.section-reglages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  padding: var(--e-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-calque);
+}
+
+.section-reglages h3 {
+  font-size: var(--t-corps-grand);
+  line-height: var(--l-corps-grand);
+}
+
+.apercu-apparence {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  padding: var(--e-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-calque);
+}
+
+.apercu-apparence .journal-texte {
+  min-height: calc(6 * var(--l-mono) + 2 * var(--e-1));
+}
+
+.teintes {
+  margin-left: calc(20px * var(--echelle) + var(--e-2));
+}
+
+.teinte {
+  width: calc(28px * var(--echelle));
+  height: calc(28px * var(--echelle));
+  padding: 0;
+  border: 1px solid var(--c-bordure-controle);
+  border-radius: 50%;
+}
+
+.teinte[aria-pressed="true"] {
+  outline: 2px solid var(--c-texte);
+  outline-offset: 2px;
+}
+
+.pastille-couleur {
+  display: inline-block;
+  width: calc(16px * var(--echelle));
+  height: calc(16px * var(--echelle));
+  border: 1px solid var(--c-bordure-controle);
+  border-radius: 50%;
+  forced-color-adjust: none;
+}
+
+.choix-couleur {
+  width: calc(36px * var(--echelle));
+  height: calc(28px * var(--echelle));
+  padding: 0;
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure-controle);
+  border-radius: var(--r-controle);
+}
+
+.liste-jeux {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+}
+
+.jeu-perso {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  padding: var(--e-1) var(--e-2);
+  border-bottom: 1px solid var(--c-separateur);
+}
+
+/* éditeur d'un jeu personnalisé */
+/* ------------------------------------------------------------ documents (lot 6) */
+.dialogue.document {
+  width: min(720px, calc(100vw - 48px));
+  max-height: calc(100vh - 32px);
+}
+
+.dialogue.document[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.entete-document {
+  padding: var(--e-6) var(--e-6) var(--e-2);
+}
+
+.dialogue.document .document-corps {
+  min-height: 0;
+  overflow: auto;
+  padding-top: var(--e-2);
+}
+
+.dialogue.document .pied {
+  padding-block: var(--e-4);
+}
+
+.document-texte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  max-width: 68ch;
+}
+
+.document-texte h2 {
+  font-size: var(--t-corps-grand);
+  line-height: var(--l-corps-grand);
+}
+
+.document-texte h3 {
+  margin-top: var(--e-2);
+  font-size: var(--t-corps);
+  line-height: var(--l-corps);
+  font-weight: 600;
+}
+
+.document-texte ul {
+  margin: 0;
+  padding-left: var(--e-6);
+}
+
+.document-texte li + li {
+  margin-top: var(--e-1);
+}
+
+.document-texte.licences-corps {
+  max-width: none;
+}
+
+.document-texte code,
+.licences {
+  font-family: var(--police-mono);
+}
+
+.licences {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--t-legende);
+  line-height: var(--l-legende);
+}
+
+/* ------------------------------------------------------------ assistant de démarrage */
+.dialogue.assistant {
+  width: min(640px, calc(100vw - 48px));
+  max-height: calc(100vh - 32px);
+}
+
+.dialogue.assistant .pied {
+  padding-block: var(--e-4);
+}
+
+/* titre focalisé à chaque étape pour les lecteurs d'écran : pas d'anneau
+   (élément non interactif ; la touche Tab mène au premier contrôle) */
+.dialogue.assistant h2[tabindex="-1"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.dialogue.assistant[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialogue.assistant .contenu {
+  min-height: 0;
+  overflow: auto;
+}
+
+/* hauteur stable d'une étape à l'autre (pas de saut des boutons) */
+.assistant-corps {
+  min-height: calc(280px * var(--echelle));
+}
+
+.assistant-corps > .colonne,
+.assistant .grille,
+.assistant .statut-test,
+.assistant .separe {
+  width: 100%;
+}
+
+.assistant .colonne.serree {
+  gap: var(--e-1);
+}
+
+.assistant .case.haut {
+  align-items: flex-start;
+}
+
+.assistant .separe {
+  padding-top: var(--e-3);
+  border-top: 1px solid var(--c-separateur);
+}
+
+.dialogue.assistant .pied .bouton.discret {
+  min-width: 0;
+}
+
+.dialogue.editeur {
+  width: min(880px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+}
+
+.dialogue.editeur[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialogue.editeur .contenu {
+  min-height: 0;
+  overflow: auto;
+}
+
+.editeur-jetons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: var(--e-3);
+}
+
+.groupe-jetons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  margin: 0;
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-controle);
+}
+
+.groupe-jetons legend {
+  padding: 0 var(--e-1);
+  font-weight: var(--g-fort);
+}
+
+.jeton .nom-jeton {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge-contraste {
+  min-width: calc(52px * var(--echelle));
+  font-size: var(--t-legende);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-contraste[data-etat="ok"] {
+  color: var(--c-succes);
+}
+
+.badge-contraste[data-etat="ko"] {
+  color: var(--c-erreur);
+  font-weight: var(--g-fort);
+}

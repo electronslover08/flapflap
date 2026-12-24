@@ -1,0 +1,443 @@
+<!doctype html>
+<!-- Source de MODE_EMPLOI.pdf. Refaire le PDF : py outils/mode_emploi/faire_pdf.py
+     Les numéros de page du sommaire sont écrits à la main : les vérifier après une modification. -->
+<html lang="fr" data-version="0.6.1"><head><meta charset="utf-8"><title>FlapFlap : mode d'emploi</title>
+<style>
+@page { size:A4; margin:15mm 16mm 17mm;
+  @bottom-left { content:"FlapFlap 0.6.1 · mode d'emploi"; font:8pt "Segoe UI",Arial,sans-serif; color:#5a6072; }
+  @bottom-right { content:counter(page); font:600 9pt "Segoe UI",Arial,sans-serif; color:#2d327d; } }
+@page couverture { margin:0; @bottom-left { content:none; } @bottom-right { content:none; } }
+:root { --bleu:#2d327d; --nuit:#0d0f16; --encre:#1c1f2b; --gris:#5a6072; --trait:#cfd3df; --fond:#f3f4f9; --rouge:#c4161c; --vert:#1d7a3e; --ambre:#9a5b00; --jaune:#ffd200; }
+* { box-sizing:border-box; }
+body { margin:0; font:10pt/1.45 "Segoe UI",Arial,sans-serif; color:var(--encre); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+h2 { font-size:13.5pt; margin:5.5mm 0 2mm; color:var(--bleu); break-after:avoid; } h3 { font-size:10.4pt; margin:3.4mm 0 1mm; break-after:avoid; }
+p { margin:0 0 2mm; } ul,ol { margin:0 0 2.5mm; padding-left:5.5mm; } li { margin:0 0 .9mm; }
+b,strong { font-weight:650; } a { color:inherit; text-decoration:none; }
+code { font:8.9pt Consolas,monospace; background:var(--fond); padding:0 1mm; border-radius:1mm; overflow-wrap:anywhere; }
+kbd { font:600 8.6pt "Segoe UI",Arial,sans-serif; border:.3mm solid #9aa0b3; border-bottom-width:.6mm; border-radius:1mm; padding:0 1.4mm; background:#fff; white-space:nowrap; }
+.b { font-weight:650; white-space:nowrap; }
+/* couverture */
+.couverture { page:couverture; height:296.5mm; position:relative; overflow:hidden; display:flex; flex-direction:column; }
+.panneau { background:var(--nuit); color:#fff; padding:26mm 18mm 15mm; }
+.volets { display:grid; grid-template-columns:repeat(8,1fr); gap:2.2mm; margin-bottom:11mm; }
+.volets span { aspect-ratio:3/4.1; border-radius:1.2mm; display:grid; place-items:center; font:700 44pt/1 Arial,sans-serif; background:linear-gradient(var(--bleu) 0 49.4%,#05060b 49.4% 50.6%,var(--bleu) 50.6%); }
+.couverture h1 { font-size:35pt; line-height:1.08; margin:0 0 3mm; letter-spacing:-.5px; font-weight:650; }
+.couverture .sous { font-size:13pt; line-height:1.4; color:#cfd3ee; margin:0; max-width:142mm; }
+.version { font-size:9.5pt; color:var(--jaune); margin:6mm 0 0; }
+.essentiel { padding:11mm 18mm 0; flex:1; } .essentiel h2 { margin:0 0 4mm; font-size:15pt; }
+.gestes { display:grid; grid-template-columns:repeat(4,1fr); gap:5mm; margin-bottom:7mm; } .gestes p { margin:1.6mm 0 0; font-size:9.6pt; line-height:1.4; }
+/* parties */
+.partie { break-before:page; display:flex; align-items:center; gap:4.5mm; border-bottom:1.2mm solid var(--bleu); padding-bottom:3mm; margin-bottom:4.5mm; }
+.partie h1 { font-size:20pt; line-height:1.12; margin:0; color:var(--bleu); letter-spacing:-.2px; } .partie p { margin:.6mm 0 0; color:var(--gris); }
+.num { flex:none; min-width:12mm; height:14.5mm; border-radius:1.2mm; color:#fff; font:700 19pt/1 Arial,sans-serif; display:grid; place-items:center; background:linear-gradient(var(--bleu) 0 49%,#11143a 49% 51%,var(--bleu) 51%); }
+.num.petit { min-width:8.6mm; width:8.6mm; height:10.4mm; font-size:13pt; border-radius:.9mm; }
+.bloc { break-inside:avoid; } .saut { break-before:page; }
+/* listes d'étapes */
+ol.etapes { list-style:none; padding:0; counter-reset:e; } ol.etapes>li { counter-increment:e; position:relative; padding-left:8mm; margin-bottom:1.8mm; break-inside:avoid; }
+ol.etapes>li::before { content:counter(e); position:absolute; left:0; top:.2mm; width:5.4mm; height:5.4mm; border-radius:.8mm; background:var(--bleu); color:#fff; font:700 8.6pt/5.4mm Arial,sans-serif; text-align:center; }
+ol.etapes ul { margin:1mm 0 0; }
+/* encadrés */
+.note { border:.3mm solid var(--trait); background:var(--fond); border-radius:1.6mm; padding:2.6mm 3.4mm; margin:2.5mm 0 3mm; break-inside:avoid; }
+.note p:last-child,.note ul:last-child,.note ol:last-child { margin-bottom:0; } .note>b:first-child+ul { margin-top:1mm; }
+.danger { border-color:var(--rouge); background:#fdf1f1; } .danger>b:first-child,.danger>p:first-child>b:first-child { color:var(--rouge); }
+.stop { border:.5mm solid var(--ambre); background:#fff8ec; } .stop>b:first-child,.stop>p:first-child>b:first-child { color:var(--ambre); }
+.ok { border-color:var(--vert); background:#eff8f2; } .ok>b:first-child,.ok>p:first-child>b:first-child { color:var(--vert); }
+/* preuve : essayé sur le tableau, ou seulement simulé */
+.vrai,.sim { display:inline-block; font-size:7.8pt; font-weight:650; line-height:1.5; border-radius:3mm; padding:0 2mm; white-space:nowrap; vertical-align:.3mm; }
+.vrai { color:#fff; background:var(--vert); } .sim { color:var(--ambre); background:#fff; border:.3mm solid var(--ambre); }
+/* tableaux */
+table { width:100%; border-collapse:collapse; margin:2mm 0 3.5mm; font-size:9.3pt; line-height:1.4; } thead { display:table-header-group; } tr { break-inside:avoid; }
+th,td { border-bottom:.25mm solid var(--trait); padding:1.4mm 2mm; text-align:left; vertical-align:top; } th { background:var(--bleu); color:#fff; font-weight:600; }
+td>ul,td>ol { margin:0; padding-left:4.5mm; } .cle td:first-child { font-weight:650; } .panne td:first-child { font-weight:650; width:47mm; } .panne td:nth-child(2) { width:50mm; }
+.deux { display:grid; grid-template-columns:1fr 1fr; gap:6mm; align-items:start; } .deux>*>:first-child { margin-top:0; } .deux.suite { margin-top:5.5mm; }
+/* captures 1100 x 700 recadrées : --x --y --w --h en pixels ; repères : --a --b en % */
+figure { margin:2.5mm 0 3.5mm; break-inside:avoid; } figcaption { font-size:8.6pt; color:var(--gris); margin-top:1.2mm; }
+.vue { position:relative; border:.3mm solid var(--trait); border-radius:1.2mm; aspect-ratio:var(--w)/var(--h); background-repeat:no-repeat;
+  background-size:calc(1100/var(--w)*100%) auto; background-position:calc(var(--x)/(1100.001 - var(--w))*100%) calc(var(--y)/(700.001 - var(--h))*100%); }
+.vue i { position:absolute; left:calc((var(--a) - var(--x))/var(--w)*100%); top:calc((var(--b) - var(--y))/var(--h)*100%); transform:translate(-50%,-50%); width:5.2mm; height:5.2mm; border-radius:50%; background:var(--jaune); color:#000; border:.35mm solid #000; font:700 8.4pt/4.5mm Arial,sans-serif; text-align:center; }
+.reperes { columns:2; column-gap:7mm; list-style:none; padding:0; font-size:9.4pt; } .reperes li { position:relative; padding-left:7mm; break-inside:avoid; margin-bottom:1.5mm; }
+.reperes li>i { position:absolute; left:0; top:.1mm; width:4.8mm; height:4.8mm; border-radius:50%; background:var(--jaune); border:.3mm solid #000; font:700 8pt/4.2mm Arial,sans-serif; text-align:center; }
+svg { width:100%; height:auto; display:block; } svg text { font-family:"Segoe UI",Arial,sans-serif; }
+.legende { color:var(--gris); font-size:8.9pt; }
+/* sommaire */
+.sommaire { list-style:none; padding:0; margin:0 0 5mm; } .sommaire a { display:flex; align-items:center; gap:4mm; padding:1.5mm 0; border-bottom:.25mm solid var(--trait); } .sommaire li { margin:0; }
+.sommaire b { font-size:11pt; } .sommaire span:not(.num) { flex:1; line-height:1.3; } .sommaire small { display:block; color:var(--gris); font-size:8.8pt; } .sommaire em { font:650 11pt "Segoe UI"; color:var(--bleu); }
+/* annexe B */
+.rouleau { margin-bottom:3.5mm; } .rouleau h3 { background:var(--bleu); color:#fff; padding:.8mm 2mm; border-radius:.8mm; margin:0 0 1.4mm; } .rouleau small { font-weight:400; color:#cfd3ee; margin-left:2mm; }
+.rouleau ol { list-style:none; padding:0; margin:0; columns:3; column-gap:5mm; font-size:8.5pt; line-height:1.3; } .rouleau li { display:flex; gap:1.6mm; margin:0 0 .45mm; break-inside:avoid; } .rouleau li b { flex:none; width:5.6mm; text-align:right; color:var(--bleu); }
+</style></head><body>
+
+<div class="couverture">
+<div class="panneau">
+<div class="volets" aria-hidden="true"><span>F</span><span>L</span><span>A</span><span>P</span><span>F</span><span>L</span><span>A</span><span>P</span></div>
+<h1>Mode d'emploi</h1>
+<p class="sous">Afficher un départ, régler les modules et dépanner le tableau à palettes CFF de Sierre, voie 3.</p>
+<p class="version">FlapFlap 0.6.1 pour Windows · 24 décembre 2026</p>
+</div>
+<div class="essentiel"><h2>L'essentiel en quatre gestes</h2>
+<div class="gestes">
+<div><span class="num petit">1</span><p>Allume le tableau, branche l'adaptateur USB, ouvre <b>FlapFlap</b>.</p></div>
+<div><span class="num petit">2</span><p>Clique sur <b>Connecter</b>, en haut à droite. Le point devient vert.</p></div>
+<div><span class="num petit">3</span><p>Choisis l'heure, la catégorie, les gares : l'aperçu suit.</p></div>
+<div><span class="num petit">4</span><p><b>Envoyer au tableau</b>, ou <kbd>Ctrl</kbd> <kbd>Entrée</kbd>. Les palettes tournent 12 secondes au plus.</p></div></div>
+<figure style="margin:0"><div class="vue" style="--x:0;--y:31;--w:1100;--h:580;background-image:url(affichage.png)" role="img" aria-label="La vue Affichage de FlapFlap"></div></figure></div>
+</div>
+
+<div class="partie" style="break-before:page"><h1>Sommaire</h1></div>
+<ol class="sommaire">
+<li><a href="#p1"><span class="num petit">1</span><span><b>Le tableau et le matériel</b><small>Câble, réglages, sécurité, les huit modules</small></span><em>3</em></a></li>
+<li><a href="#p2"><span class="num petit">2</span><span><b>Installer FlapFlap</b><small>Installation, premier démarrage, mise à jour, essai sans tableau</small></span><em>4</em></a></li>
+<li><a href="#p3"><span class="num petit">3</span><span><b>Se connecter au tableau</b><small>Port, type de liaison, états</small></span><em>5</em></a></li>
+<li><a href="#p4"><span class="num petit">4</span><span><b>Afficher un départ</b><small>La fenêtre, composer, envoyer, relire, garder l'affichage</small></span><em>6</em></a></li>
+<li><a href="#p5"><span class="num petit">5</span><span><b>Les paramètres</b><small>Chaque section, et comment revenir en arrière</small></span><em>8</em></a></li>
+<li><a href="#p6"><span class="num petit">6</span><span><b>Les modules : lire et essayer</b><small>Rechercher, faire bouger, tester les positions</small></span><em>9</em></a></li>
+<li><a href="#p7"><span class="num petit">7</span><span><b>Les modules : réparer et calibrer</b><small>Changer une carte, une adresse, refaire le zéro</small></span><em>11</em></a></li>
+<li><a href="#p8"><span class="num petit">8</span><span><b>Dépannage</b><small>Par symptôme : connexion, affichage, alertes, modules, logiciel</small></span><em>14</em></a></li>
+<li><a href="#p9"><span class="num petit">9</span><span><b>Fichiers, raccourcis et limites</b><small>Où tout est enregistré, demander de l'aide, ce qui est vérifié ou non</small></span><em>17</em></a></li>
+<li><a href="#pa"><span class="num petit">A</span><span><b>Lire les réponses du contrôleur</b><small>S0 à S4, R1 à R4</small></span><em>19</em></a></li>
+<li><a href="#pb"><span class="num petit">B</span><span><b>Numéros des palettes</b><small>Pour les essais et la calibration</small></span><em>20</em></a></li>
+<li><a href="#pc"><span class="num petit">C</span><span><b>État des modules au 24.12.2026</b><small>Adresses, types, numéros de série</small></span><em>22</em></a></li></ol>
+<div class="note"><b>Deux étiquettes dans ce document</b>
+<ul><li><span class="vrai">essayé sur le tableau</span> : vu sur le vrai tableau de Sierre.</li>
+<li><span class="sim">simulateur seulement</span> : programmé et testé, jamais confirmé sur le vrai tableau.</li></ul></div>
+<p class="legende">Les captures viennent du matériel simulé : c'est pourquoi elles portent la pastille « Simulateur » et le port « COM-SIM ». Le texte entre guillemets est celui de l'écran.</p>
+
+<div class="partie" id="p1"><span class="num">1</span><div><h1>Le tableau et le matériel</h1><p>Ce que FlapFlap commande, et par où.</p></div></div>
+<svg viewBox="0 0 700 118" role="img" aria-label="Du PC aux huit modules"><g font-size="11.5" text-anchor="middle">
+<g fill="#fff" stroke="#1c1f2b" stroke-width="1.4"><rect x="2" y="24" width="112" height="56" rx="5"/><rect x="180" y="24" width="112" height="56" rx="5"/></g><rect x="372" y="24" width="112" height="56" rx="5" fill="#0d0f16"/>
+<text x="58" y="49" font-weight="700">PC Windows</text><text x="58" y="66" fill="#5a6072">FlapFlap</text><text x="236" y="49" font-weight="700">Adaptateur</text><text x="236" y="66" fill="#5a6072">USB-série</text><text x="428" y="49" font-weight="700" fill="#fff">COTAP-I</text><text x="428" y="66" fill="#cfd3ee">contrôleur, 020</text>
+<g stroke="#2d327d" stroke-width="2.4" fill="none"><path d="M114 52h66M292 52h80M484 52h62"/></g><g font-size="10" fill="#2d327d" font-weight="700"><text x="147" y="44">USB</text><text x="332" y="44">RS232</text><text x="515" y="44">bus</text></g><text x="332" y="68" font-size="9.5" fill="#5a6072">prise DB25</text>
+<g fill="#2d327d"><rect x="546" y="14" width="34" height="34" rx="2"/><rect x="584" y="14" width="34" height="34" rx="2"/><rect x="622" y="14" width="34" height="34" rx="2"/><rect x="660" y="14" width="34" height="34" rx="2"/><rect x="546" y="54" width="34" height="34" rx="2"/><rect x="584" y="54" width="34" height="34" rx="2"/><rect x="622" y="54" width="34" height="34" rx="2"/><rect x="660" y="54" width="34" height="34" rx="2"/></g>
+<g fill="#fff" font-weight="700" font-size="14"><text x="563" y="36">0</text><text x="601" y="36">1</text><text x="639" y="36">2</text><text x="677" y="36">3</text><text x="563" y="76">4</text><text x="601" y="76">5</text><text x="639" y="76">6</text><text x="677" y="76">7</text></g><text x="620" y="106" fill="#5a6072">huit modules, adresses 0 à 7</text></g></svg>
+<table class="cle"><tr><th style="width:43mm">Élément</th><th>Ce qu'il faut</th></tr>
+<tr><td>PC</td><td>Windows 10 ou 11, une prise USB. Aucune connexion Internet nécessaire.</td></tr>
+<tr><td>Adaptateur</td><td>USB-série <b>RS232</b>. Le tien a une puce CH340 et apparaît sous le nom <b>COM4</b>.</td></tr>
+<tr><td>Prise du tableau</td><td>« PC RS232 » (DB25), sur la face avant du COTAP-I.</td></tr>
+<tr><td>Réglages de la liaison</td><td>9600 bauds, 7E1, RTS levé en permanence, adresse <b>020</b>. FlapFlap les choisit tout seul.</td></tr>
+<tr><td>Interrupteur de la carte contrôleur</td><td><b>En bas</b> : service. En haut : mode TEST, le contrôleur ignore ce que le PC envoie.</td></tr>
+<tr><td>Interrupteur 1/0 du bloc 30 V</td><td>Alimente les modules. C'est lui que ce document appelle « bloc 30 V ».</td></tr></table>
+
+<div class="bloc"><h2>Les huit modules</h2>
+<svg viewBox="0 0 700 172" role="img" aria-label="Place et adresse des huit modules"><rect width="700" height="172" rx="6" fill="#0d0f16"/><rect x="28" y="50" width="76" height="76" fill="#f4f4f4"/><text x="66" y="108" font-size="56" font-weight="700" text-anchor="middle">3</text>
+<g fill="#2d327d"><rect x="136" y="10" width="72" height="46"/><rect x="212" y="10" width="72" height="46"/><rect x="316" y="10" width="92" height="46"/><rect x="414" y="10" width="276" height="46"/><rect x="136" y="63" width="272" height="46"/><rect x="414" y="63" width="276" height="46"/><rect x="136" y="116" width="272" height="46"/><rect x="414" y="116" width="276" height="46"/></g>
+<g fill="#fff" font-size="13.5" font-weight="600"><text x="143" y="29" font-size="12">Heure</text><text x="219" y="29" font-size="12">Minute</text><text x="323" y="29" font-size="12">Retard</text><text x="423" y="31">Catégorie</text><text x="145" y="84">Via 1</text><text x="423" y="84">Remarque</text><text x="145" y="137">Via 2</text><text x="423" y="137">Destination</text></g>
+<g fill="#cfd3ee" font-size="11.5"><text x="143" y="47">0 · 40 pos.</text><text x="219" y="47">1 · 62 pos.</text><text x="323" y="47">2 · 40 pos.</text><text x="423" y="48">adresse 3 · 62 positions</text><text x="145" y="101">adresse 4 · 62 positions</text><text x="423" y="101">adresse 5 · 62 positions</text><text x="145" y="154">adresse 6 · 62 positions</text><text x="423" y="154">adresse 7 · 62 positions</text></g></svg>
+<p class="legende" style="margin-top:1.5mm">Chaque module porte un rouleau de palettes et une petite carte électronique. La carte garde en mémoire son adresse, son nombre de positions et sa calibration. Le « 3 » de la voie est une plaque fixe.</p></div>
+
+<div class="note danger"><p><b>230 V.</b> Le tableau est raccordé au secteur. N'enlève jamais le capot métallique à l'arrière du COTAP-I. Dans tout ce document, <b>« hors tension »</b> veut dire les trois points suivants, à chaque fois :</p>
+<ol><li>la fiche du tableau retirée, ou le disjoncteur coupé et bloqué. L'interrupteur 1/0 ne suffit pas ;</li><li>les voyants du COTAP-I éteints ;</li><li>moins de 2 V mesurés sur la prise à 4 fils d'un module, en volts continus, entre les fils 1 (rouge) et 2 (bleu) : un gros condensateur garde de l'énergie.</li></ol>
+<p style="margin-top:1.5mm">Tableau câblé en fixe, sans fiche : fais contrôler l'absence de tension par une personne qualifiée. Odeur, fumée ou bruit anormal : coupe et n'insiste pas.</p></div>
+
+<div class="partie" id="p2"><span class="num">2</span><div><h1>Installer FlapFlap</h1><p>Une fois par PC. Aucun droit d'administrateur nécessaire.</p></div></div>
+<ol class="etapes">
+<li>Ferme FlapFlap s'il est ouvert.</li>
+<li>Double-clique sur <code>FLAPFLAP_0.6.1_x64-setup.exe</code>. Windows peut afficher « Windows a protégé votre ordinateur », car le programme n'est pas signé : <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</li>
+<li>Choisis la langue, puis va jusqu'au bout. Le raccourci <b>FLAPFLAP</b> est dans le menu Démarrer.</li></ol>
+<div class="deux suite"><div><h2>Le premier démarrage</h2>
+<p>Tant qu'aucun port n'est choisi, l'assistant s'ouvre tout seul. Il compte quatre étapes :</p>
+<ol><li><b>Bienvenue</b> : langue, mode clair ou sombre.</li><li><b>Sécurité et matériel</b> : le rappel du 230 V.</li><li><b>Connexion au tableau</b> : le port, le type de liaison, puis « Tester la liaison ». Rien n'est affiché sur le tableau pendant ce test.</li><li><b>C'est prêt</b>.</li></ol>
+<p>« Passer l'assistant » le ferme. Il se relance depuis Paramètres, section Général.</p></div>
+<figure><div class="vue" style="--x:231;--y:131;--w:638;--h:469;background-image:url(assistant-connexion.png)" role="img" aria-label="Étape de connexion de l'assistant"></div><figcaption>L'étape 3 : port, liaison et test.</figcaption></figure></div>
+<h2>Mettre à jour</h2>
+<p>Lance le nouvel installateur. S'il propose « Désinstaller avant d'installer », garde ce choix. Tes réglages, préférences et sauvegardes de modules sont gardés. FlapFlap ne se met jamais à jour tout seul. Ta version est affichée dans Paramètres, section À propos.</p>
+<h2>Désinstaller</h2>
+<p>Paramètres de Windows, Applications, FLAPFLAP. Le dossier <code>%APPDATA%\FlapFlap</code> reste : il contient tes réglages et les sauvegardes des modules. <span class="sim">lu dans l'installateur, pas essayé</span></p>
+<h2>Essayer sans le tableau</h2>
+<p>Paramètres, section Avancé, « Redémarrer avec le simulateur » : FlapFlap redémarre avec un tableau et des modules simulés. La pastille « Simulateur » s'affiche en haut. Rien ne part sur le câble, et tes réglages de connexion restent à part. Pour revenir : « Redémarrer avec le vrai matériel », au même endroit. C'est le bon moyen de s'entraîner à calibrer.</p>
+<h2>L'ancienne interface Python</h2>
+<p>Elle fonctionne toujours : <code>lancer_interface.bat</code>, dans le dossier du projet. Elle partage les réglages de connexion de FlapFlap. N'ouvre pas les deux sur le même port : un port série n'accepte qu'un programme à la fois.</p>
+
+<div class="partie" id="p3"><span class="num">3</span><div><h1>Se connecter au tableau</h1><p>À régler une fois. Ensuite, le bouton « Connecter » suffit.</p></div></div>
+<div class="deux" style="grid-template-columns:1fr 1.08fr"><ol class="etapes">
+<li>Tableau sous tension, interrupteur de la carte en bas, câble sur « PC RS232 », adaptateur dans le PC.</li>
+<li>Ouvre <b>Paramètres</b>, section <b>Connexion</b>, et choisis le <b>Port</b>. Le nom de l'adaptateur s'affiche sous la liste. Il manque ? Clique sur la flèche ronde à côté.</li>
+<li>Choisis la <b>Liaison</b> (tableau ci-dessous). Laisse l'adresse sur <b>020</b> et la case « RTS seulement pendant l'émission » <b>décochée</b>.</li>
+<li>La carte du haut doit dire « Réglages actuels : conformes. » Sinon, clique sur « Revenir aux valeurs vérifiées ».</li>
+<li>Clique sur <b>Connecter</b>.</li></ol>
+<figure><div class="vue" style="--x:215;--y:145;--w:740;--h:522;background-image:url(parametres.png)" role="img" aria-label="La section Connexion des paramètres"></div><figcaption>La section Connexion. Connecté, le port et la vitesse sont verrouillés : déconnecte-toi pour les changer.</figcaption></figure></div>
+<h2>Quel type de liaison choisir ?</h2>
+<table class="cle"><tr><th style="width:43mm">Liaison</th><th>Ce que fait FlapFlap</th><th style="width:46mm">Quand</th></tr>
+<tr><td>RS232 : avec relecture</td><td>Envoie, puis demande au tableau ce qu'il affiche, et compare. Signale les alertes. « Lire l'état » et « Chercher l'adresse du tableau » fonctionnent.</td><td><b>Conseillé.</b> Le tableau de Sierre répond : <span class="vrai">essayé sur le tableau</span></td></tr>
+<tr><td>RS232 : envoi seul</td><td>Envoie seulement. Le tableau ne peut rien confirmer.</td><td>Si le fil de retour du câble est coupé, ou pour comparer en cas de panne.</td></tr></table>
+<h2>Ce que dit le point, en haut à droite</h2>
+<table class="cle"><tr><th style="width:43mm">État</th><th>Sens</th></tr>
+<tr><td>Connecté · COM4</td><td>Le port est ouvert. En envoi seul, cela ne prouve pas que le tableau reçoit.</td></tr>
+<tr><td>Déconnecté</td><td>Rien ne part. L'aperçu et la composition restent utilisables.</td></tr>
+<tr><td>Liaison perdue</td><td>L'adaptateur a disparu pendant l'utilisation. Rebranche-le, puis clique sur « Reconnecter », en bas.</td></tr></table>
+<div class="note stop"><p><b>Ton adaptateur CH340 refuse parfois de se rouvrir.</b> Si « Connecter » échoue avec « Impossible d'ouvrir COM4 », débranche l'adaptateur 5 secondes, rebranche-le, attends 10 secondes, puis reconnecte. Ne le fais que dans ce cas : si la connexion marche, il n'y a rien à débrancher. <span class="vrai">essayé sur le tableau</span></p></div>
+
+<div class="partie" id="p4"><span class="num">4</span><div><h1>Afficher un départ</h1><p>La vue Affichage, celle qui s'ouvre au démarrage.</p></div></div>
+<figure><div class="vue" style="--x:0;--y:31;--w:1100;--h:669;background-image:url(relecture.png);width:80%;margin:0 auto" role="img" aria-label="La fenêtre de FlapFlap avec des repères numérotés">
+<i style="--a:138;--b:55">1</i><i style="--a:350;--b:55">2</i><i style="--a:706;--b:55">3</i><i style="--a:1027;--b:85">4</i><i style="--a:284;--b:290">5</i><i style="--a:812;--b:290">6</i><i style="--a:1090;--b:111">7</i><i style="--a:221;--b:317">8</i><i style="--a:255;--b:396">9</i><i style="--a:979;--b:342">10</i><i style="--a:43;--b:657">11</i><i style="--a:1078;--b:657">12</i></div></figure>
+<ol class="reperes">
+<li><i>1</i><b>Paramètres</b> : port, apparence, langue…</li><li><i>2</i><b>Les deux vues</b> : Affichage et Modules.</li><li><i>3</i><b>État de la liaison</b> et port utilisé.</li><li><i>4</i><b>Connecter</b> ou Déconnecter.</li><li><i>5</i><b>À envoyer</b> : l'aperçu de ta composition.</li><li><i>6</i><b>Relu sur le tableau</b> : ce qu'il dit afficher. Absent en envoi seul.</li>
+<li><i>7</i><b>Détails techniques</b> : le message exact, en clair et en hexadécimal.</li><li><i>8</i><b>Composer l'affichage</b> : un champ par module.</li><li><i>9</i><b>Maintenant</b> : met l'heure du PC.</li><li><i>10</i><b>Effacer, Lire l'état, Envoyer au tableau</b>.</li><li><i>11</i><b>Journal</b>, puis le dernier message ou l'alerte en cours.</li><li><i>12</i><b>Aide</b> de la vue et liste des raccourcis (<kbd>F1</kbd>).</li></ol>
+
+<h2>Composer et envoyer</h2>
+<div class="deux" style="grid-template-columns:1.25fr 1fr"><ol class="etapes">
+<li>Clique sur un champ. La liste montre les palettes telles qu'elles sont imprimées, avec leur numéro (<b>#13</b>).</li>
+<li>Tape quelques lettres pour chercher : « gen » trouve Genève, sans accents ni majuscules. Flèches pour choisir, <kbd>Entrée</kbd> pour valider, <kbd>Échap</kbd> pour annuler.</li>
+<li>Laisse les champs inutiles sur <b>(neutre)</b>.</li>
+<li>Clique sur <b>Envoyer au tableau</b>. Un affichage complet prend 12 secondes au plus.</li>
+<li>Avec relecture, attends la vérification. La ligne au-dessus de l'aperçu donne le résultat.</li></ol>
+<figure><div class="vue" style="--x:553;--y:102;--w:319;--h:338;background-image:url(liste.png)" role="img" aria-label="La liste des palettes de Destination"></div><figcaption>La recherche « gen » dans Destination.</figcaption></figure></div>
+<p>Tu ne peux afficher que ce qui est imprimé : les textes ne s'écrivent pas librement. Ta composition est gardée d'un lancement à l'autre, mais rien n'est envoyé tout seul au démarrage.</p>
+
+<h2>Lire le résultat de la relecture</h2>
+<figure><div class="vue" style="--x:12;--y:92;--w:1070;--h:200;background-image:url(relecture-ecart.png)" role="img" aria-label="Relecture avec un écart sur Via 2"></div><figcaption>Un écart : Via 2 devrait montrer Lausanne, le tableau répond Basel.</figcaption></figure>
+<table class="cle"><tr><th style="width:62mm">Message</th><th>Sens et suite</th></tr>
+<tr><td>Relu : identique à l'envoi.</td><td>Chaque module dit être à la position demandée.</td></tr>
+<tr><td>Relu : 1 écart — Via 2 : « Basel » au lieu de « Lausanne »</td><td>Un module n'est pas arrivé. Clique sur « Lire l'état » après quelques secondes, puis renvoie. S'il persiste : partie 8.</td></tr>
+<tr><td>Pas encore relu.</td><td>Aucune lecture depuis la connexion : « Lire l'état ».</td></tr>
+<tr><td>Relecture indisponible en « envoi seul ».</td><td>Clique sur « Activer la relecture ».</td></tr>
+<tr><td>Réponse du tableau illisible (R2).</td><td>La réponse est arrivée abîmée. Refais « Lire l'état » ; si cela dure : partie 8.</td></tr></table>
+<div class="note stop"><p><b>La relecture ne voit pas les palettes.</b> Le module annonce la position où il <b>croit</b> être. Avec une calibration fausse, FlapFlap dira « identique » alors que l'œil voit autre chose. Dans ce cas, c'est l'œil qui a raison : calibre le module (partie 7).</p></div>
+
+<h2>Garder l'affichage</h2>
+<p>Sans dialogue avec le PC pendant <b>8 minutes</b>, le tableau se met tout seul au neutre. C'est prévu par le fabricant.</p>
+<ul><li>Coche <b>Maintenir l'affichage</b> (Paramètres, Connexion). En envoi seul, FlapFlap renvoie l'affichage toutes les 3 minutes ; avec relecture, il interroge le tableau chaque minute.</li>
+<li>Garde FlapFlap ouvert et connecté dans la vue Affichage, et empêche la mise en veille du PC : le dialogue s'arrêterait.</li></ul>
+<div class="deux suite"><div><h2>Effacer</h2><p>« Effacer » met les huit modules du tableau au neutre. Ta composition reste à l'écran : « Envoyer au tableau » la remet.</p></div>
+<div><h2>Mettre un module hors service</h2><p>Choisis <b>(module absent)</b>, noté @, dans la liste de son champ, puis envoie. Le contrôleur ne le commande plus. Utile pour un module qui tourne sans arrêt, en attendant la réparation.</p></div></div>
+<h2>Le journal</h2>
+<p><kbd>Ctrl</kbd> <kbd>J</kbd> l'ouvre en bas de la fenêtre. Il date chaque action et chaque réponse. La case <b>Détail (octets)</b> ajoute les messages exacts, envoyés et reçus. Sélectionne puis <kbd>Ctrl</kbd> <kbd>C</kbd> pour copier. Il disparaît à la fermeture de FlapFlap ; ce qui concerne les modules reste dans <code>modules-lus.txt</code>.</p>
+
+<div class="partie" id="p5"><span class="num">5</span><div><h1>Les paramètres</h1><p>Bouton en haut à gauche, ou <kbd>Ctrl</kbd> <kbd>,</kbd> · un changement s'applique tout de suite.</p></div></div>
+<table class="cle"><tr><th style="width:32mm">Section</th><th>Ce qu'on y règle</th></tr>
+<tr><td>Général</td><td>Langue : celle de Windows, français, allemand, italien ou anglais. Le contenu des palettes n'est jamais traduit. « Relancer l'assistant de démarrage ».</td></tr>
+<tr><td>Connexion</td><td><ul><li><b>Port, vitesse, format, liaison, adresse</b> : voir la partie 3.</li><li><b>RTS seulement pendant l'émission</b> : à laisser décoché. Coché, rien ne s'affiche à Sierre.</li><li><b>Vérifier après</b> : délai avant la relecture, de 12 à 60 secondes (13 d'origine). En dessous de 12, les palettes tournent encore.</li><li><b>Maintenir l'affichage</b> : voir la partie 4.</li><li><b>Chercher l'adresse du tableau</b> : essaie les 256 adresses, en 45 secondes environ. Il faut être connecté, avec relecture.</li><li><b>Réinitialiser (BREAK)</b> : remise à zéro du contrôleur. Sans effet constaté à Sierre : coupe plutôt le bloc 30 V une minute.</li></ul></td></tr>
+<tr><td>Apparence</td><td>Mode système, clair ou sombre. Jeux de couleurs : Windows clair, Windows sombre, Contraste élevé, Dracula. Couleur d'accent. Tu peux créer, importer et exporter tes propres jeux ; FlapFlap signale les contrastes trop faibles.</td></tr>
+<tr><td>Accessibilité</td><td>Taille du texte (90 à 125 %), animations, bordures renforcées.</td></tr>
+<tr><td>Disposition</td><td>Densité normale ou compacte, détails techniques ouverts d'office.</td></tr>
+<tr><td>Journal</td><td>Journal ouvert au démarrage, détail des octets, nombre de lignes gardées (1000 à 20 000).</td></tr>
+<tr><td>Confidentialité</td><td>La liste des fichiers écrits sur le PC, et « Ouvrir le dossier ». Rien ne quitte l'ordinateur.</td></tr>
+<tr><td>Avancé</td><td>Simulateur, « Exporter les paramètres… » et « Importer des paramètres… », mode développeur (pour les traductions).</td></tr>
+<tr><td>À propos</td><td>Version, « Exporter un diagnostic… », licences des composants tiers.</td></tr></table>
+<div class="deux"><figure><div class="vue" style="--x:215;--y:145;--w:875;--h:475;background-image:url(apparence.png)" role="img" aria-label="La section Apparence"></div><figcaption>Apparence : l'aperçu de droite suit chaque réglage.</figcaption></figure>
+<div><h2>Trouver un réglage</h2><p>Le champ « Rechercher un paramètre », en haut, cherche dans toutes les sections.</p>
+<h2>Revenir en arrière</h2><ul><li><b>Annuler les modifications</b> : retour à l'état d'ouverture de la page.</li><li><b>Réinitialiser la section</b> : cette section seulement.</li><li><b>Tout réinitialiser</b> : tout, sauf la connexion, ta composition et tes jeux de couleurs.</li></ul></div></div>
+<h2>Passer sur un autre PC</h2>
+<p>Avancé, « Exporter les paramètres… », copie le fichier, puis « Importer des paramètres… » sur l'autre PC. Le port et la composition de l'autre PC sont gardés. Si une seule valeur est fausse, tout le fichier est refusé et rien ne change.</p>
+
+<div class="partie" id="p6"><span class="num">6</span><div><h1>Les modules : lire et essayer</h1><p>Rien n'est écrit dans les modules dans cette partie. Rien à démonter.</p></div></div>
+<h2 style="margin-top:0">Lister les modules</h2>
+<div class="deux" style="grid-template-columns:1.12fr 1fr"><div><ol class="etapes">
+<li>Vue Affichage : <b>Déconnecter</b>. Les deux vues n'utilisent pas le port en même temps.</li>
+<li>Ouvre la vue <b>Modules</b> (<kbd>Ctrl</kbd> <kbd>2</kbd>). Laisse « Par le contrôleur (câble de l'affichage) ».</li>
+<li>Clique sur <b>Démarrer</b>. Le journal doit dire « Le contrôleur 020 répond ».</li>
+<li>Clique sur <b>Rechercher</b> et laisse finir :
+<ul><li>huit modules trouvés : 30 secondes environ ;</li><li>moins de huit : FlapFlap essaie toutes les adresses, 8 minutes environ.</li></ul></li>
+<li>Clique sur une ligne pour travailler sur ce module.</li></ol>
+<p>Pour revenir à l'affichage : <b>Déconnecter</b>, vue Affichage, <b>Connecter</b>.</p></div>
+<figure><div class="vue" style="--x:665;--y:92;--w:424;--h:398;background-image:url(modules-recherche.png)" role="img" aria-label="Les modules trouvés"></div><figcaption>Exemple simulé : le module 012 est déréglé.</figcaption></figure></div>
+<table class="cle"><tr><th style="width:32mm">Valeur</th><th>Comment la lire</th></tr>
+<tr><td>Adresse</td><td>0 à 7 à Sierre, dans l'ordre de la partie 1. 255 : module neuf, jamais réglé.</td></tr>
+<tr><td>Type</td><td><b>01</b> : 40 positions. <b>02</b> : 62 positions. <b>41</b> et <b>42</b> : les mêmes, en palettes de plus de 180 mm.</td></tr>
+<tr><td>Position</td><td>La palette où le module pense être. <b>255</b> est normal après une mise sous tension, tant qu'aucun ordre n'est venu.</td></tr>
+<tr><td>N° de série</td><td>L'identité de la carte. Il permet de savoir laquelle est où. Relevé : annexe C.</td></tr></table>
+<p>Tout ce qui est lu est ajouté à <code>modules-lus.txt</code>. <span class="vrai">essayé sur le tableau</span></p>
+
+<h2>Faire bouger un module</h2>
+<table class="cle"><tr><th style="width:44mm">Bouton</th><th>Effet</th></tr>
+<tr><td>Lire</td><td>Relit le module dont l'adresse est dans la case 2.</td></tr>
+<tr><td>STEP</td><td>Avance d'une palette. Le moyen le plus sûr de savoir quel module répond à une adresse : regarde lequel bouge.</td></tr>
+<tr><td>Aller</td><td>Va à la position choisie. Choisis d'abord le « Module du tableau de Sierre » : FlapFlap affiche le texte attendu, à comparer avec la palette.</td></tr>
+<tr><td>Zéro</td><td>Va à la position 0, une palette vide sur les grands modules et sur Retard.</td></tr>
+<tr><td>Tester les positions</td><td>Dans « Autres fonctions ». Passe par toutes les palettes, une seconde sur chacune, et relit chaque position. « Arrêter » l'interrompt. <span class="vrai">essayé sur Heure et Minute, en partie</span></td></tr></table>
+<div class="note"><p><b>Pendant ces essais, d'autres modules peuvent bouger.</b> Après 8 minutes sans affichage, le contrôleur remet le tableau au neutre. C'est l'explication la plus probable de ce qu'on a vu le 24 décembre.</p></div>
+<div class="bloc"><h2>Autres fonctions</h2>
+<figure><div class="vue" style="--x:12;--y:490;--w:640;--h:158;background-image:url(modules-autres.png);width:84%;margin:0 auto" role="img" aria-label="Le volet Autres fonctions"></div></figure>
+<table class="cle"><tr><th style="width:44mm">Fonction</th><th>À savoir</th></tr>
+<tr><td>Sauvegarder le module</td><td>Écrit ses réglages dans un fichier <code>sauvegarde-module-….txt</code>. Sur les vraies cartes essayées, la table de calibration <b>ne se lit pas</b> : adresse, type et numéro de série sont sauvés, pas la calibration. <span class="vrai">essayé sur le tableau</span></td></tr>
+<tr><td>Restaurer la calibration…</td><td>Exige une table entière sauvegardée. Vu la ligne précédente, FlapFlap refusera sans doute sur ces cartes : une calibration se refait, elle ne se restaure pas. <span class="sim">simulateur seulement</span></td></tr>
+<tr><td>Écrire la table calculée…</td><td>À éviter : préfère la calibration guidée de la partie 7. <span class="sim">simulateur seulement</span></td></tr>
+<tr><td>Lecture à l'unité</td><td>Demande une seule valeur au module. Pour un diagnostic ; ne modifie rien.</td></tr></table></div>
+
+<div class="partie" id="p7"><span class="num">7</span><div><h1>Les modules : réparer et calibrer</h1><p>Ces opérations écrivent dans la mémoire du module.</p></div></div>
+<h2 style="margin-top:0">Que faut-il faire ?</h2>
+<table class="cle"><tr><th>Ce que tu vois</th><th style="width:88mm">Opération</th></tr>
+<tr><td>Le module n'est pas à son adresse, ou son type est faux</td><td><b>Réparer</b> le module</td></tr>
+<tr><td>Adresse et type justes, mais mauvaise palette, toujours décalée</td><td><b>Calibrer</b></td></tr>
+<tr><td>Carte électronique remplacée</td><td><b>Réparer</b>, puis <b>calibrer</b></td></tr>
+<tr><td>Deux modules affichent l'un pour l'autre</td><td>Leurs adresses sont échangées : STEP sur chacun pour le confirmer, puis <b>Réparer</b> chacun à son tour, seul branché, en choisissant sa vraie place</td></tr>
+<tr><td>Le moteur vibre ou cale</td><td>Contrôler le <b>type</b> d'abord. Ne jamais calibrer un moteur qui cale : son zéro serait faux</td></tr></table>
+<h2>Les protections de FlapFlap</h2>
+<ul><li>Avant chaque écriture, il relit le module, enregistre une sauvegarde et montre le message exact. <b>« Annuler » ferme sans rien écrire.</b></li>
+<li>Après chaque écriture de réglages, il relit et s'arrête au premier écart. Il ne recommence jamais tout seul.</li>
+<li>Il exige une <b>recherche complète</b> depuis la connexion.</li>
+<li>Il refuse d'écrire si un module a une <b>adresse plus haute</b> : certains ordres pourraient le toucher aussi.</li></ul>
+<div class="bloc"><h2>Isoler un module</h2>
+<p>À cause de la dernière règle, seul <b>Destination</b> (007) se règle avec le tableau complet. Pour les autres, laisse un seul module branché. C'est la méthode qui a servi pour Via 2 et Minute. <span class="vrai">essayé sur le tableau</span></p>
+<ol class="etapes"><li>Mets <b>hors tension</b>, avec les trois points de la page 3. Prends une photo du câblage.</li><li>Débranche la prise à 4 fils des autres modules. Remets la tension.</li><li>Vue Modules, <b>Démarrer</b>, <b>Rechercher</b>. Compte 8 minutes : FlapFlap essaie toutes les adresses. Laisse-le finir.</li></ol></div>
+
+<div class="bloc"><h2>Réparer : remettre le type et l'adresse</h2>
+<div class="deux" style="grid-template-columns:1.2fr 1fr"><div><ol class="etapes">
+<li>Isole le module si ce n'est pas Destination, puis fais la recherche.</li>
+<li>Clique sur sa ligne dans « Modules trouvés ».</li>
+<li>Dans « Module du tableau de Sierre », choisis <b>la place où il est monté</b>.</li>
+<li>Clique sur <b>Réparer le module…</b>. La sauvegarde prend une minute au plus.</li>
+<li>Lis la fenêtre : type et adresse doivent être ceux de l'annexe C. Accepte avec <b>Écrire dans le module</b>.</li>
+<li>Attends « Réparation relue et juste ». Coupe le bloc 30 V une minute, remets-le, puis envoie un affichage pour comparer.</li></ol>
+<div class="note stop"><p><b>Exception : Retard.</b> FlapFlap prévoit le type 41, mais le module en place répond 01 et fonctionne. Si la fenêtre propose d'écrire « Type 41 » pour Retard, clique sur <b>Annuler</b>.</p></div></div>
+<figure><div class="vue" style="--x:312;--y:98;--w:476;--h:535;background-image:url(modules-reparer.png)" role="img" aria-label="La confirmation avant l'écriture"></div><figcaption>La confirmation. Elle dit encore que ces messages n'ont « jamais été essayés sur un vrai module » : ce texte date d'avant le 24 décembre. Le type et l'adresse ont été écrits et relus justes sur le tableau.</figcaption></figure></div></div>
+
+<h2>Remplacer une carte électronique</h2>
+<ol class="etapes"><li><b>Hors tension</b> : monte la carte et laisse <b>ce module seul branché</b>. Une carte d'occasion garde l'adresse de son ancien tableau. Si un autre module a la même, leurs réponses se mélangent et tout devient illisible.</li>
+<li>Remets la tension, recherche, puis <b>répare</b> (type et adresse).</li>
+<li>Coupe le bloc 30 V une minute, remets-le : le moteur doit tourner rond, sans vibrer.</li>
+<li><b>Calibre</b> : la carte connaît encore le zéro de son ancien rouleau.</li>
+<li>Hors tension, rebranche tous les modules. Recherche : les huit doivent répondre, de 000 à 007.</li>
+<li>Note le numéro de série et la place sur l'étiquette du module et dans l'annexe C.</li></ol>
+
+<div class="partie" style="break-before:page"><span class="num">7</span><div><h1>Calibrer un module</h1><p>Lui dire quelle palette est visible. <span class="vrai">essayé sur Via 2, Destination et Minute</span></p></div></div>
+<div class="note stop"><p><b>Avant de commencer.</b> Place-toi devant le tableau, avec le PC. Le moteur doit tourner rond. Une fois l'étape 4 acceptée, l'ancienne calibration est perdue : va jusqu'au bout.</p></div>
+<div class="deux" style="grid-template-columns:1.3fr 1fr"><ol class="etapes">
+<li>Isole le module si ce n'est pas Destination. Fais la recherche, clique sur sa ligne et choisis sa place dans « Module du tableau de Sierre ».</li>
+<li><b>Suivant</b> : FlapFlap lit le module et remplit les cases. Vérifie les cases 3 à 6. Pour <b>Retard</b>, la case 3 reste décochée.</li>
+<li><b>Suivant</b> encore. Rien à changer ? Le module fait un tour et tu passes à l'étape « Faire tourner la palette ». Si une fenêtre propose d'écrire autre chose que prévu : <b>Annuler</b>, et corrige les cases.</li>
+<li><b>Suivant</b> : sauvegarde, puis confirmation. Accepte. Le module tourne, puis avance de trois palettes, en 30 secondes au plus.</li>
+<li><b>STEP</b> jusqu'à voir une palette <b>imprimée</b>, puis <b>Suivant</b>.</li>
+<li><b>PULSE</b>, un clic à la fois, jusqu'à ce qu'une palette <b>tombe</b>.</li>
+<li>Tape le <b>numéro de la palette visible après la chute</b> (annexe B). Le texte affiché à côté doit être celui que tu vois.</li>
+<li><b>Suivant</b>, relis le numéro, accepte. Le module doit revenir en <b>position 0</b>.</li>
+<li><b>PULSE</b> jusqu'à la chute suivante, en comptant les clics : le total doit rester dans les limites ci-contre. Hors limites : <b>Précédent</b>, et recommence à l'étape 4.</li></ol>
+<div><figure><div class="vue" style="--x:12;--y:92;--w:645;--h:252;background-image:url(modules-calibrer-04.png)" role="img" aria-label="L'étape Calibrer"></div><figcaption>Les étapes 6 à 9, dans FlapFlap.</figcaption></figure>
+<table><tr><th>Positions</th><th>PULSE avant la chute</th></tr><tr><td>62</td><td><b>7 à 11</b></td></tr><tr><td>40</td><td><b>8 à 12</b></td></tr></table>
+<div class="note"><b>Le numéro n'est pas toujours le texte</b><ul><li><b>Minute</b> : la palette 0 montre « 31 ». Pour « 37 », tape 6 ; pour « 07 », tape 37.</li><li><b>Destination</b> : 0 est vide, 1 est « svpl. », 14 est « Brig ».</li></ul></div></div></div>
+<h2>Contrôler</h2>
+<ul><li><b>Aller</b> à quelques positions éloignées, ou <b>Tester les positions</b>, en comparant chaque palette avec le texte. Seul ton œil peut juger : le module se croit juste même avec un faux zéro.</li>
+<li>Coupe le bloc 30 V une minute, remets-le, envoie un affichage : la calibration doit avoir tenu. <span class="vrai">essayé sur le tableau</span></li></ul>
+<div class="deux suite"><div><h2>L'étape « Protocoler »</h2><p>Elle ajoute une ligne à <code>Palinc.log</code> : date, série, type, adresse, nombre de PULSE, courants, remarque. Facultative, mais utile comme carnet d'entretien. Les courants se mesurent à l'ampèremètre : FlapFlap ne les mesure pas. « Ne pas protocoler » passe.</p></div>
+<div><h2>« En direct sur le bus »</h2><p>L'autre liaison de l'étape 1 demande un adaptateur USB-RS485 et la carte contrôleur retirée. Elle ne sert pas à Sierre, puisque le contrôleur transmet tout. Les écritures y sont bloquées sur le vrai tableau, et elle n'a jamais été essayée. <span class="sim">simulateur seulement</span></p></div></div>
+
+<div class="partie" id="p8"><span class="num">8</span><div><h1>Dépannage</h1><p>Cherche d'abord le symptôme. Une seule chose à la fois, puis un essai.</p></div></div>
+<div class="note ok"><b>Les quatre premiers réflexes</b><ol style="margin-top:1mm"><li>Lis le message en bas de la fenêtre, puis ouvre le <b>journal</b>. Le bouton bleu à côté d'un message mène souvent au bon réglage.</li><li>L'interrupteur de la carte contrôleur est <b>en bas</b> ?</li><li>Paramètres, Connexion : « Réglages actuels : conformes. » ?</li><li>Bloc 30 V sur 0 pendant une minute, puis sur 1. Reconnecte et renvoie.</li></ol></div>
+
+<h2>La connexion</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>Impossible d'ouvrir COM4, « un périphérique… ne fonctionne pas correctement »</td><td>L'adaptateur CH340 refuse une nouvelle ouverture (erreur 31 de Windows).</td><td>Débranche-le 5 s, rebranche, attends 10 s, reconnecte. Trop fréquent ? Essaie un adaptateur à puce FTDI : c'est un conseil, pas encore essayé ici.</td></tr>
+<tr><td>Impossible d'ouvrir COM4, « Accès refusé »</td><td>Un autre programme tient le port : interface Python, Palinc_Test, moniteur série.</td><td>Ferme l'autre programme, puis reconnecte.</td></tr>
+<tr><td>COM4 (absent)</td><td>Adaptateur débranché, ou Windows lui a donné un autre numéro.</td><td>Rebranche, clique sur « Actualiser les ports ». Sinon, choisis le nouveau port dans Paramètres.</td></tr>
+<tr><td>Aucun port série détecté</td><td>Adaptateur ou pilote.</td><td>Essaie une autre prise USB. Regarde « Ports (COM et LPT) » dans le Gestionnaire de périphériques de Windows.</td></tr>
+<tr><td>Liaison série perdue</td><td>L'adaptateur a été débranché ou s'est endormi pendant l'utilisation.</td><td>Rebranche-le, puis « Reconnecter ». Évite les hubs USB sans alimentation.</td></tr>
+<tr><td>« Connecter » reste gris</td><td>Une opération est en cours.</td><td>Attends sa fin, ou clique sur « Arrêter » si c'est une recherche.</td></tr></table>
+
+<h2>L'affichage</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>« Envoyé », mais aucune palette ne bouge</td><td>Interrupteur en haut (TEST), bloc 30 V coupé, câble mal enfoncé, mauvais port, ou affichage déjà en place.</td><td>Les quatre réflexes. Change une palette et renvoie. Vérifie que « RTS seulement pendant l'émission » est décoché. Puis passe en relecture et clique sur « Lire l'état ».</td></tr>
+<tr><td>Le tableau est vide après quelques minutes</td><td>8 minutes sans dialogue : mise au neutre normale.</td><td>Coche « Maintenir l'affichage » et laisse le PC éveillé, FlapFlap connecté.</td></tr>
+<tr><td>Tout est éteint : ni voyant ni mouvement</td><td>Alimentation : fiche, disjoncteur, interrupteur 1/0, fusible du bloc 30 V.</td><td>Contrôle la fiche, le disjoncteur et l'interrupteur. Fusible : <b>hors tension</b> seulement, même calibre. S'il saute encore, n'insiste pas.</td></tr>
+<tr><td>Un seul module montre une mauvaise palette</td><td>Calibration ou type de ce module.</td><td>Partie 6 : lis son type. Juste ? Calibre. Faux ? Répare d'abord.</td></tr>
+<tr><td>Deux modules affichent l'un pour l'autre</td><td>Adresses échangées, ou modules montés l'un à la place de l'autre.</td><td>STEP sur chaque adresse, regarde qui bouge. Puis partie 7.</td></tr>
+<tr><td>Un module ne bouge jamais</td><td>Réglé sur (module absent), prise débranchée, mauvaise adresse ou panne.</td><td>Regarde son champ dans la composition, puis cherche-le dans la vue Modules.</td></tr>
+<tr><td>Un module tourne ou vibre sans fin</td><td>Il ne trouve pas son zéro : type faux, moteur qui cale, capteur ou mécanique.</td><td>Mets son champ sur (module absent) et envoie. Lis son type : une carte réglée sur 40 positions vibrait sur un rouleau de 62, le bon type l'a remise en marche. Type juste ? Hors tension, cherche une palette coincée.</td></tr></table>
+
+<h2>La relecture et les alertes</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>« AD : au moins une palette mal positionnée », dans le journal</td><td>Le contrôleur de Sierre est réglé pour deux faces. Il cherche les huit modules de la face 2, qui n'existe pas.</td><td><b>Rien, c'est normal.</b> Regarde plutôt la ligne « Relu : … ».</td></tr>
+<tr><td>Alerte : le contrôleur est en mode TEST</td><td>Interrupteur de la carte vers le haut : il ignore le texte.</td><td>Mets-le en bas, puis renvoie l'affichage.</td></tr>
+<tr><td>Pas de réponse de l'adresse 020</td><td>Tableau éteint, câble, fil de retour, ou mauvaise adresse.</td><td>Vérifie les réflexes, puis les voyants du tableau suivant. L'affichage peut marcher quand même : il n'utilise que le fil aller.</td></tr>
+<tr><td>« Relu sur le tableau » reste vide alors que tout s'affiche</td><td>Défaut des versions jusqu'à 0.5.2.</td><td>Installe la dernière version.</td></tr>
+<tr><td>Erreur de parité, de trame ou de transmission</td><td>Vitesse ou format faux, ou parasite.</td><td>« Revenir aux valeurs vérifiées ». Si l'alerte revient seule de temps en temps, contrôle le câble.</td></tr>
+<tr><td>Commande « position bleue » active</td><td>Une entrée du contrôleur force le neutre.</td><td>Vérifie que rien n'est relié à la paire MSB ni à l'entrée PN.</td></tr></table>
+<div class="bloc"><h3>Les deux voyants du bas de la carte contrôleur, pendant « Lire l'état »</h3>
+<table class="cle"><tr><th style="width:62mm">Voyants</th><th>Ce que ça veut dire</th></tr>
+<tr><td>Les deux clignotent, pas de réponse au PC</td><td>Il répond, mais la réponse se perd : fil de retour du câble ou adaptateur.</td></tr>
+<tr><td>Seul celui de droite clignote</td><td>Il reçoit mais ne répond pas : fils de commande du câble, ou réglages de la carte.</td></tr>
+<tr><td>Aucun ne bouge</td><td>Rien n'arrive : mauvais port, mauvaise prise ou câble coupé.</td></tr></table>
+<p class="legende">Pour trancher entre câble et adaptateur : <code>py outils/tester_cable.py --port COM4</code>, câble débranché du COTAP-I, broches 2 et 3 reliées au bout à contrôler. <span class="sim">pas encore essayé avec un vrai câble</span></p></div>
+
+<h2>Les modules</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>Le contrôleur 020 ne répond pas</td><td>Même cause que « Pas de réponse », ou adresse changée.</td><td>Reviens à la vue Affichage et essaie « Lire l'état ». Pas de réponse là non plus : c'est le câble, pas les modules.</td></tr>
+<tr><td>Moins de huit modules trouvés</td><td>Prise débranchée, carte en panne, ou deux modules à la même adresse.</td><td>Laisse finir la recherche. Regarde si un type ou un numéro de série paraît étrange, puis isole le module suspect.</td></tr>
+<tr><td>Un type ou un numéro de série impossible (type 03…)</td><td>Deux modules à la même adresse répondent ensemble.</td><td>N'écris rien. Hors tension, débranche l'un des deux, puis recherche.</td></tr>
+<tr><td>Des valeurs manquent dans la recherche</td><td>Sans doute le contrôleur, occupé avec les modules après un affichage relu. Hypothèse.</td><td>Déconnecte, bloc 30 V sur 0 puis sur 1, et lance la recherche avant tout affichage.</td></tr>
+<tr><td>Position 255 partout</td><td>Normal après une mise sous tension.</td><td>Envoie un affichage ou un « Aller », puis relis.</td></tr>
+<tr><td>« Le module 007 a une adresse plus haute… Rien n'a été écrit. »</td><td>Protection de FlapFlap.</td><td>Isole le module à régler (partie 7).</td></tr>
+<tr><td>« Fais d'abord une recherche complète »</td><td>Recherche absente ou arrêtée depuis la connexion.</td><td>« Rechercher », sans l'arrêter.</td></tr>
+<tr><td>« Un module répond déjà à l'adresse… »</td><td>La place est prise.</td><td>Trouve lequel avec STEP. Change d'abord l'adresse de celui-là, seul branché.</td></tr>
+<tr><td>« Réglages déjà justes… Rien à écrire »</td><td>Le type et l'adresse sont bons.</td><td>La panne vient d'ailleurs : calibration, capteur ou mécanique.</td></tr>
+<tr><td>Message rouge pendant une écriture</td><td>FlapFlap a relu une valeur différente et s'est arrêté.</td><td>Ne recommence pas tout de suite. Garde le journal et les sauvegardes, puis refais une recherche pour voir l'état réel.</td></tr>
+<tr><td>PULSE hors limites</td><td>Le zéro est mal réglé.</td><td>« Précédent », et recommence la calibration.</td></tr></table>
+
+<h2>Le logiciel</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>« Simulateur » en haut de la fenêtre</td><td>FlapFlap parle à un tableau simulé.</td><td>Paramètres, Avancé, « Redémarrer avec le vrai matériel ».</td></tr>
+<tr><td>Un deuxième clic n'ouvre pas de deuxième fenêtre</td><td>Une seule instance à la fois, pour protéger le port.</td><td>Reprends la fenêtre déjà ouverte.</td></tr>
+<tr><td>Réglages revenus aux valeurs d'origine</td><td>Fichier illisible : FlapFlap repart des valeurs par défaut et le dit au journal.</td><td>Refais les réglages, ou importe un export. Pour les préférences, une copie datée de l'ancien fichier est gardée.</td></tr>
+<tr><td>L'interface est dans la mauvaise langue</td><td>Elle suit la langue de Windows.</td><td>Première section des paramètres, premier réglage.</td></tr>
+<tr><td>FlapFlap se ferme tout seul</td><td>Plantage.</td><td>Relance-le. Le fichier <code>crash.txt</code> donne la cause.</td></tr></table>
+
+
+<p><b>Rien n'y fait ?</b> La partie 9 dit quoi joindre pour demander de l'aide.</p>
+
+<div class="partie" id="p9"><span class="num">9</span><div><h1>Fichiers, raccourcis et limites</h1><p>Où tout est rangé, et ce qu'on sait vraiment.</p></div></div>
+<h2 style="margin-top:0">Les fichiers</h2>
+<p>Tout est dans <code>%APPDATA%\FlapFlap</code> : <kbd>Windows</kbd> <kbd>R</kbd>, tape ce chemin, valide. Ou Paramètres, Confidentialité, « Ouvrir le dossier ».</p>
+<table><tr><th style="width:60mm">Fichier</th><th>Contenu</th></tr>
+<tr><td><code>reglages.json</code></td><td>Port, liaison, adresse, maintien et dernière composition. Partagé avec l'interface Python.</td></tr>
+<tr><td><code>preferences.json</code></td><td>Langue, apparence, disposition, journal.</td></tr>
+<tr><td><code>modules-lus.txt</code></td><td>Tout ce qui a été lu et écrit dans les modules, avec la date. <b>À garder.</b></td></tr>
+<tr><td><code>sauvegarde-module-….txt</code></td><td>Réglages d'un module juste avant une écriture. Jamais écrasés. <b>À garder.</b></td></tr>
+<tr><td><code>Palinc.log</code></td><td>Les lignes de l'étape « Protocoler ».</td></tr>
+<tr><td><code>crash.txt</code></td><td>Seulement après un plantage.</td></tr>
+<tr><td><code>…simulateur…</code></td><td>Les mêmes, pour le tableau simulé.</td></tr></table>
+<p>Copie ce dossier de temps en temps ailleurs : c'est la mémoire du tableau.</p>
+<div class="deux suite"><div><h2>Les raccourcis</h2>
+<table><tr><th style="width:32mm">Touches</th><th>Action</th></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>Entrée</kbd></td><td>Envoyer au tableau</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>L</kbd></td><td>Lire l'état</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>J</kbd></td><td>Journal</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>,</kbd></td><td>Paramètres</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>1</kbd></td><td>Vue Affichage</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>2</kbd></td><td>Vue Modules</td></tr><tr><td><kbd>F1</kbd></td><td>Aide</td></tr></table></div>
+<div><h2>Dans une liste de palettes</h2>
+<table><tr><th style="width:44mm">Touches</th><th>Action</th></tr>
+<tr><td><kbd>Entrée</kbd> <kbd>↓</kbd> <kbd>F4</kbd></td><td>Ouvrir la liste</td></tr><tr><td>une lettre</td><td>Ouvrir et chercher</td></tr><tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Pg↑</kbd> <kbd>Pg↓</kbd></td><td>Choisir</td></tr><tr><td><kbd>Entrée</kbd></td><td>Valider</td></tr><tr><td><kbd>Échap</kbd></td><td>Annuler</td></tr></table></div></div>
+<div class="note"><b>Demander de l'aide : ce qu'il faut joindre</b><ul>
+<li>Paramètres, À propos, <b>« Exporter un diagnostic… »</b> : versions, réglages et fin du journal dans un fichier. Fais-le <b>avant de fermer</b> FlapFlap : le journal ne survit pas à la fermeture.</li>
+<li>Pour un module : <code>modules-lus.txt</code> et les fichiers <code>sauvegarde-module-….txt</code>.</li>
+<li>Pour un problème de dialogue : coche « Détail (octets) » dans le journal, refais l'action, puis exporte.</li>
+<li>Une photo ou un film du tableau au même moment.</li></ul></div>
+<div class="bloc"><h2>Ce qui est vérifié</h2>
+<table><tr><th style="width:50%">Essayé sur le tableau de Sierre</th><th>Pas encore confirmé sur le tableau</th></tr>
+<tr><td><ul><li>Envoyer des affichages successifs sans éteindre.</li><li>Interroger le contrôleur et lire ses réponses.</li><li>Lister les huit modules, les faire bouger.</li><li>Écrire le type et l'adresse d'un module.</li><li>Calibrer Via 2, Destination et Minute.</li><li>Réglages conservés après une minute sans courant.</li></ul></td>
+<td><ul><li>La relecture corrigée (depuis la 0.5.3) : testée avec les vraies réponses du tableau, sur le simulateur.</li><li>Écrire un numéro de série ; restaurer ou calculer une table de calibration ; cavalier « Jumper Test ».</li><li>La liaison « En direct sur le bus ».</li><li>Toutes les positions de chaque module, une par une.</li></ul></td></tr></table></div>
+<div class="bloc"><h2>Les limites actuelles</h2>
+<ul><li>FlapFlap ne connaît que <b>ce tableau</b> : type P5v(3), une face, huit modules, les palettes de l'annexe B. L'ouvrir à d'autres panneaux est la prochaine étape du projet.</li>
+<li>Un départ à la fois : pas d'horaire automatique ni de commande à distance.</li>
+<li>Les textes en allemand, italien et anglais n'ont pas été relus par des personnes dont c'est la langue.</li></ul></div>
+
+<div class="partie" id="pa"><span class="num">A</span><div><h1>Lire les réponses du contrôleur</h1><p>Ce que « Lire l'état » écrit dans le journal, avec relecture.</p></div></div>
+<table class="cle"><tr><th style="width:16mm">Code</th><th style="width:52mm">Question</th><th>Réponses</th></tr>
+<tr><td>S0</td><td>État général</td><td><b>OK</b> ; <b>AD</b> palette mal positionnée (permanent à Sierre, sans gravité) ; <b>LC</b> mode TEST ; <b>ET</b> erreur de transmission, voir S1 ; <b>PF</b> redémarrage ; <b>TO</b> 8 minutes sans dialogue.</td></tr>
+<tr><td>S1</td><td>Transmission</td><td><b>PE</b> parité ; <b>FE</b> trame, donc vitesse ou format ; <b>OE</b> débordement.</td></tr>
+<tr><td>S2</td><td>Sorties du contrôleur</td><td>Relais et sorties, allumés ou non. Sans usage pour l'affichage.</td></tr>
+<tr><td>S3</td><td>Entrées du contrôleur</td><td>Interrupteur TEST, bouton AVANCE, commande de position neutre.</td></tr>
+<tr><td>S4</td><td>Mode en cours</td><td>« balayage cyclique actif » est le mode normal.</td></tr>
+<tr><td>R1</td><td>Chaque palette est-elle en place ?</td><td><b>0</b> oui, <b>1</b> non, <b>2</b> pas encore contrôlée. Face 1 toute à 0, face 2 toute à 1 : <b>normal à Sierre</b>.</td></tr>
+<tr><td>R2</td><td>Ce qui est affiché</td><td>Un caractère par module, traduit en texte juste dessous. C'est la source de « Relu sur le tableau ».</td></tr>
+<tr><td>R3</td><td>Ce que le contrôleur a reçu</td><td>S'il diffère de R2, un module n'a pas suivi.</td></tr>
+<tr><td>R4</td><td>Les modules configurés</td><td><code>46466666</code> sur les deux faces : 4 pour 40 positions, 6 pour 62.</td></tr></table>
+<div class="bloc"><h2>Le message d'affichage</h2>
+<p>Visible sous « Détails techniques ». Exemple : <code>&lt;SOH&gt;&lt;DC2&gt;020&lt;STX&gt;&lt;ERP&gt;O"&lt;_&gt;%0/)-&lt;EOT&gt;</code></p>
+<ul><li><code>020</code> : l'adresse du tableau ;</li><li><code>&lt;ERP&gt;</code> : efface l'image en mémoire et remet le curseur au début, indispensable à chaque envoi ;</li><li>les huit caractères suivants : un par module, dans l'ordre des adresses 0 à 7 ;</li><li><code>&lt;EOT&gt;</code> : fin du message, les palettes partent.</li></ul>
+<p class="legende">Un résumé du protocole est dans le fichier <code>README.md</code> du projet.</p></div>
+
+<div class="partie" id="pb"><span class="num">B</span><div><h1>Numéros des palettes</h1><p>Le numéro à utiliser dans « Aller » et pendant la calibration. Un numéro absent est une palette vide.</p></div></div>
+<div class="note"><ul style="margin:0"><li><b>Heure</b> (adresse 0, 40 positions) : le numéro est l'heure, de 0 à 23. Neutre : 39.</li>
+<li><b>Minute</b> (adresse 1, 62 positions) : de « 31 » à « 59 », numéro = minute moins 31 ; de « 00 » à « 30 », numéro = minute plus 30. La 29 est vide. Neutre : 61.</li>
+<li>Neutre des autres modules : <b>39</b> pour Retard, <b>61</b> pour les modules à 62 positions.</li></ul></div>
+<!--PALETTES-->
+
+<div class="partie" id="pc"><span class="num">C</span><div><h1>État des modules au 24.12.2026</h1><p>Relevé avec FlapFlap, tous modules branchés, après une minute sans courant.</p></div></div>
+<table class="cle"><tr><th>Adresse</th><th>Module</th><th>Type</th><th>N° de série</th><th>Remarque</th></tr>
+<tr><td>000</td><td>Heure</td><td>01</td><td>230306</td><td></td></tr>
+<tr><td>001</td><td>Minute</td><td>02</td><td>210501</td><td>Calibrée le 24.12.2026</td></tr>
+<tr><td>002</td><td>Retard</td><td>01</td><td>19970</td><td>FlapFlap attend 41 : garder 01, il fonctionne</td></tr>
+<tr><td>003</td><td>Catégorie</td><td>42</td><td>20786</td><td></td></tr>
+<tr><td>004</td><td>Via 1</td><td>42</td><td>20566</td><td></td></tr>
+<tr><td>005</td><td>Remarque</td><td>42</td><td>20588</td><td></td></tr>
+<tr><td>006</td><td>Via 2</td><td>42</td><td>35427</td><td>Carte de remplacement, venue d'un autre tableau. Calibrée le 24.12.2026</td></tr>
+<tr><td>007</td><td>Destination</td><td>42</td><td>20604</td><td>Calibrée le 24.12.2026</td></tr></table>
+<h2>Carnet d'entretien</h2>
+<p>À compléter à la main à chaque changement de carte ou calibration.</p>
+<table class="carnet"><tr><th style="width:26mm">Date</th><th style="width:32mm">Module</th><th style="width:30mm">N° de série</th><th style="width:20mm">PULSE</th><th>Ce qui a été fait</th></tr>
+<tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr><tr><td>&#160;</td><td></td><td></td><td></td><td></td></tr></table>
+</body></html>

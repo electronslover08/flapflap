@@ -1,0 +1,29 @@
+# cargo-about 0.9.3 : licences des composants Rust de l'application
+# (outils/generer_licences.py -> app/licences/rust.txt). Les deux crates de
+# l'espace de travail sont propriétaires (publish = false) : ignorées, sans
+# champ « license » ajouté pour faire passer l'outil.
+#
+# Licences acceptées pour produire les mentions : permissives, plus MPL-2.0
+# (réciprocité au niveau du fichier) trouvée le 17.11.2026 dans 6 crates :
+# serialport 4.10.1 (dépendance directe : liaison série), cssparser,
+# cssparser-macros, dtoa-short, option-ext, selectors (par Tauri). Texte de
+# la licence fourni, sources de ces crates non modifiées (crates.io). Toute autre licence à réciprocité
+# (LGPL, GPL, EUPL…) fait échouer la génération : à examiner avant de l'ajouter ici.
+accepted = [
+    "MPL-2.0",
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "CC0-1.0",
+    "BSL-1.0",
+    "0BSD",
+]
+targets = ["x86_64-pc-windows-msvc"]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+private = { ignore = true }

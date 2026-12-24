@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/flapflap-core", "src-tauri"]
+resolver = "3"
+
+[workspace.package]
+version = "0.6.1"
+edition = "2021"
+rust-version = "1.91"
+
+[profile.release]
+# Taille et vitesse du binaire final : LTO + une seule unité de génération
+# permettent au compilateur d'optimiser à travers les crates (protocole + Tauri).
+lto = true
+codegen-units = 1
+opt-level = 3
+strip = true

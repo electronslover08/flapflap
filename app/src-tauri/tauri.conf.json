@@ -1,0 +1,63 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FLAPFLAP",
+  "mainBinaryName": "FlapFlap",
+  "identifier": "ch.nathanael.flapflap",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "FLAPFLAP — Sierre, voie 3",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 1100,
+        "minHeight": 668,
+        "center": true,
+        "visible": false,
+        "backgroundColor": "#f3f3f3",
+        "scrollBarStyle": "fluentOverlay"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "French",
+          "German",
+          "Italian",
+          "English"
+        ],
+        "displayLanguageSelector": true
+      }
+    },
+    "publisher": "Nathanaël",
+    "copyright": "© 2026 Nathanaël",
+    "category": "Utility",
+    "shortDescription": "Tableau CFF à palettes de Sierre (FLAPFLAP)",
+    "longDescription": "Compose et envoie l'affichage du tableau à palettes P5v(3) de Sierre (contrôleur COTAP-I), et programme les modules un par un sur leur bus."
+  }
+}

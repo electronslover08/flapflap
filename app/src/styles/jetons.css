@@ -1,0 +1,82 @@
+/*
+ * Jetons du design system (lot 1). Deux familles :
+ *
+ * 1. Jetons STRUCTURELS (ici) : typographie (rampe Windows 11, vérifiée sur
+ *    Microsoft Learn : 12/16, 14/20, 18/24, 20/28, 28/36), espacements (grille de
+ *    4 px), hauteurs de contrôle, rayons, élévations, durées. --echelle (taille
+ *    du texte) et --densite / --compact (densité) sont réglés par l'app (lot 2).
+ *    Les espacements ne suivent pas --echelle : seuls le texte et les contrôles
+ *    grandissent, la largeur minimale de la fenêtre reste tenable.
+ *
+ * 2. Jetons de COULEUR (--c-*) : noms sémantiques. Leurs valeurs viennent des
+ *    jeux de couleurs (couleurs-windows.css au lot 1, puis app/apparence/ au
+ *    lot 2). Aucune couleur littérale ailleurs.
+ */
+
+:root {
+  --echelle: 1;
+  --densite: 1;
+  --compact: 0;
+
+  --police: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --police-titre: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --police-mono: "Cascadia Mono", Consolas, monospace;
+
+  /* rampe typographique : taille / interligne */
+  --t-legende: calc(12px * var(--echelle));
+  --l-legende: calc(16px * var(--echelle));
+  --t-corps: calc(14px * var(--echelle));
+  --l-corps: calc(20px * var(--echelle));
+  --t-corps-grand: calc(18px * var(--echelle));
+  --l-corps-grand: calc(24px * var(--echelle));
+  --t-sous-titre: calc(20px * var(--echelle));
+  --l-sous-titre: calc(28px * var(--echelle));
+  --t-titre: calc(28px * var(--echelle));
+  --l-titre: calc(36px * var(--echelle));
+  --t-mono: calc(12px * var(--echelle));
+  --l-mono: calc(16px * var(--echelle));
+  --g-fort: 600;
+
+  /* espacements (grille de 4 px, ×0,75 en densité compacte) */
+  --e-05: calc(2px * var(--densite));
+  --e-1: calc(4px * var(--densite));
+  --e-2: calc(8px * var(--densite));
+  --e-3: calc(12px * var(--densite));
+  --e-4: calc(16px * var(--densite));
+  --e-6: calc(24px * var(--densite));
+  --e-8: calc(32px * var(--densite));
+
+  /* hauteurs de contrôle (suivent la taille du texte) */
+  --h-petit: calc(24px * var(--echelle));
+  --h-controle: calc((32px - 4px * var(--compact)) * var(--echelle));
+  --h-grand: calc((40px - 4px * var(--compact)) * var(--echelle));
+  --h-barre: calc(48px * var(--echelle));
+  --h-etat: calc(32px * var(--echelle));
+  --icone: calc(20px * var(--echelle));
+  --icone-petite: calc(16px * var(--echelle));
+
+  /* rayons */
+  --r-controle: 4px;
+  --r-calque: 8px;
+
+  /* élévations : couleur et opacité de l'ombre viennent du jeu de couleurs */
+  --ombre-calque: 0 8px 16px color-mix(in srgb, var(--c-ombre) var(--o-ombre), transparent);
+  --ombre-dialogue: 0 32px 64px color-mix(in srgb, var(--c-ombre) calc(var(--o-ombre) * 1.5), transparent);
+
+  /* durées (décision C3 : 150 ms au plus, aucune animation dans l'aperçu) */
+  --d-rapide: 83ms;
+  --d-normal: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-rapide: 0ms;
+    --d-normal: 0ms;
+  }
+}
+
+/* réglage « Animations : non » et mode capture d'écran (images reproductibles) */
+:root[data-sans-animation] {
+  --d-rapide: 0ms;
+  --d-normal: 0ms;
+}

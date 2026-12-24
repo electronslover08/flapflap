@@ -1,0 +1,285 @@
+// Assistant de démarrage (lot 5) : <dialog> modal intégré (C12), étapes en
+// liste de données.
+//
+// Ouvert seul au premier lancement sur le vrai matériel quand aucun port
+// n'est enregistré ; relançable depuis Paramètres > Général. Passer, Échap
+// ou Commencer n'enregistrent que la préférence general.assistant_fait ; les
+// choix faits dans l'assistant (langue, mode, port, liaison) passent par les
+// mêmes contrôles que la page Paramètres.
+//
+// Test de la liaison : la commande de « Connecter » (port ouvert ; en
+// relecture, la connexion pose M2 S0 S1 S3 S4 R4, une question par message) ;
+// jamais d'affichage envoyé (service.rs). Le résultat se lit dans les
+// messages du journal reçus pendant la connexion (le service répond « Rien »
+// même sans réponse du tableau).
+
+import { Segmente } from "../composants/segmente";
+import { deroulante, h, icone, option, paragraphes, type Icone } from "../dom";
+import { rendre, t, type Cle, type Texte } from "../i18n";
+import type { Liaison, Theme } from "../types";
+
+export interface ResultatTest {
+  niveau: "ok" | "alerte" | "erreur";
+  texte: Texte;
+}
+
+export interface ActionsAssistant {
+  /** Options de la liste des langues (valeur, libellé, attribut lang ou ""). */
+  langues(): { valeur: string; libelle: string; lang: string }[];
+  langue(): string;
+  choisirLangue(v: string): void;
+  theme(): Theme;
+  choisirTheme(v: Theme): void;
+  /** Ports proposés (nom, libellé : « COM3 (absent) »…). */
+  ports(): { nom: string; libelle: string }[];
+  port(): string;
+  choisirPort(v: string): void;
+  actualiserPorts(): Promise<void>;
+  liaison(): Liaison;
+  choisirLiaison(v: Liaison): void;
+  /** Port ouvert : liste des ports et actualisation verrouillées (comme dans
+   *  Paramètres > Connexion). */
+  connecte(): boolean;
+  /** null : test possible ; sinon pourquoi (déjà connecté, opération en cours). */
+  testImpossible(): string | null;
+  tester(): Promise<ResultatTest>;
+  /** Relance avec le simulateur proposée (vrai matériel, hors capture). */
+  simulateurPropose(): boolean;
+  essayerSimulateur(): void;
+  /** Assistant terminé ou passé : préférence general.assistant_fait. */
+  fait(): void;
+}
+
+interface Etape {
+  id: string;
+  titre: Cle;
+  contenu: () => HTMLElement;
+}
+
+const THEMES: readonly Theme[] = ["system", "light", "dark"];
+
+export class Assistant {
+  readonly element: HTMLDialogElement;
+  private readonly titre = h("h2", { class: "sous-titre", id: "titre-assistant", tabindex: "-1" });
+  private readonly numero = h("p", { class: "legende secondaire", id: "etape-assistant" });
+  private readonly corps = h("div", { class: "colonne assistant-corps" });
+  private readonly btPasser = h("button", { type: "button", class: "bouton discret" });
+  private readonly btPrecedent = h("button", { type: "button", class: "bouton" });
+  private readonly btSuivant = h("button", { type: "button", class: "bouton accent" });
+  private readonly etapes: Etape[];
+  private index = 0;
+  /** Fermeture vers le simulateur : l'assistant n'est pas « fait ». */
+  private versSimulateur = false;
+  private resultat: ResultatTest | null = null;
+  private enTest = false;
+  /** Étape Connexion affichée : bouton de test et message à jour. */
+  private majTest: (() => void) | null = null;
+
+  constructor(private readonly a: ActionsAssistant) {
+    this.etapes = [
+      { id: "accueil", titre: "assistant.accueil.titre", contenu: () => this.accueil() },
+      { id: "securite", titre: "assistant.securite.titre", contenu: () => h("div", { class: "colonne texte-long" }, ...paragraphes(t("assistant.securite.texte"))) },
+      { id: "connexion", titre: "assistant.connexion.titre", contenu: () => this.connexion() },
+      { id: "fin", titre: "assistant.fin.titre", contenu: () => this.fin() },
+    ];
+    this.element = h(
+      "dialog",
+      { class: "dialogue assistant", "aria-labelledby": "titre-assistant", "aria-describedby": "etape-assistant" },
+      h("div", { class: "contenu" }, h("div", { class: "colonne serree" }, this.numero, this.titre), this.corps),
+      h("div", { class: "pied" }, this.btPasser, h("span", { class: "espace" }), this.btPrecedent, this.btSuivant),
+    );
+    this.btPasser.addEventListener("click", () => this.element.close());
+    this.btPrecedent.addEventListener("click", () => this.aller(this.index - 1));
+    this.btSuivant.addEventListener("click", () => {
+      if (this.index < this.etapes.length - 1) this.aller(this.index + 1);
+      else this.element.close();
+    });
+    // Échap, Passer, Commencer : la fermeture vaut « fait » (relançable) ;
+    // jamais vers le simulateur
+    this.element.addEventListener("close", () => {
+      if (!this.versSimulateur) this.a.fait();
+      this.element.remove();
+    });
+  }
+
+  ouverte(): boolean {
+    return this.element.open;
+  }
+
+  /** Ouvre sur une étape (par défaut : la première). */
+  ouvrir(id?: string): void {
+    this.versSimulateur = false;
+    this.resultat = null;
+    if (!this.element.isConnected) document.body.append(this.element);
+    if (!this.element.open) this.element.showModal();
+    this.aller(Math.max(0, this.etapes.findIndex((e) => e.id === id)));
+  }
+
+  /** Changement de langue à chaud : étape courante reconstruite. */
+  traduire(): void {
+    this.btPasser.textContent = t("assistant.passer");
+    this.btPrecedent.textContent = t("assistant.precedent");
+    if (this.element.open) this.rendre(false);
+  }
+
+  /** État du fil série changé (connexion, opération finie) : test possible ? */
+  etatChange(): void {
+    if (this.element.open && this.etape() === "connexion") this.majTest?.();
+  }
+
+  /** Étape courante (captures, tests). */
+  etape(): string {
+    return this.etapes[this.index]?.id ?? "";
+  }
+
+  private aller(i: number): void {
+    this.index = Math.min(Math.max(i, 0), this.etapes.length - 1);
+    this.rendre(true);
+  }
+
+  private rendre(focus: boolean): void {
+    const e = this.etapes[this.index];
+    if (!e) return;
+    const dernier = this.index === this.etapes.length - 1;
+    this.numero.textContent = t("assistant.etape", { n: this.index + 1, total: this.etapes.length });
+    this.titre.textContent = t(e.titre);
+    this.corps.replaceChildren(e.contenu());
+    this.btPasser.textContent = t("assistant.passer");
+    this.btPasser.hidden = dernier;
+    this.btPrecedent.textContent = t("assistant.precedent");
+    this.btPrecedent.hidden = this.index === 0;
+    this.btSuivant.textContent = t(dernier ? "assistant.terminer" : "assistant.suivant");
+    // titre de l'étape annoncé par les lecteurs d'écran (focus programmatique)
+    if (focus) this.titre.focus();
+  }
+
+  // ---------------------------------------------------------------- étapes
+  private accueil(): HTMLElement {
+    const langue = h("select", { class: "champ", id: "assistant-langue" });
+    for (const l of this.a.langues()) {
+      const o = option(l.valeur, l.libelle);
+      if (l.lang) o.lang = l.lang;
+      langue.append(o);
+    }
+    langue.value = this.a.langue();
+    langue.addEventListener("change", () => this.a.choisirLangue(langue.value));
+    const mode = new Segmente<Theme>(
+      THEMES.map((v) => ({ valeur: v, texte: t(`theme.${v}`) })),
+      this.a.theme(),
+      t("apparence.mode"),
+      (v) => this.a.choisirTheme(v),
+    );
+    return h(
+      "div",
+      { class: "colonne" },
+      h("p", {}, t("assistant.accueil.texte")),
+      h(
+        "div",
+        { class: "grille" },
+        h("label", { for: "assistant-langue" }, t("reglage.general.langue")),
+        deroulante(langue, "espace"),
+        h("span", {}, t("apparence.mode")),
+        h("div", {}, mode.element),
+      ),
+      ...this.offreSimulateur(),
+    );
+  }
+
+  private connexion(): HTMLElement {
+    const port = h("select", { class: "champ", id: "assistant-port" });
+    const remplir = () => {
+      port.replaceChildren(...this.a.ports().map((p) => option(p.nom, p.libelle)));
+      if (!port.options.length) port.append(option("", t("ports.aucun_port")));
+      port.value = this.a.port();
+    };
+    remplir();
+    port.addEventListener("change", () => this.a.choisirPort(port.value));
+    const actualiser = h("button", { type: "button", class: "bouton carre", title: t("ports.actualiser"), "aria-label": t("ports.actualiser") }, icone("arrow_sync"));
+    actualiser.addEventListener("click", () => void this.a.actualiserPorts().then(remplir));
+    const choix = (v: Liaison, libelle: Cle, aide: Cle) => {
+      const r = h("input", { type: "radio", name: "assistant-liaison", id: `assistant-${v}`, value: v });
+      r.checked = this.a.liaison() === v;
+      r.addEventListener("change", () => {
+        if (r.checked) this.a.choisirLiaison(v);
+      });
+      return h(
+        "label",
+        { class: "case haut", for: `assistant-${v}` },
+        r,
+        h("span", { class: "colonne serree" }, h("span", {}, t(libelle)), h("span", { class: "legende secondaire" }, t(aide))),
+      );
+    };
+    // résultat : message (InfoBar) aux contrastes contrôlés (texte sur *-fond)
+    const statut = h("div", { class: "statut-test", role: "status" });
+    const tester = h("button", { type: "button", class: "bouton", id: "assistant-tester" }, icone("plug_connected"), h("span", {}, t("assistant.tester")));
+    const majTest = () => {
+      const raison = this.enTest ? null : this.a.testImpossible();
+      tester.disabled = this.enTest || raison !== null;
+      port.disabled = actualiser.disabled = this.enTest || this.a.connecte();
+      if (!port.disabled && port.value !== this.a.port()) remplir();
+      const r = this.resultat;
+      const [niveau, ic, texte]: [string, Icone, string] = this.enTest
+        ? ["info", "arrow_sync", t("assistant.test.en_cours")]
+        : r
+          ? [r.niveau === "ok" ? "succes" : r.niveau, r.niveau === "ok" ? "checkmark_circle" : r.niveau === "alerte" ? "warning" : "error_circle", rendre(r.texte)]
+          : ["info", "info", raison ?? ""];
+      statut.replaceChildren(...(texte ? [h("div", { class: "message", "data-niveau": niveau }, icone(ic, undefined, true), h("span", { class: "texte selectionnable" }, texte))] : []));
+      // résultat visible même si l'étape défile (grand texte, petite fenêtre)
+      if (r) statut.scrollIntoView({ block: "nearest" });
+    };
+    tester.addEventListener("click", () => {
+      this.enTest = true;
+      this.resultat = null;
+      majTest();
+      void this.a.tester().then((r) => {
+        this.enTest = false;
+        this.resultat = r;
+        if (this.etape() === "connexion" && tester.isConnected) majTest();
+      });
+    });
+    majTest();
+    this.majTest = majTest;
+    return h(
+      "div",
+      { class: "colonne" },
+      h("p", {}, t("assistant.connexion.texte")),
+      h(
+        "div",
+        { class: "grille" },
+        h("label", { for: "assistant-port" }, t("parametres.port")),
+        h("div", { class: "ligne serree" }, deroulante(port, "espace"), actualiser),
+        h("span", { class: "haut" }, t("parametres.liaison")),
+        h(
+          "div",
+          { class: "colonne", role: "radiogroup", "aria-label": t("parametres.liaison") },
+          choix("envoi_seul", "liaison.envoi_seul", "assistant.liaison.envoi_seul.aide"),
+          choix("relecture", "liaison.relecture", "assistant.liaison.relecture.aide"),
+        ),
+      ),
+      h("div", { class: "colonne serree" }, h("div", { class: "ligne" }, tester), h("p", { class: "legende secondaire" }, t("assistant.test.aide")), statut),
+    );
+  }
+
+  /** « Pas de tableau ? » : relance avec le simulateur (étape Bienvenue, qui a
+   *  la place ; l'étape Connexion dépassait la fenêtre minimale à 125 %). */
+  private offreSimulateur(): HTMLElement[] {
+    if (!this.a.simulateurPropose()) return [];
+    const bouton = h("button", { type: "button", class: "bouton" }, t("assistant.simulateur.bouton"));
+    bouton.addEventListener("click", () => {
+      this.versSimulateur = true;
+      this.element.close();
+      this.a.essayerSimulateur();
+    });
+    return [h("div", { class: "colonne separe" }, h("p", { class: "legende secondaire" }, t("assistant.simulateur")), bouton)];
+  }
+
+  private fin(): HTMLElement {
+    const liaison = t(this.a.liaison() === "envoi_seul" ? "liaison.envoi_seul" : "liaison.relecture");
+    return h(
+      "div",
+      { class: "colonne texte-long" },
+      h("p", { class: "selectionnable" }, t("assistant.fin.resume", { port: this.a.port() || t("ports.aucun_port"), liaison })),
+      ...paragraphes(t("assistant.fin.texte")),
+    );
+  }
+}

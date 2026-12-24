@@ -1,0 +1,25 @@
+[package]
+name = "flapflap-app"
+description = "Tableau CFF à palettes (FLAPFLAP), Sierre voie 3"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+flapflap-core = { path = "../crates/flapflap-core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+# GetLocalTime (heure du journal et de Palinc.log) ; version déjà compilée par Tauri
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_System_SystemInformation"] }
+# Accent de Windows (UISettings, WinRT) et couleurs de la barre de titre (DWM) ;
+# même version que Tauri (0.62), seules des fonctionnalités s'ajoutent
+windows = { version = "0.62", features = ["Foundation", "UI", "UI_ViewManagement", "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_System_Registry"] }

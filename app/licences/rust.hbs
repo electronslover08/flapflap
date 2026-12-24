@@ -1,0 +1,17 @@
+Composants Rust de FLAPFLAP et textes de leurs licences
+Généré par cargo-about (outils/generer_licences.py) ; ne pas modifier à la main.
+
+{{#each overview}}
+- {{{name}}} : {{count}} composant(s)
+{{/each}}
+{{#each licenses}}
+
+========================================================================
+{{{name}}}
+Utilisée par :
+{{#each used_by}}
+  - {{{crate.name}}} {{{crate.version}}}
+{{/each}}
+------------------------------------------------------------------------
+{{{text}}}
+{{/each}}

@@ -1,0 +1,24 @@
+{
+  "_etat": "« etat »: true marque un état mémorisé par l'application (position de la fenêtre…), pas un réglage : ni montré dans la page Paramètres, ni remis à zéro par « Tout réinitialiser », ni exporté.",
+  "_avertissement": "Seule source des préférences de l'application (preferences.json, à côté de reglages.json) : clés, types, valeurs par défaut, plages, sections. Lue par Rust (validation clé par clé à la lecture et à l'écriture) et par TypeScript (page Paramètres). Ne jamais y mettre une clé de reglages.json (partagé avec l'interface Python).",
+  "schema_version": 1,
+  "sections": ["general", "apparence", "accessibilite", "disposition", "connexion", "journal", "confidentialite", "mises_a_jour", "avance"],
+  "reglages": [
+    { "cle": "general.langue", "section": "general", "type": "choix", "valeurs": ["systeme", "fr", "de", "it", "en", "pseudo"], "defaut": "systeme" },
+    { "cle": "general.assistant_fait", "section": "general", "type": "booleen", "defaut": false, "etat": true },
+    { "cle": "avance.mode_developpeur", "section": "avance", "type": "booleen", "defaut": false },
+    { "cle": "apparence.jeu_clair", "section": "apparence", "type": "jeu", "defaut": "windows-clair" },
+    { "cle": "apparence.jeu_sombre", "section": "apparence", "type": "jeu", "defaut": "windows-sombre" },
+    { "cle": "apparence.accent", "section": "apparence", "type": "accent", "defaut": "jeu" },
+    { "cle": "apparence.accent_barre_titre", "section": "apparence", "type": "booleen", "defaut": false },
+    { "cle": "apparence.densite", "section": "disposition", "type": "choix", "valeurs": ["normale", "compacte"], "defaut": "normale" },
+    { "cle": "disposition.details_techniques", "section": "disposition", "type": "booleen", "defaut": false },
+    { "cle": "disposition.fenetre", "section": "disposition", "type": "fenetre", "defaut": null, "etat": true },
+    { "cle": "journal.detail_octets", "section": "journal", "type": "booleen", "defaut": false },
+    { "cle": "journal.lignes_max", "section": "journal", "type": "entier", "min": 1000, "max": 20000, "defaut": 20000 },
+    { "cle": "apparence.jeux_perso", "section": "apparence", "type": "jeux", "max": 20, "defaut": [] },
+    { "cle": "apparence.taille_texte", "section": "accessibilite", "type": "choix", "valeurs": [90, 100, 110, 125], "defaut": 100 },
+    { "cle": "apparence.animations", "section": "accessibilite", "type": "booleen", "defaut": true },
+    { "cle": "apparence.contraste_bordures", "section": "accessibilite", "type": "booleen", "defaut": false }
+  ]
+}

@@ -399,6 +399,40 @@ impl Service {
         rx.recv().unwrap_or_else(|_| Err(msg!("service.fil_s_est_arrete")))
     }
 
+    /// Avant l'installation d'une mise à jour, qui termine le processus : ferme
+    /// le port et garde le fil série réservé, pour qu'aucune opération ne
+    /// commence plus. Refusé pendant une opération, et tant que les modules
+    /// sont connectés : une calibration en cours se fait en plusieurs
+    /// opérations, l'interrompre laisserait le module sans zéro.
+    pub fn reserver_arret(&self) -> Result<(), Msg> {
+        let e = self.etat();
+        if e.occupe {
+            return Err(msg!("maj.attendre_fin"));
+        }
+        if e.connecte {
+            if e.cible != Some(Cible::Tableau) {
+                return Err(msg!("maj.modules_connectes"));
+            }
+            self.executer(Operation::Deconnecter)?;
+        }
+        if self.partage.occupe.swap(true, Ordering::AcqRel) {
+            return Err(msg!("maj.attendre_fin"));
+        }
+        if self.etat().connecte {
+            // reconnecté entre la fermeture et la réservation
+            self.partage.occupe.store(false, Ordering::Release);
+            return Err(msg!("maj.attendre_fin"));
+        }
+        self.partage.publier(|e| e.occupe = true);
+        Ok(())
+    }
+
+    /// L'installation n'a pas démarré : le fil série est rendu.
+    pub fn liberer_arret(&self) {
+        self.partage.occupe.store(false, Ordering::Release);
+        self.partage.publier(|e| e.occupe = false);
+    }
+
     /// Arrête la recherche en cours (recherche des adresses ou des modules).
     pub fn arreter_recherche(&self) {
         self.partage.arret.store(true, Ordering::Release);

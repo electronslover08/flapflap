@@ -4,6 +4,7 @@
 mod chemins;
 mod commandes;
 mod fenetre;
+mod maj;
 mod sortie;
 
 use std::io::Write;
@@ -192,7 +193,9 @@ fn main() {
     }
     constructeur
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Etat { service, chemins, demarrage, simule })
+        .manage(maj::EtatMaj::default())
         .setup(move |app| {
             sortie.attacher(app.handle().clone());
             if let Some(window) = app.get_webview_window("main") {
@@ -265,6 +268,9 @@ fn main() {
             commandes::temoin_capture,
             commandes::quitter,
             commandes::relancer,
+            maj::maj_chercher,
+            maj::maj_telecharger,
+            maj::maj_installer,
         ])
         .run(tauri::generate_context!())
         .expect("impossible de démarrer l'interface");

@@ -832,3 +832,57 @@
   font-weight: var(--g-fort);
   forced-color-adjust: none;
 }
+
+/* ------------------------------------------------------------ mises à jour */
+/* Bandeau sous l'en-tête, toute la largeur : texte à gauche, boutons à droite. */
+.bandeau-maj {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  background: var(--c-info-fond);
+  border-bottom: 1px solid var(--c-separateur);
+}
+
+.bandeau-maj[hidden] {
+  display: none;
+}
+
+.bandeau-maj > .icone {
+  align-self: flex-start;
+  margin-top: calc((var(--l-corps) - var(--icone)) / 2);
+  color: var(--c-info);
+}
+
+.bandeau-maj > .colonne {
+  gap: var(--e-1);
+  min-width: 0;
+}
+
+.bandeau-maj .fort,
+.carte-maj .fort {
+  font-weight: var(--g-fort);
+}
+
+.bandeau-maj p {
+  max-width: 110ch;
+}
+
+.nouveautes > summary {
+  width: fit-content;
+  color: var(--c-texte-2);
+  border-radius: var(--r-controle);
+}
+
+.nouveautes > .colonne {
+  max-height: calc(160px * var(--echelle));
+  padding: var(--e-1) 0;
+  overflow: auto;
+}
+
+.barre-maj {
+  width: calc(280px * var(--echelle));
+  max-width: 100%;
+  height: 6px;
+  accent-color: var(--c-accent);
+}

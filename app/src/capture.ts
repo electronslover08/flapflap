@@ -247,6 +247,23 @@ async function jouer(app: App, scenario: string, etat: EtatScenario): Promise<vo
       document.querySelector<HTMLButtonElement>(".page-parametres .page-entete .bouton:last-child")?.click();
       await pause(300);
       break;
+    case "maj-question":
+      // qui a déjà un port enregistré : question posée par le bandeau
+      await composer(app);
+      app.maj.montrer({ question: true });
+      break;
+    case "maj-disponible":
+    case "maj-telechargement":
+    case "parametres-maj": {
+      // jamais d'accès à Internet en capture : état montré tel quel
+      const maj = { version: "0.8.0", notes: "Première nouveauté de cette version, en une phrase.\n\nDeuxième nouveauté, un peu plus longue, pour voir comment le texte passe à la ligne dans le bandeau." };
+      await composer(app);
+      if (scenario === "maj-telechargement") app.maj.montrer({ phase: "telechargement", maj, progression: { recu: 1_430_000, total: 2_570_000 } });
+      else app.maj.montrer({ phase: "disponible", maj, reporte: scenario === "parametres-maj" });
+      if (scenario === "parametres-maj") app.ouvrirParametres("mises_a_jour");
+      else document.querySelector<HTMLDetailsElement>(".bandeau-maj details")?.toggleAttribute("open", true);
+      break;
+    }
     case "apropos":
       app.ouvrirParametres("apropos");
       break;

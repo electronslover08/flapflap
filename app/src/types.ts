@@ -57,6 +57,18 @@ export interface Geometrie {
   agrandie: boolean;
 }
 
+/** Nouvelle version annoncée (maj.rs). */
+export interface MajDisponible {
+  version: string;
+  notes: string;
+}
+
+/** Téléchargement : octets reçus, total s'il est annoncé. */
+export interface MajProgression {
+  recu: number;
+  total: number | null;
+}
+
 export interface AccentSysteme {
   accent: string;
   clair: string;

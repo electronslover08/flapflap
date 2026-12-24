@@ -14,8 +14,17 @@ flapflap-core = { path = "../crates/flapflap-core" }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2.5"
+# TLS de Windows (SChannel, magasin de certificats du système) : ni rustls ni
+# décompression zip, inutile pour un installateur NSIS
+tauri-plugin-updater = { version = "2.14.1", default-features = false, features = ["native-tls", "system-proxy"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[dev-dependencies]
+# contrôle d'une version avant sa publication (maj.rs, paquet_publie) : déjà
+# compilés pour tauri-plugin-updater
+minisign-verify = "0.3"
+base64 = "0.23"
 
 [target.'cfg(windows)'.dependencies]
 # GetLocalTime (heure du journal et de Palinc.log) ; version déjà compilée par Tauri

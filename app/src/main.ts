@@ -34,6 +34,7 @@ import { LigneReglage, sourcePreference, type Source } from "./composants/reglag
 import { confirmer } from "./composants/dialogue";
 import { calqueOuvert, fermerCalque, ouvrirCalque } from "./composants/calques";
 import { Journal, heureLocale } from "./composants/journal";
+import { MisesAJour } from "./maj";
 import { champNombre, type ChampNombre } from "./composants/nombre";
 import { Segmente } from "./composants/segmente";
 import { ListePalettes } from "./composants/selecteur";
@@ -66,6 +67,7 @@ export class App {
   /** Mode capture seulement : dernières touches vues par les raccourcis. */
   touchesRecues: string[] = [];
   readonly assistant: Assistant;
+  readonly maj: MisesAJour;
   /** Test de liaison de l'assistant : messages du journal reçus pendant la connexion. */
   private espionJournal: ((texte: Texte) => void) | null = null;
   /** La liaison est tombée sans que l'utilisateur l'ait demandé. */
@@ -207,6 +209,7 @@ export class App {
       ouvrirDossier: () => api.ouvrirDossierPalinc().catch((e) => this.log(messageErreur(e), "erreur")),
     });
     this.pageApparence = this.creerPageApparence();
+    this.maj = this.creerMaj();
     this.parametres = new PageParametres(this.construireSections(), {
       quitter: () => this.fermerParametres(),
       annuler: () => this.annulerParametres(),
@@ -219,6 +222,11 @@ export class App {
       if (cle.startsWith("apparence.")) this.differer(this.reappliquer);
       if (cle === "general.langue" || cle === "avance.mode_developpeur") this.differer(this.relangue);
       if (cle === "disposition.details_techniques") this.affichage.montrerDetails(this.prefs.get<boolean>(cle));
+      if (cle === "mises_a_jour.au_demarrage") {
+        // réglé dans Paramètres ou dans l'assistant : la question ne se pose plus
+        this.prefs.set("mises_a_jour.choix_fait", true);
+        this.maj.choixConnu();
+      }
       if (cle === "journal.detail_octets") this.appliquerDetailOctets();
       if (cle === "journal.lignes_max") this.journal.definirMax(this.prefs.get<number>(cle));
     });
@@ -303,9 +311,15 @@ export class App {
       // jamais cliqué
       simulateurPropose: () => !this.d.simulateur || this.d.capture !== null,
       essayerSimulateur: () => void this.relancer(true),
+      majAuDemarrage: () => this.prefs.get<boolean>("mises_a_jour.au_demarrage"),
+      choisirMaj: (v) => this.prefs.set("mises_a_jour.au_demarrage", v),
       fait: () => {
         this.prefs.set("general.assistant_fait", true);
+        // la case des mises à jour est à la première étape : elle a été vue
+        this.prefs.set("mises_a_jour.choix_fait", true);
+        this.maj.choixConnu();
         void this.prefs.maintenant();
+        void this.maj.auDemarrage();
       },
     });
   }
@@ -349,15 +363,39 @@ export class App {
 
   /** Relance avec ou sans le simulateur : enregistrée comme à la fermeture. */
   async relancer(simulateur: boolean): Promise<void> {
-    if (this.pret) {
-      await this.memoriserFenetre();
-      await Promise.all([this.sauvegarder(), this.prefs.maintenant()]);
-    }
+    await this.toutEnregistrer();
     try {
       await api.relancer(simulateur);
     } catch (e) {
       this.log(messageErreur(e), "erreur");
     }
+  }
+
+  // ================================================================== mises à jour
+  private creerMaj(): MisesAJour {
+    return new MisesAJour({
+      version: this.d.version,
+      horsLigne: this.d.simulateur || this.d.capture !== null,
+      chercher: api.majChercher,
+      telecharger: api.majTelecharger,
+      installer: api.majInstaller,
+      enregistrer: () => this.toutEnregistrer(),
+      empechement: () => {
+        const e = this.etat;
+        if (e.occupe) return m("maj.attendre_fin");
+        return e.connecte && e.cible !== "tableau" ? m("maj.modules_connectes") : null;
+      },
+      auDemarrage: () => this.prefs.get<boolean>("mises_a_jour.au_demarrage"),
+      choixFait: () => this.prefs.get<boolean>("mises_a_jour.choix_fait"),
+      choisir: (v) => {
+        this.prefs.set("mises_a_jour.au_demarrage", v);
+        this.prefs.set("mises_a_jour.choix_fait", true);
+      },
+      // discret : au journal seulement (PC sans Internet : pas d'alerte dans la
+      // barre d'état à chaque démarrage)
+      log: (texte, niveau, discret) => (discret ? this.journal.ajouter(heureLocale(), texte, niveau) : this.log(texte, niveau)),
+      messageErreur,
+    });
   }
 
   // ================================================================== langue
@@ -425,7 +463,9 @@ export class App {
     const zone = h("main", { class: "zone" }, this.affichage.element, this.modules.element, this.parametres.element);
     this.journal.element.hidden = true;
     const etat = h("footer", { class: "barre-etat" }, this.btJournal, this.alerte, this.statut, this.btAction, this.resume, this.btAide, this.annonceAlerte);
-    this.racine.replaceChildren(barre, zone, this.journal.element, etat);
+    // bandeau dans la rangée de l'en-tête : la grille de la fenêtre ne change pas
+    const haut = h("div", { class: "haut-fenetre" }, barre, this.maj.bandeau, this.maj.annonce);
+    this.racine.replaceChildren(haut, zone, this.journal.element, etat);
     document.body.append(this.aide);
 
     this.btParametres.addEventListener("click", () => this.basculerParametres());
@@ -526,6 +566,7 @@ export class App {
     };
     const langue = ligne("general.langue", sourcePreference(p, "general.langue"), deroulante(this.langue));
     const dev = ligne("avance.mode_developpeur");
+    const majAuto = ligne("mises_a_jour.au_demarrage");
     const journalOuvert: Source = {
       lire: () => this.journalOuvert,
       ecrire: (v) => this.basculerJournal(v === true),
@@ -606,6 +647,14 @@ export class App {
         lignes: lignesJournal,
         reinitialiser: () => p.reinitialiser(["journal.detail_octets", "journal.lignes_max"]),
       },
+      {
+        id: "mises_a_jour",
+        titre: "parametres.mises_a_jour",
+        icone: "arrow_sync",
+        contenu: h("div", { class: "colonne" }, this.maj.carte, groupe(majAuto)),
+        lignes: [majAuto],
+        reinitialiser: () => p.reinitialiser(["mises_a_jour.au_demarrage"]),
+      },
       { id: "confidentialite", titre: "parametres.confidentialite", icone: "shield_checkmark", contenu: h("div", { class: "colonne" }, h("div", { class: "groupe-parametres" }, this.confidentialite)) },
       {
         id: "avance",
@@ -620,7 +669,7 @@ export class App {
   }
 
   /** À propos : version (une source : Cargo.toml), build, Windows, WebView2,
-   *  mises à jour (aucune automatique, C6), diagnostic. */
+   *  mises à jour (renvoi à leur section), diagnostic. */
   private majApropos(): void {
     const d = this.d;
     const b = d.build;
@@ -753,7 +802,8 @@ export class App {
     this.parametres.signaler(t("parametres.importe"));
   }
 
-  /** Section Confidentialité : ce qui est enregistré, et où (rien n'est envoyé). */
+  /** Section Confidentialité : ce qui est enregistré, et où ; la recherche de
+   *  mise à jour est le seul accès à Internet. */
   private majConfidentialite(): void {
     const chemin = (cle: CleTexte, c: string) => h("p", { class: "selectionnable" }, t(cle, { chemin: c }));
     this.confidentialite.replaceChildren(
@@ -850,6 +900,9 @@ export class App {
     });
     if (!ok) return;
     this.prefs.reinitialiser(clesAReinitialiser(this.prefs.cles()));
+    // recherche automatique revenue à « oui » : la question sera reposée
+    // au prochain démarrage, avant toute requête
+    this.prefs.set("mises_a_jour.choix_fait", false);
     if (this.theme.value !== "system") void this.choisirTheme("system");
     this.parametres.signaler(t("parametres.reinitialise"));
   }
@@ -887,6 +940,7 @@ export class App {
     this.modules.traduire();
     this.majRaccourcis();
     this.assistant.traduire();
+    this.maj.traduire();
     this.majResume();
     this.majBoutons();
   }
@@ -911,6 +965,7 @@ export class App {
       api.surAlertes((a) => this.montrerAlertes(a)),
       api.surRelu((p) => this.affichage.mettreAJourRelu(p)),
       api.surProgression((a) => this.modules.definirProgression(a)),
+      api.surMajProgression((p) => this.maj.progression(p)),
       api.surFermeture(() => void this.fermer()),
     ]);
     for (const e of this.d.erreurs_reglages) this.log(m("reglages.erreur", { chemin: this.d.chemin_reglages, erreur: e }), "alerte");
@@ -930,6 +985,8 @@ export class App {
     // vrai matériel seulement (ports déjà listés) : premier lancement (aucun
     // port enregistré, assistant jamais terminé ni passé) : assistant
     if (!this.d.simulateur && !this.d.capture && !r.port && !this.prefs.get<boolean>("general.assistant_fait")) this.ouvrirAssistant();
+    // sinon tout de suite ; avec l'assistant, à sa fermeture
+    else void this.maj.auDemarrage();
   }
 
   // ================================================================== journal, statut
@@ -1140,6 +1197,7 @@ export class App {
     if (deconnexion) this.appliquerProfil(); // réglages de la vue affichée
     this.majBoutons();
     this.assistant.etatChange();
+    this.maj.etatChange();
   }
 
   majBoutons(): void {
@@ -1376,11 +1434,16 @@ export class App {
     else if (avant) this.prefs.set("disposition.fenetre", { ...avant, agrandie: true });
   }
 
+  /** Fenêtre, réglages et préférences : avant de quitter, de relancer ou
+   *  d'installer une mise à jour. */
+  private async toutEnregistrer(): Promise<void> {
+    if (!this.pret) return;
+    await this.memoriserFenetre();
+    await Promise.all([this.sauvegarder(), this.prefs.maintenant()]);
+  }
+
   async fermer(): Promise<void> {
-    if (this.pret) {
-      await this.memoriserFenetre();
-      await Promise.all([this.sauvegarder(), this.prefs.maintenant()]);
-    }
+    await this.toutEnregistrer();
     await api.quitter();
   }
 

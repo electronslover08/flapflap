@@ -422,6 +422,37 @@ fn operation_refusee_pendant_une_autre() {
     assert!(etats.iter().any(|e| e.occupe) && !etats.last().unwrap().occupe);
 }
 
+/// Mise à jour : jamais pendant une opération, jamais modules connectés
+/// (calibration en plusieurs opérations) ; sinon port fermé, plus aucune
+/// opération acceptée, et tout redevient possible si l'installation échoue.
+#[test]
+fn arret_reserve_pour_une_mise_a_jour() {
+    let b = banc(cotapi(20, 1), modules_de_test());
+    b.connecter_tableau(false);
+    let refus = Arc::new(Mutex::new(Vec::new()));
+    let r2 = refus.clone();
+    *b.sortie.rappel.lock().unwrap() = Some(Arc::new(move |t: &str, s: &Service| {
+        if t.starts_with("Vérification dans") {
+            r2.lock().unwrap().push(s.reserver_arret().map_err(|e| e.cle));
+        }
+    }));
+    b.afficher(NEUTRE, true).unwrap();
+    assert_eq!(*refus.lock().unwrap(), [Err("maj.attendre_fin".to_owned())]);
+    assert!(b.service.etat().connecte, "l'opération en cours n'a pas été coupée");
+
+    b.service.reserver_arret().unwrap();
+    let e = b.service.etat();
+    assert!(!e.connecte && e.occupe);
+    assert!(b.connecter(Cible::Tableau, 9600, "7E1").is_err());
+    assert_eq!(b.service.reserver_arret().unwrap_err().cle, "maj.attendre_fin");
+    b.service.liberer_arret();
+    assert!(!b.service.etat().occupe);
+
+    b.connecter_modules();
+    assert_eq!(b.service.reserver_arret().unwrap_err().cle, "maj.modules_connectes");
+    assert!(b.service.etat().connecte && !b.service.etat().occupe);
+}
+
 #[test]
 fn perte_de_liaison() {
     let b = banc(cotapi(20, 1), Bus::default());

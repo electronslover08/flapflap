@@ -42,7 +42,7 @@ $TousLesScenarios = @("affichage", "journal", "relecture", "relecture-ecart", "o
     "alerte", "liste", "liste-fermee", "parametres", "aide", "focus", "modules-00", "modules-01", "modules-03",
     "modules-04", "modules-05", "apparence", "apparence-editeur", "journal-langue", "modules-langue",
     "parametres-ecart", "parametres-accessibilite", "parametres-recherche", "parametres-confirmation", "parametres-langue",
-    "apropos", "avance-simulateur", "licences", "assistant-accueil", "assistant-securite", "assistant-connexion", "assistant-test", "assistant-alerte", "assistant-silence", "assistant-fin")
+    "apropos", "maj-question", "maj-disponible", "maj-telechargement", "parametres-maj", "avance-simulateur", "licences", "assistant-accueil", "assistant-securite", "assistant-connexion", "assistant-test", "assistant-alerte", "assistant-silence", "assistant-fin")
 # listes passées « a,b » depuis une autre console : découpées ici
 $Scenarios = $Scenarios -split ","
 if ($Scenarios -contains "tous") { $Scenarios = $TousLesScenarios }

@@ -40,6 +40,10 @@ export interface ActionsAssistant {
   /** Port ouvert : liste des ports et actualisation verrouillées (comme dans
    *  Paramètres > Connexion). */
   connecte(): boolean;
+  /** Recherche des mises à jour au démarrage (case de la première étape,
+   *  toujours montrée avant toute requête). */
+  majAuDemarrage(): boolean;
+  choisirMaj(v: boolean): void;
   /** null : test possible ; sinon pourquoi (déjà connecté, opération en cours). */
   testImpossible(): string | null;
   tester(): Promise<ResultatTest>;
@@ -169,6 +173,9 @@ export class Assistant {
       t("apparence.mode"),
       (v) => this.a.choisirTheme(v),
     );
+    const maj = h("input", { type: "checkbox", id: "assistant-maj" });
+    maj.checked = this.a.majAuDemarrage();
+    maj.addEventListener("change", () => this.a.choisirMaj(maj.checked));
     return h(
       "div",
       { class: "colonne" },
@@ -180,6 +187,12 @@ export class Assistant {
         deroulante(langue, "espace"),
         h("span", {}, t("apparence.mode")),
         h("div", {}, mode.element),
+      ),
+      h(
+        "label",
+        { class: "case haut", for: "assistant-maj" },
+        maj,
+        h("span", { class: "colonne serree" }, h("span", {}, t("reglage.mises_a_jour.au_demarrage")), h("span", { class: "legende secondaire" }, t("reglage.mises_a_jour.au_demarrage.aide"))),
       ),
       ...this.offreSimulateur(),
     );

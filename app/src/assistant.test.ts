@@ -35,6 +35,8 @@ function actions(sur: Partial<ActionsAssistant> = {}): ActionsAssistant & { jour
       liaison = v;
       journal.push(`liaison ${v}`);
     },
+    majAuDemarrage: () => true,
+    choisirMaj: (v) => journal.push(`maj ${v}`),
     connecte: () => false,
     testImpossible: () => null,
     tester: () => Promise.resolve<ResultatTest>({ niveau: "ok", texte: m("assistant.test.ouvert", { port }) }),
@@ -109,6 +111,9 @@ describe("assistant de démarrage", () => {
     const a = new Assistant(x);
     a.ouvrir("accueil");
     bouton(a, "Sombre")?.click();
+    const maj = a.element.querySelector<HTMLInputElement>("#assistant-maj");
+    expect(maj?.checked).toBe(true);
+    maj?.click();
     a.ouvrir("connexion");
     const port = a.element.querySelector<HTMLSelectElement>("#assistant-port");
     if (!port) throw new Error("liste des ports absente");
@@ -118,7 +123,7 @@ describe("assistant de démarrage", () => {
     if (!relecture) throw new Error("choix relecture absent");
     relecture.checked = true;
     relecture.dispatchEvent(new Event("change"));
-    expect(x.journal).toEqual(["theme dark", "port COM4", "liaison relecture"]);
+    expect(x.journal).toEqual(["theme dark", "maj false", "port COM4", "liaison relecture"]);
     a.ouvrir("fin");
     expect(a.element.textContent?.replace(/[\s  ]+/g, " ")).toContain("Port : COM4 · RS232 : avec relecture");
   });

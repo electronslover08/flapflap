@@ -7,6 +7,8 @@
     { "cle": "general.langue", "section": "general", "type": "choix", "valeurs": ["systeme", "fr", "de", "it", "en", "pseudo"], "defaut": "systeme" },
     { "cle": "general.assistant_fait", "section": "general", "type": "booleen", "defaut": false, "etat": true },
     { "cle": "avance.mode_developpeur", "section": "avance", "type": "booleen", "defaut": false },
+    { "cle": "mises_a_jour.au_demarrage", "section": "mises_a_jour", "type": "booleen", "defaut": true },
+    { "cle": "mises_a_jour.choix_fait", "section": "mises_a_jour", "type": "booleen", "defaut": false, "etat": true },
     { "cle": "apparence.jeu_clair", "section": "apparence", "type": "jeu", "defaut": "windows-clair" },
     { "cle": "apparence.jeu_sombre", "section": "apparence", "type": "jeu", "defaut": "windows-sombre" },
     { "cle": "apparence.accent", "section": "apparence", "type": "accent", "defaut": "jeu" },

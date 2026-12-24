@@ -16,6 +16,8 @@ import type {
   ImportParametres,
   InfoPort,
   LigneJournal,
+  MajDisponible,
+  MajProgression,
   Message,
   Parametres,
   ParametresConnexion,
@@ -60,6 +62,12 @@ export const api = {
   /** Relance avec ou sans le matériel simulé (réglages déjà enregistrés). */
   relancer: (simulateur: boolean) => invoke<void>("relancer", { simulateur }),
 
+  // mises à jour (refusées avec le matériel simulé)
+  majChercher: () => invoke<MajDisponible | null>("maj_chercher"),
+  majTelecharger: () => invoke<void>("maj_telecharger"),
+  /** Ne revient qu'en cas de refus ou d'échec : l'application se termine. */
+  majInstaller: () => invoke<void>("maj_installer"),
+
   // mode --simulateur et captures d'écran seulement (refusés sinon par le Rust)
   simulateur: (action: "debrancher" | "mode_test" | "ecart" | "module_deregle") => invoke<void>("simulateur", { action }),
   exporterParametres: (preferences: Record<string, unknown>, reglages: Reglages, nomFichier: string, titre: string, filtre: string) =>
@@ -80,6 +88,8 @@ export const api = {
     listen<(number | null)[] | null>("relu", (e) => f(e.payload)),
   surProgression: (f: (a: number | null) => void): Promise<UnlistenFn> =>
     listen<number | null>("progression", (e) => f(e.payload)),
+  surMajProgression: (f: (p: MajProgression) => void): Promise<UnlistenFn> =>
+    listen<MajProgression>("maj_progression", (e) => f(e.payload)),
   surFermeture: (f: () => void): Promise<UnlistenFn> => listen("fermeture", () => f()),
   surAccent: (f: (a: AccentSysteme | null) => void): Promise<UnlistenFn> =>
     listen<AccentSysteme | null>("accent", (e) => f(e.payload)),

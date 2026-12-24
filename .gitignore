@@ -11,3 +11,6 @@ app/src-tauri/gen/
 avancement/
 # documentation du fabricant : confidentielle, sur le disque seulement
 docs/
+# sortie de outils/publier.py ; une clé de signature ne va jamais dans le dépôt
+/publication/
+*.key

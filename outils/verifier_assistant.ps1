@@ -109,7 +109,7 @@ Passer "Échap" 0x1B
 
 # Premier lancement sur le VRAI matériel (sans --simulateur ni --capture,
 # dossier temporaire, aucun port enregistré) : l'assistant s'ouvre seul ;
-# Tab x 3 depuis le titre (langue, mode, « Essayer avec le simulateur ») puis
+# Tab x 4 depuis le titre (langue, mode, mises à jour, « Essayer avec le simulateur ») puis
 # Entrée : relance avec --simulateur, ce processus se ferme. Rien n'est
 # connecté (seule la liste des ports est lue).
 function Relancer {
@@ -129,7 +129,7 @@ function Relancer {
             [void][Assistant]::SetForegroundWindow($hwnd)
             Start-Sleep -Milliseconds 400
         }
-        foreach ($vk in @(0x09, 0x09, 0x09, 0x0D)) {
+        foreach ($vk in @(0x09, 0x09, 0x09, 0x09, 0x0D)) {
             [Assistant]::keybd_event([byte]$vk, [byte][Assistant]::MapVirtualKey([uint32]$vk, 0), 0, [UIntPtr]::Zero)
             [Assistant]::keybd_event([byte]$vk, [byte][Assistant]::MapVirtualKey([uint32]$vk, 0), 2, [UIntPtr]::Zero)
             Start-Sleep -Milliseconds 250

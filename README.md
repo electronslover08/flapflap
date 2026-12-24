@@ -45,7 +45,8 @@ permet de comparer point par point.
    [versions publiées](https://github.com/electronslover08/flapflap/releases)
    (Windows 10 ou 11, sans droits d'administrateur). Il n'est pas signé : si
    Windows affiche « Windows a protégé votre ordinateur », clique sur
-   *Informations complémentaires*, puis *Exécuter quand même*.
+   *Informations complémentaires*, puis *Exécuter quand même*. Ensuite, FlapFlap
+   propose lui-même les nouvelles versions et les installe en un clic.
 2. Relie le PC à la prise DB25 « PC RS232 » du COTAP-I avec un adaptateur
    USB-série **RS232** (pas TTL ni RS485) et un câble croisé. Le brochage est à la
    page 4 du mode d'emploi.
@@ -212,6 +213,22 @@ py test_tables_app.py
 
 Sous Windows, les tests Python qui ont besoin de ports série virtuels sont
 sautés ; ils tournent sous Linux.
+
+## Publier une version
+
+Chaque FlapFlap installé lit `latest.json` dans la dernière version publiée et
+n'accepte qu'un installateur signé avec la clé privée du projet. Cette clé n'est
+pas dans le dépôt : si tu publies ta propre variante, crée la tienne
+(`npm run tauri signer generate -- -w flapflap.key`), puis mets ta clé publique et
+ton adresse dans `app/src-tauri/tauri.conf.json`, et ton dépôt dans
+`outils/publier.py`.
+
+```
+py outils/publier.py --notes notes.md              construit, signe et contrôle
+py outils/publier.py --notes notes.md --publier    puis publie sur GitHub
+```
+
+`npm run tauri build` seul construit un installateur sans demander de clé.
 
 ## Licence
 

@@ -11,6 +11,10 @@ Toutes les clés des trois traductions sont « à relire ». Une relecture par u
 locuteur natif, idéalement qui connaît le matériel ferroviaire, est
 nécessaire avant toute diffusion.
 
+**Ajoutées en 0.7.0, traduites par Claude, jamais relues** : `maj.*`, `reglage.mises_a_jour.*`,
+`parametres.section.mises_a_jour` ; textes changés : `confidentialite.intro`, `apropos.mises_a_jour`,
+`parametres.confirmer.message`.
+
 **Relecture par Claude, 17.11.2026** (pas un locuteur natif) :
 - contrôles automatiques des 716 clés d'alors et des documents juridiques (retirés en 0.6.0) :
   « ß » en allemand suisse, guillemets, typographie française restée,

@@ -56,6 +56,7 @@ sans fenêtre ni WebView, en quelques secondes.
 | `build.rs` | Empreinte, date et état « modifié » du commit git (À propos, diagnostic) |
 | `fenetre.rs` | Accent de Windows (`UISettings`, événement `accent` à chaque changement), couleurs de la barre de titre (`DwmSetWindowAttribute`, Windows 11 ≥ 22000), langues préférées de Windows (`GetUserPreferredUILanguages`), version de Windows (registre), géométrie acceptée |
 | `commandes.rs` | Commandes fines vers le service (`spawn_blocking`), thème, choix de fichier natif, export / import de jeux et de tous les paramètres (validés par le cœur, tout ou rien), export du diagnostic, Explorateur, `definir_langue` (titre de la fenêtre traduit), `relancer` (avec ou sans simulateur) ; erreurs : messages à clé ; `simulateur` (pannes provoquées) et `temoin_capture`, refusées hors `--simulateur` / `--capture` |
+| `maj.rs` | Mises à jour (`tauri-plugin-updater`) : recherche, téléchargement avec progression, installation. Le fil série est réservé d'abord (`Service::reserver_arret` : refus pendant une opération ou modules connectés, tableau déconnecté), puis l'installateur est lancé et l'application se ferme. Refusé avec `--simulateur` |
 | `sortie.rs` | `impl Sortie` : événements Tauri (`journal` : `{ heure, message, niveau }`, `alertes` : messages), heure locale (GetLocalTime) |
 | `chemins.rs` | `%APPDATA%\FlapFlap\` : réglages, Palinc.log, crash.txt ; avec `--reglages <f>`, tout va dans le dossier de `<f>` |
 
@@ -72,6 +73,7 @@ série ni aux fichiers.
 | `tables.ts` | Import typé du JSON des tables ; libellés des modules et cas spéciaux (neutre, absent) traduits |
 | `i18n.ts` + `app/i18n/{fr,de,it,en}.json` | Textes de l'interface : `t(clé, paramètres)`, `m()` (message gardé en code), pluriels (`Intl.PluralRules`), typographie française au gabarit seul, `traduireMessage` (messages du Rust), langue du système, pseudo-localisation (mode développeur), changement à chaud |
 | `apparence/couleur.ts`, `apparence/theme.ts` | Calculs de couleur (sRGB, OKLCH, contraste WCAG, corrections), jeux, accent dérivé, application des jetons sur `:root` |
+| `maj.ts` | Bandeau et carte des mises à jour : question posée avant toute requête, une recherche automatique par ouverture, raison affichée quand l'installation est impossible |
 | `preferences.ts` | Préférences d'après `app/preferences/schema.json`, validées avant l'envoi, enregistrées 500 ms après la dernière modification |
 | `vues/parametres.ts` | Page Paramètres (lot 4) : navigation des sections, recherche, annuler, réinitialiser (section, tout) ; sections fournies par l'App |
 | `vues/apparence.ts` | Section Apparence (intégrée) : mode, jeux, accent, barre de titre, contrastes, jeux personnalisés (éditeur, export, import) |
@@ -141,6 +143,7 @@ les fonctions Python elles-mêmes : les tests Rust et TypeScript s'y comparent.
 | Préférences dans un fichier séparé | reglages.json reste au schéma 1 de Python ; schéma JSON unique pour Rust et TS | Clés ajoutées à reglages.json : effacées par Python |
 | Réglages dans le fichier de l'interface Python | Même composition et même port pendant la validation ; schéma identique | Fichier séparé |
 | Palinc.log dans `%APPDATA%\FlapFlap\` | Un exe installé cache son dossier ; bouton « Ouvrir le dossier » | À côté de l'exe (comme Palinc_Test) |
+| Mises à jour par le greffon officiel de Tauri, fichier `latest.json` joint à la dernière version publiée | Rien à héberger ; paquet signé (minisign), clé publique dans l'exe, numéro de version lié à la signature (`requireSignedVersion`) : un ancien paquet ne passe pas pour un nouveau | Interroger l'API de GitHub : 60 requêtes par heure et par adresse IP, et signature à vérifier soi-même |
 | Mode `--simulateur` livré | Essais sans matériel, captures d'écran ; réglages à part | Simulateurs réservés aux tests |
 
 ## Faits vérifiés (source ou mesure)

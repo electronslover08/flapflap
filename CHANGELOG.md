@@ -8,6 +8,32 @@ vérifiée égale à celle de `app/package.json` par un test.
 
 Catégories : **Ajouté**, **Modifié**, **Corrigé**, **Retiré**.
 
+## [0.7.0] — 24.12.2026 (mises à jour dans l'application)
+
+### Ajouté
+- FlapFlap cherche au démarrage si une version plus récente est publiée. Il
+  la propose avec ses nouveautés, puis l'installe après un clic :
+  téléchargement, contrôle de la signature, fermeture, installation et
+  réouverture, sans passer par l'installateur.
+- La question est posée avant la première recherche, dans l'assistant de
+  premier démarrage ou dans un bandeau. Le choix se change dans Paramètres >
+  Mises à jour, où se trouve aussi « Chercher maintenant ».
+- Une mise à jour ne démarre jamais pendant une opération, ni quand les
+  modules sont connectés. Un tableau connecté est déconnecté d'abord.
+- Un paquet qui n'est pas signé par FlapFlap, ou annoncé sous un autre numéro
+  que le sien, est refusé.
+- Pour qui publie : `outils/publier.py` (construction signée, contrôles,
+  publication) et `outils/verifier_mise_a_jour.ps1` (essai complet avec une
+  copie séparée de l'application).
+
+### Modifié
+- Confidentialité et À propos : la recherche de mises à jour est le seul accès
+  à Internet ; GitHub voit alors l'adresse IP du PC.
+- Le mode d'emploi est réécrit pour quelqu'un qui n'a jamais vu ce matériel.
+
+La 0.6.1 et les versions d'avant ne savent pas se mettre à jour : la 0.7.0
+s'installe encore avec son installateur.
+
 ## [0.6.1] — 24.12.2026 (première version publique)
 
 ### Modifié

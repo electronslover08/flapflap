@@ -799,7 +799,7 @@
   "verifie.adresse": "address {valeur}",
   "verifie.rts": "RTS only while transmitting",
   "verifie.delai": "check after {valeur} s",
-  "confidentialite.intro": "No telemetry, no statistics: your settings and your log stay on this computer. Two uses of the Internet: the update check, where GitHub sees the IP address of this PC (Settings > Updates); and, only after a click on “As at the station”, the timetable from transport.opendata.ch. That service keeps for 30 days the IP address, the address requested (station and time) and the program name, which is neutral (“horaire/1.0”): neither “FlapFlap” nor its version. The files below stay in your user folder.",
+  "confidentialite.intro": "No telemetry, no statistics: your settings and your log stay on this computer. Two uses of the Internet: the update check, where GitHub sees the IP address of this PC (Settings > Updates); and, only after a click on “As at the station”, the timetable from transport.opendata.ch. That service keeps for 30 days the IP address, the address requested (station and time) and the program name (“FlapFlap” and its version). The files below stay in your user folder.",
   "confidentialite.reglages": "Settings (shared with the Python interface): {chemin}",
   "confidentialite.preferences": "Application preferences: {chemin}",
   "confidentialite.protocole": "Log of programmed modules: {chemin}",

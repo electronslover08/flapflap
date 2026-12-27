@@ -799,7 +799,7 @@
   "verifie.adresse": "Adresse {valeur}",
   "verifie.rts": "RTS nur während des Sendens",
   "verifie.delai": "Prüfung nach {valeur} s",
-  "confidentialite.intro": "Keine Telemetrie, keine Statistik: Ihre Einstellungen und Ihr Protokoll bleiben auf diesem Computer. Zwei Internetzugriffe: die Suche nach Aktualisierungen, bei der GitHub die IP-Adresse dieses PC sieht (Einstellungen > Aktualisierungen); und, nur nach einem Klick auf «Wie im Bahnhof», der Fahrplan von transport.opendata.ch. Dieser Dienst speichert 30 Tage lang die IP-Adresse, die abgefragte Adresse (Bahnhof und Zeit) und den Programmnamen, der neutral ist («horaire/1.0»): weder «FlapFlap» noch die Version. Die folgenden Dateien bleiben in Ihrem Benutzerordner.",
+  "confidentialite.intro": "Keine Telemetrie, keine Statistik: Ihre Einstellungen und Ihr Protokoll bleiben auf diesem Computer. Zwei Internetzugriffe: die Suche nach Aktualisierungen, bei der GitHub die IP-Adresse dieses PC sieht (Einstellungen > Aktualisierungen); und, nur nach einem Klick auf «Wie im Bahnhof», der Fahrplan von transport.opendata.ch. Dieser Dienst speichert 30 Tage lang die IP-Adresse, die abgefragte Adresse (Bahnhof und Zeit) und den Programmnamen («FlapFlap» und seine Version). Die folgenden Dateien bleiben in Ihrem Benutzerordner.",
   "confidentialite.reglages": "Einstellungen (gemeinsam mit der Python-Oberfläche): {chemin}",
   "confidentialite.preferences": "Präferenzen der Anwendung: {chemin}",
   "confidentialite.protocole": "Protokoll der programmierten Module: {chemin}",

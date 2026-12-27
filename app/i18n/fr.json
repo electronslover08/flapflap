@@ -803,7 +803,7 @@
   "verifie.adresse": "adresse {valeur}",
   "verifie.rts": "RTS seulement pendant l'émission",
   "verifie.delai": "vérification après {valeur} s",
-  "confidentialite.intro": "Ni télémétrie, ni statistiques : tes réglages et ton journal restent sur cet ordinateur. Deux accès à Internet : la recherche de mise à jour, où GitHub voit l'adresse IP de ce PC (Paramètres > Mises à jour) ; et, seulement après un clic sur « Comme en gare », l'horaire de transport.opendata.ch. Ce service garde 30 jours l'adresse IP, l'adresse demandée (gare et heure) et le nom du programme, qui est neutre (« horaire/1.0 ») : ni « FlapFlap », ni sa version. Les fichiers ci-dessous restent dans ton dossier d'utilisateur.",
+  "confidentialite.intro": "Ni télémétrie, ni statistiques : tes réglages et ton journal restent sur cet ordinateur. Deux accès à Internet : la recherche de mise à jour, où GitHub voit l'adresse IP de ce PC (Paramètres > Mises à jour) ; et, seulement après un clic sur « Comme en gare », l'horaire de transport.opendata.ch. Ce service garde 30 jours l'adresse IP, l'adresse demandée (gare et heure) et le nom du programme (« FlapFlap » et sa version). Les fichiers ci-dessous restent dans ton dossier d'utilisateur.",
   "confidentialite.reglages": "Réglages (partagés avec l'interface Python) : {chemin}",
   "confidentialite.preferences": "Préférences de l'application : {chemin}",
   "confidentialite.protocole": "Protocole des modules programmés : {chemin}",

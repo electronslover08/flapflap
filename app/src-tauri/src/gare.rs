@@ -32,9 +32,9 @@ use tauri::State;
 use crate::commandes::bloquant;
 
 const ADRESSE: &str = "https://transport.opendata.ch/v1/";
-/// Nom envoyé au service, qui le garde 30 jours : neutre, sans le nom ni la
-/// version de l'application. Dit dans `confidentialite.intro`.
-const PROGRAMME: &str = "horaire/1.0";
+/// Nom envoyé au service, qui le garde 30 jours : celui de
+/// l'application et sa version. Dit dans `confidentialite.intro`.
+const PROGRAMME: &str = concat!("FlapFlap/", env!("CARGO_PKG_VERSION"));
 /// Requête entière, lecture comprise.
 const DELAI_REPONSE: Duration = Duration::from_secs(15);
 /// 200 départs d'une grande gare font environ 200 Ko.
@@ -1249,11 +1249,11 @@ mod tests {
         assert!(!gare.ordonner(|retour| Ordre::Arreter { retour: Some(retour) }).unwrap().actif);
     }
 
-    /// Rien ne nomme l'application dans une requête.
+    /// Le nom envoyé est celui que dit `confidentialite.intro`.
     #[test]
-    fn nom_neutre() {
-        let client = format!("{:?}", Horaire::default().client().unwrap()).to_lowercase();
-        assert!(client.contains(r#""user-agent": "horaire/1.0""#) && !client.contains("flap"), "{client}");
+    fn nom_envoye() {
+        let client = format!("{:?}", Horaire::default().client().unwrap());
+        assert!(client.contains(&format!(r#""user-agent": "{PROGRAMME}""#)), "{client}");
     }
 
     /// Adresse exacte de la première requête, sans réseau.

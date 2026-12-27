@@ -12,16 +12,22 @@
 //! - Sur le vrai matériel, toute action qui modifierait un module en direct
 //!   (adresse, calibration) est refusée. Seule écriture permise : « Réparer le
 //!   module », par le contrôleur, après lecture, sauvegarde et confirmation.
+//! - Un autre tableau que Sierre : aucune écriture dans un module, sur aucun
+//!   chemin, simulateur compris (`ecrit_dans_un_module`, puis un second
+//!   contrôle dans `ModulesCotapi` et `BusModules`).
+//! - BINI et les envois de « Comme en gare » sont tenus (`Tenue`) même si
+//!   « Maintenir l'affichage » est décoché.
 //!
 //! Le service ne connaît pas Tauri : il parle à l'interface par le trait
 //! `Sortie` et ouvre ses ports par le trait `Fabrique` (vrai port ou matériel
 //! simulé). Les tests l'utilisent tel quel, avec l'horloge virtuelle.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 use std::io;
 use std::io::Write;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
@@ -32,8 +38,9 @@ use crate::horloge::{HeureLocale, Horloge};
 use crate::liaison::Liaison;
 use crate::message::{depuis_io, Message as Msg, Param};
 use crate::msg;
-use crate::modules_cotapi::{adresses_cherchees, autres_adresses, Fiche, ModulesCotapi, Reponse, ATTENDUES};
-use crate::palinc::{Action, Assistant, Champs, Contexte, LigneModule, Maj};
+use crate::modules_cotapi::{adresses_cherchees, autres_adresses, Fiche, ModulesCotapi, Reponse, ATTENDUES, LIRE_TYPE};
+use crate::palinc::{essai_position, Action, Assistant, Champs, Contexte, LigneModule, Maj};
+use crate::panneau::Panneau;
 use crate::port::{lister_ports, Format, InfoPort, Port, PortSerie};
 use crate::reglages::{DELAI_VERIF_MAX, DELAI_VERIF_MIN};
 use crate::reparation::Sauvegarde;
@@ -41,7 +48,6 @@ use crate::simulateur::bus::{Bus, ModuleSimule};
 use crate::simulateur::cotapi::Cotapi;
 use crate::simulateur::modules_cotapi::CotapiModules;
 use crate::simulateur::{Muet, PortSimule, Temoin};
-use crate::tables::{champs, tables};
 use crate::{Journal, Niveau};
 
 mod programmation;
@@ -120,6 +126,24 @@ pub struct ParametresConnexion {
     pub rts_emission: bool,
 }
 
+/// Ce qui vient de partir vers le tableau.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GenreEnvoi {
+    Affichage,
+    Bini,
+    Bleu,
+}
+
+/// Dernier envoi : la référence à laquelle comparer une relecture.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Envoi {
+    pub genre: GenreEnvoi,
+    /// Envoyé par « Comme en gare », pas par l'utilisateur.
+    pub suivi: bool,
+    pub positions: Vec<i32>,
+}
+
 /// Ce que le service signale à l'interface.
 pub trait Sortie: Send + Sync {
     fn journal(&self, message: &Msg, niveau: Niveau);
@@ -131,6 +155,8 @@ pub trait Sortie: Send + Sync {
     fn relu(&self, positions: Option<&[Option<i32>]>);
     /// Recherche des modules : adresse interrogée (None : fin).
     fn progression(&self, adresse: Option<u8>);
+    /// Un affichage est parti (pas les renvois du maintien).
+    fn envoye(&self, _envoi: &Envoi) {}
 }
 
 /// Ouverture des ports : vrais ports série, ou matériel simulé.
@@ -140,6 +166,8 @@ pub trait Fabrique: Send + Sync {
     fn simulateur(&self) -> bool {
         false
     }
+    /// Un autre tableau est choisi : le matériel simulé le devient.
+    fn changer_panneau(&self, _panneau: &Panneau) {}
 }
 
 pub struct FabriqueReelle;
@@ -154,9 +182,9 @@ impl Fabrique for FabriqueReelle {
     }
 }
 
-/// Matériel simulé du mode `--simulateur` : un COTAP-I (adresse 020, une
-/// face) et un bus de 8 modules (adresses 0 à 7, ordre du message) plus un
-/// module neuf (255). Il ne répond qu'à la bonne vitesse et au bon format.
+/// Matériel simulé du mode `--simulateur` : un COTAP-I (adresse 020) et les
+/// modules du tableau choisi, à partir de l'adresse 0, dans l'ordre du message.
+/// Il ne répond qu'à la bonne vitesse et au bon format.
 pub struct FabriqueSimulee {
     pub horloge: Arc<dyn Horloge>,
     pub cotapi: Temoin<Cotapi>,
@@ -166,22 +194,33 @@ pub struct FabriqueSimulee {
 pub const PORT_SIMULE: &str = "COM-SIM";
 
 impl FabriqueSimulee {
+    /// Tableau de Sierre.
     pub fn new(horloge: Arc<dyn Horloge>) -> Self {
-        // huit modules, avec les types lus sur le tableau de référence : Retard y
-        // répond 01, pas le type 41 prévu par sa largeur
-        let modules = champs().iter().enumerate().map(|(i, c)| {
-            let type_module = if c.cle == "retard" { 0x01 } else { crate::reparation::type_sierre(c).unwrap_or(0x02) };
-            (i as u8, ModuleSimule::new(c.neutre() as u8, type_module, [0, 0, 0x4E, 0x21 + i as u8]))
-        });
-        // --simulateur répond comme le vrai tableau (2 faces, la 2e absente)
-        let mut cotapi = Cotapi::new(ADRESSE_DEFAUT, 2);
-        cotapi.comme_sierre = true;
-        FabriqueSimulee {
-            horloge,
-            cotapi: Temoin::new(cotapi),
-            bus: Temoin::new(Bus::new(modules)),
-        }
+        Self::pour(horloge, Panneau::sierre())
     }
+
+    pub fn pour(horloge: Arc<dyn Horloge>, panneau: &Panneau) -> Self {
+        let (cotapi, bus) = materiel_simule(panneau);
+        FabriqueSimulee { horloge, cotapi: Temoin::new(cotapi), bus: Temoin::new(bus) }
+    }
+}
+
+fn materiel_simule(panneau: &Panneau) -> (Cotapi, Bus) {
+    let modules = panneau.modules.iter().map(|m| {
+        // types lus sur le tableau de référence : Retard y répond 01, pas le
+        // type 41 prévu par sa largeur
+        let type_module = if panneau.est_sierre() && m.cle == "retard" { 0x01 } else { m.type_simule() };
+        let i = m.rang as u8;
+        (i, ModuleSimule::new(m.neutre() as u8, type_module, [0, 0, 0x4E, 0x21 + i]))
+    });
+    let bus = Bus::new(modules);
+    if !panneau.est_sierre() {
+        return (Cotapi::pour(panneau, ADRESSE_DEFAUT, 1), bus);
+    }
+    // --simulateur répond comme le vrai tableau (2 faces, la 2e absente)
+    let mut cotapi = Cotapi::new(ADRESSE_DEFAUT, 2);
+    cotapi.comme_sierre = true;
+    (cotapi, bus)
 }
 
 impl Fabrique for FabriqueSimulee {
@@ -210,6 +249,12 @@ impl Fabrique for FabriqueSimulee {
     fn simulateur(&self) -> bool {
         true
     }
+
+    fn changer_panneau(&self, panneau: &Panneau) {
+        let (cotapi, bus) = materiel_simule(panneau);
+        *self.cotapi.appareil() = cotapi;
+        *self.bus.appareil() = bus;
+    }
 }
 
 /// Opérations exécutées par le fil série.
@@ -219,6 +264,8 @@ pub enum Operation {
     Deconnecter,
     Afficher { positions: Vec<i32>, verifier: bool, delai: u32 },
     Effacer,
+    /// « Ne montez pas » : les palettes viennent du tableau choisi.
+    Bini,
     LireEtat,
     Reinitialiser,
     ChercherTableau,
@@ -234,6 +281,7 @@ impl Operation {
             Operation::Deconnecter => msg!("operation.deconnexion"),
             Operation::Afficher { .. } => msg!("operation.affichage"),
             Operation::Effacer => msg!("operation.effacement"),
+            Operation::Bini => msg!("operation.bini"),
             Operation::LireEtat => msg!("operation.lecture"),
             Operation::Reinitialiser => msg!("operation.reinitialisation"),
             Operation::ChercherTableau => msg!("operation.recherche"),
@@ -251,6 +299,20 @@ impl Operation {
                 Action::Tester => msg!("operation.tester"),
                 _ => msg!("operation.palinc"),
             },
+        }
+    }
+
+    /// Commande qui change l'affichage ou la liaison : elle l'emporte sur un
+    /// envoi automatique décidé avant elle.
+    fn touche_affichage(&self) -> bool {
+        match self {
+            Operation::Connecter(_)
+            | Operation::Deconnecter
+            | Operation::Afficher { .. }
+            | Operation::Effacer
+            | Operation::Bini
+            | Operation::Reinitialiser => true,
+            Operation::LireEtat | Operation::ChercherTableau | Operation::ChercherModules | Operation::Palinc { .. } => false,
         }
     }
 
@@ -274,15 +336,59 @@ pub enum Resultat {
     Palinc { assistant: Assistant, maj: Box<Maj> },
 }
 
-/// Trame d'affichage d'une composition : (lisible, hexa).
+/// Trame d'affichage d'une composition de Sierre : (lisible, hexa).
 pub fn composer(positions: &[i32], adresse: u8) -> Result<(String, String), Msg> {
-    let face = codes_face(positions)?;
-    let trame = message_affichage(adresse, &[&face])?;
+    composer_pour(Panneau::sierre(), positions, adresse)
+}
+
+/// Trame d'affichage d'une composition d'un tableau donné : (lisible, hexa).
+pub fn composer_pour(panneau: &Panneau, positions: &[i32], adresse: u8) -> Result<(String, String), Msg> {
+    let trame = panneau.message(adresse, positions)?;
     Ok((lisible(&trame), hexa(&trame)))
 }
 
+/// Cette action peut-elle écrire dans la mémoire d'un module, ou ne sert-elle
+/// qu'à le calibrer ? Refusée hors Sierre. Sans `_` : une action ajoutée oblige
+/// à décider ici.
+fn ecrit_dans_un_module(action: Action) -> bool {
+    match action {
+        Action::Demarrer
+        | Action::Precedent
+        | Action::Redemarrer
+        | Action::Lire
+        | Action::LireBrut
+        | Action::Sauvegarder
+        | Action::Aller
+        | Action::Tourner
+        | Action::Tester
+        | Action::Protocoler
+        | Action::NePasProtocoler => false,
+        Action::Suivant
+        | Action::Reparer
+        | Action::Restaurer
+        | Action::TableCalculee
+        | Action::Zero
+        | Action::Pas
+        | Action::Pulse1
+        | Action::Pulse2 => true,
+    }
+}
+
+/// Affichage tenu même si « Maintenir l'affichage » est décoché.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Tenue {
+    /// Le réglage décide.
+    Aucune,
+    /// BINI, manuel ou du suivi : jusqu'au prochain envoi ou à la déconnexion.
+    Bini,
+    /// Envoi de « Comme en gare » : jusqu'à l'arrêt du suivi.
+    Suivi,
+}
+
 enum Message {
-    Operation(Operation, mpsc::Sender<Result<Resultat, Msg>>),
+    Operation { op: Operation, suivi: bool, reponse: mpsc::Sender<Result<Resultat, Msg>> },
+    Panneau(Arc<Panneau>, mpsc::Sender<Result<(), Msg>>),
+    LibererSuivi,
     Replanifier,
     Tic(mpsc::Sender<()>),
 }
@@ -295,6 +401,15 @@ struct Partage {
     etat: Mutex<EtatService>,
     sortie: Arc<dyn Sortie>,
     fabrique: Arc<dyn Fabrique>,
+    panneau: Mutex<Arc<Panneau>>,
+    /// Tableau enregistré introuvable : rien ne part avant un nouveau choix.
+    blocage: Mutex<Option<Msg>>,
+    /// Tableaux dont l'ordre supposé a été accepté.
+    ordres_confirmes: Mutex<BTreeSet<String>>,
+    /// Augmente à chaque commande manuelle qui touche l'affichage ou la liaison.
+    jeton: AtomicU64,
+    /// Tenu pendant un envoi du suivi : une commande manuelle l'attend.
+    envoi_suivi: Mutex<()>,
 }
 
 fn verrou<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -317,6 +432,14 @@ impl Partage {
 
     fn parametres(&self) -> Parametres {
         *verrou(&self.parametres)
+    }
+
+    fn panneau(&self) -> Arc<Panneau> {
+        Arc::clone(&verrou(&self.panneau))
+    }
+
+    fn ordre_accepte(&self, p: &Panneau) -> bool {
+        p.ordre_prouve || verrou(&self.ordres_confirmes).contains(&p.id)
     }
 }
 
@@ -346,6 +469,11 @@ impl Service {
             etat: Mutex::new(EtatService { simulateur: cfg.fabrique.simulateur(), ..EtatService::default() }),
             sortie: Arc::clone(&cfg.sortie),
             fabrique: Arc::clone(&cfg.fabrique),
+            panneau: Mutex::new(Arc::clone(Panneau::sierre())),
+            blocage: Mutex::new(None),
+            ordres_confirmes: Mutex::new(BTreeSet::new()),
+            jeton: AtomicU64::new(0),
+            envoi_suivi: Mutex::new(()),
         });
         let (tx, rx) = mpsc::channel();
         let mut fil = Fil {
@@ -353,6 +481,7 @@ impl Service {
             partage: Arc::clone(&partage),
             connexion: None,
             derniere_trame: None,
+            tenue: Tenue::Aucune,
             prochain_maintien: None,
             assistant: Assistant::default(),
             fiches: None,
@@ -368,9 +497,14 @@ impl Service {
     }
 
     /// Exécute une opération et attend sa fin. Refusée si une autre est en
-    /// cours ; une erreur est déjà écrite au journal.
+    /// cours ; une erreur est déjà écrite au journal. Un envoi du suivi en cours
+    /// est attendu : il ne fait jamais refuser une commande manuelle.
     pub fn executer(&self, op: Operation) -> Result<Resultat, Msg> {
         let p = &self.partage;
+        if op.touche_affichage() {
+            p.jeton.fetch_add(1, Ordering::AcqRel);
+        }
+        drop(verrou(&p.envoi_suivi));
         if matches!(op, Operation::Deconnecter) && p.occupe.load(Ordering::Acquire) {
             p.arret.store(true, Ordering::Release);
             let m = msg!("service.attendre_fin");
@@ -381,6 +515,12 @@ impl Service {
             p.journal(msg!("service.occupe"), Niveau::Alerte);
             return Err(msg!("service.occupe"));
         }
+        self.transmettre(op, false)
+    }
+
+    /// Envoie l'opération au fil et attend ; `occupe` est déjà pris.
+    fn transmettre(&self, op: Operation, suivi: bool) -> Result<Resultat, Msg> {
+        let p = &self.partage;
         let recherche = op.recherche();
         if recherche.is_some() {
             p.arret.store(false, Ordering::Release);
@@ -390,10 +530,96 @@ impl Service {
             e.recherche = recherche;
         });
         let (tx, rx) = mpsc::channel();
-        if self.tx.send(Message::Operation(op, tx)).is_err() {
+        if self.tx.send(Message::Operation { op, suivi, reponse: tx }).is_err() {
             return Err(msg!("service.fil_arrete"));
         }
         rx.recv().unwrap_or_else(|_| Err(msg!("service.fil_s_est_arrete")))
+    }
+
+    // ------------------------------------------------------- « Comme en gare »
+    /// À prendre au démarrage du suivi, et à rendre à chaque `executer_suivi`.
+    pub fn jeton(&self) -> u64 {
+        self.partage.jeton.load(Ordering::Acquire)
+    }
+
+    /// Envoi automatique (`Afficher`, `Effacer`, `Bini`). Refusé par
+    /// `gare.arrete_manuel` si une commande manuelle est passée depuis `jeton`,
+    /// par `service.occupe` (sans ligne au journal) si une opération est en
+    /// cours : réessayer au passage suivant.
+    pub fn executer_suivi(&self, op: Operation, jeton: u64) -> Result<Resultat, Msg> {
+        if !matches!(op, Operation::Afficher { .. } | Operation::Effacer | Operation::Bini) {
+            return Err(msg!("commande.resultat_inattendu", resultat = format!("{op:?}")));
+        }
+        let p = &self.partage;
+        let _envoi = verrou(&p.envoi_suivi);
+        if self.jeton() != jeton {
+            return Err(msg!("gare.arrete_manuel"));
+        }
+        if p.occupe.swap(true, Ordering::AcqRel) {
+            return Err(msg!("service.occupe"));
+        }
+        self.transmettre(op, true)
+    }
+
+    /// Le suivi s'arrête : son dernier envoi suit de nouveau « Maintenir
+    /// l'affichage ». Un BINI reste tenu.
+    pub fn liberer_suivi(&self) {
+        let _ = self.tx.send(Message::LibererSuivi);
+    }
+
+    // ------------------------------------------------------- tableau choisi
+    pub fn panneau(&self) -> Arc<Panneau> {
+        self.partage.panneau()
+    }
+
+    /// Change de tableau. Refusé si le port est ouvert ou pendant une opération.
+    /// Efface tout ce qui vient de l'ancien : dernière trame, maintien, modules
+    /// lus, écriture en attente ; au simulateur, change le matériel simulé.
+    pub fn choisir_panneau(&self, panneau: Arc<Panneau>) -> Result<(), Msg> {
+        let p = &self.partage;
+        drop(verrou(&p.envoi_suivi));
+        if self.etat().connecte {
+            return Err(msg!("panneau.deconnecter_dabord"));
+        }
+        if p.occupe.swap(true, Ordering::AcqRel) {
+            return Err(msg!("service.occupe"));
+        }
+        p.jeton.fetch_add(1, Ordering::AcqRel);
+        let (tx, rx) = mpsc::channel();
+        if self.tx.send(Message::Panneau(panneau, tx)).is_err() {
+            return Err(msg!("service.fil_arrete"));
+        }
+        rx.recv().unwrap_or_else(|_| Err(msg!("service.fil_s_est_arrete")))
+    }
+
+    /// Le tableau enregistré n'existe plus : toute opération rend `raison`
+    /// jusqu'au prochain `choisir_panneau`.
+    pub fn bloquer(&self, raison: Msg) {
+        *verrou(&self.partage.blocage) = Some(raison);
+    }
+
+    pub fn blocage(&self) -> Option<Msg> {
+        verrou(&self.partage.blocage).clone()
+    }
+
+    /// Accepte l'ordre supposé du tableau courant.
+    pub fn confirmer_ordre(&self) {
+        let id = self.panneau().id.clone();
+        verrou(&self.partage.ordres_confirmes).insert(id);
+    }
+
+    /// Tableaux déjà acceptés (`panneau.ordres_confirmes`), au démarrage.
+    pub fn ordres_confirmes(&self, ids: impl IntoIterator<Item = String>) {
+        verrou(&self.partage.ordres_confirmes).extend(ids);
+    }
+
+    /// L'ordre du tableau courant est prouvé ou accepté.
+    pub fn ordre_accepte(&self) -> bool {
+        self.est_confirme(&self.panneau())
+    }
+
+    pub fn est_confirme(&self, panneau: &Panneau) -> bool {
+        self.partage.ordre_accepte(panneau)
     }
 
     /// Avant l'installation d'une mise à jour, qui termine le processus : ferme
@@ -491,6 +717,8 @@ struct Fil {
     partage: Arc<Partage>,
     connexion: Option<Connexion>,
     derniere_trame: Option<Vec<u8>>,
+    /// Pourquoi `derniere_trame` est renvoyée sans tenir compte du réglage.
+    tenue: Tenue,
     prochain_maintien: Option<Duration>,
     assistant: Assistant,
     /// Modules de la dernière recherche menée au bout sur cette liaison.
@@ -524,14 +752,25 @@ impl Fil {
                 },
             };
             match message {
-                Message::Operation(op, reponse) => {
-                    let r = self.operation(op);
+                Message::Operation { op, suivi, reponse } => {
+                    let r = self.operation(op, suivi);
                     self.partage.occupe.store(false, Ordering::Release);
                     self.partage.publier(|e| {
                         e.occupe = false;
                         e.recherche = None;
                     });
                     let _ = reponse.send(r);
+                }
+                Message::Panneau(panneau, reponse) => {
+                    let r = self.changer_panneau(panneau);
+                    self.partage.occupe.store(false, Ordering::Release);
+                    let _ = reponse.send(r);
+                }
+                Message::LibererSuivi => {
+                    if self.tenue == Tenue::Suivi {
+                        self.tenue = Tenue::Aucune;
+                        self.planifier_maintien();
+                    }
                 }
                 Message::Replanifier => self.planifier_maintien(),
                 Message::Tic(reponse) => {
@@ -546,9 +785,25 @@ impl Fil {
         self.partage.journal(message, niveau);
     }
 
-    fn operation(&mut self, op: Operation) -> Result<Resultat, Msg> {
+    fn changer_panneau(&mut self, panneau: Arc<Panneau>) -> Result<(), Msg> {
+        if self.connexion.is_some() {
+            return Err(msg!("panneau.deconnecter_dabord")); // connecté entre-temps
+        }
+        self.derniere_trame = None;
+        self.tenue = Tenue::Aucune;
+        self.prochain_maintien = None;
+        (self.fiches, self.lu, self.attente, self.calibre) = (None, None, None, None);
+        self.assistant = Assistant::default();
+        self.cfg.fabrique.changer_panneau(&panneau);
+        self.journal(msg!("service.panneau_choisi", panneau = panneau.nom()), Niveau::Info);
+        *verrou(&self.partage.panneau) = panneau;
+        *verrou(&self.partage.blocage) = None;
+        Ok(())
+    }
+
+    fn operation(&mut self, op: Operation, suivi: bool) -> Result<Resultat, Msg> {
         let nom = op.nom();
-        match self.executer(op) {
+        match self.executer(op, suivi) {
             Ok(r) => Ok(r),
             Err(Echec::Message(m)) => Err(m),
             Err(Echec::Io(e)) if e.kind() == io::ErrorKind::InvalidInput => {
@@ -565,11 +820,16 @@ impl Fil {
         }
     }
 
-    fn executer(&mut self, op: Operation) -> Result<Resultat, Echec> {
+    fn executer(&mut self, op: Operation, suivi: bool) -> Result<Resultat, Echec> {
+        let blocage = verrou(&self.partage.blocage).clone();
+        if let Some(raison) = blocage.filter(|_| !matches!(op, Operation::Deconnecter)) {
+            return Err(self.erreur(raison));
+        }
         match op {
             Operation::Connecter(p) => self.connecter(p),
             Operation::Deconnecter => {
                 self.prochain_maintien = None;
+                self.relacher();
                 self.connexion = None; // ferme le port
                 self.partage.publier(|e| {
                     e.connecte = false;
@@ -579,8 +839,9 @@ impl Fil {
                 self.journal(msg!("service.deconnecte"), Niveau::Info);
                 Ok(Resultat::Rien)
             }
-            Operation::Afficher { positions, verifier, delai } => self.afficher(&positions, verifier, delai),
-            Operation::Effacer => self.effacer(),
+            Operation::Afficher { positions, verifier, delai } => self.afficher(positions, verifier, delai, suivi),
+            Operation::Effacer => self.effacer(suivi),
+            Operation::Bini => self.bini(suivi),
             Operation::LireEtat => {
                 let adresse = self.partage.parametres().adresse;
                 self.liaison()?;
@@ -627,14 +888,19 @@ impl Fil {
         let octets: Journal = Arc::new(move |m: Msg| sortie.journal(&m, Niveau::Octets));
         let h = Arc::clone(&self.cfg.horloge);
         let v = Arc::clone(&self.partage.verbeux);
+        let panneau = self.partage.panneau();
         let connexion = match p.cible {
-            Cible::Tableau => {
-                Liaison::new(ouvert, h, DELAI_REPONSE_TABLEAU, v, octets, p.rts_emission).map(Connexion::Tableau)
-            }
-            Cible::Modules => BusModules::new(ouvert, h, v, octets, p.rts_emission).map(Connexion::Modules),
+            Cible::Tableau => Liaison::new(ouvert, h, DELAI_REPONSE_TABLEAU, v, octets, p.rts_emission).map(|mut l| {
+                l.modules = panneau.modules.len();
+                Connexion::Tableau(l)
+            }),
+            Cible::Modules => BusModules::new(ouvert, h, v, octets, p.rts_emission).map(|mut b| {
+                b.ecritures = panneau.est_sierre();
+                Connexion::Modules(b)
+            }),
             // RTS levé en permanence sur ce chemin, comme Palinc_Test
             Cible::ModulesCotapi => Liaison::new(ouvert, h, DELAI_REPONSE_TABLEAU, v, octets, false)
-                .map(|l| Connexion::ModulesCotapi(ModulesCotapi::new(l, self.partage.parametres().adresse))),
+                .map(|l| Connexion::ModulesCotapi(ModulesCotapi::pour(&panneau, l, self.partage.parametres().adresse))),
         }
         .map_err(|e| self.erreur(impossible(depuis_io(&e).into())))?;
         self.connexion = Some(connexion);
@@ -679,33 +945,65 @@ impl Fil {
             return Ok(None);
         }
         let q = decouper_questions(questions);
-        for ligne in formater_reponses(&q, &r.reponses) {
+        let panneau = self.partage.panneau();
+        for ligne in panneau.formater_reponses(&q, &r.reponses) {
             // niveau choisi sur le texte français de référence, comme avant les codes
             let texte = ligne.to_string();
             let alerte = texte.contains('!') || texte.contains("IGNORÉ") || texte.to_lowercase().contains("erreur");
             self.journal(ligne, if alerte { Niveau::Alerte } else { Niveau::Info });
         }
-        let alertes = alertes_etat(&q, &r.reponses);
+        let mut alertes = alertes_etat(&q, &r.reponses);
+        alertes.extend(alerte_configuration(&panneau, &q, &r.reponses));
         for a in &alertes {
             self.journal(msg!("service.alerte", alerte = a), Niveau::Erreur);
         }
         self.partage.sortie.alertes(&alertes);
         if let Some(i) = q.iter().position(|x| x == "R2") {
             if let Some(rep) = r.reponses.get(i) {
-                let lignes = lignes_readback(rep, "R2");
-                let positions = lignes.first().and_then(|l| positions_depuis_codes(l));
+                let lignes = lignes_readback_de(panneau.modules.len(), rep, "R2");
+                let positions = lignes.first().and_then(|l| panneau.positions_depuis_codes(l));
                 self.partage.sortie.relu(positions.as_deref());
             }
         }
         Ok(Some(r.reponses))
     }
 
-    fn afficher(&mut self, positions: &[i32], verifier: bool, delai: u32) -> Result<Resultat, Echec> {
+    /// Un ordre supposé peut mettre une palette au mauvais endroit : à accepter
+    /// avant le premier envoi. « Mettre au BLEU » n'en dépend pas.
+    fn verifier_ordre(&self, panneau: &Panneau) -> Result<(), Echec> {
+        if self.partage.ordre_accepte(panneau) {
+            Ok(())
+        } else {
+            Err(self.erreur(msg!("panneau.ordre_a_confirmer")))
+        }
+    }
+
+    /// Mémorise un envoi : trame à maintenir, tenue, événement `envoye`.
+    fn retenir(&mut self, trame: Vec<u8>, genre: GenreEnvoi, suivi: bool, positions: Vec<i32>) {
+        self.derniere_trame = Some(trame);
+        self.tenue = match genre {
+            GenreEnvoi::Bini => Tenue::Bini,
+            GenreEnvoi::Affichage | GenreEnvoi::Bleu if suivi => Tenue::Suivi,
+            GenreEnvoi::Affichage | GenreEnvoi::Bleu => Tenue::Aucune,
+        };
+        self.partage.sortie.envoye(&Envoi { genre, suivi, positions });
+    }
+
+    /// Fin de liaison : un affichage tenu n'est pas renvoyé à la reconnexion.
+    fn relacher(&mut self) {
+        if std::mem::replace(&mut self.tenue, Tenue::Aucune) != Tenue::Aucune {
+            self.derniere_trame = None;
+        }
+    }
+
+    fn afficher(&mut self, positions: Vec<i32>, verifier: bool, delai: u32, suivi: bool) -> Result<Resultat, Echec> {
         let param = self.partage.parametres();
         let adresse = param.adresse;
-        let trame = codes_face(positions)
-            .and_then(|f| message_affichage(adresse, &[&f]))
+        let panneau = self.partage.panneau();
+        let trame = panneau
+            .message(adresse, &positions)
             .map_err(|e| self.erreur(msg!("service.affichage_impossible", erreur = e)))?;
+        self.verifier_ordre(&panneau)?;
         self.liaison()?;
         let envoi_seul = param.envoi_seul;
         if !envoi_seul {
@@ -717,14 +1015,14 @@ impl Fil {
         }
         self.liaison()?.envoyer(&trame)?;
         self.journal(msg!("service.envoye", trame = lisible(&trame)), Niveau::Ok);
-        self.derniere_trame = Some(trame);
+        self.retenir(trame, GenreEnvoi::Affichage, suivi, positions);
         if verifier && !envoi_seul {
             let delai = delai.clamp(DELAI_VERIF_MIN, DELAI_VERIF_MAX);
             self.journal(msg!("service.verification", delai = delai.to_string()), Niveau::Info);
             self.cfg.horloge.attendre(Duration::from_secs(delai as u64));
             if let Some(reps) = self.questionner_journal(adresse, "S0R1R2")? {
                 if reps.len() >= 2 {
-                    let r1 = lignes_readback(&reps[1], "R1");
+                    let r1 = lignes_readback_de(panneau.modules.len(), &reps[1], "R1");
                     if r1.first().is_some_and(|l| l.chars().all(|c| c == '0')) {
                         self.journal(msg!("service.palettes_en_place"), Niveau::Ok);
                     } else {
@@ -737,17 +1035,42 @@ impl Fil {
         Ok(Resultat::Rien)
     }
 
-    fn effacer(&mut self) -> Result<Resultat, Echec> {
+    fn effacer(&mut self, suivi: bool) -> Result<Resultat, Echec> {
         let param = self.partage.parametres();
-        let neutre: String = std::iter::repeat_n(tables().neutre, NB_MODULES).collect();
-        let trame = message_affichage(param.adresse, &[&neutre]).map_err(|e| self.erreur(e))?;
+        let panneau = self.partage.panneau();
+        let positions = panneau.neutres();
+        let trame = panneau.message(param.adresse, &positions).map_err(|e| self.erreur(e))?;
         self.liaison()?;
         if !param.envoi_seul {
             self.questionner_journal(param.adresse, "M2S0")?;
         }
         self.liaison()?.envoyer(&trame)?;
-        self.derniere_trame = Some(trame);
+        let ancienne = self.tenue;
+        self.retenir(trame, GenreEnvoi::Bleu, suivi, positions);
         self.journal(msg!("service.neutre"), Niveau::Ok);
+        // seul, le bleu n'a pas besoin de maintien : c'est le repos du contrôleur
+        if ancienne != self.tenue {
+            self.planifier_maintien();
+        }
+        Ok(Resultat::Rien)
+    }
+
+    /// « Ne montez pas » : palettes `bini` du tableau, le reste au bleu. Reste
+    /// affiché jusqu'au prochain envoi ou à la déconnexion (`Tenue::Bini`).
+    fn bini(&mut self, suivi: bool) -> Result<Resultat, Echec> {
+        let param = self.partage.parametres();
+        let panneau = self.partage.panneau();
+        let positions = panneau.positions_bini().ok_or_else(|| self.erreur(msg!("service.bini_absent")))?;
+        let trame = panneau.message(param.adresse, &positions).map_err(|e| self.erreur(e))?;
+        self.verifier_ordre(&panneau)?;
+        self.liaison()?;
+        if !param.envoi_seul {
+            self.questionner_journal(param.adresse, "M2S0")?;
+        }
+        self.liaison()?.envoyer(&trame)?;
+        self.journal(msg!("service.bini", textes = panneau.textes(&positions)), Niveau::Ok);
+        self.retenir(trame, GenreEnvoi::Bini, suivi, positions);
+        self.planifier_maintien();
         Ok(Resultat::Rien)
     }
 
@@ -853,6 +1176,7 @@ impl Fil {
         fiches: &mut Vec<Fiche>,
     ) -> Result<(), Echec> {
         let partage = Arc::clone(&self.partage);
+        let attendus = self.modules_attendus();
         for a in adresses {
             if partage.arret.load(Ordering::Acquire) {
                 break;
@@ -865,13 +1189,18 @@ impl Fil {
                 }
                 Err(r) => {
                     // une adresse vide n'est signalée que si un module y est attendu
-                    if let Some(m) = r.probleme(a).filter(|_| a < ATTENDUES || r != Reponse::Rien) {
+                    if let Some(m) = r.probleme(a).filter(|_| a < attendus || r != Reponse::Rien) {
                         self.noter(m, Niveau::Alerte);
                     }
                 }
             }
         }
         Ok(())
+    }
+
+    /// Nombre de modules du tableau (Sierre : 8, adresses 0 à 7).
+    fn modules_attendus(&self) -> u8 {
+        u8::try_from(self.partage.panneau().modules.len()).unwrap_or(ATTENDUES)
     }
 
     fn chercher_par_cotapi(&mut self) -> Result<Resultat, Echec> {
@@ -881,10 +1210,11 @@ impl Fil {
         let mut fiches = Vec::new();
         self.lire_adresses(adresses_cherchees(), &mut fiches)?;
         // Aucun module : la liaison est en cause, inutile de tout parcourir.
-        let manque = !fiches.is_empty() && fiches.len() < usize::from(ATTENDUES);
+        let attendus = self.modules_attendus();
+        let manque = !fiches.is_empty() && fiches.len() < usize::from(attendus);
         if manque && !partage.arret.load(Ordering::Acquire) {
             self.noter(
-                msg!("modcot.recherche_suite", nombre = fiches.len().to_string(), attendus = ATTENDUES.to_string()),
+                msg!("modcot.recherche_suite", nombre = fiches.len().to_string(), attendus = attendus.to_string()),
                 Niveau::Alerte,
             );
             self.lire_adresses(autres_adresses(), &mut fiches)?;
@@ -952,7 +1282,57 @@ impl Fil {
         Ok(Resultat::Modules { lignes, unique, assistant: self.assistant.clone() })
     }
 
+    /// Hors Sierre : la position doit exister dans le module, d'après le type
+    /// qu'il donne à l'instant (lecture seule).
+    fn verifier_course(&mut self, champs: &Champs) -> Result<Result<(), Msg>, Echec> {
+        let (a, pos) = match essai_position(champs) {
+            Ok((a, pos)) => (if champs.cavalier { 0 } else { a }, pos),
+            Err(m) => return Ok(Err(m)),
+        };
+        let lu = match &mut self.connexion {
+            Some(Connexion::Modules(b)) => b.type_module(a)?,
+            Some(Connexion::ModulesCotapi(m)) => match m.lecture(LIRE_TYPE, a)? {
+                Reponse::Octets(o) => o.first().copied(),
+                _ => None,
+            },
+            // pas connecté aux modules : l'assistant le dit lui-même
+            Some(Connexion::Tableau(_)) | None => return Ok(Ok(())),
+        };
+        Ok(match lu.and_then(crate::calibration::palettes) {
+            None => Err(msg!("panneau.module_non_lu")),
+            Some(n) if pos >= n => Err(msg!(
+                "cotapi.position_hors_plage",
+                position = pos.to_string(),
+                max = (n - 1).to_string(),
+                positions = n.to_string(),
+            )),
+            Some(_) => Ok(()),
+        })
+    }
+
+    /// Refus hors Sierre (None : action permise).
+    fn refus_hors_sierre(&mut self, action: Action, champs: &Champs) -> Result<Option<Msg>, Echec> {
+        if self.partage.panneau().est_sierre() {
+            return Ok(None);
+        }
+        // le refus précédent ne reste pas affiché après une action permise
+        self.assistant.message = None;
+        if ecrit_dans_un_module(action) {
+            return Ok(Some(msg!("panneau.ecriture_bloquee")));
+        }
+        if action == Action::Aller {
+            return Ok(self.verifier_course(champs)?.err());
+        }
+        Ok(None)
+    }
+
     fn palinc(&mut self, action: Action, champs: &Champs) -> Result<Resultat, Echec> {
+        // avant la séparation des chemins : contrôleur, bus direct, simulateur
+        if let Some(raison) = self.refus_hors_sierre(action, champs)? {
+            let partage = Arc::clone(&self.partage);
+            self.assistant.signaler(raison, &|m: Msg, n: Niveau| partage.journal(m, n));
+            return Ok(Resultat::Palinc { assistant: self.assistant.clone(), maj: Box::default() });
+        }
         if matches!(self.connexion, Some(Connexion::ModulesCotapi(_))) {
             return self.palinc_cotapi(action, champs);
         }
@@ -987,6 +1367,7 @@ impl Fil {
     fn perte_liaison(&mut self) {
         if self.connexion.take().is_some() {
             self.prochain_maintien = None;
+            self.relacher();
             self.journal(msg!("service.liaison_perdue"), Niveau::Erreur);
             self.partage.publier(|e| {
                 e.connecte = false;
@@ -997,9 +1378,14 @@ impl Fil {
     }
 
     // ----------------------------------------------------------- maintien
+    /// Réglage « Maintenir l'affichage », ou affichage tenu.
+    fn a_maintenir(&self, p: Parametres) -> bool {
+        p.maintenir || self.tenue != Tenue::Aucune
+    }
+
     fn planifier_maintien(&mut self) {
         let p = self.partage.parametres();
-        self.prochain_maintien = (p.maintenir && matches!(self.connexion, Some(Connexion::Tableau(_)))).then(|| {
+        self.prochain_maintien = (self.a_maintenir(p) && matches!(self.connexion, Some(Connexion::Tableau(_)))).then(|| {
             let intervalle = if p.envoi_seul { INTERVALLE_RENVOI } else { INTERVALLE_MAINTIEN };
             self.cfg.horloge.maintenant() + intervalle
         });
@@ -1017,7 +1403,7 @@ impl Fil {
     fn maintien(&mut self) {
         self.prochain_maintien = None;
         let p = self.partage.parametres();
-        if !p.maintenir || !matches!(self.connexion, Some(Connexion::Tableau(_))) {
+        if !self.a_maintenir(p) || !matches!(self.connexion, Some(Connexion::Tableau(_))) {
             return;
         }
         if self.partage.occupe.swap(true, Ordering::AcqRel) {
@@ -1058,4 +1444,19 @@ impl Fil {
         }
         Ok(())
     }
+}
+
+/// La configuration relue (R4) contredit le tableau choisi : mauvaise gare ou
+/// mauvais type. À Sierre, `formater_reponses` le dit déjà.
+fn alerte_configuration(panneau: &Panneau, questions: &[String], reponses: &[String]) -> Option<Msg> {
+    if panneau.est_sierre() {
+        return None;
+    }
+    let rep = questions.iter().zip(reponses).find(|(q, r)| q.as_str() == "R4" && !r.is_empty())?.1;
+    let lue = lignes_readback_de(panneau.modules.len(), rep, "R4").into_iter().next()?;
+    let attendue = panneau.r4_attendu();
+    if lue.chars().count() != panneau.modules.len() {
+        return Some(msg!("panneau.r4_longueur", lus = lue.chars().count(), attendus = panneau.modules.len()));
+    }
+    (lue != attendue).then(|| msg!("panneau.r4_different", lue = lue, attendue = attendue))
 }

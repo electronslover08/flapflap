@@ -17,6 +17,9 @@ tauri-plugin-single-instance = "2.5"
 # TLS de Windows (SChannel, magasin de certificats du système) : ni rustls ni
 # décompression zip, inutile pour un installateur NSIS
 tauri-plugin-updater = { version = "2.14.1", default-features = false, features = ["native-tls", "system-proxy"] }
+# Horaire de la gare (gare.rs) : même version et même pile TLS que la mise à
+# jour ; les autres fonctionnalités tireraient des paquets absents du verrou
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "system-proxy"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

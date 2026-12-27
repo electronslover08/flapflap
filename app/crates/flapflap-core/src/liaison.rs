@@ -7,7 +7,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use crate::cotapi::{
-    analyser_reponse, hexa, lignes_readback, lisible, message_questions, reponse_valide, EOT,
+    analyser_reponse, hexa, lignes_readback_de, lisible, message_questions, reponse_valide_de, EOT,
     FIFO_EMISSION, NB_MODULES, PAUSE_COMMANDES, SOH,
 };
 use crate::horloge::Horloge;
@@ -46,6 +46,8 @@ pub struct Liaison {
     horloge: Arc<dyn Horloge>,
     /// Attente d'une réponse complète.
     pub timeout: Duration,
+    /// Nombre de modules du tableau : longueur attendue des relectures R1-R4.
+    pub modules: usize,
     verbeux: Arc<AtomicBool>,
     journal: Journal,
     rts: PiloteRts,
@@ -65,7 +67,7 @@ impl Liaison {
         let rts = PiloteRts::installer(&mut *port, rts_emission, FIFO_EMISSION, detail);
         horloge.attendre(APRES_OUVERTURE);
         port.vider_entree()?;
-        Ok(Liaison { port, horloge, timeout, verbeux, journal, rts })
+        Ok(Liaison { port, horloge, timeout, modules: NB_MODULES, verbeux, journal, rts })
     }
 
     pub fn nom_port(&self) -> String {
@@ -201,13 +203,13 @@ impl Liaison {
                 repondu = repondu || !brut.is_empty();
                 let (a, r) = analyser_reponse(&brut);
                 let candidat = r.into_iter().next().unwrap_or_default();
-                if reponse_valide(q, &candidat, longueur_r) {
-                    let n = if relecture { lignes_readback(&candidat, q)[0].chars().count() } else { 0 };
-                    // longueur des lignes encore inconnue et différente des 8
-                    // modules de Sierre : acceptée seulement si relue à l'identique
+                if reponse_valide_de(self.modules, q, &candidat, longueur_r) {
+                    let n = if relecture { lignes_readback_de(self.modules, &candidat, q)[0].chars().count() } else { 0 };
+                    // longueur des lignes encore inconnue et différente du nombre
+                    // de modules : acceptée seulement si relue à l'identique
                     if relecture
                         && longueur_r.is_none()
-                        && n != NB_MODULES
+                        && n != self.modules
                         && precedent.as_deref() != Some(candidat.as_str())
                     {
                         precedent = Some(candidat);

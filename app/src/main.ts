@@ -638,7 +638,7 @@ export class App {
         cachee: () => this.pageApparence.fermer(),
       },
       generique("accessibilite", "parametres.accessibilite", "accessibility", ["apparence.taille_texte", "apparence.animations", "apparence.contraste_bordures"]),
-      generique("disposition", "parametres.disposition", "layout_row_two", ["apparence.densite", "disposition.details_techniques"]),
+      generique("disposition", "parametres.disposition", "layout_row_two", ["apparence.densite", "disposition.details_techniques", "disposition.palettes_obsoletes"]),
       {
         id: "journal",
         icone: "document_text",

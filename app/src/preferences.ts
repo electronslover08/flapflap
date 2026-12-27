@@ -66,9 +66,43 @@ export function valide(d: DefReglage, v: unknown): boolean {
       const o = v as Record<string, unknown>;
       return typeof v === "object" && ["x", "y", "largeur", "hauteur"].every((k) => Number.isInteger(o[k])) && typeof o.agrandie === "boolean";
     }
+    // tableau choisi : { id, gare, voie | null, type }
+    case "panneau": {
+      const o = objet(v);
+      return o !== null && idPanneau(o.id) && texteCourt(o.gare, 60) && texteCourt(o.type, 30) && (o.voie === null || texteCourt(o.voie, 10));
+    }
+    // compositions des autres tableaux : { id: { module: position | null } }
+    case "compositions": {
+      const o = objet(v);
+      return o !== null && Object.keys(o).length <= (d.max ?? Infinity) && Object.entries(o).every(([id, c]) => idPanneau(id) && compositionValide(c));
+    }
+    case "identifiants":
+      return Array.isArray(v) && v.length <= (d.max ?? Infinity) && v.every(idPanneau) && new Set(v).size === v.length;
     default:
       return false;
   }
+}
+
+function objet(v: unknown): Record<string, unknown> | null {
+  return v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+}
+
+function idPanneau(v: unknown): boolean {
+  return typeof v === "string" && /^[a-z0-9-]{1,60}$/.test(v);
+}
+
+function texteCourt(v: unknown, max: number): boolean {
+  return typeof v === "string" && v.trim() !== "" && [...v].length <= max && !/\p{Cc}/u.test(v);
+}
+
+/** Positions d'un tableau : -1 (module absent) à 61, ou null ; 40 modules au plus. */
+function compositionValide(v: unknown): boolean {
+  const c = objet(v);
+  return (
+    c !== null &&
+    Object.keys(c).length <= 40 &&
+    Object.entries(c).every(([cle, p]) => /^[a-z0-9_]{1,30}$/.test(cle) && (p === null || (Number.isInteger(p) && (p as number) >= -1 && (p as number) <= 61)))
+  );
 }
 
 /** « Tout réinitialiser » : toutes les clés sauf les jeux de couleurs

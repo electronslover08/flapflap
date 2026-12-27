@@ -15,6 +15,14 @@ nécessaire avant toute diffusion.
 `parametres.section.mises_a_jour` ; textes changés : `confidentialite.intro`, `apropos.mises_a_jour`,
 `parametres.confirmer.message`.
 
+**Ajoutées en 0.8.0, traduites par Claude, jamais relues** : `panneau.*`, `gare.*`, `palette.numero`,
+`palette.obsolete`, `selecteur.nom_obsolete`, `liste.option_obsolete`, `liste.cachees`, `module.*_n`,
+`module.via`, `module.autre`, `affichage.bini*`, `affichage.effacer_info`, `affichage.au_tableau`,
+`operation.bini`, `service.bini*`, `service.panneau_choisi`, `fenetre.titre_panneau*`, `cotapi.*_panneau`,
+`reglage.disposition.palettes_obsoletes*`, `reglage.gare.*`, `parametres.panneau`, `assistant.panneau.*`,
+`apropos.horaire`, `confidentialite.panneaux`, `diagnostic.texte_masque` ; textes changés :
+`affichage.effacer`, `operation.effacement`, `confidentialite.intro`, `parametres.confirmer.message`.
+
 **Relecture par Claude, 17.11.2026** (pas un locuteur natif) :
 - contrôles automatiques des 716 clés d'alors et des documents juridiques (retirés en 0.6.0) :
   « ß » en allemand suisse, guillemets, typographie française restée,
@@ -64,6 +72,7 @@ dictionnaires (le Rust rend le français avec des espaces ordinaires).
 | module à palettes | Fallblattmodul | modulo a palette | flap module |
 | voie | Gleis | binario | track |
 | neutre (position) | neutral | neutra | blank |
+| obsolète (palette) | veraltet | obsoleta | obsolete |
 | relecture | Rücklesen | rilettura | readback |
 | envoi seul | nur senden | solo invio | send only |
 | maintenir l'affichage | Anzeige halten | mantieni la visualizzazione | keep the display |

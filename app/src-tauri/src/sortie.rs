@@ -7,12 +7,14 @@
 //! | `etat`        | état de la liaison (connecté, cible, port, occupé...) |
 //! | `alertes`     | alertes du tableau, messages (liste vide : effacer)   |
 //! | `relu`        | positions relues par R2, ou null                      |
+//! | `envoye`      | dernier envoi : `{ genre, suivi, positions }`, genre  |
+//! |               | `affichage`, `bini` ou `bleu`                         |
 //! | `progression` | recherche des modules : adresse interrogée, null = fin |
 //! | `fermeture`   | la croix a été cliquée : enregistrer puis `quitter`   |
 
 use flapflap_core::horloge::DateHeure;
 use flapflap_core::message::Message;
-use flapflap_core::service::{EtatService, Sortie};
+use flapflap_core::service::{Envoi, EtatService, Sortie};
 use flapflap_core::Niveau;
 use serde::Serialize;
 use std::sync::OnceLock;
@@ -62,6 +64,10 @@ impl Sortie for SortieTauri {
 
     fn progression(&self, adresse: Option<u8>) {
         self.emettre("progression", adresse);
+    }
+
+    fn envoye(&self, envoi: &Envoi) {
+        self.emettre("envoye", envoi.clone());
     }
 }
 

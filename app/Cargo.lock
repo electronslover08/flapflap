@@ -993,6 +993,7 @@ dependencies = [
  "base64 0.23.1",
  "flapflap-core",
  "minisign-verify",
+ "reqwest",
  "serde",
  "serde_json",
  "tauri",

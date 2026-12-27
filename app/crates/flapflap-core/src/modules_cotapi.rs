@@ -25,10 +25,11 @@ use std::time::Duration;
 
 use crate::bus_modules::DEBUT;
 use crate::cotapi::{hexa, DC2, EOT, ESSAIS_QUESTION, NL, SOH, STX};
-use crate::liaison::Liaison;
+use crate::liaison::{erreur_protocole, Liaison};
 use crate::message::{Message, Param};
 use crate::msg;
 use crate::palinc::{positions_par_type, LigneModule};
+use crate::panneau::Panneau;
 
 // Série 80/90 : la seule qu'emploie Palinc_Test.
 pub const ALLER: u8 = 0x80;
@@ -276,11 +277,30 @@ impl Ecriture {
 pub struct ModulesCotapi {
     liaison: Liaison,
     pub cotapi: u8,
+    /// Verrou des écritures en mémoire (type, adresse, série, calibration) :
+    /// levé seulement pour le tableau dont le plan d'adressage est prouvé.
+    ecritures: bool,
 }
 
 impl ModulesCotapi {
+    /// Tableau de Sierre : écritures permises.
     pub fn new(liaison: Liaison, cotapi: u8) -> Self {
-        ModulesCotapi { liaison, cotapi }
+        ModulesCotapi { liaison, cotapi, ecritures: true }
+    }
+
+    /// Tableau donné : écritures refusées, sauf à Sierre.
+    pub fn pour(panneau: &Panneau, liaison: Liaison, cotapi: u8) -> Self {
+        ModulesCotapi { liaison, cotapi, ecritures: panneau.est_sierre() }
+    }
+
+    /// Message pour une trame de module. Dernier contrôle avant le port, quel
+    /// que soit l'appelant : une commande d'écriture (8B à 8F) est refusée si le
+    /// verrou est mis.
+    fn message(&self, trame: &[u8]) -> io::Result<Vec<u8>> {
+        if !self.ecritures && trame.first().is_some_and(|c| (PALETTE_VISIBLE..=ECRIRE_SERIE).contains(c)) {
+            return Err(erreur_protocole(msg!("panneau.ecriture_bloquee")));
+        }
+        Ok(emballer(self.cotapi, trame))
     }
 
     /// Question S3 au contrôleur, comme le bouton [?] de la fenêtre 00 de
@@ -305,7 +325,7 @@ impl ModulesCotapi {
 
     fn question_en(&mut self, trame: &[u8], delai: Duration) -> io::Result<Reponse> {
         let n = longueur(trame[0]);
-        let envoye = emballer(self.cotapi, trame);
+        let envoye = self.message(trame)?;
         let complet = |brut: &[u8]| matches!(Reponse::analyser(brut, &envoye, n), Reponse::Octets(_));
         let brut = self.liaison.echanger(&envoye, delai, complet)?;
         self.liaison.attendre(ENTRE_MESSAGES);
@@ -387,7 +407,7 @@ impl ModulesCotapi {
     pub fn ecrire_table(&mut self, adresse: u8, table: &[u16]) -> io::Result<Result<(), (u8, Option<u16>)>> {
         self.ecrire(Ecriture::OuvrirTable { adresse })?;
         for (n, &valeur) in (0u8..).zip(table) {
-            let envoye = Ecriture::Element { adresse, n, valeur }.message(self.cotapi);
+            let envoye = self.message(&Ecriture::Element { adresse, n, valeur }.octets())?;
             self.liaison.echanger(&envoye, Duration::from_millis(100), |b| b.contains(&ACK))?;
             self.liaison.attendre(ENTRE_MESSAGES);
             let mut lu = None;
@@ -414,7 +434,7 @@ impl ModulesCotapi {
 
     /// Mouvement sans réglage : `ZERO`, `PAS`, `IMPULSION` ou `TOURNER`.
     pub fn bouger(&mut self, commande: u8, adresse: u8) -> io::Result<Vec<u8>> {
-        let envoye = emballer(self.cotapi, &[commande, adresse]);
+        let envoye = self.message(&[commande, adresse])?;
         let recu = self.liaison.echanger(&envoye, Duration::from_millis(100), |b| b.contains(&ACK))?;
         self.liaison.attendre(ENTRE_MESSAGES);
         Ok(recu)
@@ -437,7 +457,7 @@ impl ModulesCotapi {
     /// Écrit une fois, sans répétition : c'est la relecture qui dit si le
     /// module a obéi. Rend ce qui est revenu (Palinc_Test ne le lit pas).
     pub fn ecrire(&mut self, e: Ecriture) -> io::Result<Vec<u8>> {
-        let envoye = e.message(self.cotapi);
+        let envoye = self.message(&e.octets())?;
         let recu = self.liaison.echanger(&envoye, Duration::from_millis(300), |b| b.contains(&ACK))?;
         self.liaison.attendre(APRES_ECRITURE);
         Ok(recu)
@@ -446,7 +466,7 @@ impl ModulesCotapi {
     /// Déplace la palette (`80`, sans effet durable). Palinc n'attend aucune
     /// réponse : ce qui arrive est rendu tel quel.
     pub fn aller(&mut self, adresse: u8, position: u8) -> io::Result<Vec<u8>> {
-        let envoye = emballer(self.cotapi, &[ALLER, adresse, position]);
+        let envoye = self.message(&[ALLER, adresse, position])?;
         self.liaison.echanger(&envoye, Duration::from_millis(300), |b| b.contains(&ACK))
     }
 }

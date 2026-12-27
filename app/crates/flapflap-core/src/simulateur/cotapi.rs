@@ -4,11 +4,12 @@
 //!
 //! L'image est écrite à partir d'un curseur qui persiste d'un message à
 //! l'autre (§2.3) : seuls HOME, ERP et l'initialisation le ramènent au début
-//! (§2.6). Après la 8e palette, les codes vont dans la colonne fictive
+//! (§2.6). Après la dernière palette, les codes vont dans la colonne fictive
 //! invisible : c'est ce qui empêchait le 2e affichage sans ERP.
 
 use super::Appareil;
-use crate::cotapi::{CR, DC2, DC3, EOT, ERP, HOME, NL, NB_MODULES, SOH, STX};
+use crate::cotapi::{CR, DC2, DC3, EOT, ERP, HOME, NL, SOH, STX};
+use crate::panneau::Panneau;
 use std::time::Duration;
 
 pub struct Cotapi {
@@ -30,7 +31,9 @@ pub struct Cotapi {
     pub comme_sierre: bool,
     /// Un affichage a été reçu depuis la mise sous tension.
     affichage_recu: bool,
-    memoire: Vec<[u8; NB_MODULES]>,
+    /// Configuration des modules, telle que R4 la rend (un code par module).
+    r4: String,
+    memoire: Vec<Vec<u8>>,
     ligne: usize,
     col: usize,
     s0: char,
@@ -38,8 +41,14 @@ pub struct Cotapi {
 }
 
 impl Cotapi {
-    /// Contrôleur après mise sous tension (S0 signale le redémarrage, PF).
+    /// Contrôleur de Sierre après mise sous tension (S0 signale le redémarrage, PF).
     pub fn new(adresse: u8, faces: usize) -> Self {
+        Self::pour(Panneau::sierre(), adresse, faces)
+    }
+
+    /// Contrôleur d'un tableau donné : nombre de modules et configuration R4.
+    pub fn pour(panneau: &Panneau, adresse: u8, faces: usize) -> Self {
+        let r4 = panneau.r4_attendu();
         Cotapi {
             adresse,
             test_local: false,
@@ -50,12 +59,24 @@ impl Cotapi {
             breaks: 0,
             comme_sierre: false,
             affichage_recu: false,
-            memoire: vec![[b' '; NB_MODULES]; faces],
+            memoire: vec![vec![b' '; r4.len()]; faces],
+            r4,
             ligne: 0,
             col: 0,
             s0: 'B',
             tampon: Vec::new(),
         }
+    }
+
+    /// Un autre tableau est au bout du câble : R4 rend cette configuration.
+    pub fn definir_configuration(&mut self, r4: &str) {
+        self.r4 = r4.to_owned();
+        let faces = self.memoire.len();
+        self.memoire = vec![vec![b' '; r4.len()]; faces];
+    }
+
+    fn largeur(&self) -> usize {
+        self.r4.len()
     }
 
     /// Codes mémorisés, une ligne par face.
@@ -64,10 +85,11 @@ impl Cotapi {
     }
 
     pub fn definir_affichage(&mut self, lignes: &[&str]) {
+        let largeur = self.largeur();
         self.memoire = lignes
             .iter()
             .map(|l| {
-                let mut m = [b' '; NB_MODULES];
+                let mut m = vec![b' '; largeur];
                 for (d, s) in m.iter_mut().zip(l.bytes()) {
                     *d = s;
                 }
@@ -77,20 +99,21 @@ impl Cotapi {
     }
 
     fn ecrire_image(&mut self, octets: &[u8]) {
+        let largeur = self.largeur();
         for &b in octets {
             match b {
                 HOME => (self.ligne, self.col) = (0, 0),
                 ERP => {
-                    self.memoire.fill([b' '; NB_MODULES]);
+                    self.memoire.fill(vec![b' '; largeur]);
                     (self.ligne, self.col) = (0, 0);
                 }
                 NL => (self.ligne, self.col) = (self.ligne + 1, 0),
                 CR => self.col = 0,
                 0x20.. => {
-                    if self.ligne < self.memoire.len() && self.col < NB_MODULES {
+                    if self.ligne < self.memoire.len() && self.col < largeur {
                         self.memoire[self.ligne][self.col] = b;
                     }
-                    self.col = (self.col + 1).min(NB_MODULES); // 8 = colonne fictive
+                    self.col = (self.col + 1).min(largeur); // colonne fictive
                 }
                 _ => {}
             }
@@ -151,9 +174,9 @@ impl Cotapi {
                 }
                 b"S1" | b"S2" | b"S3" => reps.push(format!("{}@", String::from_utf8_lossy(x))),
                 b"S4" => reps.push("S4A".into()),
-                b"R4" => reps.push(vec!["46466666"; self.memoire.len()].join("\n")),
+                b"R4" => reps.push(vec![self.r4.as_str(); self.memoire.len()].join("\n")),
                 b"R2" | b"R3" => reps.push(self.affiche().join("\n")),
-                b"R1" => reps.push(vec!["00000000"; self.memoire.len()].join("\n")),
+                b"R1" => reps.push(vec!["0".repeat(self.largeur()); self.memoire.len()].join("\n")),
                 _ => {}
             }
         }

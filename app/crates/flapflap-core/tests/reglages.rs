@@ -53,6 +53,24 @@ fn validation_comme_python() {
     }
 }
 
+/// `reglages.json` écrit par la 0.7.0 : relu sans un message, réécrit octet
+/// pour octet, sans clé nouvelle.
+#[test]
+fn fichier_de_la_0_7_0_inchange() {
+    let d = Dossier::new("0.7.0");
+    let mut n = 0;
+    for c in liste("reglages_texte") {
+        d.ecrire_brut(texte(&c["texte"]).as_bytes());
+        let avant = std::fs::read(d.fichier()).unwrap();
+        let lu = charger_reglages(&d.fichier());
+        assert!(lu.1.is_empty(), "{:?}", lu.1);
+        ecrire_reglages(&d.fichier(), &lu.0).unwrap();
+        assert_eq!(std::fs::read(d.fichier()).unwrap(), avant);
+        n += 1;
+    }
+    assert!(n > 0);
+}
+
 /// Le fichier écrit est octet pour octet celui de l'interface Python : les
 /// deux applications partagent %APPDATA%\FlapFlap\reglages.json.
 #[test]

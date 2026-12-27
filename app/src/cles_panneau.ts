@@ -1,0 +1,11 @@
+// Clés des préférences du tableau choisi et du suivi « Comme en gare »
+// (app/preferences/schema.json, section « panneau »).
+
+export const PREF_PANNEAU = "panneau.choisi";
+/** Avec --simulateur : un choix à part, le vrai tableau n'est pas touché. */
+export const PREF_PANNEAU_SIMULATEUR = "panneau.choisi_simulateur";
+/** Compositions des tableaux autres que Sierre (la sienne : reglages.json). */
+export const PREF_COMPOSITIONS = "panneau.compositions";
+/** Tableaux dont l'ordre des modules, non prouvé, a été confirmé. */
+export const PREF_ORDRES_CONFIRMES = "panneau.ordres_confirmes";
+export const PREF_BINI_TERMINUS = "gare.bini_terminus";

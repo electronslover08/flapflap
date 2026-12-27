@@ -5,6 +5,7 @@
 //! ├── reglages.json             partagé avec l'interface Python (même schéma)
 //! ├── preferences.json          préférences propres à l'application (apparence,
 //! │                             langue…), aussi en mode --simulateur (C10)
+//! ├── panneaux\<id>.json        tableaux importés (textes des palettes)
 //! ├── Palinc.log                protocole des modules (format de Palinc_Test)
 //! ├── reglages-simulateur.json  et Palinc-simulateur.log : mode --simulateur,
 //! ├── Palinc-simulateur.log     pour ne jamais mélanger matériel simulé et réel
@@ -23,6 +24,7 @@ pub struct Chemins {
     pub reglages: PathBuf,
     pub preferences: PathBuf,
     pub protocole: PathBuf,
+    pub panneaux: PathBuf,
     pub crash: PathBuf,
 }
 
@@ -41,6 +43,7 @@ impl Chemins {
             reglages: reglages.unwrap_or_else(|| dossier.join(fichier)),
             preferences: dossier.join(prefs),
             protocole: dossier.join(protocole),
+            panneaux: dossier.join("panneaux"),
             crash: dossier.join("crash.txt"),
             dossier,
         }

@@ -212,7 +212,8 @@ impl Fil {
         let Some(n) = avant.type_module.and_then(palettes) else {
             return refus(msg!("programmer.type_sans_palettes", adresse = trois(a), code = decrire_reglage(avant.type_module)));
         };
-        let imprime = crate::tables::champs().iter().find(|c| c.cle == champs.place);
+        let panneau = self.partage.panneau();
+        let imprime = panneau.module(&champs.place);
         self.noter(msg!("programmer.test_debut", adresse = trois(a), nombre = n.to_string()), Niveau::Info);
         let (mut faites, mut ecarts, mut de_suite) = (0, 0, 0);
         for pos in 0..n {

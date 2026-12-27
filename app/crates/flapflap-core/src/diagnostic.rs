@@ -4,10 +4,17 @@
 //! remplacé par `%USERPROFILE%` dans le texte **final** (chemins du journal
 //! compris, sous toutes leurs formes : `\`, `/`, `\\` des chaînes JSON,
 //! majuscules ou non) ; les noms des jeux de couleurs personnalisés (texte
-//! libre) sont remplacés par leur nombre. Le nom d'utilisateur seul n'est
+//! libre) et les compositions des autres tableaux sont remplacés par leur
+//! nombre, et les textes de palettes importés n'y sont pas (`masquer_textes`).
+//! Le nom d'utilisateur seul n'est
 //! jamais cherché ailleurs que dans ce chemin (il peut être un mot courant).
 
+use crate::message::Message;
+use crate::msg;
+use crate::panneau::Panneau;
 use serde_json::Value;
+use std::collections::BTreeSet;
+use std::sync::Arc;
 
 pub struct Diagnostic<'a> {
     pub version: &'a str,
@@ -34,6 +41,10 @@ pub fn rapport(d: &Diagnostic) -> String {
         let n = a.get("jeux_perso").and_then(Value::as_array).map_or(0, Vec::len);
         a.insert("jeux_perso".into(), Value::String(format!("{n} jeu(x) personnalisé(s), noms omis")));
     }
+    if let Some(p) = prefs.get_mut("panneau").and_then(Value::as_object_mut) {
+        let n = p.get("compositions").and_then(Value::as_object).map_or(0, |c| c.len());
+        p.insert("compositions".into(), Value::String(format!("{n} composition(s) d'autres tableaux, omises")));
+    }
     let joli = |v: &Value| serde_json::to_string_pretty(v).unwrap_or_default();
     let debut = d.journal.len().saturating_sub(LIGNES_JOURNAL);
     let mut t = String::new();
@@ -55,6 +66,51 @@ pub fn rapport(d: &Diagnostic) -> String {
         Some(p) => anonymiser(&t, p),
         None => t,
     }
+}
+
+/// Textes des palettes des tableaux importés, sauf ceux qui existent aussi à
+/// Sierre (publics). Les plus longs d'abord : « Valbourg Ville » avant
+/// « Valbourg ». Les nombres (heure, minute, retard) ne disent rien d'une gare.
+pub fn textes_prives(importes: &[Arc<Panneau>]) -> Vec<String> {
+    fn textes(p: &Panneau) -> impl Iterator<Item = &str> {
+        p.modules.iter().flat_map(|m| m.palettes.values().map(|x| x.texte.trim()))
+    }
+    let publics: BTreeSet<&str> = textes(Panneau::sierre()).collect();
+    let prives: BTreeSet<&str> = importes
+        .iter()
+        .flat_map(|p| textes(p))
+        .filter(|t| t.chars().any(char::is_alphabetic) && !publics.contains(t))
+        .collect();
+    let mut prives: Vec<String> = prives.into_iter().map(str::to_owned).collect();
+    prives.sort_by_key(|t| std::cmp::Reverse(t.len()));
+    prives
+}
+
+/// Remplace, dans chaque ligne du journal, un texte privé entouré d'autre chose
+/// que des lettres et des chiffres (« Au » ne coupe pas « Aucun »).
+pub fn masquer_textes(journal: &[String], prives: &[String]) -> Vec<String> {
+    let masque: Message = msg!("diagnostic.texte_masque");
+    let masque = masque.to_string();
+    journal.iter().map(|l| prives.iter().fold(l.clone(), |l, t| masquer(&l, t, &masque))).collect()
+}
+
+fn masquer(ligne: &str, texte: &str, masque: &str) -> String {
+    let mut sortie = String::with_capacity(ligne.len());
+    let mut reste = ligne;
+    while let Some(i) = reste.find(texte) {
+        let (avant, suite) = (&reste[..i], &reste[i + texte.len()..]);
+        let bord = |c: Option<char>| !c.is_some_and(char::is_alphanumeric);
+        let precedent = avant.chars().next_back().or(sortie.chars().next_back());
+        sortie.push_str(avant);
+        if bord(precedent) && bord(suite.chars().next()) {
+            sortie.push_str(masque);
+        } else {
+            sortie.push_str(texte);
+        }
+        reste = suite;
+    }
+    sortie.push_str(reste);
+    sortie
 }
 
 /// Remplace le dossier de l'utilisateur par `%USERPROFILE%`, sous ses formes
@@ -125,6 +181,40 @@ mod tests {
         assert_eq!(r.matches("%USERPROFILE%").count(), 4, "{r}");
         assert!(r.contains("2 jeu(x) personnalisé(s), noms omis") && !r.contains("Bleu de"));
         assert!(r.contains("COM3"));
+    }
+
+    /// Tableaux importés : ni leurs textes, ni leurs compositions dans le
+    /// rapport ; ceux de Sierre, publics, restent.
+    #[test]
+    fn aucun_texte_d_un_tableau_importe() {
+        let palette = |t: &str| json!({ "texte": t, "fond": "#2d327d", "couleur_texte": "#ffffff", "italique": false, "oeil": false, "zone_gauche": null, "cartouche": null });
+        let module = json!({
+            "cle": "destination", "fonction": "destination", "numero": 1, "libelle": null, "ligne": 0, "x_mm": 0, "largeur_mm": 738,
+            "positions": 62, "table": "62", "rang": 0, "neutre": 61, "obsoletes": [],
+            "palettes": { "1": palette("Hautepierre"), "2": palette("Hautepierre-les-Bains"), "3": palette("Brig"), "4": palette("7") },
+        });
+        let p = Panneau::lire(&json!({
+            "schema": 1, "id": "valbourg-1", "gare": "Valbourg", "type": "P5(3)", "voies": null, "etat": "non_controle",
+            "ordre_prouve": false, "bini": [], "modules": [module],
+        }))
+        .unwrap();
+        let prives = textes_prives(&[Arc::new(p)]);
+        let journal: Vec<String> = [
+            "Destination : Hautepierre-les-Bains (position 2)",
+            "Relu : Hautepierre, 7",
+            "Destination : Brig",
+            "Port COM7 ouvert",
+        ]
+        .map(String::from)
+        .into();
+        let journal = masquer_textes(&journal, &prives);
+        let prefs = json!({ "panneau": { "compositions": { "valbourg-1": { "destination": 2 } } } });
+        let r = rapport(&Diagnostic { version: "", build: "", windows: "", webview: "", langue: "fr", simulateur: false, reglages: &json!({}), preferences: &prefs, journal: &journal, crash: None, profil: None });
+        assert!(!r.to_lowercase().contains("hautepierre") && !r.contains("les-Bains"), "{r}");
+        assert_eq!(r.matches("[texte masqué]").count(), 2, "{r}");
+        assert!(r.contains("Relu : [texte masqué], 7"), "un nombre ne dit rien d'une gare : {r}");
+        assert!(r.contains("Destination : Brig") && r.contains("Port COM7 ouvert"), "{r}");
+        assert!(r.contains("1 composition(s) d'autres tableaux, omises") && !r.contains("\"destination\": 2"), "{r}");
     }
 
     #[test]

@@ -1,4 +1,5 @@
-//! Cœur de l'application FLAPFLAP (tableau CFF à palettes de Sierre, voie 3).
+//! Cœur de l'application FLAPFLAP (tableaux CFF à palettes ; Sierre, voie 3, est
+//! le seul intégré avec ses textes et le seul essayé).
 //!
 //! Aucune dépendance à Tauri : protocole du contrôleur COTAP-I, protocole du
 //! bus des modules, simulateurs, assistant Palinc et réglages se testent avec
@@ -9,11 +10,13 @@ pub mod bus_modules;
 pub mod calibration;
 pub mod cotapi;
 pub mod diagnostic;
+pub mod horaire;
 pub mod horloge;
 pub mod liaison;
 pub mod message;
 pub mod modules_cotapi;
 pub mod palinc;
+pub mod panneau;
 pub mod port;
 pub mod preferences;
 pub mod reglages;

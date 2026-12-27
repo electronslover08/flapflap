@@ -6,8 +6,8 @@
 //! constantes scalaires du protocole restent des `const` Rust ; un test vérifie
 //! qu'elles égalent le JSON.
 
-use serde::Deserialize;
-use std::collections::BTreeMap;
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 const JSON: &str = include_str!("../../../tables/flapflap.json");
@@ -23,6 +23,9 @@ pub struct Champ {
     /// 40 ou 62.
     pub positions: usize,
     textes: Vec<Option<String>>,
+    /// Palettes encore présentes mais plus valables. Information seulement :
+    /// aucune fonction du cœur ne les exclut, sauf la validation de `bini`.
+    pub obsoletes: BTreeSet<usize>,
 }
 
 impl Champ {
@@ -170,6 +173,29 @@ pub struct Textes {
     pub themes: BTreeMap<String, String>,
 }
 
+/// Dessin d'une palette (`palettes` du JSON : une par position).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Palette {
+    pub texte: String,
+    pub fond: String,
+    pub couleur_texte: String,
+    pub italique: bool,
+    pub oeil: bool,
+    pub zone_gauche: Option<String>,
+    pub cartouche: Option<String>,
+}
+
+/// Façade de Sierre, en millimètres.
+#[derive(Debug, Deserialize)]
+pub struct Disposition {
+    /// Clé du module -> (ligne, x, largeur).
+    pub modules: BTreeMap<String, (u8, u32, u32)>,
+    /// Bande fixe de la ligne 1 : (x, largeur).
+    pub cache_ligne1: (u32, u32),
+    pub haut_module_mm: u32,
+    pub ecart_mm: u32,
+}
+
 #[derive(Debug, Deserialize)]
 struct Brut {
     controle: Controle,
@@ -181,6 +207,9 @@ struct Brut {
     position_absente: i32,
     oeil: String,
     champs: Vec<ChampBrut>,
+    obsoletes: BTreeMap<String, BTreeSet<usize>>,
+    palettes: BTreeMap<String, Vec<Palette>>,
+    disposition: Disposition,
     r4_signif: BTreeMap<String, String>,
     config_r4_attendue: String,
     bus: Bus,
@@ -189,8 +218,8 @@ struct Brut {
     textes: Textes,
 }
 
-/// Contenu du JSON utile au protocole (palettes dessinées, couleurs et
-/// disposition ne servent qu'à l'interface, qui lit le même fichier).
+/// Contenu du JSON utile au protocole et au tableau de Sierre
+/// (`panneau.rs`) ; l'interface lit le même fichier.
 #[derive(Debug)]
 pub struct Tables {
     pub controle: Controle,
@@ -205,6 +234,9 @@ pub struct Tables {
     pub position_absente: i32,
     pub oeil: String,
     pub champs: Vec<Champ>,
+    /// Dessin de chaque position, par module.
+    pub palettes: BTreeMap<String, Vec<Palette>>,
+    pub disposition: Disposition,
     pub r4_signif: BTreeMap<char, String>,
     pub config_r4_attendue: String,
     pub bus: Bus,
@@ -236,7 +268,7 @@ fn un_caractere(s: &str, nom: &str) -> char {
     }
 }
 
-fn convertir(b: Brut) -> Tables {
+fn convertir(mut b: Brut) -> Tables {
     let champs = b
         .champs
         .into_iter()
@@ -246,7 +278,8 @@ fn convertir(b: Brut) -> Tables {
                 let p: usize = p.parse().expect("tables : position non numérique");
                 textes[p] = Some(t);
             }
-            Champ { cle: c.cle, libelle: c.libelle, positions: c.positions, textes }
+            let obsoletes = b.obsoletes.remove(&c.cle).expect("tables : module sans liste « obsoletes »");
+            Champ { cle: c.cle, libelle: c.libelle, positions: c.positions, textes, obsoletes }
         })
         .collect();
     Tables {
@@ -260,6 +293,8 @@ fn convertir(b: Brut) -> Tables {
         position_absente: b.position_absente,
         oeil: b.oeil,
         champs,
+        palettes: b.palettes,
+        disposition: b.disposition,
         r4_signif: b.r4_signif.into_iter().map(|(k, v)| (un_caractere(&k, "r4_signif"), v)).collect(),
         config_r4_attendue: b.config_r4_attendue,
         bus: b.bus,
@@ -308,6 +343,9 @@ mod tests {
         for c in champs() {
             assert!(c.positions == 40 || c.positions == 62);
             assert!(c.texte(c.positions - 1).is_none(), "{} : le neutre n'a pas de texte", c.cle);
+            assert!(c.obsoletes.iter().all(|&p| c.texte(p).is_some()), "{} : obsolète sans texte", c.cle);
+            assert_eq!(t.palettes[&c.cle].len(), c.positions);
+            assert!(t.disposition.modules.contains_key(&c.cle));
         }
         assert_eq!(t.config_r4_attendue, "46466666");
         assert_eq!(t.position_absente, POSITION_ABSENTE);

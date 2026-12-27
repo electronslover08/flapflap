@@ -14,7 +14,8 @@
 
 use crate::message::{liste, Message, Param, POINT_VIRGULE, VIRGULE};
 use crate::msg;
-use crate::tables::{champs, tables, Champ, POSITION_ABSENTE};
+use crate::panneau::Panneau;
+use crate::tables::{tables, Champ, POSITION_ABSENTE};
 use std::time::Duration;
 
 // --- caractères de contrôle (doc. 0100.054.03, chap. 4)
@@ -31,8 +32,8 @@ pub const DC3: u8 = 0x13;
 pub const CODE_MIN: u8 = 0x20;
 pub const CODE_MAX: u8 = 0x5F;
 
-/// Nombre de modules d'une face (heure, minute, retard, catégorie, via 1,
-/// remarque, via 2, destination).
+/// Nombre de modules d'une face à Sierre (heure, minute, retard, catégorie,
+/// via 1, remarque, via 2, destination). Un autre tableau : `Panneau::modules`.
 pub const NB_MODULES: usize = 8;
 /// Adresse du tableau de Sierre (cavaliers J1).
 pub const ADRESSE_DEFAUT: u8 = 20;
@@ -154,16 +155,9 @@ pub fn message_questions(adresse: u8, questions: &str) -> Result<Vec<u8>, Messag
     Ok(m)
 }
 
-/// Les 8 codes d'une face, dans l'ordre des modules.
+/// Les 8 codes d'une face de Sierre, dans l'ordre des modules.
 pub fn codes_face(positions: &[i32]) -> Result<String, Message> {
-    if positions.len() != NB_MODULES {
-        return Err(msg!(
-            "cotapi.positions_attendues",
-            attendues = NB_MODULES.to_string(),
-            recues = positions.len().to_string(),
-        ));
-    }
-    champs().iter().zip(positions).map(|(c, &p)| code_palette(c.positions, p)).collect()
+    Panneau::sierre().codes_face(positions)
 }
 
 /// Octets lisibles : `<SOH><DC2>020<STX>...`.
@@ -341,12 +335,17 @@ pub fn decodeur(question: &str) -> Option<fn(char) -> Vec<Message>> {
 /// Lignes d'une relecture R1-R4 (une par face). Certaines versions préfixent
 /// la réponse par la question (« R2... ») : le préfixe est retiré.
 pub fn lignes_readback(rep: &str, question: &str) -> Vec<String> {
+    lignes_readback_de(NB_MODULES, rep, question)
+}
+
+/// [`lignes_readback`] pour un tableau de `modules` modules.
+pub fn lignes_readback_de(modules: usize, rep: &str, question: &str) -> Vec<String> {
     let mut lignes: Vec<String> = rep.replace('\r', "").split('\n').map(str::to_owned).collect();
     while lignes.last().is_some_and(String::is_empty) {
         lignes.pop();
     }
     if let Some(l) = lignes.first_mut() {
-        if l.starts_with(question) && l.chars().count() == NB_MODULES + 2 {
+        if l.starts_with(question) && l.chars().count() == modules + 2 {
             *l = l.chars().skip(2).collect();
         }
     }
@@ -360,13 +359,18 @@ pub fn lignes_readback(rep: &str, question: &str) -> Vec<String> {
 ///           (et « ` » dans R2 : module non trouvé) ;
 /// N0     -> « Nxxx ».
 pub fn reponse_valide(question: &str, rep: &str, longueur: Option<usize>) -> bool {
+    reponse_valide_de(NB_MODULES, question, rep, longueur)
+}
+
+/// [`reponse_valide`] pour un tableau de `modules` modules.
+pub fn reponse_valide_de(modules: usize, question: &str, rep: &str, longueur: Option<usize>) -> bool {
     match question.chars().next() {
         Some('S') => {
             let c: Vec<char> = rep.chars().collect();
             c.len() == 3 && rep.starts_with(question) && ('\u{40}'..='\u{5F}').contains(&c[2])
         }
         Some('R') => {
-            let lignes = lignes_readback(rep, question);
+            let lignes = lignes_readback_de(modules, rep, question);
             if !(1..=2).contains(&lignes.len()) {
                 return false;
             }
@@ -409,8 +413,13 @@ pub fn decouper_questions(questions: &str) -> Vec<String> {
         .collect()
 }
 
-/// Codes R2/R3 décrits module par module.
+/// Codes R2/R3 de Sierre décrits module par module.
 pub fn decrire_r2(lignes: &[String]) -> Vec<Message> {
+    decrire_r2_de(Panneau::sierre(), lignes)
+}
+
+fn decrire_r2_de(panneau: &Panneau, lignes: &[String]) -> Vec<Message> {
+    let modules = panneau.modules.len();
     let absent = tables().absent;
     let mut out = Vec::new();
     for (n, ligne) in lignes.iter().enumerate() {
@@ -424,17 +433,22 @@ pub fn decrire_r2(lignes: &[String]) -> Vec<Message> {
             continue;
         }
         let longueur = ligne.chars().count();
-        if longueur != NB_MODULES {
-            out.push(msg!("cotapi.r2.longueur", longueur = longueur.to_string(), attendue = NB_MODULES.to_string()));
+        if longueur != modules {
+            let (longueur, attendue) = (longueur.to_string(), modules.to_string());
+            out.push(if panneau.est_sierre() {
+                msg!("cotapi.r2.longueur", longueur = longueur, attendue = attendue)
+            } else {
+                msg!("cotapi.r2.longueur_panneau", longueur = longueur, attendue = attendue)
+            });
             continue;
         }
-        for (champ, code) in champs().iter().zip(ligne.chars()) {
-            let pos = position_depuis_code(champ.positions, code);
+        for (m, code) in panneau.modules.iter().zip(ligne.chars()) {
+            let pos = position_depuis_code(m.positions, code);
             let (pos_txt, txt) = match pos {
-                Some(p) => (p.to_string(), texte_position(champ, p as i32)),
+                Some(p) => (p.to_string(), panneau.texte_position(m.rang, p as i32)),
                 None => ("None".to_owned(), msg!("cotapi.code_inconnu").into()),
             };
-            out.push(msg!("cotapi.r2.module", module = champ.nom(), code = code.to_string(), pos = pos_txt, texte = txt));
+            out.push(msg!("cotapi.r2.module", module = &m.nom, code = code.to_string(), pos = pos_txt, texte = txt));
         }
     }
     out
@@ -457,23 +471,21 @@ pub fn signification_r4(c: char) -> Param {
     }
 }
 
-/// Codes R2 (8 caractères) -> position de chaque module (None : code inconnu).
+/// Codes R2 de Sierre (8 caractères) -> position de chaque module (None : code inconnu).
 pub fn positions_depuis_codes(ligne: &str) -> Option<Vec<Option<i32>>> {
-    if ligne.chars().count() != NB_MODULES {
-        return None;
-    }
-    Some(
-        champs()
-            .iter()
-            .zip(ligne.chars())
-            .map(|(c, code)| position_depuis_code(c.positions, code).map(|p| p as i32))
-            .collect(),
-    )
+    Panneau::sierre().positions_depuis_codes(ligne)
 }
 
-/// Réponses du tableau décodées en lignes lisibles (journal).
+/// Réponses du tableau de Sierre décodées en lignes lisibles (journal).
 pub fn formater_reponses(questions: &[String], reponses: &[String]) -> Vec<Message> {
-    let t = tables();
+    formater_reponses_de(Panneau::sierre(), questions, reponses)
+}
+
+/// Même décodage pour un tableau donné. Les textes de Sierre sont ceux du
+/// Python ; un autre tableau a les siens, sans le nom de la gare.
+pub fn formater_reponses_de(panneau: &Panneau, questions: &[String], reponses: &[String]) -> Vec<Message> {
+    let sierre = panneau.est_sierre();
+    let modules = panneau.modules.len();
     let mut out = Vec::new();
     if reponses.len() < questions.len() {
         out.push(msg!(
@@ -502,32 +514,37 @@ pub fn formater_reponses(questions: &[String], reponses: &[String]) -> Vec<Messa
         }
         match q {
             "R4" => {
-                let lignes = lignes_readback(rep, q);
+                let lignes = lignes_readback_de(modules, rep, q);
                 out.push(msg!("cotapi.r4.titre"));
                 for (n, l) in lignes.iter().enumerate() {
                     let det: Vec<Param> = l.chars().map(signification_r4).collect();
                     out.push(msg!("cotapi.r4.face", face = (n + 1).to_string(), codes = l, details = liste(det, VIRGULE)));
                 }
-                if lignes.first().is_some_and(|l| *l != t.config_r4_attendue) {
-                    out.push(msg!("cotapi.r4.attendu", config = &t.config_r4_attendue));
+                let attendu = panneau.r4_attendu();
+                if lignes.first().is_some_and(|l| *l != attendu) {
+                    out.push(if sierre {
+                        msg!("cotapi.r4.attendu", config = attendu)
+                    } else {
+                        msg!("cotapi.r4.attendu_panneau", config = attendu)
+                    });
                 }
                 if lignes.len() >= 2 {
-                    out.push(msg!("cotapi.r4.deux_faces"));
+                    out.push(if sierre { msg!("cotapi.r4.deux_faces") } else { msg!("cotapi.r4.deux_faces_panneau") });
                 } else if lignes.len() == 1 {
                     out.push(msg!("cotapi.r4.une_face"));
                 }
             }
             "R2" => {
                 out.push(msg!("cotapi.r2.titre"));
-                out.extend(decrire_r2(&lignes_readback(rep, q)));
+                out.extend(decrire_r2_de(panneau, &lignes_readback_de(modules, rep, q)));
             }
             "R3" => {
                 out.push(msg!("cotapi.r3.titre"));
-                out.extend(decrire_r2(&lignes_readback(rep, q)));
+                out.extend(decrire_r2_de(panneau, &lignes_readback_de(modules, rep, q)));
             }
             "R1" => {
                 out.push(msg!("cotapi.r1.titre"));
-                let lignes = lignes_readback(rep, q);
+                let lignes = lignes_readback_de(modules, rep, q);
                 for (n, l) in lignes.iter().enumerate() {
                     out.push(msg!("cotapi.r1.face", face = (n + 1).to_string(), codes = l));
                 }
@@ -536,7 +553,7 @@ pub fn formater_reponses(questions: &[String], reponses: &[String]) -> Vec<Messa
                 }
                 let tout = |i: usize, c: char| lignes[i].chars().all(|x| x == c) && !lignes[i].is_empty();
                 if lignes.len() == 2 && tout(0, '0') && tout(1, '1') {
-                    out.push(msg!("cotapi.r1.face2_absente"));
+                    out.push(if sierre { msg!("cotapi.r1.face2_absente") } else { msg!("cotapi.r1.face2_absente_panneau") });
                 }
             }
             _ => out.push(msg!("cotapi.reponse", question = q, reponse = rep)),
@@ -612,6 +629,7 @@ pub fn s0_mode_test(c: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tables::champs;
 
     #[test]
     fn constantes_egales_au_json() {

@@ -1,0 +1,375 @@
+//! Le tableau courant : Sierre à l'octet, fichiers importés et leurs refus,
+//! gares publiques, choix enregistré, vue de l'interface.
+
+mod fictif;
+
+use fictif::{hautepierre, lire, valbourg};
+use flapflap_core::cotapi::{hexa, ADRESSE_DEFAUT};
+use flapflap_core::panneau::*;
+use flapflap_core::tables::{champs, tables};
+use serde_json::{json, Value};
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+struct Dossier(PathBuf);
+
+impl Dossier {
+    fn new(nom: &str) -> Self {
+        let d = std::env::temp_dir().join(format!("flapflap-panneau-{nom}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        Dossier(d)
+    }
+    fn ecrire(&self, nom: &str, contenu: impl AsRef<[u8]>) -> PathBuf {
+        let c = self.0.join(nom);
+        std::fs::write(&c, contenu).unwrap();
+        c
+    }
+}
+
+impl Drop for Dossier {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn choix(id: &str, gare: &str, voie: Option<&str>, type_panneau: &str) -> ChoixPanneau {
+    ChoixPanneau { id: id.into(), gare: gare.into(), voie: voie.map(Into::into), type_panneau: type_panneau.into() }
+}
+
+// ------------------------------------------------------------------ Sierre
+#[test]
+fn sierre_a_l_octet() {
+    let p = Panneau::sierre();
+    let trame = |positions: &[i32]| hexa(&p.message(ADRESSE_DEFAUT, positions).unwrap());
+    assert_eq!(trame(&p.positions_bini().unwrap()), "01 12 30 32 30 02 0C 20 20 20 20 20 20 24 22 04");
+    assert_eq!(trame(&p.neutres()), "01 12 30 32 30 02 0C 20 20 20 20 20 20 20 20 04");
+    assert_eq!(p.textes(&p.positions_bini().unwrap()).to_string(), "Ne montez pas, svpl.");
+    assert_eq!(p.r4_attendu(), tables().config_r4_attendue);
+    assert!(p.est_sierre() && p.ordre_prouve && p.etat == EtatPanneau::Essaye);
+    assert_eq!((p.id_api, p.voie.as_deref()), (Some(8501509), Some("3")));
+    assert_eq!(p.nom().to_string(), "Sierre/Siders, voie 3");
+}
+
+#[test]
+fn sierre_reprend_les_tables() {
+    let p = Panneau::sierre();
+    assert_eq!(p.modules.len(), champs().len());
+    for (m, c) in p.modules.iter().zip(champs()) {
+        assert_eq!((&m.cle, m.positions, m.neutre() as i32), (&c.cle, c.positions, c.neutre()));
+        assert_eq!(m.nom, c.nom());
+        assert_eq!(m.obsoletes, c.obsoletes);
+        for pos in 0..c.positions {
+            assert_eq!(m.texte(pos), c.texte(pos), "{} {pos}", c.cle);
+        }
+    }
+    assert_eq!(p.modules.iter().map(|m| m.obsoletes.len()).sum::<usize>(), 88);
+    // l'heure et la minute se retrouvent par leur texte
+    assert_eq!((p.position_heure(22), p.position_minute(28), p.position_minute(0)), (Some(22), Some(58), Some(30)));
+    // le dessin reste celui de la 0.7.0
+    let places: Vec<_> = p.modules.iter().map(|m| (m.x_mm, m.y_mm, m.largeur_mm)).collect();
+    assert_eq!(places[..4], [(0, 0, 150), (153, 0, 150), (388, 0, 350), (744, 0, 738)]);
+    assert_eq!(places[7], (744, 300, 738));
+}
+
+/// Toutes les palettes s'envoient, obsolètes comprises.
+#[test]
+fn une_palette_obsolete_s_envoie() {
+    let p = Panneau::sierre();
+    for m in &p.modules {
+        for &o in &m.obsoletes {
+            let mut positions = p.neutres();
+            positions[m.rang] = o as i32;
+            p.message(ADRESSE_DEFAUT, &positions).unwrap();
+        }
+    }
+    // recherche : la valable d'abord, l'obsolète si elle est seule
+    let v = lire(&valbourg());
+    let d = v.module("destination").unwrap();
+    assert_eq!(d.position_du_texte("Hautepierre"), Some(30));
+    assert_eq!(d.position_du_texte("Vieux-Moulin"), Some(32));
+    assert!(d.est_obsolete(32) && !d.est_obsolete(30));
+    assert_eq!(d.position_du_texte("Vieux-Moulins"), None);
+}
+
+// ------------------------------------------------------------------ fichiers
+#[test]
+fn fichier_valable() {
+    let p = lire(&valbourg());
+    assert_eq!((p.modules.len(), p.type_panneau.as_str(), p.voie.as_deref()), (7, "P5(3)", None));
+    let noms: Vec<String> = p.modules.iter().map(|m| m.nom.to_string()).collect();
+    assert_eq!(noms, ["Heure", "Minute", "Catégorie", "Via 1", "Remarque", "Via 2", "Destination"]);
+    // hauteur sur la façade reprise du type
+    assert_eq!(p.modules.iter().map(|m| m.y_mm).collect::<Vec<_>>(), [0, 0, 0, 157, 157, 314, 314]);
+    assert_eq!(p.textes(&p.positions_bini().unwrap()).to_string(), "Accès interdit, merci");
+    assert_eq!(p.texte_position(3, 40).to_string(), "n° 40", "texte inconnu : son numéro");
+    assert_eq!(p.r4_attendu(), "4666666");
+    let q = lire(&hautepierre());
+    assert_eq!((q.raison_bini().unwrap().cle.as_str(), q.positions_bini()), ("affichage.bini_absent", None));
+}
+
+#[test]
+fn essaye_est_reserve_et_la_source_est_oubliee() {
+    let mut v = valbourg();
+    v["etat"] = json!("essaye");
+    v["source"] = json!({ "document": "SECRET-DE-TEST" });
+    let p = lire(&v);
+    assert_eq!(p.etat, EtatPanneau::NonControle);
+    assert!(!format!("{p:?}").contains("SECRET-DE-TEST"));
+    assert!(!serde_json::to_string(&p.vue(false, None)).unwrap().contains("SECRET-DE-TEST"));
+}
+
+/// Un défaut à la fois : le fichier est refusé, avec sa raison.
+#[test]
+fn chaque_defaut_est_refuse_avec_sa_raison() {
+    type Defaut = (&'static str, &'static str, fn(&mut Value));
+    let defauts: &[Defaut] = &[
+        ("schéma futur", "panneau.erreur.schema", |v| v["schema"] = json!(2)),
+        ("schéma absent", "panneau.erreur.champ", |v| drop(v.as_object_mut().unwrap().remove("schema"))),
+        ("identifiant réservé", "panneau.erreur.reserve", |v| v["id"] = json!("sierre-voie-3")),
+        ("sortie du dossier", "panneau.erreur.identifiant", |v| v["id"] = json!("../../reglages")),
+        ("majuscules", "panneau.erreur.identifiant", |v| v["id"] = json!("Valbourg")),
+        ("gare vide", "panneau.erreur.champ", |v| v["gare"] = json!("  ")),
+        ("type inconnu", "panneau.erreur.type", |v| v["type"] = json!("P9(9)")),
+        ("type à lettres", "panneau.erreur.type", |v| v["type"] = json!("P11ev(6)")),
+        ("voies en nombres", "panneau.erreur.champ", |v| v["voies"] = json!([1, 2])),
+        ("voie double", "panneau.erreur.champ", |v| v["voies"] = json!(["1", "1"])),
+        ("voies absentes", "panneau.erreur.champ", |v| drop(v.as_object_mut().unwrap().remove("voies"))),
+        ("état inconnu", "panneau.erreur.champ", |v| v["etat"] = json!("sûr")),
+        ("ordre absent", "panneau.erreur.champ", |v| drop(v.as_object_mut().unwrap().remove("ordre_prouve"))),
+        ("aucun module", "panneau.erreur.modules", |v| v["modules"] = json!([])),
+        ("clé double", "panneau.erreur.cle_double", |v| v["modules"][3]["cle"] = json!("via2")),
+        ("clé invalide", "panneau.erreur.cle", |v| v["modules"][3]["cle"] = json!("Via 1")),
+        ("rang double", "panneau.erreur.rangs", |v| v["modules"][3]["rang"] = json!(2)),
+        ("rang manquant", "panneau.erreur.rangs", |v| v["modules"][6]["rang"] = json!(9)),
+        ("80 positions", "panneau.erreur.positions", |v| v["modules"][3]["positions"] = json!(80)),
+        ("table fausse", "panneau.erreur.table", |v| v["modules"][3]["table"] = json!("40")),
+        ("neutre ailleurs", "panneau.erreur.neutre", |v| v["modules"][3]["neutre"] = json!(0)),
+        ("fonction inconnue", "panneau.erreur.champ", |v| v["modules"][3]["fonction"] = json!("horloge")),
+        ("palette hors plage", "panneau.erreur.position", |v| v["modules"][3]["palettes"]["62"] = v["modules"][3]["palettes"]["12"].clone()),
+        ("numéro écrit deux fois", "panneau.erreur.position", |v| v["modules"][3]["palettes"]["012"] = v["modules"][3]["palettes"]["12"].clone()),
+        ("texte sur le neutre", "panneau.erreur.position", |v| v["modules"][3]["palettes"]["61"] = v["modules"][3]["palettes"]["12"].clone()),
+        ("couleur invalide", "panneau.erreur.palette", |v| v["modules"][3]["palettes"]["12"]["fond"] = json!("bleu")),
+        ("texte absent", "panneau.erreur.palette", |v| v["modules"][3]["palettes"]["12"]["texte"] = json!(null)),
+        ("obsolète hors plage", "panneau.erreur.position", |v| v["modules"][3]["obsoletes"] = json!([61])),
+        ("obsolètes absentes", "panneau.erreur.champ", |v| drop(v["modules"][3].as_object_mut().unwrap().remove("obsoletes"))),
+        ("R4 contraire", "panneau.erreur.r4", |v| v["r4_attendu"] = json!("4646666")),
+        ("BINI sans palette", "panneau.erreur.bini_absente", |v| v["bini"][0]["position"] = json!(50)),
+        ("BINI sans module", "panneau.erreur.bini_absente", |v| v["bini"][0]["module"] = json!("via9")),
+        ("BINI obsolète", "panneau.erreur.bini_obsolete", |v| v["bini"][0]["position"] = json!(21)),
+        ("BINI double", "panneau.erreur.bini_double", |v| v["bini"][1] = json!({ "module": "via2", "position": 20 })),
+        ("BINI absent", "panneau.erreur.champ", |v| drop(v.as_object_mut().unwrap().remove("bini"))),
+    ];
+    for (nom, cle, abimer) in defauts {
+        let mut v = valbourg();
+        abimer(&mut v);
+        let e = Panneau::lire(&v).expect_err(nom);
+        assert!(e.iter().any(|m| m.cle == *cle), "{nom} : {cle} attendu, reçu {:?}", e.iter().map(ToString::to_string).collect::<Vec<_>>());
+        // chaque raison se lit : aucun paramètre oublié
+        assert!(e.iter().all(|m| !m.to_string().contains('{')), "{nom} : {e:?}");
+    }
+    for v in [json!(null), json!([]), json!("x")] {
+        assert_eq!(Panneau::lire(&v).unwrap_err()[0].cle, "panneau.erreur.contenu");
+    }
+}
+
+#[test]
+fn dossier_relu_fichier_par_fichier() {
+    let d = Dossier::new("dossier");
+    assert_eq!(charger_dossier(&d.0.join("absent")), (vec![], vec![]), "rien n'a encore été importé");
+    d.ecrire("valbourg-1.json", valbourg().to_string());
+    d.ecrire("mauvais-nom.json", hautepierre().to_string());
+    d.ecrire("casse.json", "{ pas du json");
+    d.ecrire("notes.txt", "ignoré");
+    let (panneaux, refus) = charger_dossier(&d.0);
+    assert_eq!(panneaux.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["valbourg-1"]);
+    let refus: Vec<String> = refus.iter().map(ToString::to_string).collect();
+    assert_eq!(refus.len(), 2, "{refus:?}");
+    assert!(refus[0].starts_with("casse.json : "), "{refus:?}");
+    assert_eq!(refus[1], "mauvais-nom.json : le fichier doit s'appeler hautepierre-ouest.json");
+}
+
+#[test]
+fn import_valide_un_par_un_et_ecrit_sous_l_identifiant() {
+    let (source, dest) = (Dossier::new("source"), Dossier::new("dest"));
+    let mut double = valbourg();
+    double["gare"] = json!("Autre Valbourg");
+    let mut reserve = valbourg();
+    reserve["id"] = json!("sierre-voie-3");
+    let avec_bom = [b"\xEF\xBB\xBF".as_slice(), hautepierre().to_string().as_bytes()].concat();
+    source.ecrire("a.json", valbourg().to_string());
+    source.ecrire("b.json", double.to_string());
+    source.ecrire("c.json", reserve.to_string());
+    source.ecrire("d.JSON", avec_bom);
+    let destination = dest.0.join("panneaux");
+    let (importes, refuses) = importer(&fichiers_json(&source.0).unwrap(), &destination);
+    assert_eq!(importes, ["valbourg-1", "hautepierre-ouest"]);
+    let refuses: Vec<String> = refuses.iter().map(ToString::to_string).collect();
+    assert_eq!(refuses, [
+        "b.json : identifiant « valbourg-1 » déjà lu dans un autre fichier",
+        "c.json : identifiant « sierre-voie-3 » réservé au tableau intégré",
+    ]);
+    // relu tel quel, sans fichier temporaire restant
+    let (relus, erreurs) = charger_dossier(&destination);
+    assert_eq!((relus.len(), erreurs), (2, vec![]));
+    assert_eq!(std::fs::read_dir(&destination).unwrap().count(), 2);
+    assert_eq!(relus[1].gare, "Valbourg");
+    // un nouvel import remplace
+    let (importes, _) = importer(&[source.0.join("b.json")], &destination);
+    assert_eq!(importes, ["valbourg-1"]);
+    assert_eq!(charger_dossier(&destination).0[1].gare, "Autre Valbourg");
+}
+
+// ------------------------------------------------------------------ gares
+/// Les 113 gares se choisissent, voie par voie ; les types hors portée sont
+/// dans la liste, avec leur raison.
+#[test]
+fn les_113_gares_se_choisissent() {
+    let liste = lister(&[]);
+    let gares: BTreeSet<&str> = liste.iter().map(|r| r.gare.as_str()).collect();
+    assert_eq!(gares.len(), 113);
+    let ids: BTreeSet<&str> = liste.iter().map(|r| r.id.as_str()).collect();
+    assert_eq!(ids.len(), liste.len());
+    let (mut pris, mut refuses) = (BTreeSet::new(), BTreeSet::new());
+    for r in &liste {
+        let voies: Vec<Option<&str>> = match &r.voies {
+            Some(v) => v.iter().map(|v| Some(v.as_str())).collect(),
+            None => vec![None, Some("1")],
+        };
+        for voie in voies {
+            let p = resoudre(&choix(&r.id, &r.gare, voie, &r.type_panneau), &[]);
+            match &r.refus {
+                Some(raison) => {
+                    assert_eq!(p.unwrap_err(), *raison);
+                    refuses.insert(r.type_panneau.as_str());
+                    assert!(raison.to_string().starts_with("Non pris en charge : "), "{raison}");
+                }
+                None => {
+                    let p = p.unwrap_or_else(|e| panic!("{} : {e}", r.id));
+                    assert_eq!((p.id.as_str(), p.voie.as_deref()), (r.id.as_str(), voie));
+                    p.message(ADRESSE_DEFAUT, &p.neutres()).unwrap();
+                    let cles: BTreeSet<&str> = p.modules.iter().map(|m| m.cle.as_str()).collect();
+                    assert_eq!(cles.len(), p.modules.len(), "{} : clés uniques", r.id);
+                    assert!(cles.iter().all(|c| est_cle_module(c)));
+                    let vue = p.vue(false, None);
+                    assert_eq!(vue.raison_bini.is_none(), p.est_sierre());
+                    pris.insert(r.type_panneau.as_str());
+                }
+            }
+        }
+    }
+    assert_eq!(refuses.into_iter().collect::<Vec<_>>(), ["P0(2)", "P11ev(6)", "P6v(3)", "P7ev(5)", "P7v(5)", "TQ 6L"]);
+    assert_eq!(pris.len(), 18);
+    // l'ordre du message n'est prouvé que pour trois types
+    let prouves: BTreeSet<String> = liste
+        .iter()
+        .filter(|r| r.refus.is_none())
+        .map(|r| Panneau::generique(&r.type_panneau, &r.gare, None).unwrap_or_else(|_| (**Panneau::sierre()).clone()))
+        .filter(|p| p.ordre_prouve)
+        .map(|p| p.type_panneau)
+        .collect();
+    assert_eq!(prouves.into_iter().collect::<Vec<_>>(), ["P3v(2)", "P5v(3)", "PF5v(3)"]);
+}
+
+#[test]
+fn la_voie_couverte_quitte_la_ligne_generique() {
+    // Sierre voie 3 est intégrée : la ligne générique garde les voies 1 et 2
+    let sierre: Vec<_> = lister(&[]).into_iter().filter(|r| r.gare == "Sierre/Siders").collect();
+    assert_eq!(sierre.len(), 2);
+    assert_eq!((sierre[0].id.as_str(), sierre[0].textes, sierre[0].bini), ("sierre-voie-3", true, true));
+    assert_eq!(sierre[1].voies, Some(vec!["1".to_owned(), "2".to_owned()]));
+    // un tableau importé avec textes, même gare et même type
+    let mut v = valbourg();
+    (v["gare"], v["type"], v["id_api"], v["voies"]) = (json!("Baden"), json!("P4v(2)"), json!(8503504), json!(["1", "3"]));
+    let baden = |importes: &[Arc<Panneau>]| {
+        let voies = |r: ResumePanneau| (r.id, r.voies.unwrap_or_default().join(","));
+        lister(importes).into_iter().filter(|r| r.gare == "Baden").map(voies).collect::<Vec<_>>()
+    };
+    let ligne = |a: &str, b: &str| (a.to_owned(), b.to_owned());
+    assert_eq!(baden(&[lire(&v)]), [ligne("valbourg-1", "1,3"), ligne("baden-p4v2", "2"), ligne("baden-p4v3", "4,5")]);
+    v["voies"] = json!(["1", "2", "3"]);
+    assert_eq!(baden(&[lire(&v)]), [ligne("valbourg-1", "1,2,3"), ligne("baden-p4v3", "4,5")]);
+}
+
+#[test]
+fn tableau_generique_sans_textes() {
+    let p = Panneau::generique("P5v(3)", "Aarau", Some("4")).unwrap();
+    let cles: Vec<&str> = p.modules.iter().map(|m| m.cle.as_str()).collect();
+    assert_eq!(cles, ["heure", "minute", "retard", "autre1", "autre2", "autre3", "autre4", "autre5"]);
+    assert_eq!(p.modules[4].nom.to_string(), "Module 2");
+    assert_eq!((p.modules[1].x_mm, p.modules[3].x_mm, p.modules[7].y_mm), (162, 751, 314), "cotes du plan");
+    assert!(!p.textes_connus() && !p.est_sierre());
+    assert_eq!(p.raison_bini().unwrap().cle, "affichage.bini_sans_textes");
+    assert_eq!(p.r4_attendu(), "46466666");
+    // deux trains superposés : heure, puis heure 2
+    let d = Panneau::generique("P3v(2) double", "Moutier", Some("5")).unwrap();
+    assert_eq!((d.modules.len(), d.modules[6].cle.as_str(), d.modules[6].nom.to_string().as_str()), (12, "heure2", "Heure 2"));
+    assert_eq!(d.modules[0].nom.to_string(), "Heure 1");
+}
+
+// ------------------------------------------------------------------ choix
+#[test]
+fn un_choix_perdu_n_est_jamais_sierre() {
+    let importe = lire(&valbourg());
+    let c = choix("valbourg-1", "Valbourg", Some("2"), "P5(3)");
+    assert_eq!(resoudre(&c, std::slice::from_ref(&importe)).unwrap().voie.as_deref(), Some("2"));
+    assert_eq!(resoudre(&c, &[]).unwrap_err().cle, "panneau.introuvable");
+    let inconnue = choix("valbourg-1", "Valbourg", Some("9"), "P5(3)");
+    assert_eq!(resoudre(&inconnue, &[importe]).unwrap_err().to_string(), "Valbourg : pas de tableau P5(3) voie 9.");
+    assert_eq!(resoudre(&choix("aarau-p5v3", "Olten", None, "P5v(3)"), &[]).unwrap_err().cle, "panneau.introuvable");
+    assert!(resoudre(&choix(SIERRE, "Sierre/Siders", Some("3"), "P5v(3)"), &[]).unwrap().est_sierre());
+
+    let d = Dossier::new("choix");
+    assert_eq!(charger(&d.0, &c).unwrap_err().cle, "panneau.introuvable");
+    d.ecrire("valbourg-1.json", valbourg().to_string());
+    assert_eq!(charger(&d.0, &c).unwrap().gare, "Valbourg");
+    let mut faux = valbourg();
+    faux["bini"][0]["position"] = json!(21);
+    d.ecrire("valbourg-1.json", faux.to_string());
+    assert_eq!(charger(&d.0, &c).unwrap_err().cle, "panneau.refuse");
+    // un fichier nommé comme le tableau intégré ne le remplace pas
+    d.ecrire("sierre-voie-3.json", valbourg().to_string());
+    let s = charger(&d.0, &choix(SIERRE, "Sierre/Siders", Some("3"), "P5v(3)")).unwrap();
+    assert!(Arc::ptr_eq(&s, Panneau::sierre()));
+}
+
+// ------------------------------------------------------------------ vue
+/// Vue de Sierre pour l'interface : comparée à celle que l'interface construit
+/// depuis flapflap.json. Régénérer :
+/// `FLAPFLAP_ECRIRE_PANNEAU=1 cargo test -p flapflap-core --test panneau`.
+#[test]
+fn vue_de_sierre_pour_l_interface() {
+    let chemin = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../donnees-test/panneau_sierre.json");
+    let vue = serde_json::to_value(Panneau::sierre().vue(false, None)).unwrap();
+    if std::env::var_os("FLAPFLAP_ECRIRE_PANNEAU").is_some() {
+        std::fs::write(&chemin, serde_json::to_string(&vue).unwrap() + "\n").unwrap();
+        return;
+    }
+    let attendu: Value = serde_json::from_str(&std::fs::read_to_string(chemin).expect("panneau_sierre.json")).unwrap();
+    assert!(vue == attendu, "vue changée : FLAPFLAP_ECRIRE_PANNEAU=1 cargo test -p flapflap-core --test panneau");
+    let t: Value = serde_json::from_str(include_str!("../../../tables/flapflap.json")).unwrap();
+    for (cle, palettes) in t["palettes"].as_object().unwrap() {
+        for (vue, dessin) in vue["palettes"][cle].as_array().unwrap().iter().zip(palettes.as_array().unwrap()) {
+            let mut vue = vue.clone();
+            assert_eq!(vue.as_object_mut().unwrap().remove("connue"), Some(json!(true)));
+            assert_eq!(vue, *dessin);
+        }
+    }
+    assert_eq!(vue["ecritures"], json!(true));
+    assert_eq!(vue["type"], json!("P5v(3)"));
+}
+
+#[test]
+fn vue_d_un_tableau_importe() {
+    let v = serde_json::to_value(lire(&valbourg()).vue(false, None)).unwrap();
+    assert_eq!((&v["ecritures"], &v["ordre_confirme"], &v["lignes"], &v["bini"]), (&json!(false), &json!(true), &json!(3), &json!(true)));
+    let via1 = v["palettes"]["via1"].as_array().unwrap();
+    assert_eq!(via1.len(), 62);
+    assert_eq!((&via1[12]["texte"], &via1[12]["connue"]), (&json!("Montclair"), &json!(true)));
+    assert_eq!((&via1[11]["texte"], &via1[11]["connue"]), (&json!(""), &json!(false)));
+    assert_eq!(via1[61]["connue"], json!(true));
+    assert_eq!(v["obsoletes"]["destination"], json!([3, 32]));
+    assert!(lire(&hautepierre()).vue(true, None).ordre_confirme);
+    assert!(!lire(&hautepierre()).vue(false, None).ordre_confirme);
+}

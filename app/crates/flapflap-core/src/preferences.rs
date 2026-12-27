@@ -14,6 +14,7 @@
 use crate::apparence::{self, est_hex, est_id};
 use crate::message::Message;
 use crate::msg;
+use crate::panneau::{est_cle_module, est_id_panneau, MODULES_MAX};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
@@ -160,8 +161,54 @@ fn valider_valeur(d: &DefReglage, v: &Value, messages: &mut Vec<Message>) -> Opt
             }
             Some(Value::Array(gardes))
         }
+        // tableau choisi : { id, gare, voie | null, type }
+        "panneau" => {
+            let o = v.as_object()?;
+            let texte = |k: &str, max: usize| o.get(k).and_then(Value::as_str).filter(|t| texte_court(t, max));
+            let id = o.get("id").and_then(Value::as_str).filter(|t| est_id_panneau(t))?;
+            let gare = texte("gare", GARE_MAX)?;
+            let genre = texte("type", TYPE_MAX)?;
+            let voie = match o.get("voie")? {
+                Value::Null => Value::Null,
+                Value::String(t) if texte_court(t, VOIE_MAX) => Value::from(t.as_str()),
+                _ => return None,
+            };
+            Some(json!({ "id": id, "gare": gare, "voie": voie, "type": genre }))
+        }
+        // compositions des autres tableaux : { id: { module: position | null } }
+        "compositions" => {
+            let o = v.as_object().filter(|o| d.max.is_none_or(|m| o.len() as i64 <= m))?;
+            let valide = o.iter().all(|(id, c)| {
+                est_id_panneau(id)
+                    && c.as_object().is_some_and(|c| {
+                        c.len() <= MODULES_MAX
+                            && c.iter().all(|(cle, p)| {
+                                est_cle_module(cle) && (p.is_null() || p.as_i64().is_some_and(|n| (POSITION_ABSENTE_MIN..=POSITION_MAX).contains(&n)))
+                            })
+                    })
+            });
+            valide.then(|| v.clone())
+        }
+        "identifiants" => {
+            let liste = v.as_array().filter(|l| d.max.is_none_or(|m| l.len() as i64 <= m))?;
+            let mut vus = BTreeSet::new();
+            liste.iter().all(|x| x.as_str().is_some_and(|id| est_id_panneau(id) && vus.insert(id))).then(|| v.clone())
+        }
         _ => None,
     }
+}
+
+/// Longueurs maximales d'un tableau choisi (caractères) ; mêmes valeurs dans
+/// l'interface (`src/preferences.ts`).
+pub(crate) const GARE_MAX: usize = 60;
+pub(crate) const TYPE_MAX: usize = 30;
+pub(crate) const VOIE_MAX: usize = 10;
+/// Position enregistrée : -1 (module absent) à 61 (dernière de 62).
+const POSITION_ABSENTE_MIN: i64 = -1;
+const POSITION_MAX: i64 = 61;
+
+pub(crate) fn texte_court(t: &str, max: usize) -> bool {
+    !t.trim().is_empty() && t.chars().count() <= max && !t.chars().any(char::is_control)
 }
 
 /// Clés des versions précédentes, retirées du schéma : ignorées sans message.
@@ -556,6 +603,94 @@ mod tests {
         let mut schema = fichier;
         schema["preferences"]["schema_version"] = json!(7);
         assert_eq!(valider_export(&schema).unwrap_err()[0].cle, "preferences.erreur.version");
+    }
+
+    /// Tableau choisi, compositions et ordres confirmés : chaque défaut refuse
+    /// la valeur, avec un message, jamais en silence.
+    #[test]
+    fn tableau_choisi_compositions_et_ordres() {
+        let bon = json!({ "panneau": {
+            "choisi": { "id": "valbourg-1", "gare": "Valbourg", "voie": null, "type": "P5(3)" },
+            "compositions": { "valbourg-1": { "heure": 7, "via1": null, "destination": -1 } },
+            "ordres_confirmes": ["valbourg-1", "hautepierre-ouest"],
+        }, "gare": { "bini_terminus": false } });
+        let (v, m) = valider(&bon);
+        assert_eq!(m, vec![]);
+        for cle in ["panneau.choisi", "panneau.compositions", "panneau.ordres_confirmes", "gare.bini_terminus"] {
+            assert_eq!(obtenir(&v, cle), obtenir(&bon, cle), "{cle}");
+        }
+        let choisi = |id: &str, gare: &str, voie: Value, genre: &str| json!({ "id": id, "gare": gare, "voie": voie, "type": genre });
+        let mauvais = [
+            ("panneau.choisi", choisi("../x", "Valbourg", json!("1"), "P5(3)")),
+            ("panneau.choisi", choisi("valbourg-1", " ", json!("1"), "P5(3)")),
+            ("panneau.choisi", choisi("valbourg-1", &"V".repeat(61), json!("1"), "P5(3)")),
+            ("panneau.choisi", choisi("valbourg-1", "Valbourg", json!(1), "P5(3)")),
+            ("panneau.choisi", choisi("valbourg-1", "Valbourg", json!("1\n"), "P5(3)")),
+            ("panneau.choisi", json!({ "id": "valbourg-1", "gare": "Valbourg", "type": "P5(3)" })),
+            ("panneau.choisi", json!("valbourg-1")),
+            ("panneau.compositions", json!({ "valbourg-1": { "heure": 62 } })),
+            ("panneau.compositions", json!({ "valbourg-1": { "Heure": 1 } })),
+            ("panneau.compositions", json!({ "Valbourg 1": { "heure": 1 } })),
+            ("panneau.compositions", json!([1])),
+            ("panneau.ordres_confirmes", json!(["valbourg-1", "valbourg-1"])),
+            ("panneau.ordres_confirmes", json!(["valbourg-1", 3])),
+            ("gare.bini_terminus", json!("oui")),
+            ("disposition.palettes_obsoletes", json!("effacer")),
+        ];
+        for (cle, valeur) in mauvais {
+            let mut brut = json!({ "panneau": {}, "gare": {}, "disposition": {} });
+            placer(&mut brut, cle, valeur.clone());
+            let (v, m) = valider(&brut);
+            assert_eq!(m.len(), 1, "{cle} = {valeur} : {m:?}");
+            assert_eq!((m[0].cle.as_str(), m[0].params.get("cle")), ("preferences.invalide", Some(&cle.into())));
+            assert_eq!(obtenir(&v, cle), obtenir(&defauts(), cle));
+        }
+        // propres à ce PC : ni exportés, ni acceptés par un import
+        let fichier = exporter(&v, &serde_json::to_value(crate::reglages::Reglages::default()).unwrap());
+        assert_eq!(fichier["preferences"]["panneau"], json!({}));
+        assert_eq!(fichier["preferences"]["gare"]["bini_terminus"], json!(false));
+    }
+
+    /// `preferences.json` écrit par la 0.7.0, toutes ses clés changées : rien
+    /// n'est perdu, et le tableau de départ est Sierre voie 3.
+    #[test]
+    fn fichier_de_la_0_7_0_relu_sans_perte() {
+        let d = dossier("0.7.0");
+        let f = d.join(FICHIER);
+        let mut jeu = serde_json::to_value(apparence::jeu_fourni("dracula").unwrap()).unwrap();
+        (jeu["id"], jeu["nom"]) = (json!("mon-jeu"), json!("Mon jeu"));
+        let ancien = json!({
+            "schema_version": 1,
+            "general": { "langue": "it", "assistant_fait": true },
+            "avance": { "mode_developpeur": true },
+            "mises_a_jour": { "au_demarrage": false, "choix_fait": true },
+            "apparence": {
+                "jeu_clair": "mon-jeu", "jeu_sombre": "dracula", "accent": "#abcdef", "accent_barre_titre": true, "densite": "compacte",
+                "jeux_perso": [jeu], "taille_texte": 125, "animations": false, "contraste_bordures": true
+            },
+            "disposition": { "details_techniques": true, "fenetre": { "x": 10, "y": 20, "largeur": 1200, "hauteur": 800, "agrandie": false } },
+            "journal": { "detail_octets": true, "lignes_max": 5000 }
+        });
+        fs::write(&f, serde_json::to_string_pretty(&ancien).unwrap()).unwrap();
+        let c = charger(&f, "x");
+        assert!(c.messages.is_empty() && c.sauvegarde.is_none(), "{:?}", c.messages);
+        let mut verifiees = 0;
+        for d in definitions() {
+            match obtenir(&ancien, &d.cle) {
+                Some(v) => {
+                    assert_eq!(obtenir(&c.preferences, &d.cle), Some(v), "{}", d.cle);
+                    assert_ne!(*v, d.defaut, "{} : la valeur d'essai doit différer du défaut", d.cle);
+                    verifiees += 1;
+                }
+                None => assert_eq!(obtenir(&c.preferences, &d.cle), Some(&d.defaut), "{}", d.cle),
+            }
+        }
+        assert_eq!(verifiees, 18, "toutes les clés de la 0.7.0");
+        assert_eq!(obtenir(&c.preferences, "panneau.choisi").unwrap()["id"], json!(crate::panneau::SIERRE));
+        // réécrit puis relu : identique
+        assert!(ecrire(&f, &c.preferences).unwrap().is_empty());
+        assert_eq!(charger(&f, "x").preferences, c.preferences);
+        fs::remove_dir_all(&d).ok();
     }
 
     /// Fichier écrit par le lot 3 (langue, mode développeur, apparence) :

@@ -153,6 +153,9 @@ pub struct BusModules {
     journal: Journal,
     rts: PiloteRts,
     break_indisponible: bool,
+    /// Verrou des écritures en mémoire (CB, CC, CE) : le service le met pour
+    /// tout tableau autre que Sierre.
+    pub ecritures: bool,
 }
 
 fn faire_break(port: &mut dyn Port, horloge: &dyn Horloge) -> io::Result<()> {
@@ -175,7 +178,7 @@ impl BusModules {
         let rts = PiloteRts::installer(&mut *port, rts_emission, 2, detail);
         horloge.attendre(APRES_OUVERTURE);
         port.vider_entree()?;
-        Ok(BusModules { port, horloge, timeout: DELAI_REPONSE, verbeux, journal, rts, break_indisponible: false })
+        Ok(BusModules { port, horloge, timeout: DELAI_REPONSE, verbeux, journal, rts, break_indisponible: false, ecritures: true })
     }
 
     pub fn nom_port(&self) -> String {
@@ -230,6 +233,9 @@ impl BusModules {
 
     /// Commande d'écriture (pas de réponse) ; l'écho éventuel est jeté.
     pub fn commande(&mut self, commande: u8, adresse: u8, valeur: Option<u8>) -> io::Result<()> {
+        if !self.ecritures && matches!(commande, CALIB_VALIDER..=CHANGER_ADRESSE) {
+            return Err(crate::liaison::erreur_protocole(msg!("panneau.ecriture_bloquee")));
+        }
         let t = trame(commande, adresse, valeur);
         self.envoyer(&t)?;
         let bauds = self.port.format().bauds.max(1) as f64;

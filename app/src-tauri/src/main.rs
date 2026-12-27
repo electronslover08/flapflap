@@ -4,7 +4,9 @@
 mod chemins;
 mod commandes;
 mod fenetre;
+mod gare;
 mod maj;
+mod panneaux;
 mod sortie;
 
 use std::io::Write;
@@ -146,6 +148,8 @@ fn main() {
         heure: Arc::new(sortie::heure_locale),
         chemin_protocole: chemins.protocole.clone(),
     }));
+    let erreurs_panneaux =
+        panneaux::reprendre(&service, &chemins.panneaux, &prefs.preferences, &prefs.messages, args.simulateur);
     let theme = reglages.theme.clone();
     let langues_systeme = fenetre::langues_systeme();
     let langue = message::resoudre_langue(
@@ -168,8 +172,11 @@ fn main() {
         version: env!("CARGO_PKG_VERSION").into(),
         simulateur: args.simulateur,
         capture: args.capture.clone(),
+        panneau: panneaux::vue_courante(&service),
+        erreurs_panneaux,
+        chemin_panneaux: chemins.panneaux.display().to_string(),
     };
-    let simulateur = args.simulateur;
+    let titre = panneaux::titre(&service.panneau(), args.simulateur);
     // géométrie enregistrée : jamais en capture (le script place la fenêtre)
     let geometrie = preferences::obtenir(&prefs.preferences, "disposition.fenetre")
         .filter(|_| args.capture.is_none())
@@ -194,7 +201,7 @@ fn main() {
     constructeur
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(Etat { service, chemins, demarrage, simule })
+        .manage(Etat { service, chemins, demarrage, simule, langue: panneaux::Langue::new(langue) })
         .manage(maj::EtatMaj::default())
         .setup(move |app| {
             sortie.attacher(app.handle().clone());
@@ -211,7 +218,7 @@ fn main() {
                     ajuster_taille(&window);
                 }
                 // titre dans la langue choisie, avant l'affichage ; ensuite : `definir_langue`
-                let _ = window.set_title(&commandes::titre(simulateur).rendre(langue));
+                let _ = window.set_title(&titre.rendre(langue));
                 std::thread::spawn(move || {
                     std::thread::sleep(AFFICHAGE_DE_SECOURS);
                     let _ = window.show();
@@ -245,6 +252,7 @@ fn main() {
             commandes::deconnecter,
             commandes::afficher,
             commandes::effacer,
+            commandes::bini,
             commandes::lire_etat,
             commandes::reinitialiser,
             commandes::chercher_tableau,
@@ -268,6 +276,15 @@ fn main() {
             commandes::temoin_capture,
             commandes::quitter,
             commandes::relancer,
+            panneaux::lister_panneaux,
+            panneaux::panneau_courant,
+            panneaux::choisir_panneau,
+            panneaux::apercu_panneau,
+            panneaux::confirmer_ordre,
+            panneaux::importer_catalogue,
+            gare::gare_demarrer,
+            gare::gare_arreter,
+            gare::gare_etat,
             maj::maj_chercher,
             maj::maj_telecharger,
             maj::maj_installer,
@@ -319,5 +336,6 @@ mod tests {
         assert_eq!(r.dossier, PathBuf::from("capt"));
         assert_eq!(r.protocole, PathBuf::from("capt").join("Palinc-simulateur.log"));
         assert_eq!(r.crash, PathBuf::from("capt").join("crash.txt"));
+        assert_eq!(r.panneaux, PathBuf::from("capt").join("panneaux"), "une capture ne lit pas les tableaux importés");
     }
 }

@@ -1,0 +1,13 @@
+{
+  "_note": "Complément du tableau de Sierre, voie 3, le seul intégré avec ses textes : modules et palettes viennent de tables/flapflap.json, généré depuis Python. « bini » : « Ne montez pas » (via 2) et « svpl. » (destination).",
+  "schema": 1,
+  "id": "sierre-voie-3",
+  "gare": "Sierre/Siders",
+  "id_api": 8501509,
+  "type": "P5v(3)",
+  "voies": ["3"],
+  "variante": null,
+  "etat": "essaye",
+  "ordre_prouve": true,
+  "bini": [{ "module": "via2", "position": 3 }, { "module": "destination", "position": 1 }]
+}

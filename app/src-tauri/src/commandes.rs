@@ -6,6 +6,7 @@
 //! traduit ; celle d'une opération série est déjà écrite au journal.
 
 use flapflap_core::apparence::{self, est_hex, rvb, Jeu, Mode};
+use flapflap_core::diagnostic::{masquer_textes, rapport, textes_prives, Diagnostic};
 use flapflap_core::cotapi::{code_palette, position_depuis_code};
 use flapflap_core::message::{depuis_io, Message};
 use flapflap_core::msg;
@@ -14,7 +15,7 @@ use flapflap_core::port::InfoPort;
 use flapflap_core::preferences;
 use flapflap_core::reglages::{ecrire_reglages, Reglages};
 use flapflap_core::service::{self, EtatService, FabriqueSimulee, Operation, Parametres, ParametresConnexion, Resultat, Service};
-use flapflap_core::tables::champs;
+use flapflap_core::panneau::{self, PanneauVue};
 use serde::Serialize;
 use serde_json::Value;
 use std::sync::Arc;
@@ -24,8 +25,9 @@ use tauri_plugin_dialog::DialogExt;
 
 use crate::chemins::Chemins;
 use crate::fenetre::{self, AccentSysteme, BarreTitre};
+use crate::panneaux::{titre, Langue};
 
-type Res<T> = Result<T, Message>;
+pub type Res<T> = Result<T, Message>;
 
 /// Taille maximale d'un fichier de jeu importé (un jeu complet fait ~2 Ko).
 const IMPORT_MAX: u64 = 256 * 1024;
@@ -55,6 +57,11 @@ pub struct Demarrage {
     pub simulateur: bool,
     /// Scénario de capture d'écran (`--capture`), avec `--simulateur`.
     pub capture: Option<String>,
+    /// Tableau choisi, repris des préférences.
+    pub panneau: PanneauVue,
+    /// Pourquoi le tableau enregistré n'a pas pu être repris : au journal.
+    pub erreurs_panneaux: Vec<Message>,
+    pub chemin_panneaux: String,
 }
 
 /// Build (build.rs) : empreinte et date du commit, arbre modifié.
@@ -89,9 +96,10 @@ pub struct Etat {
     pub demarrage: Demarrage,
     /// Matériel simulé (`--simulateur`) : pannes provoquées pour les captures.
     pub simule: Option<Arc<FabriqueSimulee>>,
+    pub langue: Langue,
 }
 
-async fn bloquant<T: Send + 'static>(f: impl FnOnce() -> Res<T> + Send + 'static) -> Res<T> {
+pub async fn bloquant<T: Send + 'static>(f: impl FnOnce() -> Res<T> + Send + 'static) -> Res<T> {
     tauri::async_runtime::spawn_blocking(f).await.map_err(|e| msg!("brut", texte = e.to_string()))?
 }
 
@@ -139,10 +147,11 @@ pub struct Trame {
     hexa: String,
 }
 
-/// Trame d'une composition (aperçu « Trame » / « Hexa ») : la logique reste en Rust.
+/// Trame d'une composition du tableau courant (aperçu « Trame » / « Hexa ») : la
+/// logique reste en Rust.
 #[tauri::command]
-pub fn composer(positions: Vec<i32>, adresse: u8) -> Res<Trame> {
-    service::composer(&positions, adresse).map(|(lisible, hexa)| Trame { lisible, hexa })
+pub fn composer(etat: State<'_, Etat>, positions: Vec<i32>, adresse: u8) -> Res<Trame> {
+    service::composer_pour(&etat.service.panneau(), &positions, adresse).map(|(lisible, hexa)| Trame { lisible, hexa })
 }
 
 #[tauri::command]
@@ -163,6 +172,12 @@ pub async fn afficher(etat: State<'_, Etat>, positions: Vec<i32>, verifier: bool
 #[tauri::command]
 pub async fn effacer(etat: State<'_, Etat>) -> Res<()> {
     operation(&etat, Operation::Effacer).await.map(|_| ())
+}
+
+/// « Ne montez pas », envoyé aussitôt : les palettes viennent du tableau choisi.
+#[tauri::command]
+pub async fn bini(etat: State<'_, Etat>) -> Res<()> {
+    operation(&etat, Operation::Bini).await.map(|_| ())
 }
 
 #[tauri::command]
@@ -457,8 +472,9 @@ pub fn ouvrir_dossier_palinc(etat: State<'_, Etat>) -> Res<()> {
 
 /// Pannes et états du matériel simulé, pour les captures d'écran : refusé hors
 /// `--simulateur`. « debrancher » : adaptateur USB retiré ; « mode_test » :
-/// interrupteur de la carte vers le haut ; « ecart » : la palette « via 2 »
-/// relue diffère de celle envoyée.
+/// interrupteur de la carte vers le haut ; « ecart » : une palette relue
+/// (via 2 à Sierre) diffère de celle envoyée ; « autre_type » : un autre
+/// tableau est au bout du câble (R4 différent).
 #[tauri::command]
 pub fn simulateur(etat: State<'_, Etat>, action: String) -> Res<()> {
     let f = etat.simule.as_ref().ok_or(msg!("commande.simulateur_inactif"))?;
@@ -478,11 +494,12 @@ pub fn simulateur(etat: State<'_, Etat>, action: String) -> Res<()> {
         }
         "ecart" => {
             let mut c = f.cotapi.appareil();
-            let via2 = champs().get(6).ok_or(msg!("commande.via2_absent"))?;
+            let panneau = etat.service.panneau();
+            let via2 = panneau.modules.get(6).or(panneau.modules.last()).ok_or(msg!("commande.via2_absent"))?;
             let mut lignes = c.affiche();
             if let Some(l) = lignes.first_mut() {
                 let mut codes: Vec<char> = l.chars().collect();
-                if let Some(code) = codes.get_mut(6) {
+                if let Some(code) = codes.get_mut(via2.rang) {
                     let p = position_depuis_code(via2.positions, *code).unwrap_or(0);
                     *code = code_palette(via2.positions, ((p + 1) % (via2.positions - 1)) as i32)?;
                 }
@@ -491,6 +508,7 @@ pub fn simulateur(etat: State<'_, Etat>, action: String) -> Res<()> {
             let refs: Vec<&str> = lignes.iter().map(String::as_str).collect();
             c.definir_affichage(&refs);
         }
+        "autre_type" => f.cotapi.appareil().definir_configuration("4666666"),
         _ => return Err(msg!("commande.action_inconnue", action = &action)),
     }
     Ok(())
@@ -526,7 +544,15 @@ pub async fn exporter_diagnostic(
     let crash = std::fs::read_to_string(&etat.chemins.crash).ok();
     let profil = std::env::var("USERPROFILE").ok();
     let reglages = serde_json::to_value(&reglages).map_err(|e| msg!("brut", texte = e.to_string()))?;
-    let texte = flapflap_core::diagnostic::rapport(&flapflap_core::diagnostic::Diagnostic {
+    let dossier = etat.chemins.panneaux.clone();
+    let courant = etat.service.panneau();
+    let journal = bloquant(move || {
+        let (mut importes, _) = panneau::charger_dossier(&dossier);
+        importes.push(courant); // son fichier a pu changer depuis
+        Ok(masquer_textes(&journal, &textes_prives(&importes)))
+    })
+    .await?;
+    let texte = rapport(&Diagnostic {
         version: &d.version,
         build: &d.build.texte(),
         windows: &d.windows,
@@ -563,21 +589,13 @@ pub fn geometrie_fenetre(window: WebviewWindow) -> Option<fenetre::Geometrie> {
     Some(fenetre::Geometrie { x: p.x, y: p.y, largeur: t.width, hauteur: t.height, agrandie: window.is_maximized().unwrap_or(false) })
 }
 
-/// Titre de la fenêtre (« … — SIMULATEUR » avec `--simulateur`).
-pub fn titre(simulateur: bool) -> Message {
-    if simulateur {
-        msg!("fenetre.titre_simulateur")
-    } else {
-        msg!("fenetre.titre")
-    }
-}
-
 /// Langue choisie dans l'interface (code effectif : fr, de, it, en ; pseudo
 /// : français) : titre de la fenêtre traduit.
 #[tauri::command]
 pub fn definir_langue(etat: State<'_, Etat>, window: WebviewWindow, langue: String) {
     let l = flapflap_core::message::resoudre_langue(&langue, &etat.demarrage.langues_systeme);
-    let _ = window.set_title(&titre(etat.demarrage.simulateur).rendre(l));
+    etat.langue.definir(l);
+    let _ = window.set_title(&titre(&etat.service.panneau(), etat.demarrage.simulateur).rendre(l));
 }
 
 /// Arguments du processus relancé : ceux de celui-ci, sans `--simulateur` ni

@@ -1,0 +1,260 @@
+{
+  "_note": "Disposition des types de panneaux de quai, redessinée pour l'application : modules dans l'ordre du message (rang 0, 1, 2…), cotes en mm depuis le coin de l'heure, à quelques millimètres près. « fonction » : seules l'heure, la minute et le retard se déduisent du type ; « autre » : module large ou lettre, dont le rôle change d'une gare à l'autre. « positions » : nombre de palettes le plus courant, à contrôler avec R4. « ordre_prouve » : ordre du message établi. « places_vides » : bandes fixes sans module. « raison » : type non pris en charge (clé panneau.raison.* des dictionnaires).",
+  "types": {
+    "P5v(3)": {
+      "lignes": 3, "ordre_prouve": true, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 0, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 751, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}]
+    },
+    "PF5v(3)": {
+      "lignes": 3, "ordre_prouve": true, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 0, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 751, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}]
+    },
+    "P5v(2)": {
+      "lignes": 2, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 0, "x_mm": 1502, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 1502, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}]
+    },
+    "P5(3)": {
+      "lignes": 3, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 0, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 751, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 426}]
+    },
+    "P5(2)": {
+      "lignes": 2, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 0, "x_mm": 1502, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 1502, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 426}]
+    },
+    "P4v(3)": {
+      "lignes": 3, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 0, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}, {"ligne": 2, "x_mm": 744, "largeur_mm": 750}]
+    },
+    "PF4(3)v": {
+      "lignes": 3, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 0, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}, {"ligne": 2, "x_mm": 744, "largeur_mm": 750}]
+    },
+    "P4v(2)": {
+      "lignes": 2, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 1502, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}, {"ligne": 0, "x_mm": 1495, "largeur_mm": 750}]
+    },
+    "PF4(2)v": {
+      "lignes": 2, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 1502, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}, {"ligne": 0, "x_mm": 1495, "largeur_mm": 750}]
+    },
+    "P4v(4)": {
+      "lignes": 4, "ordre_prouve": false, "sans_plaque": true,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 1, "x_mm": 388, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 388, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 3, "x_mm": 388, "y_mm": 471, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}, {"ligne": 1, "x_mm": 356, "largeur_mm": 27}]
+    },
+    "P4(3)": {
+      "lignes": 3, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 0, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 426}, {"ligne": 2, "x_mm": 744, "largeur_mm": 750}]
+    },
+    "P3v(2)": {
+      "lignes": 2, "ordre_prouve": true, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}]
+    },
+    "P3v(2) double": {
+      "lignes": 4, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "heure", "ligne": 2, "x_mm": 0, "y_mm": 314, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 2, "x_mm": 162, "y_mm": 314, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 2, "x_mm": 388, "y_mm": 314, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 2, "x_mm": 751, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 3, "x_mm": 0, "y_mm": 471, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 3, "x_mm": 751, "y_mm": 471, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}, {"ligne": 2, "x_mm": 318, "largeur_mm": 65}]
+    },
+    "P3(2)": {
+      "lignes": 2, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 426}]
+    },
+    "P3ev(3)": {
+      "lignes": 3, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 0, "x_mm": 751, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 751, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 0, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 87, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 174, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 261, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 348, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 435, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 522, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 609, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 696, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 783, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 870, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 957, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 1044, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 1131, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 1218, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 1305, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 1392, "y_mm": 314, "largeur_mm": 75, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}]
+    },
+    "P2(3)": {
+      "lignes": 3, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 0, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 426}]
+    },
+    "P2v(3)": {
+      "lignes": 3, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "retard", "ligne": 0, "x_mm": 388, "y_mm": 0, "largeur_mm": 350, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 157, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 2, "x_mm": 0, "y_mm": 314, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 65}]
+    },
+    "PA5(3)": {
+      "lignes": 3, "ordre_prouve": false, "sans_plaque": false,
+      "modules": [
+        {"fonction": "heure", "ligne": 0, "x_mm": 0, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 40},
+        {"fonction": "minute", "ligne": 0, "x_mm": 162, "y_mm": 0, "largeur_mm": 150, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 0, "x_mm": 512, "y_mm": 0, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62},
+        {"fonction": "autre", "ligne": 1, "x_mm": 0, "y_mm": 156, "largeur_mm": 500, "hauteur_mm": 94, "positions": 40},
+        {"fonction": "autre", "ligne": 1, "x_mm": 512, "y_mm": 156, "largeur_mm": 500, "hauteur_mm": 94, "positions": 40},
+        {"fonction": "autre", "ligne": 2, "x_mm": 0, "y_mm": 312, "largeur_mm": 500, "hauteur_mm": 94, "positions": 40},
+        {"fonction": "autre", "ligne": 2, "x_mm": 512, "y_mm": 266, "largeur_mm": 738, "hauteur_mm": 140, "positions": 62}
+      ],
+      "places_vides": [{"ligne": 0, "x_mm": 318, "largeur_mm": 188}, {"ligne": 1, "x_mm": 1012, "largeur_mm": 238}]
+    },
+    "P0(2)": {"raison": "heure_seule"},
+    "P6v(3)": {"raison": "petites_palettes"},
+    "P7v(5)": {"raison": "lettres"},
+    "P7ev(5)": {"raison": "lettres"},
+    "P11ev(6)": {"raison": "lettres_secteurs"},
+    "TQ 6L": {"raison": "sans_dessin"}
+  }
+}

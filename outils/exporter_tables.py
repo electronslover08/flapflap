@@ -56,6 +56,7 @@ def tables() -> dict:
         "champs": [{"cle": c.cle, "libelle": c.libelle, "positions": c.positions,
                     "textes": {str(p): t for p, t in sorted(c.textes.items())}}
                    for c in F.CHAMPS],
+        "obsoletes": {c.cle: list(F.OBSOLETES.get(c.cle, ())) for c in F.CHAMPS},
         "r4_signif": F.R4_SIGNIF,
         "config_r4_attendue": F.CONFIG_R4_ATTENDUE,
         "palettes": {c.cle: [_palette(c.cle, p) for p in range(c.positions)]

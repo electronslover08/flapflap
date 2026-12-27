@@ -273,6 +273,17 @@ CHAMPS: Tuple[Champ, ...] = (
 CHAMPS_PAR_CLE = {c.cle: c for c in CHAMPS}
 CONFIG_R4_ATTENDUE = "".join("4" if c.positions == 40 else "6" for c in CHAMPS)
 
+# Palettes encore dans les modules mais plus valables (fond jaune de la liste
+# de sérigraphie). Elles s'envoient toujours ; l'application les signale.
+OBSOLETES: Dict[str, Tuple[int, ...]] = {
+    "categorie": (1, 2, 7, 8, *range(10, 15), 16, 18, 20, 21, 22, 24, 26, 27,
+                  31, *range(36, 50), 51),
+    "via1": (*range(1, 6), 7, *range(23, 30)),
+    "remarque": (*range(1, 14), 18, 19, 20, *range(25, 32), 41, 46),
+    "via2": (1, 4, 5),
+    "destination": (*range(2, 12), 47, 48, 50, 51),
+}
+
 
 def _normaliser(texte: str) -> str:
     t = unicodedata.normalize("NFKD", texte)

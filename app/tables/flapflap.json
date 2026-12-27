@@ -18,6 +18,16 @@
   {"cle": "via2", "libelle": "Via 2", "positions": 62, "textes": {"1": "annonces svpl.", "2": "svpl.", "3": "Ne montez pas", "4": "beachten", "5": "Bitte nicht einsteigen", "6": "St-Maurice", "7": "Montreux", "8": "Lausanne", "9": "Basel", "10": "Leuk", "11": "Visp", "12": "Domodossola", "13": "Brig", "14": "Milano", "15": "Biel/Bienne Basel", "16": "Vallorbe Dijon", "17": "Stresa Arona", "18": "Bex", "19": "Leuk Brig", "20": "Sion", "21": "Sion Lausanne", "22": "Martigny", "23": "Biel/Bienne Olten", "24": "Biel/Bienne Zürich", "25": "Genève", "26": "Leuk Visp", "27": "Aigle", "28": "Vevey", "29": "Biel/Bienne Delémont", "31": "Bologna Firenze", "33": "Dortmund"}},
   {"cle": "destination", "libelle": "Destination", "positions": 62, "textes": {"1": "svpl.", "2": "Wagon réservé secteur A", "3": "Wagon réservé secteur B", "4": "Wagon réservé secteur C", "5": "Wagon réservé secteur D", "6": "Correspondance bus pour", "7": "Reservierte Wagen Sektor A", "8": "Reservierte Wagen Sektor B", "9": "Reservierte Wagen Sektor C", "10": "Reservierte Wagen Sektor D", "11": "Anschluss Bus nach", "12": "Genève Aéroport", "13": "Genève", "14": "Brig", "15": "Milano", "16": "Domodossola", "17": "Bruxelles", "18": "Antwerpen", "19": "Den Haag", "20": "Oostende", "21": "Roma / Venezia", "22": "Sion", "23": "St-Maurice", "24": "Monthey", "25": "St-Gingolph", "26": "Lausanne", "27": "Paris", "28": "Roma", "29": "Venezia", "30": "Nyon", "31": "Renens VD", "32": "Yverdon", "33": "Morges", "34": "Neuchâtel", "35": "Basel SBB", "36": "Bern", "37": "Zürich HB", "38": "Biel/Bienne", "39": "Le Bouveret", "40": "Lourdes", "41": "Zürich Flughafen", "42": "Einsiedeln", "44": "Romanshorn", "46": "Utrecht", "47": "Belgique", "48": "Hollande", "50": "Hamburg", "51": "Dortmund"}}
  ],
+ "obsoletes": {
+  "heure": [],
+  "minute": [],
+  "retard": [],
+  "categorie": [1, 2, 7, 8, 10, 11, 12, 13, 14, 16, 18, 20, 21, 22, 24, 26, 27, 31, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51],
+  "via1": [1, 2, 3, 4, 5, 7, 23, 24, 25, 26, 27, 28, 29],
+  "remarque": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 18, 19, 20, 25, 26, 27, 28, 29, 30, 31, 41, 46],
+  "via2": [1, 4, 5],
+  "destination": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 47, 48, 50, 51]
+ },
  "r4_signif": {"2": "2 pos.", "4": "40 pos.", "6": "62 pos.", "8": "80 pos.", "0": "non défini", "B": "2 pos. (absent)", "D": "40 pos. (absent)", "F": "62 pos. (absent)", "H": "80 pos. (absent)", "@": "non défini (absent)"},
  "config_r4_attendue": "46466666",
  "palettes": {

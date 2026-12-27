@@ -4,11 +4,12 @@
 
 use flapflap_core::message::{Message, Param};
 use flapflap_core::msg;
-use flapflap_core::panneau::{self, ChoixPanneau, Panneau, PanneauVue, ResumePanneau, SIERRE};
+use flapflap_core::panneau::{self, ChoixPanneau, ObsoletesPerso, Panneau, PanneauVue, ResumePanneau, SIERRE};
 use flapflap_core::preferences;
 use flapflap_core::service::Service;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use tauri::{AppHandle, State, WebviewWindow};
@@ -48,6 +49,18 @@ fn cle_choix(simulateur: bool) -> &'static str {
 pub fn reprendre(service: &Service, dossier: &Path, prefs: &Value, refus: &[Message], simulateur: bool) -> Vec<Message> {
     let confirmes = preferences::obtenir(prefs, "panneau.ordres_confirmes").and_then(Value::as_array);
     service.ordres_confirmes(confirmes.into_iter().flatten().filter_map(Value::as_str).map(str::to_owned));
+    // clé invalide : aucun choix, et la raison est dans les erreurs des préférences
+    let obsoletes = preferences::obtenir(prefs, "panneau.obsoletes_perso").map(BTreeMap::<String, ObsoletesPerso>::deserialize);
+    let mut raisons = reprendre_choix(service, dossier, prefs, refus, simulateur);
+    match obsoletes {
+        Some(Ok(choix)) => raisons.extend(service.obsoletes_enregistrees(choix)),
+        Some(Err(e)) => raisons.push(msg!("brut", texte = e.to_string())),
+        None => {}
+    }
+    raisons
+}
+
+fn reprendre_choix(service: &Service, dossier: &Path, prefs: &Value, refus: &[Message], simulateur: bool) -> Vec<Message> {
     let cle = cle_choix(simulateur);
     // valeur enregistrée invalide : son défaut serait Sierre, sans que
     // l'utilisateur l'ait choisi
@@ -130,7 +143,7 @@ pub async fn apercu_panneau(etat: State<'_, Etat>, choix: ChoixPanneau) -> Res<P
     let dossier = etat.chemins.panneaux.clone();
     let service = Arc::clone(&etat.service);
     bloquant(move || {
-        let p = panneau::charger(&dossier, &choix)?;
+        let p = service.avec_obsoletes(panneau::charger(&dossier, &choix)?);
         Ok(p.vue(service.est_confirme(&p), None))
     })
     .await
@@ -141,6 +154,23 @@ pub async fn apercu_panneau(etat: State<'_, Etat>, choix: ChoixPanneau) -> Res<P
 #[tauri::command]
 pub fn confirmer_ordre(etat: State<'_, Etat>) {
     etat.service.confirmer_ordre();
+}
+
+/// Rend une palette du tableau courant obsolète, valable, ou à son état
+/// d'origine (null). L'interface enregistre `obsoletes_perso` de la vue rendue
+/// dans `panneau.obsoletes_perso`.
+#[tauri::command]
+pub async fn definir_obsolete(etat: State<'_, Etat>, module: String, position: usize, obsolete: Option<bool>) -> Res<PanneauVue> {
+    let service = Arc::clone(&etat.service);
+    // hors du fil de la fenêtre : un changement de tableau peut tenir le verrou
+    bloquant(move || service.definir_obsolete(&module, position, obsolete).map(|()| vue_courante(&service))).await
+}
+
+/// Toutes les palettes du tableau courant à leur état d'origine.
+#[tauri::command]
+pub async fn retablir_obsoletes(etat: State<'_, Etat>) -> Res<PanneauVue> {
+    let service = Arc::clone(&etat.service);
+    bloquant(move || service.retablir_obsoletes().map(|()| vue_courante(&service))).await
 }
 
 #[derive(Serialize)]
@@ -245,6 +275,22 @@ mod tests {
         assert!(blocage.is_some() && raisons.is_empty());
         // un choix invalide du simulateur ne bloque pas le vrai tableau
         assert_eq!(essai(json!({ "panneau": { "choisi_simulateur": 3 } }), false).1, None);
+
+        // palettes changées à la main : appliquées au tableau repris ; une valeur
+        // abîmée ne bloque rien
+        let perso = json!({ "sierre-voie-3": { "via2": { "3": true } }, "aarau-p5v3": { "autre1": { "2": true }, "via9": { "1": true } } });
+        let lus = |prefs: Value| {
+            let (valides, refus) = preferences::valider(&prefs);
+            let s = service();
+            let raisons = reprendre(&s, &absent, &valides, &refus, false);
+            let vue = vue_courante(&s);
+            (serde_json::to_value(vue.obsoletes_perso).unwrap(), raisons.len(), refus.len(), vue.raison_bini.map(|m| m.cle))
+        };
+        let grise = Some("affichage.bini_obsolete".to_owned());
+        assert_eq!(lus(json!({ "panneau": { "obsoletes_perso": perso } })), (json!({ "via2": { "3": true } }), 0, 0, grise));
+        let (choix, raisons, refus, _) = lus(json!({ "panneau": { "obsoletes_perso": perso, "choisi": aarau } }));
+        assert_eq!((choix, raisons, refus), (json!({ "autre1": { "2": true } }), 1, 0), "module inconnu : ignoré et signalé");
+        assert_eq!(lus(json!({ "panneau": { "obsoletes_perso": { "sierre-voie-3": { "via2": { "3": "oui" } } } } })), (json!({}), 0, 1, None));
 
         // ordre supposé : confirmé une fois pour toutes
         let olten = choisi("baden-p4v2", "Baden", "2", "P4v(2)");

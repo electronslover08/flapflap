@@ -183,6 +183,21 @@ pub struct Palette {
     pub oeil: bool,
     pub zone_gauche: Option<String>,
     pub cartouche: Option<String>,
+    /// Couleurs de la zone gauche (None : texte noir sur blanc).
+    #[serde(default)]
+    pub zone_gauche_fond: Option<String>,
+    #[serde(default)]
+    pub zone_gauche_texte: Option<String>,
+}
+
+impl Palette {
+    /// Tout ce qui est imprimé, de gauche à droite : zone gauche, texte,
+    /// cartouche (« S7 » peut n'exister que dans la zone gauche).
+    pub fn texte_complet(&self) -> String {
+        let parties = [self.zone_gauche.as_deref(), Some(self.texte.as_str()), self.cartouche.as_deref()];
+        let parties: Vec<&str> = parties.into_iter().flatten().filter(|t| !t.is_empty()).collect();
+        parties.join(" ")
+    }
 }
 
 /// Façade de Sierre, en millimètres.

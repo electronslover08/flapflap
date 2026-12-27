@@ -23,7 +23,7 @@
 //! simulé). Les tests l'utilisent tel quel, avec l'horloge virtuelle.
 
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::io::Write;
 use std::path::PathBuf;
@@ -40,7 +40,7 @@ use crate::message::{depuis_io, Message as Msg, Param};
 use crate::msg;
 use crate::modules_cotapi::{adresses_cherchees, autres_adresses, Fiche, ModulesCotapi, Reponse, ATTENDUES, LIRE_TYPE};
 use crate::palinc::{essai_position, Action, Assistant, Champs, Contexte, LigneModule, Maj};
-use crate::panneau::Panneau;
+use crate::panneau::{ObsoletesPerso, Panneau};
 use crate::port::{lister_ports, Format, InfoPort, Port, PortSerie};
 use crate::reglages::{DELAI_VERIF_MAX, DELAI_VERIF_MIN};
 use crate::reparation::Sauvegarde;
@@ -302,17 +302,21 @@ impl Operation {
         }
     }
 
-    /// Commande qui change l'affichage ou la liaison : elle l'emporte sur un
-    /// envoi automatique décidé avant elle.
+    /// Commande qui change l'affichage ou coupe la liaison : elle l'emporte sur
+    /// un envoi automatique décidé avant elle. Se connecter n'en est pas une :
+    /// « Comme en gare », commencé sans tableau, envoie alors son train.
     fn touche_affichage(&self) -> bool {
         match self {
-            Operation::Connecter(_)
-            | Operation::Deconnecter
+            Operation::Deconnecter
             | Operation::Afficher { .. }
             | Operation::Effacer
             | Operation::Bini
             | Operation::Reinitialiser => true,
-            Operation::LireEtat | Operation::ChercherTableau | Operation::ChercherModules | Operation::Palinc { .. } => false,
+            Operation::Connecter(_)
+            | Operation::LireEtat
+            | Operation::ChercherTableau
+            | Operation::ChercherModules
+            | Operation::Palinc { .. } => false,
         }
     }
 
@@ -406,10 +410,24 @@ struct Partage {
     blocage: Mutex<Option<Msg>>,
     /// Tableaux dont l'ordre supposé a été accepté.
     ordres_confirmes: Mutex<BTreeSet<String>>,
-    /// Augmente à chaque commande manuelle qui touche l'affichage ou la liaison.
+    /// Palettes rendues obsolètes ou valables à la main, par tableau. Verrou
+    /// toujours pris avant celui de `panneau`, jamais par le fil série.
+    obsoletes: Mutex<BTreeMap<String, ObsoletesPerso>>,
+    /// Augmente à chaque commande manuelle qui touche l'affichage ou coupe la
+    /// liaison, et avant une mise à jour de l'application.
     jeton: AtomicU64,
     /// Tenu pendant un envoi du suivi : une commande manuelle l'attend.
     envoi_suivi: Mutex<()>,
+}
+
+/// Le tableau avec les choix enregistrés pour lui, et la raison de chaque choix
+/// ignoré. Sans choix, le même tableau.
+fn avec_obsoletes(mut panneau: Arc<Panneau>, choix: &BTreeMap<String, ObsoletesPerso>) -> (Arc<Panneau>, Vec<Msg>) {
+    let ignores = match choix.get(&panneau.id) {
+        Some(c) if !c.is_empty() => Arc::make_mut(&mut panneau).appliquer_obsoletes(c),
+        _ => Vec::new(),
+    };
+    (panneau, ignores)
 }
 
 fn verrou<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -472,6 +490,7 @@ impl Service {
             panneau: Mutex::new(Arc::clone(Panneau::sierre())),
             blocage: Mutex::new(None),
             ordres_confirmes: Mutex::new(BTreeSet::new()),
+            obsoletes: Mutex::new(BTreeMap::new()),
             jeton: AtomicU64::new(0),
             envoi_suivi: Mutex::new(()),
         });
@@ -585,11 +604,62 @@ impl Service {
             return Err(msg!("service.occupe"));
         }
         p.jeton.fetch_add(1, Ordering::AcqRel);
+        // tenu jusqu'au bout : une palette changée entre-temps serait perdue
+        let choix = verrou(&p.obsoletes);
+        let (panneau, ignores) = avec_obsoletes(panneau, &choix);
         let (tx, rx) = mpsc::channel();
         if self.tx.send(Message::Panneau(panneau, tx)).is_err() {
             return Err(msg!("service.fil_arrete"));
         }
-        rx.recv().unwrap_or_else(|_| Err(msg!("service.fil_s_est_arrete")))
+        rx.recv().unwrap_or_else(|_| Err(msg!("service.fil_s_est_arrete")))?;
+        for raison in ignores {
+            p.journal(raison, Niveau::Alerte);
+        }
+        Ok(())
+    }
+
+    /// Choix enregistrés (`panneau.obsoletes_perso`), au démarrage : appliqués
+    /// au tableau courant, puis à chaque tableau choisi. Rend la raison de
+    /// chaque choix ignoré.
+    pub fn obsoletes_enregistrees(&self, choix: BTreeMap<String, ObsoletesPerso>) -> Vec<Msg> {
+        let mut garde = verrou(&self.partage.obsoletes);
+        *garde = choix;
+        let mut panneau = verrou(&self.partage.panneau);
+        let (nouveau, ignores) = avec_obsoletes(Arc::clone(&panneau), &garde);
+        *panneau = nouveau;
+        ignores
+    }
+
+    /// Un tableau pas encore choisi, avec les choix de l'utilisateur (aperçu).
+    pub fn avec_obsoletes(&self, panneau: Arc<Panneau>) -> Arc<Panneau> {
+        // les choix ignorés sont signalés quand le tableau est choisi
+        avec_obsoletes(panneau, &verrou(&self.partage.obsoletes)).0
+    }
+
+    /// Rend une palette du tableau courant obsolète, valable, ou à son état
+    /// d'origine (`None`). Connecté ou non ; rien n'est envoyé, le suivi
+    /// continue, et un BINI déjà affiché reste tenu.
+    pub fn definir_obsolete(&self, module: &str, position: usize, obsolete: Option<bool>) -> Result<(), Msg> {
+        self.changer_obsoletes(|p| p.definir_obsolete(module, position, obsolete))
+    }
+
+    /// Toutes les palettes du tableau courant à leur état d'origine.
+    pub fn retablir_obsoletes(&self) -> Result<(), Msg> {
+        self.changer_obsoletes(|p| {
+            p.retablir_obsoletes();
+            Ok(())
+        })
+    }
+
+    fn changer_obsoletes(&self, changer: impl FnOnce(&mut Panneau) -> Result<(), Msg>) -> Result<(), Msg> {
+        if let Some(raison) = self.blocage() {
+            return Err(raison); // le tableau courant n'est pas celui de l'utilisateur
+        }
+        let mut choix = verrou(&self.partage.obsoletes);
+        let mut panneau = verrou(&self.partage.panneau);
+        changer(Arc::make_mut(&mut panneau))?;
+        choix.insert(panneau.id.clone(), panneau.obsoletes_perso());
+        Ok(())
     }
 
     /// Le tableau enregistré n'existe plus : toute opération rend `raison`
@@ -646,6 +716,8 @@ impl Service {
             self.partage.occupe.store(false, Ordering::Release);
             return Err(msg!("maj.attendre_fin"));
         }
+        // tableau déconnecté : le suivi, en aperçu, s'arrête aussi
+        self.partage.jeton.fetch_add(1, Ordering::AcqRel);
         self.partage.publier(|e| e.occupe = true);
         Ok(())
     }
@@ -1060,7 +1132,9 @@ impl Fil {
     fn bini(&mut self, suivi: bool) -> Result<Resultat, Echec> {
         let param = self.partage.parametres();
         let panneau = self.partage.panneau();
-        let positions = panneau.positions_bini().ok_or_else(|| self.erreur(msg!("service.bini_absent")))?;
+        let positions = panneau
+            .positions_bini()
+            .ok_or_else(|| self.erreur(panneau.bini_obsolete().unwrap_or_else(|| msg!("service.bini_absent"))))?;
         let trame = panneau.message(param.adresse, &positions).map_err(|e| self.erreur(e))?;
         self.verifier_ordre(&panneau)?;
         self.liaison()?;

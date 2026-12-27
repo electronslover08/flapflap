@@ -470,6 +470,62 @@ fn changer_de_tableau_efface_l_ancien() {
     assert_eq!(e.to_string(), "Affichage impossible : 7 positions attendues, 8 reçues");
 }
 
+/// Palette marquée à la main pendant la liaison : rien n'est envoyé, le suivi et
+/// un BINI affiché continuent, un nouveau BINI est refusé.
+#[test]
+fn palette_obsolete_a_la_main_pendant_la_liaison() {
+    let b = banc();
+    b.connecter(true, false);
+    b.faire(Operation::Bini);
+    let (jeton, ecrits) = (b.service.jeton(), b.ecrits.lock().unwrap().len());
+    b.service.definir_obsolete("via2", 3, Some(true)).unwrap();
+    assert_eq!((b.service.jeton(), b.ecrits.lock().unwrap().len()), (jeton, ecrits));
+    assert!(b.service.panneau().est_sierre(), "les modules de Sierre restent programmables");
+    b.passer(TROIS_MINUTES);
+    assert_eq!(b.affichages(), [BINI, BINI], "déjà affiché : tenu");
+
+    let refus = b.service.executer(Operation::Bini).unwrap_err();
+    assert_eq!(refus.cle, "affichage.bini_obsolete");
+    assert_eq!(b.service.executer_suivi(Operation::Bini, b.service.jeton()).unwrap_err(), refus);
+    // les mêmes palettes, à la main : elles s'envoient
+    b.faire(afficher(&[39, 61, 39, 61, 61, 61, 3, 1]));
+    b.service.retablir_obsoletes().unwrap();
+    b.faire(Operation::Bini);
+    assert_eq!(b.affichages(), [BINI; 4]);
+    assert_eq!(b.service.definir_obsolete("via2", 61, Some(true)).unwrap_err().cle, "panneau.obsolete_inconnue");
+}
+
+/// Un choix reste attaché à son tableau : changement de tableau, réimport du
+/// même identifiant, aperçu.
+#[test]
+fn palettes_obsoletes_gardees_par_tableau() {
+    let b = banc_de(Some(lire(&valbourg())), false);
+    b.service.definir_obsolete("via1", 12, Some(true)).unwrap();
+    b.service.choisir_panneau(Panneau::sierre().clone()).unwrap();
+    assert!(b.service.panneau().obsoletes_perso().is_empty());
+    assert!(Arc::ptr_eq(&b.service.panneau(), Panneau::sierre()));
+    b.service.definir_obsolete("via2", 3, Some(true)).unwrap();
+
+    // réimporté : autre texte, autre module pour l'ancien choix
+    let mut v = valbourg();
+    v["modules"][3]["palettes"]["12"]["texte"] = "Montclair-Gare".into();
+    assert!(b.service.avec_obsoletes(lire(&v)).module("via1").unwrap().est_obsolete(12), "aperçu");
+    b.service.choisir_panneau(lire(&v)).unwrap();
+    assert!(b.service.panneau().module("via1").unwrap().est_obsolete(12));
+    assert!(!b.journal().contains("ignoré"), "{}", b.journal());
+    v["modules"][3]["cle"] = "via_a".into();
+    b.service.choisir_panneau(lire(&v)).unwrap();
+    assert_eq!(b.service.panneau().obsoletes_perso().len(), 0);
+    assert!(b.journal().contains("Valbourg : pas de palette n° 12 à marquer dans le module « via1 »"), "{}", b.journal());
+
+    b.service.choisir_panneau(Panneau::sierre().clone()).unwrap();
+    assert!(b.service.panneau().module("via2").unwrap().est_obsolete(3), "le choix de Sierre a suivi");
+    // tableau introuvable : ce qui est affiché n'est pas le sien
+    b.service.bloquer(msg!("panneau.introuvable", id = "valbourg-1"));
+    assert_eq!(b.service.definir_obsolete("via2", 4, Some(true)).unwrap_err().cle, "panneau.introuvable");
+    assert_eq!(b.service.retablir_obsoletes().unwrap_err().cle, "panneau.introuvable");
+}
+
 #[test]
 fn tableau_introuvable_tout_est_refuse() {
     let b = banc();

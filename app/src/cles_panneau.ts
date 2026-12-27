@@ -8,4 +8,6 @@ export const PREF_PANNEAU_SIMULATEUR = "panneau.choisi_simulateur";
 export const PREF_COMPOSITIONS = "panneau.compositions";
 /** Tableaux dont l'ordre des modules, non prouvé, a été confirmé. */
 export const PREF_ORDRES_CONFIRMES = "panneau.ordres_confirmes";
+/** Palettes rendues obsolètes ou valables à la main, par tableau (Sierre comprise). */
+export const PREF_OBSOLETES_PERSO = "panneau.obsoletes_perso";
 export const PREF_BINI_TERMINUS = "gare.bini_terminus";

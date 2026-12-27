@@ -183,6 +183,23 @@ fn main() {
         .and_then(|v| serde_json::from_value::<fenetre::Geometrie>(v.clone()).ok());
     let preferences_demarrage = prefs.preferences;
     let fermeture = Arc::new(AtomicBool::new(false));
+    // « Comme en gare » : aucune requête avant un clic ; en capture, jamais de réseau
+    let (source, maintenant): (Box<dyn gare::Source>, Box<dyn Fn() -> i64 + Send>) = match &args.capture {
+        Some(scenario) => {
+            let e = gare::Enregistrement::pour(scenario);
+            (Box::new(e.clone()), Box::new(move || e.maintenant()))
+        }
+        None => (Box::new(gare::Horaire::default()), Box::new(gare::maintenant)),
+    };
+    let evenements = Arc::clone(&sortie);
+    let suivi = Arc::new(gare::Gare::lancer(gare::Config {
+        service: Arc::clone(&service),
+        source,
+        maintenant,
+        sortie: sortie.clone(),
+        publier: Box::new(move |etat| evenements.emettre("gare", etat.clone())),
+    }));
+    let suivi_ferme = Arc::clone(&suivi);
 
     let mut constructeur = tauri::Builder::default();
     // Instance unique pour le vrai matériel (deux instances se disputeraient
@@ -203,6 +220,7 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Etat { service, chemins, demarrage, simule, langue: panneaux::Langue::new(langue) })
         .manage(maj::EtatMaj::default())
+        .manage(suivi)
         .setup(move |app| {
             sortie.attacher(app.handle().clone());
             if let Some(window) = app.get_webview_window("main") {
@@ -230,6 +248,7 @@ fn main() {
             // La croix : l'interface enregistre les réglages, puis appelle `quitter`.
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if !fermeture.swap(true, Ordering::AcqRel) {
+                    suivi_ferme.fermer();
                     api.prevent_close();
                     let _ = window.emit("fermeture", ());
                     let app = window.app_handle().clone();
@@ -281,8 +300,11 @@ fn main() {
             panneaux::choisir_panneau,
             panneaux::apercu_panneau,
             panneaux::confirmer_ordre,
+            panneaux::definir_obsolete,
+            panneaux::retablir_obsoletes,
             panneaux::importer_catalogue,
             gare::gare_demarrer,
+            gare::gare_regler,
             gare::gare_arreter,
             gare::gare_etat,
             maj::maj_chercher,

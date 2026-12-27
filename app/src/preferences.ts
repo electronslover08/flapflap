@@ -76,6 +76,11 @@ export function valide(d: DefReglage, v: unknown): boolean {
       const o = objet(v);
       return o !== null && Object.keys(o).length <= (d.max ?? Infinity) && Object.entries(o).every(([id, c]) => idPanneau(id) && compositionValide(c));
     }
+    // palettes changées à la main : { id: { module: { position: obsolète } } }
+    case "obsoletes": {
+      const o = objet(v);
+      return o !== null && Object.keys(o).length <= (d.max ?? Infinity) && Object.entries(o).every(([id, c]) => idPanneau(id) && obsoletesValides(c));
+    }
     case "identifiants":
       return Array.isArray(v) && v.length <= (d.max ?? Infinity) && v.every(idPanneau) && new Set(v).size === v.length;
     default:
@@ -103,6 +108,16 @@ function compositionValide(v: unknown): boolean {
     Object.keys(c).length <= 40 &&
     Object.entries(c).every(([cle, p]) => /^[a-z0-9_]{1,30}$/.test(cle) && (p === null || (Number.isInteger(p) && (p as number) >= -1 && (p as number) <= 61)))
   );
+}
+
+/** Choix d'un tableau : positions de 0 à 60 (la palette bleue n'en a pas). */
+function obsoletesValides(v: unknown): boolean {
+  const c = objet(v);
+  const palettes = (x: unknown): boolean => {
+    const p = objet(x);
+    return p !== null && Object.entries(p).every(([k, b]) => /^(?:0|[1-9]\d?)$/.test(k) && Number(k) <= 60 && typeof b === "boolean");
+  };
+  return c !== null && Object.keys(c).length <= 40 && Object.entries(c).every(([cle, x]) => /^[a-z0-9_]{1,30}$/.test(cle) && palettes(x));
 }
 
 /** « Tout réinitialiser » : toutes les clés sauf les jeux de couleurs

@@ -93,6 +93,83 @@ fn une_palette_obsolete_s_envoie() {
     assert_eq!(d.position_du_texte("Vieux-Moulins"), None);
 }
 
+/// État changé à la main : il compte partout, le tableau d'origine ne bouge
+/// pas, et un choix égal à l'état d'origine n'est pas gardé.
+#[test]
+fn palettes_rendues_obsoletes_ou_valables() {
+    let origine = lire(&valbourg());
+    let mut p = (*origine).clone();
+    // Hautepierre : 3 périmée, 30 valable ; l'utilisateur dit l'inverse
+    p.definir_obsolete("destination", 3, Some(false)).unwrap();
+    p.definir_obsolete("destination", 30, Some(true)).unwrap();
+    let d = p.module("destination").unwrap();
+    assert_eq!((d.est_obsolete(3), d.est_obsolete(30), d.position_du_texte("Hautepierre")), (false, true, Some(3)));
+    let vue = serde_json::to_value(p.vue(false, None)).unwrap();
+    assert_eq!(vue["obsoletes"]["destination"], json!([30, 32]), "état effectif");
+    assert_eq!(vue["obsoletes_perso"], json!({ "destination": { "3": false, "30": true } }));
+    // enregistré puis relu
+    let relu: ObsoletesPerso = serde_json::from_value(vue["obsoletes_perso"].clone()).unwrap();
+    let mut q = (*origine).clone();
+    assert_eq!(q.appliquer_obsoletes(&relu), vec![]);
+    assert_eq!(q, p);
+    // elle s'envoie toujours
+    let mut positions = p.neutres();
+    positions[d.rang] = 30;
+    p.message(ADRESSE_DEFAUT, &positions).unwrap();
+
+    // retour à l'origine, des trois façons
+    p.definir_obsolete("destination", 3, None).unwrap();
+    assert_eq!(p.obsoletes_perso(), ObsoletesPerso::from([("destination".into(), [(30, true)].into())]));
+    p.definir_obsolete("destination", 30, Some(false)).unwrap();
+    assert_eq!(p, *origine);
+    q.retablir_obsoletes();
+    assert_eq!(q, *origine);
+
+    // une palette sans texte connu se marque aussi, pas la bleue
+    p.definir_obsolete("via1", 40, Some(true)).unwrap();
+    for (module, position) in [("via1", 61), ("via1", 62), ("heure", 39), ("via9", 1)] {
+        assert_eq!(p.definir_obsolete(module, position, Some(true)).unwrap_err().cle, "panneau.obsolete_inconnue");
+    }
+    assert_eq!(p.obsoletes_perso().len(), 1);
+}
+
+/// BINI est strict, même pour un choix fait à la main.
+#[test]
+fn bini_impossible_si_une_de_ses_palettes_devient_obsolete() {
+    let mut p = (**Panneau::sierre()).clone();
+    p.definir_obsolete("destination", 1, Some(true)).unwrap();
+    assert_eq!(p.positions_bini(), None);
+    let raison = p.raison_bini().unwrap().to_string();
+    assert_eq!(raison, "BINI impossible : palette marquée obsolète par toi (svpl.). Décoche « Obsolète » dans sa liste.");
+    p.definir_obsolete("via2", 3, Some(true)).unwrap();
+    assert!(p.raison_bini().unwrap().to_string().contains("(Ne montez pas, svpl.)"));
+    p.retablir_obsoletes();
+    assert_eq!((p.raison_bini(), p.positions_bini()), (None, Panneau::sierre().positions_bini()));
+    // le tableau intégré, partagé, n'a pas bougé
+    assert!(Panneau::sierre().obsoletes_perso().is_empty());
+}
+
+/// Un catalogue réimporté a changé : les choix qui n'ont plus de palette sont
+/// ignorés et signalés, les autres restent.
+#[test]
+fn choix_ignores_apres_un_reimport() {
+    let mut v = valbourg();
+    v["modules"][3]["cle"] = json!("via_a");
+    v["modules"][6]["obsoletes"] = json!([3, 30, 32]); // la doc donne maintenant raison à l'utilisateur
+    let mut p = (*lire(&v)).clone();
+    let choix = ObsoletesPerso::from([
+        ("destination".into(), [(3, false), (30, true)].into()),
+        ("heure".into(), [(45, true)].into()),
+        ("via1".into(), [(12, true)].into()),
+    ]);
+    let ignores: Vec<String> = p.appliquer_obsoletes(&choix).iter().map(ToString::to_string).collect();
+    assert_eq!(ignores, [
+        "Valbourg : pas de palette n° 45 à marquer dans le module « heure », choix « obsolète ou valable » ignoré",
+        "Valbourg : pas de palette n° 12 à marquer dans le module « via1 », choix « obsolète ou valable » ignoré",
+    ]);
+    assert_eq!(p.obsoletes_perso(), ObsoletesPerso::from([("destination".into(), [(3, false)].into())]));
+}
+
 // ------------------------------------------------------------------ fichiers
 #[test]
 fn fichier_valable() {
@@ -107,6 +184,73 @@ fn fichier_valable() {
     assert_eq!(p.r4_attendu(), "4666666");
     let q = lire(&hautepierre());
     assert_eq!((q.raison_bini().unwrap().cle.as_str(), q.positions_bini()), ("affichage.bini_absent", None));
+}
+
+/// Zone gauche, texte et cartouche forment un seul texte : une palette peut
+/// n'avoir que sa zone gauche.
+#[test]
+fn palette_a_zone_gauche() {
+    let mut v = valbourg();
+    let palettes = &mut v["modules"][2]["palettes"];
+    palettes["10"] = json!({
+        "texte": "", "fond": "#2d327d", "couleur_texte": "#ffffff", "italique": false, "oeil": false,
+        "zone_gauche": "Z 7", "zone_gauche_fond": "#FFCC00", "zone_gauche_texte": "#101010",
+    });
+    palettes["11"] = palettes["10"].clone();
+    (palettes["11"]["texte"], palettes["11"]["cartouche"]) = (json!("Tortillard"), json!("bis"));
+    let p = lire(&v);
+    let m = &p.modules[2];
+    assert_eq!((m.texte(10), m.texte(11)), (Some("Z 7"), Some("Z 7 Tortillard bis")));
+    assert_eq!((m.position_du_texte("Z 7"), m.position_du_texte("Tortillard")), (Some(10), None));
+    assert_eq!(p.texte_position(2, 10).to_string(), "Z 7", "au journal : son texte, pas « palette vide »");
+    let vue = serde_json::to_value(p.vue(false, None)).unwrap();
+    let vue = &vue["palettes"]["categorie"];
+    assert_eq!((&vue[10]["zone_gauche_fond"], &vue[10]["zone_gauche_texte"]), (&json!("#FFCC00"), &json!("#101010")));
+    assert_eq!((&vue[4]["zone_gauche_fond"], &vue[4]["zone_gauche_texte"]), (&json!(null), &json!(null)), "facultatifs");
+    // couleurs fausses, et zone gauche sur la palette bleue : refusées
+    for champ in ["zone_gauche_fond", "zone_gauche_texte"] {
+        let mut faux = v.clone();
+        faux["modules"][2]["palettes"]["10"][champ] = json!("jaune");
+        let e = Panneau::lire(&faux).unwrap_err();
+        assert!(e.iter().any(|m| m.cle == "panneau.erreur.palette" && m.to_string().contains(champ)), "{e:?}");
+    }
+    v["modules"][2]["palettes"]["61"] = v["modules"][2]["palettes"]["10"].clone();
+    assert_eq!(Panneau::lire(&v).unwrap_err()[0].cle, "panneau.erreur.position");
+}
+
+/// `suppression` et `familles` : facultatifs ; chaque palette désignée doit être
+/// imprimée, obsolète ou non.
+#[test]
+fn palettes_designees_par_le_fichier() {
+    let p = lire(&valbourg());
+    assert!(p.suppression.is_empty() && p.modules.iter().all(|m| m.familles.is_empty()), "absents");
+    let mut v = valbourg();
+    v["suppression"] = json!([{ "module": "remarque", "position": 7 }, { "module": "categorie", "position": 5 }]);
+    v["modules"][2]["familles"] = json!({ "RZ": 4, "NB": 5 }); // 5 : obsolète
+    v["modules"][3]["familles"] = json!({});
+    let p = lire(&v);
+    assert_eq!(p.suppression.iter().map(|x| (x.module.as_str(), x.position)).collect::<Vec<_>>(), [("remarque", 7), ("categorie", 5)]);
+    assert_eq!(p.modules[2].familles, [("RZ".to_owned(), 4), ("NB".to_owned(), 5)].into());
+    (v["suppression"], v["modules"][2]["familles"]) = (json!(null), json!(null));
+    assert!(lire(&v).suppression.is_empty());
+
+    let refus = |abimer: fn(&mut Value)| {
+        let mut v = valbourg();
+        abimer(&mut v);
+        Panneau::lire(&v).unwrap_err().iter().map(ToString::to_string).collect::<Vec<_>>().join(" | ")
+    };
+    // position sans texte, hors plage ou bleue ; module inconnu
+    assert_eq!(
+        refus(|v| v["suppression"] = json!([{ "module": "remarque", "position": 7 }, { "module": "remarque", "position": 8 }])),
+        "« suppression » : remarque n'a pas de palette imprimée n° 8"
+    );
+    assert!(refus(|v| v["suppression"] = json!([{ "module": "remarque", "position": 61 }])).contains("n° 61"));
+    assert!(refus(|v| v["suppression"] = json!([{ "module": "via9", "position": 7 }])).contains("via9"));
+    assert_eq!(refus(|v| v["modules"][2]["familles"] = json!({ "RZ": 62 })), "« familles.RZ » : categorie n'a pas de palette imprimée n° 62");
+    // mauvaise forme, ou module qui n'est pas une catégorie
+    assert_eq!(refus(|v| v["suppression"] = json!({ "module": "remarque", "position": 7 })), "« suppression » absent ou invalide");
+    assert_eq!(refus(|v| v["modules"][2]["familles"] = json!({ "RZ": "4" })), "« modules[2].familles » absent ou invalide");
+    assert_eq!(refus(|v| v["modules"][3]["familles"] = json!({ "RZ": 12 })), "« modules[3].familles » absent ou invalide");
 }
 
 #[test]
@@ -353,6 +497,10 @@ fn vue_de_sierre_pour_l_interface() {
         for (vue, dessin) in vue["palettes"][cle].as_array().unwrap().iter().zip(palettes.as_array().unwrap()) {
             let mut vue = vue.clone();
             assert_eq!(vue.as_object_mut().unwrap().remove("connue"), Some(json!(true)));
+            // couleurs propres aux autres tableaux : jamais à Sierre
+            for couleur in ["zone_gauche_fond", "zone_gauche_texte"] {
+                assert_eq!(vue.as_object_mut().unwrap().remove(couleur), Some(Value::Null));
+            }
             assert_eq!(vue, *dessin);
         }
     }

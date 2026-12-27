@@ -189,6 +189,17 @@ fn valider_valeur(d: &DefReglage, v: &Value, messages: &mut Vec<Message>) -> Opt
             });
             valide.then(|| v.clone())
         }
+        // palettes changées à la main : { id: { module: { position: obsolète } } }
+        "obsoletes" => {
+            let o = v.as_object().filter(|o| d.max.is_none_or(|m| o.len() as i64 <= m))?;
+            // « 07 » refusé : deux clés pourraient viser la même palette
+            let position = |k: &str| k.parse::<i64>().is_ok_and(|n| n.to_string() == k && (0..POSITION_MAX).contains(&n));
+            let palettes = |c: &Value| c.as_object().is_some_and(|c| c.iter().all(|(p, b)| position(p) && b.is_boolean()));
+            let modules = |c: &Value| {
+                c.as_object().is_some_and(|c| c.len() <= MODULES_MAX && c.iter().all(|(cle, x)| est_cle_module(cle) && palettes(x)))
+            };
+            o.iter().all(|(id, c)| est_id_panneau(id) && modules(c)).then(|| v.clone())
+        }
         "identifiants" => {
             let liste = v.as_array().filter(|l| d.max.is_none_or(|m| l.len() as i64 <= m))?;
             let mut vus = BTreeSet::new();
@@ -613,10 +624,11 @@ mod tests {
             "choisi": { "id": "valbourg-1", "gare": "Valbourg", "voie": null, "type": "P5(3)" },
             "compositions": { "valbourg-1": { "heure": 7, "via1": null, "destination": -1 } },
             "ordres_confirmes": ["valbourg-1", "hautepierre-ouest"],
+            "obsoletes_perso": { "sierre-voie-3": { "via2": { "0": true, "60": false } }, "valbourg-1": {} },
         }, "gare": { "bini_terminus": false } });
         let (v, m) = valider(&bon);
         assert_eq!(m, vec![]);
-        for cle in ["panneau.choisi", "panneau.compositions", "panneau.ordres_confirmes", "gare.bini_terminus"] {
+        for cle in ["panneau.choisi", "panneau.compositions", "panneau.ordres_confirmes", "panneau.obsoletes_perso", "gare.bini_terminus"] {
             assert_eq!(obtenir(&v, cle), obtenir(&bon, cle), "{cle}");
         }
         let choisi = |id: &str, gare: &str, voie: Value, genre: &str| json!({ "id": id, "gare": gare, "voie": voie, "type": genre });
@@ -634,6 +646,14 @@ mod tests {
             ("panneau.compositions", json!([1])),
             ("panneau.ordres_confirmes", json!(["valbourg-1", "valbourg-1"])),
             ("panneau.ordres_confirmes", json!(["valbourg-1", 3])),
+            ("panneau.obsoletes_perso", json!(["via2"])),
+            ("panneau.obsoletes_perso", json!({ "../x": { "via2": { "3": true } } })),
+            ("panneau.obsoletes_perso", json!({ "sierre-voie-3": { "Via 2": { "3": true } } })),
+            ("panneau.obsoletes_perso", json!({ "sierre-voie-3": { "via2": [3] } })),
+            ("panneau.obsoletes_perso", json!({ "sierre-voie-3": { "via2": { "3": null } } })),
+            ("panneau.obsoletes_perso", json!({ "sierre-voie-3": { "via2": { "03": true } } })),
+            ("panneau.obsoletes_perso", json!({ "sierre-voie-3": { "via2": { "-1": true } } })),
+            ("panneau.obsoletes_perso", json!({ "sierre-voie-3": { "via2": { "61": true } } })),
             ("gare.bini_terminus", json!("oui")),
             ("disposition.palettes_obsoletes", json!("effacer")),
         ];

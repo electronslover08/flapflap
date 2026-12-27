@@ -10,6 +10,7 @@
 //! | `envoye`      | dernier envoi : `{ genre, suivi, positions }`, genre  |
 //! |               | `affichage`, `bini` ou `bleu`                         |
 //! | `progression` | recherche des modules : adresse interrogée, null = fin |
+//! | `gare`        | état du suivi « Comme en gare » (`gare::EtatGare`)    |
 //! | `fermeture`   | la croix a été cliquée : enregistrer puis `quitter`   |
 
 use flapflap_core::horloge::DateHeure;
@@ -38,7 +39,7 @@ impl SortieTauri {
         let _ = self.app.set(app);
     }
 
-    fn emettre<S: Serialize + Clone>(&self, evenement: &str, contenu: S) {
+    pub fn emettre<S: Serialize + Clone>(&self, evenement: &str, contenu: S) {
         if let Some(app) = self.app.get() {
             let _ = app.emit(evenement, contenu);
         }

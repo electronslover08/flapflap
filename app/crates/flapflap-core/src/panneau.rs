@@ -96,9 +96,22 @@ pub struct ModulePanneau {
     pub rang: usize,
     /// Palettes imprimées connues (vide : textes inconnus).
     pub palettes: BTreeMap<usize, Palette>,
-    /// Information, jamais un filtre : une palette obsolète s'envoie.
+    /// Textes complets des palettes non vides : zone gauche, texte et cartouche
+    /// réunis ([`Palette::texte_complet`]).
+    pub textes: BTreeMap<usize, String>,
+    /// État effectif, choix de l'utilisateur compris. Information, jamais un
+    /// filtre : une palette obsolète s'envoie.
     pub obsoletes: BTreeSet<usize>,
+    /// Palettes que l'utilisateur a changées : rendue obsolète (vrai) ou valable
+    /// (faux). Toujours le contraire de l'état d'origine.
+    pub obsoletes_perso: BTreeMap<usize, bool>,
+    /// Palette générale d'une famille de trains (« RE »), déclarée par le fichier
+    /// quand son texte ne suffit pas à la reconnaître. Module de catégorie seul.
+    pub familles: BTreeMap<String, usize>,
 }
+
+/// Choix de l'utilisateur dans un tableau : module, position, obsolète ou non.
+pub type ObsoletesPerso = BTreeMap<String, BTreeMap<usize, bool>>;
 
 impl ModulePanneau {
     /// Position bleue : toujours la dernière, celle que commande l'espace.
@@ -106,19 +119,35 @@ impl ModulePanneau {
         self.positions - 1
     }
 
-    /// Texte imprimé (None : palette vide, neutre ou texte inconnu).
+    /// Texte complet imprimé (None : palette vide, neutre ou texte inconnu).
     pub fn texte(&self, position: usize) -> Option<&str> {
-        self.palettes.get(&position).map(|p| p.texte.as_str()).filter(|t| !t.is_empty())
+        self.textes.get(&position).map(String::as_str)
     }
 
     pub fn est_obsolete(&self, position: usize) -> bool {
         self.obsoletes.contains(&position)
     }
 
+    /// `None` : état d'origine. Un choix égal à l'état d'origine n'est pas gardé.
+    fn definir_obsolete(&mut self, position: usize, obsolete: Option<bool>) {
+        let origine = self.obsoletes_perso.get(&position).map_or(self.est_obsolete(position), |choix| !choix);
+        let voulu = obsolete.unwrap_or(origine);
+        if voulu {
+            self.obsoletes.insert(position);
+        } else {
+            self.obsoletes.remove(&position);
+        }
+        if voulu == origine {
+            self.obsoletes_perso.remove(&position);
+        } else {
+            self.obsoletes_perso.insert(position, voulu);
+        }
+    }
+
     /// Position dont le texte vérifie `accepte` : la première valable, sinon la
     /// première obsolète.
     pub fn chercher(&self, accepte: impl Fn(&str) -> bool) -> Option<usize> {
-        let trouvees: Vec<usize> = self.palettes.keys().copied().filter(|&p| self.texte(p).is_some_and(&accepte)).collect();
+        let trouvees: Vec<usize> = self.textes.iter().filter(|(_, t)| accepte(t)).map(|(&p, _)| p).collect();
         trouvees.iter().copied().find(|&p| !self.est_obsolete(p)).or(trouvees.first().copied())
     }
 
@@ -173,6 +202,9 @@ pub struct Panneau {
     pub modules: Vec<ModulePanneau>,
     /// Vide : pas de BINI sur ce tableau.
     pub bini: Vec<PaletteVisee>,
+    /// Palettes qui annoncent un train supprimé, de la meilleure à la moins
+    /// bonne, déclarées par le fichier (vide : cherchées par leur texte).
+    pub suppression: Vec<PaletteVisee>,
     pub ordre_prouve: bool,
     pub etat: EtatPanneau,
     pub sans_plaque: bool,
@@ -337,6 +369,13 @@ fn valider_bini(bini: &[PaletteVisee], modules: &[ModulePanneau], erreurs: &mut 
     }
 }
 
+/// Palette désignée par un champ du fichier : imprimée, obsolète permise.
+fn valider_palette(champ: &str, m: Option<&ModulePanneau>, v: &PaletteVisee, erreurs: &mut Vec<Message>) {
+    if m.and_then(|m| m.texte(v.position)).is_none() {
+        erreurs.push(msg!("panneau.erreur.palette_designee", champ = champ, module = &v.module, position = v.position));
+    }
+}
+
 /// Champs d'un objet JSON ; chaque manque ou type faux ajoute une raison.
 struct Lecteur<'a> {
     objet: &'a Map<String, Value>,
@@ -388,6 +427,10 @@ fn lire_palette(v: &Value) -> Result<Palette, &'static str> {
         None | Some(Value::Null) => Ok(None),
         Some(z) => texte_de(z, TEXTE_MAX).map(Some).ok_or(cle),
     };
+    let couleur_zone = |cle: &'static str| match o.get(cle) {
+        None | Some(Value::Null) => Ok(None),
+        Some(_) => couleur(cle).map(Some),
+    };
     Ok(Palette {
         texte: texte.ok_or("texte")?.to_owned(),
         fond: couleur("fond")?,
@@ -396,6 +439,8 @@ fn lire_palette(v: &Value) -> Result<Palette, &'static str> {
         oeil: drapeau("oeil")?,
         zone_gauche: zone("zone_gauche")?,
         cartouche: zone("cartouche")?,
+        zone_gauche_fond: couleur_zone("zone_gauche_fond")?,
+        zone_gauche_texte: couleur_zone("zone_gauche_texte")?,
     })
 }
 
@@ -431,6 +476,11 @@ fn lire_module(v: &Value, indice: usize, erreurs: &mut Vec<Message>) -> Option<M
     let neutre = l.lire("neutre", Value::as_u64);
     let palettes = l.lire("palettes", Value::as_object);
     let obsoletes = l.lire("obsoletes", Value::as_array);
+    let familles = l.facultatif("familles", |v| {
+        let f = BTreeMap::<String, usize>::deserialize(v).ok()?;
+        // ailleurs que dans une catégorie, personne ne la lirait : une erreur du fichier
+        (f.is_empty() || fonction == Some(Fonction::Categorie)).then_some(f)
+    });
     erreurs.append(&mut l.erreurs);
     let (cle, positions) = (cle?, positions?);
     if positions != 40 && positions != 62 {
@@ -455,7 +505,7 @@ fn lire_module(v: &Value, indice: usize, erreurs: &mut Vec<Message>) -> Option<M
         };
         match lire_palette(v) {
             // le neutre est bleu et vide : imprimé, « Mettre au BLEU » l'afficherait
-            Ok(palette) if p == dernier && !palette.texte.is_empty() => erreurs.push(hors_plage(p.to_string())),
+            Ok(palette) if p == dernier && !palette.texte_complet().is_empty() => erreurs.push(hors_plage(p.to_string())),
             Ok(_) if p == dernier => {}
             Ok(palette) => {
                 lues.insert(p as usize, palette);
@@ -486,9 +536,16 @@ fn lire_module(v: &Value, indice: usize, erreurs: &mut Vec<Message>) -> Option<M
         hauteur_mm: hauteur_mm.unwrap_or(HAUTEUR_MM),
         positions: positions as usize,
         rang: rang?,
+        textes: lues.iter().map(|(&p, x)| (p, x.texte_complet())).filter(|(_, t)| !t.is_empty()).collect(),
         palettes: lues,
         obsoletes: anciennes,
+        obsoletes_perso: BTreeMap::new(),
+        familles: familles.unwrap_or_default(),
     };
+    for (famille, &position) in &module.familles {
+        let visee = PaletteVisee { module: module.cle.clone(), position };
+        valider_palette(&format!("familles.{famille}"), Some(&module), &visee, erreurs);
+    }
     Some(ModuleLu { module, libelle, y_donne: y_mm.is_some() })
 }
 
@@ -562,8 +619,12 @@ impl Panneau {
                         hauteur_mm: t.disposition.haut_module_mm,
                         positions: champ.positions,
                         rang,
+                        // la table donne déjà le texte complet (« R Regio »)
+                        textes: champ.positions_avec_texte().map(|(p, t)| (p, t.to_owned())).collect(),
                         palettes,
                         obsoletes: champ.obsoletes.clone(),
+                        obsoletes_perso: BTreeMap::new(),
+                        familles: BTreeMap::new(),
                     }
                 })
                 .collect();
@@ -581,6 +642,7 @@ impl Panneau {
                 variante: None,
                 modules,
                 bini: c.bini,
+                suppression: Vec::new(),
                 ordre_prouve: c.ordre_prouve,
                 etat: c.etat,
                 sans_plaque: false,
@@ -635,6 +697,7 @@ impl Panneau {
         let r4 = l.facultatif("r4_attendu", |v| texte_de(v, MODULES_MAX));
         let sans_plaque = l.facultatif("sans_plaque", Value::as_bool);
         let bini = l.lire("bini", |v| Vec::<PaletteVisee>::deserialize(v).ok());
+        let suppression = l.facultatif("suppression", |v| Vec::<PaletteVisee>::deserialize(v).ok()).unwrap_or_default();
         let bruts = l.lire("modules", Value::as_array);
         let mut erreurs = l.erreurs;
 
@@ -672,6 +735,9 @@ impl Panneau {
         let bini = bini.unwrap_or_default();
         if erreurs.is_empty() {
             valider_bini(&bini, &modules, &mut erreurs);
+            for v in &suppression {
+                valider_palette("suppression", modules.iter().find(|m| m.cle == v.module), v, &mut erreurs);
+            }
         }
         let (Some(id), Some(gare), Some(type_panneau), Some(voies), Some(etat), Some(ordre_prouve), Some(dessin)) =
             (id, gare, type_panneau, voies, etat, ordre_prouve, dessin)
@@ -688,6 +754,7 @@ impl Panneau {
             variante,
             modules,
             bini,
+            suppression,
             ordre_prouve,
             etat: if etat == EtatPanneau::Essaye { EtatPanneau::NonControle } else { etat },
             sans_plaque: sans_plaque.unwrap_or(dessin.sans_plaque),
@@ -738,7 +805,10 @@ impl Panneau {
                     positions: m.positions,
                     rang,
                     palettes: BTreeMap::new(),
+                    textes: BTreeMap::new(),
                     obsoletes: BTreeSet::new(),
+                    obsoletes_perso: BTreeMap::new(),
+                    familles: BTreeMap::new(),
                 }
             })
             .collect();
@@ -755,6 +825,7 @@ impl Panneau {
             variante: None,
             modules,
             bini: Vec::new(),
+            suppression: Vec::new(),
             ordre_prouve: d.ordre_prouve,
             etat: EtatPanneau::NonControle,
             sans_plaque: d.sans_plaque,
@@ -821,9 +892,59 @@ impl Panneau {
         self.modules.iter().map(|m| m.neutre() as i32).collect()
     }
 
-    /// BINI : les palettes de `bini`, tout le reste au bleu.
+    // ------------------------------------------------- palettes obsolètes
+    /// Rend une palette obsolète (`Some(true)`), valable (`Some(false)`) ou à son
+    /// état d'origine (`None`). Refus : module inconnu, position absente ou bleue.
+    pub fn definir_obsolete(&mut self, module: &str, position: usize, obsolete: Option<bool>) -> Result<(), Message> {
+        match self.modules.iter_mut().find(|m| m.cle == module && position < m.neutre()) {
+            Some(m) => {
+                m.definir_obsolete(position, obsolete);
+                Ok(())
+            }
+            None => Err(msg!("panneau.obsolete_inconnue", gare = &self.gare, position = position, module = module)),
+        }
+    }
+
+    /// Toutes les palettes à leur état d'origine.
+    pub fn retablir_obsoletes(&mut self) {
+        for m in &mut self.modules {
+            for position in std::mem::take(&mut m.obsoletes_perso).into_keys() {
+                if !m.obsoletes.remove(&position) {
+                    m.obsoletes.insert(position);
+                }
+            }
+        }
+    }
+
+    /// Applique les choix enregistrés. Rend une raison pour chaque choix ignoré :
+    /// un catalogue réimporté n'a pas forcément les mêmes modules.
+    pub fn appliquer_obsoletes(&mut self, choix: &ObsoletesPerso) -> Vec<Message> {
+        self.retablir_obsoletes();
+        let choix = choix.iter().flat_map(|(module, palettes)| palettes.iter().map(move |(&p, &o)| (module, p, o)));
+        choix.filter_map(|(module, p, o)| self.definir_obsolete(module, p, Some(o)).err()).collect()
+    }
+
+    /// Choix de l'utilisateur, seulement les modules qui en ont.
+    pub fn obsoletes_perso(&self) -> ObsoletesPerso {
+        let changes = self.modules.iter().filter(|m| !m.obsoletes_perso.is_empty());
+        changes.map(|m| (m.cle.clone(), m.obsoletes_perso.clone())).collect()
+    }
+
+    /// Palettes de BINI rendues obsolètes : un fichier ne peut pas en donner
+    /// (`valider_bini`), c'est donc un choix de l'utilisateur.
+    pub fn bini_obsolete(&self) -> Option<Message> {
+        let obsoletes = self.bini.iter().filter_map(|v| {
+            let m = self.module(&v.module).filter(|m| m.est_obsolete(v.position))?;
+            Some(self.texte_position(m.rang, v.position as i32))
+        });
+        let textes: Vec<Param> = obsoletes.collect();
+        (!textes.is_empty()).then(|| msg!("affichage.bini_obsolete", textes = liste(textes, VIRGULE)))
+    }
+
+    /// BINI : les palettes de `bini`, tout le reste au bleu. Strict : aucune ne
+    /// doit être obsolète.
     pub fn positions_bini(&self) -> Option<Vec<i32>> {
-        if self.bini.is_empty() {
+        if self.raison_bini().is_some() {
             return None;
         }
         let mut positions = self.neutres();
@@ -837,7 +958,7 @@ impl Panneau {
     /// Pourquoi BINI est impossible (None : possible).
     pub fn raison_bini(&self) -> Option<Message> {
         if !self.bini.is_empty() {
-            None
+            self.bini_obsolete()
         } else if self.textes_connus() {
             Some(msg!("affichage.bini_absent"))
         } else {
@@ -1163,7 +1284,10 @@ pub struct PanneauVue {
     pub modules: Vec<ModuleVue>,
     /// Toutes les positions de chaque module, de 0 au neutre.
     pub palettes: BTreeMap<String, Vec<PaletteVue>>,
+    /// État effectif, choix de l'utilisateur compris.
     pub obsoletes: BTreeMap<String, Vec<usize>>,
+    /// Ce que l'interface enregistre dans `panneau.obsoletes_perso`.
+    pub obsoletes_perso: ObsoletesPerso,
     pub bini_palettes: Vec<PaletteVisee>,
     pub raison_bini: Option<Message>,
     pub r4_attendu: String,
@@ -1184,6 +1308,8 @@ impl Panneau {
                 oeil: false,
                 zone_gauche: None,
                 cartouche: None,
+                zone_gauche_fond: None,
+                zone_gauche_texte: None,
             };
             (0..m.positions)
                 .map(|position| {
@@ -1223,6 +1349,7 @@ impl Panneau {
                 .collect(),
             palettes: self.modules.iter().map(|m| (m.cle.clone(), palettes_de(m))).collect(),
             obsoletes: self.modules.iter().map(|m| (m.cle.clone(), m.obsoletes.iter().copied().collect())).collect(),
+            obsoletes_perso: self.obsoletes_perso(),
             bini_palettes: self.bini.clone(),
             raison_bini: self.raison_bini(),
             r4_attendu: self.r4_attendu(),

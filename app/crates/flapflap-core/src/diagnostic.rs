@@ -44,6 +44,8 @@ pub fn rapport(d: &Diagnostic) -> String {
     if let Some(p) = prefs.get_mut("panneau").and_then(Value::as_object_mut) {
         let n = p.get("compositions").and_then(Value::as_object).map_or(0, |c| c.len());
         p.insert("compositions".into(), Value::String(format!("{n} composition(s) d'autres tableaux, omises")));
+        let n = p.get("obsoletes_perso").and_then(Value::as_object).map_or(0, |c| c.len());
+        p.insert("obsoletes_perso".into(), Value::String(format!("{n} tableau(x) aux palettes changées à la main, positions omises")));
     }
     let joli = |v: &Value| serde_json::to_string_pretty(v).unwrap_or_default();
     let debut = d.journal.len().saturating_sub(LIGNES_JOURNAL);
@@ -73,7 +75,8 @@ pub fn rapport(d: &Diagnostic) -> String {
 /// « Valbourg ». Les nombres (heure, minute, retard) ne disent rien d'une gare.
 pub fn textes_prives(importes: &[Arc<Panneau>]) -> Vec<String> {
     fn textes(p: &Panneau) -> impl Iterator<Item = &str> {
-        p.modules.iter().flat_map(|m| m.palettes.values().map(|x| x.texte.trim()))
+        // le texte complet (zone gauche comprise) et le texte seul
+        p.modules.iter().flat_map(|m| m.palettes.values().map(|x| x.texte.trim()).chain(m.textes.values().map(String::as_str)))
     }
     let publics: BTreeSet<&str> = textes(Panneau::sierre()).collect();
     let prives: BTreeSet<&str> = importes
@@ -208,13 +211,14 @@ mod tests {
         .map(String::from)
         .into();
         let journal = masquer_textes(&journal, &prives);
-        let prefs = json!({ "panneau": { "compositions": { "valbourg-1": { "destination": 2 } } } });
+        let prefs = json!({ "panneau": { "compositions": { "valbourg-1": { "destination": 2 } }, "obsoletes_perso": { "valbourg-1": { "destination": { "3": true } } } } });
         let r = rapport(&Diagnostic { version: "", build: "", windows: "", webview: "", langue: "fr", simulateur: false, reglages: &json!({}), preferences: &prefs, journal: &journal, crash: None, profil: None });
         assert!(!r.to_lowercase().contains("hautepierre") && !r.contains("les-Bains"), "{r}");
         assert_eq!(r.matches("[texte masqué]").count(), 2, "{r}");
         assert!(r.contains("Relu : [texte masqué], 7"), "un nombre ne dit rien d'une gare : {r}");
         assert!(r.contains("Destination : Brig") && r.contains("Port COM7 ouvert"), "{r}");
-        assert!(r.contains("1 composition(s) d'autres tableaux, omises") && !r.contains("\"destination\": 2"), "{r}");
+        assert!(r.contains("1 composition(s) d'autres tableaux, omises") && !r.contains("\"destination\""), "{r}");
+        assert!(r.contains("1 tableau(x) aux palettes changées à la main"), "{r}");
     }
 
     #[test]

@@ -14,9 +14,11 @@ Studio, si cargo ne trouve pas link.exe), sur un dépôt sans modification.
 2. `latest.json` : ce que lit chaque FlapFlap installé. « notes » est le texte
    de --notes, affiché sous « Nouveautés » : des phrases simples, des
    paragraphes séparés par une ligne vide, pas de Markdown.
-3. Contrôle avec la clé publique livrée dans tauri.conf.json (test Rust
+3. Page GitHub : la section de cette version dans CHANGELOG.md, mise en forme,
+   avec les images prises à l'étiquette publiée (publication/notes-github.md).
+4. Contrôle avec la clé publique livrée dans tauri.conf.json (test Rust
    `paquet_publie`, le même code que l'application).
-4. --publier : brouillon avec tous les fichiers, puis publication d'un coup :
+5. --publier : brouillon avec tous les fichiers, puis publication d'un coup :
    « latest » ne désigne jamais une version sans son annonce.
 """
 import argparse
@@ -49,9 +51,24 @@ def version():
         return re.search(r'^version = "([^"]+)"', f.read(), re.M).group(1)
 
 
+def notes_github(v):
+    """Section de la version `v` dans CHANGELOG.md, avec des liens complets."""
+    with open(os.path.join(RACINE, "CHANGELOG.md"), encoding="utf-8") as f:
+        trouve = re.search(rf"^## \[{re.escape(v)}\] — (.+?)\n(.*?)(?=^## \[|\Z)", f.read(), re.M | re.S)
+    if not trouve:
+        sys.exit(f"CHANGELOG.md : pas de section [{v}].")
+    if not re.match(r"\d{2}\.\d{2}\.\d{4}\b", trouve.group(1)):
+        sys.exit(f"CHANGELOG.md : la section [{v}] n'a pas de date (« {trouve.group(1)} »).")
+    texte = trouve.group(2).strip() + "\n"
+    for image in re.findall(r'(?:src|srcset)="([^":]+)"', texte):
+        if not lire_sortie(["git", "ls-files", "--", image]):
+            sys.exit(f"CHANGELOG.md : image absente du dépôt : {image}")
+    return re.sub(r'((?:src|srcset)=")([^":]+")', rf"\1https://raw.githubusercontent.com/{DEPOT}/v{v}/\2", texte)
+
+
 def main():
     p = argparse.ArgumentParser(description="Prépare et publie une version de FlapFlap.")
-    p.add_argument("--notes", required=True, help="nouveautés, en texte simple")
+    p.add_argument("--notes", required=True, help="nouveautés montrées dans l'application, en texte simple")
     p.add_argument("--cle", default=os.path.join(os.path.expanduser("~"), ".tauri", "flapflap.key"))
     p.add_argument("--publier", action="store_true", help="publier sur GitHub après les contrôles")
     a = p.parse_args()
@@ -61,6 +78,7 @@ def main():
         notes = f.read().strip()
     if re.search(r"^\s*([#*+~?-]|\d+\.)\s|\]\(|\*\*|`", notes, re.M):
         sys.exit("Notes : texte simple seulement (ni liste, ni titre, ni lien, ni gras).")
+    page = notes_github(v)
     if not os.path.isfile(a.cle):
         sys.exit(f"Clé privée introuvable : {a.cle}")
     if lire_sortie(["git", "status", "--porcelain"]):
@@ -78,6 +96,9 @@ def main():
     shutil.copyfile(os.path.join(cible, nom), installateur)
     with open(os.path.join(cible, nom + ".sig"), encoding="ascii") as f:
         signature = f.read().strip()
+    page_github = os.path.join(SORTIE, "notes-github.md")
+    with open(page_github, "w", encoding="utf-8", newline="\n") as f:
+        f.write(page)
     annonce = os.path.join(SORTIE, "latest.json")
     with open(annonce, "w", encoding="utf-8", newline="\n") as f:
         json.dump(
@@ -98,7 +119,7 @@ def main():
     if lire_sortie(["git", "rev-parse", "HEAD"]) != lire_sortie(["git", "rev-parse", "origin/main"]):
         sys.exit("Le commit construit n'est pas celui de origin/main : pousser d'abord.")
     lancer(["gh", "release", "create", f"v{v}", installateur, annonce, os.path.join(RACINE, "MODE_EMPLOI.pdf"),
-            "-R", DEPOT, "--draft", "--target", "main", "--title", f"FlapFlap {v}", "--notes-file", a.notes])
+            "-R", DEPOT, "--draft", "--target", "main", "--title", f"FlapFlap {v}", "--notes-file", page_github])
     lancer(["gh", "release", "edit", f"v{v}", "-R", DEPOT, "--draft=false", "--latest"])
     print("Publié. Récupérer l'étiquette : git fetch --tags")
 

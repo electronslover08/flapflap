@@ -11,6 +11,25 @@ Quatre rubriques : **Ajouts**, **Modifications**, **Corrections**, **Retraits**
 0.8.0, la section d'une version est aussi le texte de sa page GitHub
 (`outils/publier.py`).
 
+## [0.8.2] — 28.12.2026 (les retards à partir de 3 minutes)
+
+> **Les petits retards ne s'affichent plus, comme en gare.** « Comme en gare » montre un retard sur le tableau à partir de 3 minutes.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app/captures/gare-retard-dark-1100x700.png">
+  <img src="app/captures/gare-retard-light-1100x700.png" alt="« Comme en gare » avec un train en retard de 25 minutes">
+</picture>
+
+> [!IMPORTANT]
+> Seul le tableau de **Sierre, voie 3** (P5v(3), contrôleur COTAP-I) a été essayé pour de vrai, avec la version 0.7.0. Les nouveautés de la 0.8.2 n'ont été essayées qu'avec le simulateur.
+
+### 🔧 Modifications
+
+- **Retard de 1 ou 2 minutes** : le module Retard reste au bleu. Avant, le tableau affichait « env. 1 minute plus tard ».
+- **Le bandeau de l'application donne toujours le vrai chiffre** : « retard 2 min (affiché dès 3 min) ».
+- **Les palettes « 1 minute » et « 2 minutes »** se choisissent toujours à la main.
+- **Mode d'emploi** : la règle des 3 minutes est écrite dans les quatre langues.
+
 ## [0.8.1] — 28.12.2026 (un accueil sans défilement)
 
 > **Compose directement sur le tableau.** Les listes de l'accueil ont disparu : tu cliques sur une case du tableau, tu choisis sa palette, et tout tient dans la fenêtre.

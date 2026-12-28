@@ -2,19 +2,23 @@
 
 FlapFlap commande un ancien tableau de quai à palettes (« Fallblatt ») des
 CFF, avec son contrôleur d'origine **COTAP-I**. Il compose un départ, l'envoie,
-relit ce que le tableau affiche, et permet de régler les modules un par un :
-adresse, type, calibration.
+relit ce que le tableau affiche, suit les trains de ta gare d'après l'horaire
+officiel, et permet de régler les modules un par un : adresse, type, calibration.
 
 Nous l'avons écrit pour remettre en marche le tableau de la voie 3 de Sierre.
 Il est publié pour aider les personnes qui ont récupéré un tableau semblable.
 
 > **Deutsch** – FlapFlap steuert einen alten SBB-Fallblattanzeiger mit
-> COTAP-I-Steuerung von einem Windows-PC aus. Die Oberfläche gibt es auf
-> Deutsch, die Dokumentation nur auf Französisch.
+> COTAP-I-Steuerung von einem Windows-PC aus. Die Oberfläche und die
+> [Bedienungsanleitung](MODE_EMPLOI.pdf) gibt es auf Deutsch.
+>
+> **Italiano** – FlapFlap comanda da un PC Windows un vecchio tabellone a palette
+> delle FFS con controllore COTAP-I. L'interfaccia e il
+> [manuale d'uso](MODE_EMPLOI.pdf) sono disponibili in italiano.
 >
 > **English** – FlapFlap drives an old Swiss railway split-flap board with a
-> COTAP-I controller from a Windows PC. The interface is available in English,
-> the documentation in French only.
+> COTAP-I controller from a Windows PC. The interface and the
+> [user manual](MODE_EMPLOI.pdf) are available in English.
 
 ![Vue Affichage](app/captures/affichage-light-1100x700.png)
 
@@ -22,20 +26,22 @@ Il est publié pour aider les personnes qui ont récupéré un tableau semblable
 
 Le tableau est raccordé au secteur, et un gros condensateur garde de l'énergie
 après la coupure. Avant de toucher au câblage : fiche retirée, ou disjoncteur
-coupé et bloqué. La page 4 du [mode d'emploi](MODE_EMPLOI.pdf) donne les trois
-points à contrôler. En cas de doute, demande à une personne qualifiée.
+coupé et bloqué. Il peut y avoir plusieurs arrivées de courant. Le chapitre 4 du
+[mode d'emploi](MODE_EMPLOI.pdf) donne les trois points à contrôler. En cas de
+doute, demande à une personne qualifiée.
 
 ## Est-ce que ça marchera avec mon tableau ?
 
-**FlapFlap et son mode d'emploi fonctionnent uniquement avec un tableau qui a
-physiquement la même configuration que le nôtre** : P5v(3) à une face, contrôleur
-COTAP-I, huit modules aux mêmes places, mêmes palettes. La page 3 du mode d'emploi
-permet de comparer point par point.
+**Un seul tableau a été essayé pour de vrai : celui de Sierre, voie 3** (P5v(3) à une
+face, contrôleur COTAP-I, huit modules). Si le tien a physiquement la même
+configuration, tout s'applique ; le chapitre 3 du mode d'emploi permet de comparer
+point par point. Pour les autres, FlapFlap connaît la disposition d'après des
+documents, sans aucun essai sur le vrai matériel.
 
 | Ton tableau | Ce que tu peux attendre |
 |---|---|
 | Sierre, P5v(3), contrôleur COTAP-I | C'est celui pour lequel FlapFlap est fait et essayé. |
-| Autre tableau CFF avec un COTAP-I | Le protocole devrait être le même. L'adresse se règle dans les paramètres. Les textes, l'ordre et le nombre des modules sont à adapter dans le code (voir [plus bas](#adapter-à-un-autre-tableau)). **Pas essayé.** |
+| Une des [113 gares de la liste](GARES_ET_PANNEAUX.md), avec un COTAP-I | Choisis la gare et la voie. Les palettes se commandent par leur numéro, ou par leur texte si tu importes un fichier qui le donne. FlapFlap n'écrit rien dans la mémoire des modules. **Pas essayé.** |
 | Modules à palettes sans leur contrôleur | Voir `fia_modules.py` (bus RS485) et le projet [adfinis/sbb-fallblatt](https://github.com/adfinis/sbb-fallblatt). **Pas essayé ici.** |
 | Autre fabricant ou autre contrôleur | Non. |
 
@@ -48,10 +54,10 @@ permet de comparer point par point.
    *Informations complémentaires*, puis *Exécuter quand même*. Ensuite, FlapFlap
    propose lui-même les nouvelles versions et les installe en un clic.
 2. Relie le PC à la prise DB25 « PC RS232 » du COTAP-I avec un adaptateur
-   USB-série **RS232** (pas TTL ni RS485) et un câble croisé. Le brochage est à la
-   page 4 du mode d'emploi.
-3. Suis le **[mode d'emploi](MODE_EMPLOI.pdf)** : connexion, affichage, réglage
-   des modules, dépannage par symptôme.
+   USB-série **RS232** (pas TTL ni RS485) et un câble croisé. Le brochage est au
+   chapitre 4 du mode d'emploi.
+3. Suis le **[mode d'emploi](MODE_EMPLOI.pdf)**, en français, allemand, italien et
+   anglais : connexion, affichage, réglage des modules, dépannage par symptôme.
 
 Pas de tableau sous la main ? Paramètres > Avancé > « Redémarrer avec le
 simulateur », ou `FlapFlap.exe --simulateur`.
@@ -71,8 +77,9 @@ PC ──USB──► adaptateur USB-série ──RS232 (DB25)──► COTAP-I 
   mode TEST : le contrôleur ignore le texte reçu.
 - **Une question par message.** Avec plusieurs questions à la fois, des
   caractères se perdent et décalent les réponses suivantes.
-- **Le tableau s'efface après 8 minutes** sans dialogue : il faut renvoyer
-  l'affichage ou l'interroger.
+- **Le tableau passe au bleu après 8 minutes** sans dialogue. Ce délai est dans le
+  contrôleur : il faut renvoyer l'affichage ou l'interroger, donc laisser
+  l'application ouverte.
 - **Alerte « AD » permanente.** Notre contrôleur est réglé pour deux faces et
   cherche celle qui n'existe pas. Sans gravité.
 - **Un moteur vibre après un changement de carte.** La carte d'occasion garde le
@@ -147,35 +154,37 @@ zéro, `C6` pas, `C7` impulsion, `CE` changer d'adresse, `D0` position, `DD` typ
 | Interroger le contrôleur, lire ses réponses | Écrire un n° de série |
 | Lister les huit modules et les faire bouger | Restaurer ou calculer une table de calibration |
 | Écrire le type et l'adresse d'un module | La liaison directe sur le bus RS485 |
-| Calibrer trois modules | |
+| Calibrer trois modules | « Comme en gare », BINI, la durée et la veille |
+| | Tout autre tableau que celui de Sierre, voie 3 |
 
 La table de calibration de nos cartes ne se lit pas : une calibration se refait,
 elle ne se restaure pas.
 
-## Adapter à un autre tableau
+## Ajouter les textes d'un tableau
 
-Pour l'instant, le tableau est décrit dans le code :
+Un tableau est un fichier JSON : ses modules, leur ordre, et le texte imprimé à
+chaque position. Paramètres > Gare et tableau > « Importer des fichiers… » le
+contrôle et l'ajoute.
 
-1. Dans `fia_flapflap.py`, `CHAMPS` donne l'ordre des modules et leur nombre de
-   positions ; les dictionnaires `TEXTES_…` donnent le texte imprimé à chaque
-   position. Note-les en faisant défiler chaque module.
-2. Les couleurs et les logos sont dans `style_palette()`, `texte_palette()` et
-   `dessiner_palette()` de `fia_gui.py`.
-3. Relance `py outils/exporter_tables.py` et `py outils/generer_cas_tests.py` :
-   l'application Windows lit ces mêmes tables.
-4. L'aperçu de l'application est dessiné pour la disposition de Sierre : un autre
-   nombre de modules demande de modifier `app/`.
+1. Pars d'un exemple : [`valbourg-5.json`](app/donnees-test/panneaux/valbourg-5.json)
+   est un tableau inventé, qui emploie toutes les possibilités.
+2. Note les textes en faisant défiler chaque module, une position après l'autre.
+3. Importe le fichier. S'il est refusé, FlapFlap dit quelle ligne ne va pas.
 
-Choisir son tableau sans toucher au code est la prochaine étape prévue. Si tu as
-un autre panneau, ouvre un
-[ticket](https://github.com/electronslover08/flapflap/issues) avec le type
-inscrit sur le contrôleur, le nombre de modules et des photos.
+Le tableau de Sierre est dans le code (`fia_flapflap.py`, `fia_gui.py`) ; après une
+modification, relance `py outils/exporter_tables.py` et
+`py outils/generer_cas_tests.py`.
+
+Tu as essayé FlapFlap sur un autre tableau ? Dis-le dans un
+[ticket](https://github.com/electronslover08/flapflap/issues), avec le type inscrit
+sur le contrôleur, le nombre de modules et une photo.
 
 ## Contenu du dépôt
 
 | Chemin | Rôle |
 |---|---|
-| `MODE_EMPLOI.pdf` | Mode d'emploi (source : `outils/mode_emploi/`) |
+| `MODE_EMPLOI.pdf` | Mode d'emploi en quatre langues (source : `outils/mode_emploi/`) |
+| `GARES_ET_PANNEAUX.md` | Les 113 gares et leurs types de tableaux |
 | `app/` | Application Windows (Tauri 2 : cœur Rust, interface TypeScript) |
 | `fia_flapflap.py` | Protocole du COTAP-I et ligne de commande |
 | `fia_modules.py` | Protocole du bus des modules et ligne de commande |
@@ -227,6 +236,9 @@ ton adresse dans `app/src-tauri/tauri.conf.json`, et ton dépôt dans
 py outils/publier.py --notes notes.md              construit, signe et contrôle
 py outils/publier.py --notes notes.md --publier    puis publie sur GitHub
 ```
+
+La page GitHub de la version est sa section dans `CHANGELOG.md` ; `notes.md` est
+le texte simple montré dans l'application.
 
 `npm run tauri build` seul construit un installateur sans demander de clé.
 

@@ -1,12 +1,111 @@
 # Journal des modifications
 
 Application Windows FLAPFLAP (`app/`). Versions selon
-[SemVer](https://semver.org/lang/fr/) : 0.x tant que l'application ne connaît
-que le tableau de Sierre. Une seule source de la
+[SemVer](https://semver.org/lang/fr/) : 0.x tant que seul le tableau de Sierre
+a été essayé pour de vrai. Une seule source de la
 version : `app/Cargo.toml` (`[workspace.package]`), reprise par Tauri et
 vérifiée égale à celle de `app/package.json` par un test.
 
-Catégories : **Ajouté**, **Modifié**, **Corrigé**, **Retiré**.
+Quatre rubriques : **Ajouts**, **Modifications**, **Corrections**, **Retraits**
+(« Ajouté », « Modifié », « Corrigé » et « Retiré » jusqu'à la 0.7.0). Depuis la
+0.8.0, la section d'une version est aussi le texte de sa page GitHub
+(`outils/publier.py`).
+
+## [0.8.0] — à paraître
+
+> **Ta gare, ta voie, ton tableau.** FlapFlap ne connaît plus seulement Sierre : 113 gares suisses, un suivi des vrais trains, BINI en un clic, et un mode d'emploi complet en quatre langues.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app/captures/gare-a-l-heure-dark-1100x700.png">
+  <img src="app/captures/gare-a-l-heure-light-1100x700.png" alt="« Comme en gare » : le tableau montre le prochain train de la voie 3 de Sierre">
+</picture>
+
+| | En bref |
+|---|---|
+| ✨ **Ajouts** | Choix de la gare, « Comme en gare », BINI, durée et veille du tableau, palettes obsolètes, mode d'emploi en quatre langues |
+| 🔧 **Modifications** | « Effacer » devient « Mettre au BLEU », écran plus clair, écritures réservées à Sierre |
+| 🩹 **Corrections** | Relecture, préférences, confirmations en texte agrandi, textes de sécurité |
+| 🗑️ **Retraits** | Rien n'est retiré |
+
+> [!IMPORTANT]
+> Seul le tableau de **Sierre, voie 3** (P5v(3), contrôleur COTAP-I) a été essayé pour de vrai, avec la version 0.7.0. Les nouveautés de la 0.8.0 et les autres tableaux n'ont été essayés qu'avec le simulateur.
+
+### ✨ Ajouts
+
+#### 🚉 Ta gare et ton tableau
+
+- **113 gares au choix.** Cherche la gare, choisis la voie : l'aperçu, les listes, les envois et la relecture prennent la forme du tableau, de 2 à 4 lignes. Les types que FlapFlap ne sait pas encore piloter sont dans la liste, avec la raison.
+- **Sans les textes des palettes, ça marche aussi.** Le tableau se pilote alors par numéro de palette.
+- **Importer un catalogue.** Un dossier ou quelques fichiers ajoutent les textes d'autres tableaux. Chaque fichier est contrôlé, et un refus dit pourquoi.
+- **Un accord avant le premier envoi**, quand l'ordre des modules ou le nombre de palettes est supposé.
+- **Aucun choix oublié.** Une gare cliquée mais pas encore choisie déclenche une question avant de quitter la page ou de se connecter.
+
+#### 🕑 « Comme en gare »
+
+- **Le prochain train de ta voie, d'après l'horaire officiel** : heure, catégorie, gares desservies, destination. Le tableau passe au suivant quand le train est parti.
+- **Retards, suppressions, changements de voie.** Le retard s'affiche avec la palette la plus proche ; un train déplacé apparaît sur sa nouvelle voie.
+- **BINI automatique au terminus.** Quand un train finit son parcours ici, le tableau montre « Ne montez pas », puis laisse la place au départ suivant, 10 minutes avant.
+- **Seulement des textes exacts.** Ce que les palettes ne savent pas dire reste au bleu, et FlapFlap le signale.
+- **Tu gardes la main.** Un envoi, le bleu, BINI ou la déconnexion arrêtent le suivi.
+
+#### 🚫 BINI, durée et veille
+
+- **« Mettre à BINI »** : « Ne montez pas » et « svpl. » en un clic, le reste au bleu, jusqu'à ce que tu l'enlèves.
+- **Durée de l'affichage** : sans limite, ou de 1 minute à 24 heures.
+- **Veille du tableau** : à la fin de cette durée, le tableau passe au bleu ou à BINI, à ton choix. L'application doit rester ouverte et connectée : sinon le contrôleur met tout au bleu après 8 minutes.
+
+#### 🟡 Palettes obsolètes
+
+- **Signalées en jaune, affichées ou cachées** : à Sierre, 88 palettes sont encore dans les modules mais ne sont plus valables. Elles s'envoient toujours, sauf dans BINI.
+- **À toi de décider** : une case, dans la liste, rend une palette obsolète ou valable. Un bouton rétablit l'état d'origine.
+
+#### 🧭 Au quotidien
+
+- **Une description sur chaque bouton.** Passe la souris : tu lis ce qu'il fait, son raccourci, et pourquoi il est grisé.
+- **Pictogrammes** : avion, voiture, autobus, restaurant et lits se dessinent dans l'aperçu et les listes.
+- **Mode d'emploi en français, allemand, italien et anglais**, dans un seul PDF, avec des schémas, un dépannage par symptôme et une page à garder près du tableau. Les traductions n'ont pas encore été relues par des personnes dont c'est la langue.
+
+### 🔧 Modifications
+
+- **« Effacer » s'appelle « Mettre au BLEU »**, parce que c'est ce que fait le tableau. L'envoi est le même.
+- **Un écran plus clair.** Les trois actions principales sont ensemble, et un bouton lié à une option ne se montre que si l'option est activée.
+- **L'assistant de démarrage a une étape de plus**, pour la gare. Une installation existante garde Sierre.
+- **Écrire dans la mémoire des modules reste réservé à Sierre.** Ailleurs, on peut lire un module et le déplacer, pas changer son type, son adresse ni sa calibration.
+- **Changer de tableau demande d'être déconnecté** : une composition ne part pas vers le mauvais tableau.
+- **Internet** : en plus des mises à jour, FlapFlap interroge `transport.opendata.ch`, une à deux fois par minute, seulement après un clic sur « Comme en gare » et jusqu'à l'arrêt du suivi. Paramètres > Confidentialité dit ce qui est envoyé.
+- **Vue Modules plus compacte** : « Réparer » et l'essai d'une position restent visibles sans défiler.
+
+### 🩹 Corrections
+
+- **« Relu : identique » à tort** : l'écran dit maintenant « Pas encore relu » jusqu'à la relecture du dernier envoi, et compare avec ce qui est vraiment parti.
+- **Deux fenêtres ouvertes** (tableau et simulateur) : la dernière fermée n'efface plus les réglages de l'autre.
+- **Préférences abîmées** : une valeur illisible n'est plus remplacée en silence.
+- **Adresse changée après un envoi** : avec la relecture, le maintien continue de parler au tableau qui montre l'affichage. Avant, ce tableau passait au bleu après 8 minutes.
+- **« Maintenir l'affichage » recoché trop tard** : un ancien affichage ne revient plus tout seul sur le tableau.
+- **Clic pendant un renvoi automatique** : il attend son tour, au lieu d'être refusé.
+- **Échap dans un champ de nombre** : la valeur tapée est abandonnée, au lieu d'être appliquée.
+- **Texte agrandi** : le titre et les boutons des confirmations ne sont plus coupés.
+- **Paramètres** : les interrupteurs ressemblent enfin à des interrupteurs.
+- **Textes de sécurité** : la consigne de ne pas couper le courant pendant une écriture est claire dans les quatre langues, et la confirmation dit ce qui a déjà été essayé sur un vrai module.
+
+### 🗑️ Retraits
+
+Rien n'est retiré. La version Python, les raccourcis et tes réglages de la 0.7.0 continuent de marcher.
+
+> [!WARNING]
+> **Revenir à la 0.7.0 efface le choix du tableau.** Si tu avais choisi un autre tableau que Sierre, refais ce choix après la remise à jour, avant tout envoi.
+
+<details>
+<summary><b>Détails techniques</b></summary>
+
+- **Tableaux** : un fichier JSON par tableau (`app/crates/flapflap-core/src/panneau.rs`) ; les gares et les types publics sont dans `GARES_ET_PANNEAUX.md`. Les textes des autres gares ne sont pas dans ce dépôt.
+- **Trames de Sierre inchangées**, à l'octet près (`trames_or.json`). BINI : `01 12 30 32 30 02 0C 20 20 20 20 20 20 24 22 04`.
+- **Écritures hors Sierre** : deux verrous, avant l'action et au plus près du port série.
+- **Préférences** : écriture sous verrou, par valeurs changées ; `preferences.json.verrou` reste à côté du fichier. Un choix de tableau illisible bloque les envois ; un choix impossible à enregistrer ne change pas de tableau. `reglages.json` n'a aucune clé nouvelle.
+- **Horaire** : `reqwest` 0.13, déjà utilisé pour les mises à jour. L'application s'annonce comme `FlapFlap/<version>`.
+- **Tests** : 344 en Rust (171 en 0.7.0) et 390 pour l'interface (139 en 0.7.0).
+
+</details>
 
 ## [0.7.0] — 24.12.2026 (mises à jour dans l'application)
 

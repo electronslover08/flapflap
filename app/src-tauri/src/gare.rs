@@ -19,7 +19,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use flapflap_core::horaire::{composer, Cible, Composee, Demande, Entree, Nouvelle, PhaseGare, Suivi, TrainGare};
+use flapflap_core::horaire::{composer, lire_date, Cible, Composee, Demande, Entree, Nouvelle, PhaseGare, Suivi, TrainGare};
 use flapflap_core::message::Message;
 use flapflap_core::msg;
 use flapflap_core::panneau::{PaletteVisee, Panneau};
@@ -37,12 +37,15 @@ const ADRESSE: &str = "https://transport.opendata.ch/v1/";
 const PROGRAMME: &str = concat!("FlapFlap/", env!("CARGO_PKG_VERSION"));
 /// Requête entière, lecture comprise.
 const DELAI_REPONSE: Duration = Duration::from_secs(15);
-/// 200 départs d'une grande gare font environ 200 Ko.
+/// 300 départs de Zürich HB font 226 Ko.
 const TAILLE_MAX: usize = 2 << 20;
 /// Une commande manuelle arrête le suivi dans ce délai.
 const PAS: Duration = Duration::from_millis(250);
 /// Après un envoi refusé, en secondes : ni silence, ni journal inondé.
 const NOUVEL_ESSAI: i64 = 10;
+/// Écart entre l'horloge du PC et celle du serveur, en secondes, au-delà duquel
+/// l'utilisateur est averti : l'horaire est à la minute.
+const ECART_HORLOGE: i64 = 60;
 
 // ------------------------------------------------------------ état
 /// État du suivi (événement `gare`, commande `gare_etat`).
@@ -63,10 +66,21 @@ pub struct EtatGare {
     pub prochaine: Option<i64>,
     /// Pourquoi rien n'est affiché ou envoyé, ou raison de l'arrêt.
     pub message: Option<Message>,
+    /// Horloge du PC fausse de plus d'une minute : le suivi continue, décalé.
+    pub horloge: Option<Message>,
 }
 
 // ------------------------------------------------------------ réseau
-type Reponse = Result<Vec<u8>, Message>;
+/// Corps d'une réponse, et heure du serveur s'il la donne.
+#[derive(Clone, Debug)]
+pub struct Recue {
+    corps: Vec<u8>,
+    /// En-tête `Date`, en secondes depuis 1970. Vérifié le 28.12.2026 : l'heure
+    /// de la réponse même, sans copie gardée en route (ni `Age` ni cache).
+    date: Option<i64>,
+}
+
+type Reponse = Result<Recue, Message>;
 type Rendre = Box<dyn FnOnce(Reponse) + Send>;
 
 /// D'où viennent les réponses : le réseau, un enregistrement ou un test.
@@ -103,6 +117,7 @@ async fn lire(client: Client, url: Url) -> Reponse {
     if !reponse.status().is_success() {
         return Err(msg!("gare.erreur.http", code = reponse.status().as_u16()));
     }
+    let date = reponse.headers().get(reqwest::header::DATE).and_then(|d| lire_date(d.to_str().ok()?));
     let mut corps = Vec::new();
     while let Some(morceau) = reponse.chunk().await.map_err(erreur_reseau)? {
         if corps.len() + morceau.len() > TAILLE_MAX {
@@ -110,7 +125,7 @@ async fn lire(client: Client, url: Url) -> Reponse {
         }
         corps.extend_from_slice(&morceau);
     }
-    Ok(corps)
+    Ok(Recue { corps, date })
 }
 
 impl Horaire {
@@ -156,6 +171,8 @@ pub struct Enregistrement {
     heure: i64,
     /// Après la première réponse, l'horaire ne répond plus.
     panne: bool,
+    /// Heure du serveur, si l'horloge du PC doit être fausse : 13 min de moins.
+    date: Option<i64>,
     servies: Arc<AtomicU32>,
     premiere: Arc<OnceLock<Instant>>,
 }
@@ -184,7 +201,15 @@ impl Enregistrement {
             .into_iter()
             .find(|(mot, ..)| scenario.contains(mot))
             .unwrap_or(("", enregistre!("sierre_ir95_2228"), SANS_ARRIVEE, A_22H23));
-        Enregistrement { departs, arrivees, heure, panne: scenario.contains("hors-ligne"), servies: Arc::default(), premiere: Arc::default() }
+        Enregistrement {
+            departs,
+            arrivees,
+            heure,
+            panne: scenario.contains("hors-ligne"),
+            date: scenario.contains("horloge").then_some(heure - 13 * 60),
+            servies: Arc::default(),
+            premiere: Arc::default(),
+        }
     }
 
     pub fn maintenant(&self) -> i64 {
@@ -209,7 +234,7 @@ impl Source for Enregistrement {
             Demande::Arrivees { .. } => self.arrivees,
             Demande::Parcours(_) => r#"{"trips":[]}"#,
         };
-        rendre(Ok(corps.into()));
+        rendre(Ok(Recue { corps: corps.into(), date: self.date }));
     }
 }
 
@@ -238,11 +263,14 @@ pub struct Config {
 /// Suivi demandé par l'utilisateur.
 struct Session {
     jeton: u64,
+    /// Tableau suivi (`Panneau::id`).
+    panneau: String,
     /// Case « BINI automatique au terminus ».
     bini: bool,
 }
 
-type Affichage = (GenreEnvoi, Vec<i32>);
+/// Adresse du tableau, sorte d'envoi, positions.
+type Affichage = (u8, GenreEnvoi, Vec<i32>);
 
 struct Moteur {
     cfg: Config,
@@ -261,6 +289,11 @@ struct Moteur {
     /// Déjà écrits au journal : le train et ses manques, BINI impossible.
     annonce: Option<(Entree, Vec<Message>)>,
     raison_bini: Option<Message>,
+    /// Avance de l'horloge du PC sur le serveur, en secondes, à la dernière
+    /// réponse de ce suivi.
+    ecart: i64,
+    /// Écart déjà écrit au journal pendant ce suivi.
+    ecart_annonce: bool,
 }
 
 impl Moteur {
@@ -276,6 +309,8 @@ impl Moteur {
             refuse: None,
             annonce: None,
             raison_bini: None,
+            ecart: 0,
+            ecart_annonce: false,
         }
     }
 
@@ -358,8 +393,10 @@ impl Moteur {
             self.numero += 1; // une réponse à l'ancien suivi ne le concerne pas
         }
         self.suivi = Some((id, suivi));
-        self.session = Some(Session { jeton, bini });
+        self.session = Some(Session { jeton, panneau: panneau.id.clone(), bini });
+        self.cfg.service.commencer_suivi();
         (self.refuse, self.annonce, self.raison_bini) = (None, None, None);
+        (self.ecart, self.ecart_annonce) = (0, false);
         self.journal(msg!("gare.actif", panneau = panneau.nom()), Niveau::Info);
         self.pas();
         Ok(())
@@ -375,7 +412,11 @@ impl Moteur {
 
     fn recevoir(&mut self, numero: u64, reponse: Reponse) {
         let Some((_, suivi)) = self.suivi.as_mut().filter(|_| numero == self.numero) else { return };
-        let nouvelle = suivi.recevoir((self.cfg.maintenant)(), reponse.as_deref().map_err(Message::clone));
+        let maintenant = (self.cfg.maintenant)();
+        if let Ok(Recue { date: Some(date), .. }) = &reponse {
+            self.ecart = maintenant - date;
+        }
+        let nouvelle = suivi.recevoir(maintenant, reponse.as_ref().map(|r| r.corps.as_slice()).map_err(Message::clone));
         if self.session.is_none() {
             return; // arrêté pendant la requête : gardée pour un nouveau départ
         }
@@ -392,12 +433,17 @@ impl Moteur {
 
     /// Un tour : requête due, affichage voulu, envoi, état.
     fn pas(&mut self) {
+        let maintenant = (self.cfg.maintenant)();
+        if self.suivi.as_ref().is_some_and(|(_, s)| s.sans_reponse(maintenant)) {
+            self.numero += 1; // si elle arrive encore, elle ne compte plus
+            self.recevoir(self.numero, Err(msg!("gare.erreur.sans_reponse")));
+        }
         let Some(session) = &self.session else { return };
-        if self.cfg.service.jeton() != session.jeton {
+        let panneau = self.cfg.service.panneau();
+        // l'`id` : tableau remplacé pendant le démarrage, après la lecture du jeton
+        if self.cfg.service.jeton() != session.jeton || panneau.id != session.panneau {
             return self.arreter(msg!("gare.arrete_manuel"), Niveau::Info);
         }
-        let maintenant = (self.cfg.maintenant)();
-        let panneau = self.cfg.service.panneau();
         // BINI est strict : une palette rendue obsolète le retire, même affiché
         let raison_bini = panneau.raison_bini().filter(|_| session.bini);
         let bini = session.bini && raison_bini.is_none();
@@ -434,10 +480,17 @@ impl Moteur {
         let manques = composee.as_ref().map(|(_, c)| c.manques.clone()).unwrap_or_default();
         self.annoncer(vue.entree.as_ref(), &manques);
 
-        let affichage = composee.as_ref().map(|(genre, c)| (*genre, c.positions.clone()));
+        // adresse changée : le tableau à la nouvelle n'a encore rien reçu
+        let adresse = self.cfg.service.adresse();
+        let affichage = composee.as_ref().map(|(genre, c)| (adresse, *genre, c.positions.clone()));
         let (envoye, refus) = self.envoyer(affichage, &panneau, maintenant);
         if self.session.is_none() {
             return; // une commande manuelle est passée pendant l'envoi
+        }
+        let horloge = (self.ecart.abs() > ECART_HORLOGE).then(|| msg!("gare.horloge", minutes = (self.ecart.abs() + 30) / 60));
+        if let Some(m) = horloge.as_ref().filter(|_| !self.ecart_annonce) {
+            self.journal(m.clone(), Niveau::Alerte);
+            self.ecart_annonce = true;
         }
         let (positions, obsoletes) = composee.map(|(_, c)| (c.positions, c.obsoletes)).unzip();
         self.publier(EtatGare {
@@ -452,6 +505,7 @@ impl Moteur {
             derniere: derniere.map(|t| t * 1000),
             prochaine: Some(prochaine * 1000),
             message: refus.or(raison_bini.filter(|_| ignore)).or(vue.message),
+            horloge,
         });
     }
 
@@ -497,13 +551,15 @@ impl Moteur {
         if !self.cfg.service.est_confirme(panneau) {
             return (false, Some(msg!("panneau.ordre_a_confirmer")));
         }
-        if let Some((_, raison, _)) = self.refuse.as_ref().filter(|(a, _, essai)| *a == affichage && maintenant < *essai) {
+        // fenêtre bornée des deux côtés : l'horloge du PC peut être reculée
+        let attendre = |essai: i64| (essai - NOUVEL_ESSAI..essai).contains(&maintenant);
+        if let Some((_, raison, _)) = self.refuse.as_ref().filter(|(a, _, essai)| *a == affichage && attendre(*essai)) {
             return (false, Some(raison.clone()));
         }
         let Some(session) = self.session.as_ref().filter(|_| !liaison.occupe) else { return (false, None) };
-        let operation = match affichage.0 {
+        let operation = match affichage.1 {
             // sans relecture : elle occuperait le port à chaque train
-            GenreEnvoi::Affichage => Operation::Afficher { positions: affichage.1.clone(), verifier: false, delai: 0 },
+            GenreEnvoi::Affichage => Operation::Afficher { positions: affichage.2.clone(), verifier: false, delai: 0 },
             GenreEnvoi::Bini => Operation::Bini,
             GenreEnvoi::Bleu => Operation::Effacer,
         };
@@ -597,8 +653,9 @@ mod tests {
     use flapflap_core::horloge::{DateHeure, HorlogeVirtuelle};
     use flapflap_core::port::{Format, InfoPort, Port};
     use flapflap_core::service::{
-        Config as ConfigService, Envoi, EtatService, Fabrique, FabriqueSimulee, Parametres, ParametresConnexion, PORT_SIMULE,
+        Config as ConfigService, Envoi, EtatService, EtatVeille, Fabrique, FabriqueSimulee, Parametres, ParametresConnexion, Veille, PORT_SIMULE,
     };
+    use flapflap_core::simulateur::Appareil;
     use serde_json::json;
     use std::sync::atomic::AtomicI64;
 
@@ -676,7 +733,7 @@ mod tests {
     }
 
     fn enregistree(texte: &str) -> Reponse {
-        Ok(texte.into())
+        Ok(Recue { corps: texte.into(), date: None })
     }
 
     fn panne() -> Reponse {
@@ -850,7 +907,7 @@ mod tests {
             "train": { "nom": "IR 95", "destination": "Genève", "heure": "22:28", "retard": null, "voie": "3",
                 "voie_prevue": null, "supprime": false, "terminus": false },
             "positions": IR95, "envoye": true, "manques": [], "obsoletes": [],
-            "derniere": a(22, 28) * 1000, "prochaine": a(22, 29) * 1000, "message": null,
+            "derniere": a(22, 28) * 1000, "prochaine": a(22, 29) * 1000, "message": null, "horloge": null,
         }));
         b.jusqu_a(a(22, 52));
         let envois = b.envois();
@@ -957,6 +1014,130 @@ mod tests {
         b.manuel(Operation::LireEtat);
         b.servir();
         assert!(b.etat().actif);
+    }
+
+    /// Durée de l'affichage : le suivi l'annule dès le clic, avant son premier
+    /// envoi ; elle repart à l'arrêt si un train est là, pas pour BINI.
+    #[test]
+    fn duree_de_l_affichage_pendant_le_suivi() {
+        let minutes = |n: u64| std::time::Duration::from_secs(60 * n);
+        let mut b = Banc::new(a(22, 23));
+        b.service.parametres(Parametres { duree_min: 5, veille: Veille::Bleu, ..Parametres::default() });
+        b.connecter();
+        b.manuel(Operation::Afficher { positions: IR90.to_vec(), verifier: false, delai: 0 });
+        let compte = |b: &Banc| {
+            b.service.tic();
+            matches!(b.service.etat().veille, Some(EtatVeille::Compte { .. }))
+        };
+        assert!(compte(&b));
+        b.envois();
+
+        // l'horaire n'a pas encore répondu
+        b.demarrer("3", true).unwrap();
+        assert!(!compte(&b));
+        b.materiel.1.avancer(minutes(20));
+        b.service.tic();
+        assert_eq!(b.envois(), vec![], "le tableau garde l'affichage");
+        b.jusqu_a(a(22, 23) + 10);
+        assert_eq!(b.envois(), [train(&IR95)]);
+        b.materiel.1.avancer(minutes(20));
+        assert!(!compte(&b));
+
+        b.ordonner(|retour| Ordre::Arreter { retour: Some(retour) }).unwrap();
+        assert!(compte(&b));
+        b.materiel.1.avancer(minutes(5));
+        b.service.tic();
+        assert_eq!(b.envois(), [(GenreEnvoi::Bleu, false, BLEU.to_vec())]);
+        assert_eq!(b.service.etat().veille, Some(EtatVeille::EnVeille { montre: Veille::Bleu, raison: None }));
+
+        // redémarré : le même train repart, la veille l'avait effacé
+        b.demarrer("3", true).unwrap();
+        b.jusqu_a(a(22, 23) + 20);
+        assert_eq!(b.envois(), [train(&IR95)]);
+        assert_eq!(b.service.etat().veille, None);
+
+        // BINI automatique, puis arrêt : il reste
+        let mut b = Banc::new(a(23, 0));
+        b.service.parametres(Parametres { duree_min: 5, ..Parametres::default() });
+        b.connecter();
+        b.terminus();
+        b.demarrer("3", true).unwrap();
+        b.jusqu_a(a(23, 0) + 10);
+        assert_eq!(b.envois(), [(GenreEnvoi::Bini, true, BINI.to_vec())]);
+        b.ordonner(|retour| Ordre::Arreter { retour: Some(retour) }).unwrap();
+        assert!(!compte(&b));
+        b.materiel.1.avancer(minutes(60));
+        b.service.tic();
+        assert_eq!(b.envois(), vec![]);
+    }
+
+    /// Une durée est choisie et le câble se débranche pendant le suivi : à la
+    /// reconnexion, le train repart et il est entretenu, avec et sans relecture.
+    #[test]
+    fn reconnexion_pendant_le_suivi_avec_une_duree() {
+        let minute = std::time::Duration::from_secs(60);
+        for envoi_seul in [true, false] {
+            let mut b = Banc::new(a(22, 23));
+            b.service.parametres(Parametres { envoi_seul, duree_min: 5, ..Parametres::default() });
+            b.connecter();
+            b.demarrer("3", true).unwrap();
+            b.jusqu_a(a(22, 23) + 10);
+            assert_eq!(b.envois(), [train(&IR95)]);
+            b.materiel.0.lock().unwrap().cotapi.debrancher();
+            b.materiel.1.avancer(3 * minute);
+            b.service.tic();
+            assert!(!b.service.etat().connecte);
+            b.servir();
+
+            *b.materiel.0.lock().unwrap() = FabriqueSimulee::new(b.materiel.1.clone());
+            b.connecter();
+            b.servir();
+            assert_eq!((b.envois(), b.etat().envoye), (vec![train(&IR95)], true));
+            let recus = |b: &Banc| {
+                let materiel = b.materiel.0.lock().unwrap();
+                let c = materiel.cotapi.appareil();
+                (c.recus.iter().filter(|t| t[5] == 0x02).count(), c.questions)
+            };
+            let avant = recus(&b);
+            for _ in 0..30 {
+                b.materiel.1.avancer(minute);
+                b.service.tic();
+            }
+            let apres = recus(&b);
+            let entretien = (apres.0 - avant.0, apres.1 - avant.1);
+            assert_eq!(entretien, if envoi_seul { (10, 0) } else { (0, 30) }, "au-delà de la durée : le suivi décide");
+            assert_eq!(b.service.etat().veille, None);
+        }
+    }
+
+    /// La veille n'a pas pu partir, adaptateur débranché : l'affichage périmé ne
+    /// revient pas à la reconnexion, même si le contrôleur le réclame.
+    #[test]
+    fn veille_manquee_puis_reconnexion() {
+        let b = Banc::new(a(22, 23));
+        b.service.parametres(Parametres { envoi_seul: false, duree_min: 1, ..Parametres::default() });
+        b.connecter();
+        b.manuel(Operation::Afficher { positions: IR90.to_vec(), verifier: false, delai: 0 });
+        b.materiel.0.lock().unwrap().cotapi.debrancher();
+        b.materiel.1.avancer(std::time::Duration::from_secs(60));
+        b.service.tic();
+        assert!(!b.service.etat().connecte);
+        *b.materiel.0.lock().unwrap() = FabriqueSimulee::new(b.materiel.1.clone());
+        b.connecter();
+        // contrôleur redémarré : S0 demande un renvoi
+        b.materiel.0.lock().unwrap().cotapi.appareil().break_recu(std::time::Duration::from_millis(250));
+        b.materiel.1.avancer(std::time::Duration::from_secs(60));
+        b.service.tic();
+        // même si l'on retire la limite, ce qui fait reprendre les questions
+        b.service.parametres(Parametres { envoi_seul: false, ..Parametres::default() });
+        b.service.tic();
+        let questions = b.materiel.0.lock().unwrap().cotapi.appareil().questions;
+        b.materiel.1.avancer(std::time::Duration::from_secs(60));
+        b.service.tic();
+        assert_eq!(b.materiel.0.lock().unwrap().cotapi.appareil().questions, questions + 1);
+        let recus = b.materiel.0.lock().unwrap().cotapi.appareil().recus.clone();
+        assert!(recus.iter().all(|t| t[5] != 0x02), "{recus:?}");
+        assert!(b.service.etat().connecte);
     }
 
     /// Action pendant une requête : la réponse, arrivée après, n'envoie rien.
@@ -1075,7 +1256,7 @@ mod tests {
     fn terminus_sur_un_tableau_sans_bini() {
         let mut b = Banc::new(a(22, 53));
         b.terminus();
-        let texte = String::from_utf8(b.departs.clone().unwrap()).unwrap();
+        let texte = String::from_utf8(b.departs.clone().unwrap().corps).unwrap();
         b.departs = enregistree(&texte.replacen("8501509", "8599999", 1));
         b.service.choisir_panneau(fictif::lire(&fictif::hautepierre())).unwrap();
         b.connecter();
@@ -1164,6 +1345,87 @@ mod tests {
         assert_eq!(refus(&b), 4);
     }
 
+    /// Adresse du tableau corrigée pendant le suivi : le train repart, une fois.
+    #[test]
+    fn adresse_corrigee() {
+        let mut b = Banc::new(a(22, 23));
+        b.service.parametres(Parametres { adresse: 21, ..Parametres::default() });
+        b.connecter();
+        b.demarrer("3", false).unwrap();
+        b.servir();
+        assert_eq!(b.envois(), [train(&IR95)], "personne à cette adresse, mais rien ne le dit");
+        b.service.parametres(Parametres { adresse: 20, ..Parametres::default() });
+        b.jusqu_a(a(22, 25));
+        assert_eq!((b.envois(), b.etat().envoye), (vec![train(&IR95)], true));
+    }
+
+    /// Une requête dont la réponse ne vient jamais est un échec comme un autre.
+    #[test]
+    fn reponse_jamais_rendue() {
+        let mut b = Banc::new(a(22, 23));
+        b.connecter();
+        b.demarrer("3", false).unwrap();
+        b.moteur.pas();
+        let perdue = b.source.0.lock().unwrap().remove(0);
+        b.jusqu_a(a(22, 23) + 30);
+        assert_eq!((b.etat().phase, b.servies.0), (PhaseGare::Chargement, 0));
+        b.jusqu_a(a(22, 23) + 40);
+        assert_eq!((b.etat().phase, cle(&b.etat().message)), (PhaseGare::HorsLigne, Some("gare.erreur.sans_reponse")));
+        b.jusqu_a(a(22, 25));
+        assert_eq!((b.etat().phase, b.envois(), b.servies.0), (PhaseGare::Train, vec![train(&IR95)], 1));
+        // elle arrive quand même, bien trop tard : ignorée
+        perdue.1(panne());
+        b.servir();
+        assert_eq!(b.etat().phase, PhaseGare::Train);
+    }
+
+    /// Tableau remplacé pendant `gare_demarrer`, jeton lu juste avant : rien ne
+    /// part au nouveau tableau d'après la gare de l'ancien.
+    #[test]
+    fn tableau_remplace_pendant_le_demarrage() {
+        let mut b = Banc::new(a(22, 23));
+        b.demarrer("3", false).unwrap();
+        b.service.choisir_panneau(fictif::lire(&fictif::valbourg())).unwrap();
+        b.moteur.session.as_mut().unwrap().jeton = b.service.jeton();
+        b.connecter();
+        b.servir();
+        assert_eq!((b.etat().actif, b.envois()), (false, vec![]));
+    }
+
+    /// Horloge du PC fausse : un avertissement, une ligne au journal, et le suivi
+    /// continue. Remise à l'heure, l'avertissement disparaît à la réponse suivante.
+    #[test]
+    fn horloge_fausse() {
+        for (ecart, minutes) in [(0, None), (60, None), (-60, None), (61, Some("1")), (-61, Some("1")), (13 * 60 - 10, Some("13")), (-3600, Some("60"))] {
+            let mut b = Banc::new(a(22, 23));
+            let dater = |b: &mut Banc, avance: i64| {
+                b.departs.as_mut().unwrap().date = Some(b.heure.load(Ordering::Relaxed) - avance);
+            };
+            b.connecter();
+            b.demarrer("3", false).unwrap();
+            assert_eq!(b.etat().horloge, None, "rien avant la première réponse");
+            dater(&mut b, ecart);
+            b.servir();
+            let e = b.etat();
+            assert_eq!(e.horloge, minutes.map(|m: &str| msg!("gare.horloge", minutes = m.parse::<i64>().unwrap())), "{ecart} s");
+            assert_eq!((e.actif, e.envoye, e.message, b.envois()), (true, true, None, vec![train(&IR95)]));
+            // une panne ne dit rien de l'horloge : l'avertissement reste, une ligne en tout
+            b.departs = panne();
+            b.jusqu_a(a(22, 26));
+            assert_eq!((b.etat().phase, b.etat().horloge.is_some()), (PhaseGare::HorsLigne, minutes.is_some()));
+            assert_eq!(b.journal().iter().filter(|l| *l == "gare.horloge").count(), usize::from(minutes.is_some()));
+            // remise à l'heure : requête au plus tard deux minutes après, comme prévu
+            b.heure.fetch_sub(ecart, Ordering::Relaxed);
+            b.departs = enregistree(enregistre!("sierre_ir95_2228"));
+            for _ in 0..13 {
+                b.heure.fetch_add(10, Ordering::Relaxed);
+                dater(&mut b, 0);
+                b.servir();
+            }
+            assert_eq!((b.etat().horloge, b.etat().actif), (None, true));
+        }
+    }
+
     /// Voie changée sans arrêter : nouvel affichage, sans requête de plus.
     #[test]
     fn autre_voie_pendant_le_suivi() {
@@ -1192,7 +1454,7 @@ mod tests {
         assert!(publies.windows(2).all(|p| p[0] != p[1]));
     }
 
-    /// Le vrai fil, avec une capture : réponses enregistrées, heure fixe.
+    /// Chaque scénario de capture, pas à pas : réponses enregistrées, heure fixe.
     #[test]
     fn captures() {
         let cas = |scenario: &str, voie: &str, secondes: u64| {
@@ -1212,11 +1474,13 @@ mod tests {
                 }
             }
             let e = m.etat();
+            assert_eq!(e.horloge, scenario.contains("horloge").then(|| msg!("gare.horloge", minutes = 13)));
             let t = e.train.as_ref();
             (e.phase, t.map(|t| t.nom.clone()), t.and_then(|t| t.retard), t.is_some_and(|t| t.supprime), e.message.map(|m| m.cle))
         };
         let ir95 = || Some("IR 95".to_owned());
         assert_eq!(cas("comme-en-gare", "3", 3), (PhaseGare::Train, ir95(), None, false, None));
+        assert_eq!(cas("gare-horloge", "3", 3), (PhaseGare::Train, ir95(), None, false, None));
         assert_eq!(cas("gare-a-l-heure", "3", 3), (PhaseGare::Train, ir95(), Some(0), false, None));
         assert_eq!(cas("gare-retard", "3", 3), (PhaseGare::Train, ir95(), Some(25), false, None));
         assert_eq!(cas("gare-supprime", "3", 3), (PhaseGare::Train, ir95(), None, true, None));
@@ -1288,7 +1552,8 @@ mod tests {
         let espion = Espion::default();
         let bilan = |titre: &str| {
             for (demande, duree, r) in espion.1.lock().unwrap().drain(..) {
-                let corps = r.unwrap_or_else(|e| panic!("{titre} : {e}"));
+                let Recue { corps, date } = r.unwrap_or_else(|e| panic!("{titre} : {e}"));
+                assert!(date.is_some_and(|d| (maintenant() - d).abs() < 90), "{titre} : {date:?}");
                 let v: serde_json::Value = serde_json::from_slice(&corps).unwrap();
                 let trains = v["stationboard"].as_array().cloned().unwrap_or_default();
                 let n = |f: &dyn Fn(&serde_json::Value) -> bool| trains.iter().filter(|t| f(t)).count();
@@ -1336,7 +1601,7 @@ mod tests {
                     let tx = tx.clone();
                     espion.demander(id, &d, Box::new(move |r| tx.send(r).unwrap()));
                     let r = rx.recv().unwrap();
-                    assert_eq!(suivi.recevoir(maintenant(), r.as_deref().map_err(Message::clone)), Nouvelle::Rien, "{nom}");
+                    assert_eq!(suivi.recevoir(maintenant(), r.as_ref().map(|r| r.corps.as_slice()).map_err(Message::clone)), Nouvelle::Rien, "{nom}");
                 }
                 std::thread::sleep(Duration::from_millis(100));
             }

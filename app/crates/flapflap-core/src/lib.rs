@@ -12,6 +12,7 @@ pub mod cotapi;
 pub mod diagnostic;
 pub mod horaire;
 pub mod horloge;
+mod json_strict;
 pub mod liaison;
 pub mod message;
 pub mod modules_cotapi;

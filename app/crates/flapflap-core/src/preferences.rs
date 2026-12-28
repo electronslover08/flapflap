@@ -10,11 +10,17 @@
 //! inconnue est ignorée et signalée ; un fichier illisible, corrompu ou d'un
 //! schéma futur est d'abord copié à côté (sauvegarde), puis les valeurs par
 //! défaut s'appliquent, sans plantage. Écriture atomique.
+//!
+//! Le vrai matériel et le simulateur ouvrent le même fichier : chaque instance
+//! n'y écrit que ce qu'elle a changé ([`Registre`]). Une valeur qui n'a pas pu
+//! être lue n'est jamais remplacée par son défaut : pour le tableau choisi, ce
+//! serait Sierre, où l'écriture dans les modules est permise.
 
 use crate::apparence::{self, est_hex, est_id};
 use crate::message::Message;
 use crate::msg;
-use crate::panneau::{est_cle_module, est_id_panneau, MODULES_MAX};
+use crate::json_strict;
+use crate::panneau::{est_cle_module, est_cle_ordre, est_id_panneau, ChoixPanneau, ID_A_CHOISIR, MODULES_MAX};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
@@ -22,7 +28,8 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock, PoisonError};
+use std::time::Duration;
 
 const SCHEMA: &str = include_str!("../../../preferences/schema.json");
 pub const FICHIER: &str = "preferences.json";
@@ -161,7 +168,7 @@ fn valider_valeur(d: &DefReglage, v: &Value, messages: &mut Vec<Message>) -> Opt
             }
             Some(Value::Array(gardes))
         }
-        // tableau choisi : { id, gare, voie | null, type }
+        // tableau choisi : { id, gare, voie | null, type, textes facultatif }
         "panneau" => {
             let o = v.as_object()?;
             let texte = |k: &str, max: usize| o.get(k).and_then(Value::as_str).filter(|t| texte_court(t, max));
@@ -173,7 +180,11 @@ fn valider_valeur(d: &DefReglage, v: &Value, messages: &mut Vec<Message>) -> Opt
                 Value::String(t) if texte_court(t, VOIE_MAX) => Value::from(t.as_str()),
                 _ => return None,
             };
-            Some(json!({ "id": id, "gare": gare, "voie": voie, "type": genre }))
+            let mut choix = json!({ "id": id, "gare": gare, "voie": voie, "type": genre });
+            if let Some(textes) = o.get("textes") {
+                choix["textes"] = textes.as_bool()?.into();
+            }
+            Some(choix)
         }
         // compositions des autres tableaux : { id: { module: position | null } }
         "compositions" => {
@@ -200,10 +211,11 @@ fn valider_valeur(d: &DefReglage, v: &Value, messages: &mut Vec<Message>) -> Opt
             };
             o.iter().all(|(id, c)| est_id_panneau(id) && modules(c)).then(|| v.clone())
         }
-        "identifiants" => {
+        // dispositions acceptées : `Panneau::cle_ordre`
+        "cles_ordre" => {
             let liste = v.as_array().filter(|l| d.max.is_none_or(|m| l.len() as i64 <= m))?;
-            let mut vus = BTreeSet::new();
-            liste.iter().all(|x| x.as_str().is_some_and(|id| est_id_panneau(id) && vus.insert(id))).then(|| v.clone())
+            let mut vues = BTreeSet::new();
+            liste.iter().all(|x| x.as_str().is_some_and(|cle| est_cle_ordre(cle) && vues.insert(cle))).then(|| v.clone())
         }
         _ => None,
     }
@@ -242,18 +254,58 @@ fn inconnues(v: &Value, prefixe: &str, sortie: &mut Vec<String>) {
     }
 }
 
+/// Clés dont la valeur existe mais n'a pas pu être lue.
+type NonLues = BTreeSet<&'static str>;
+
+fn toutes_les_cles() -> NonLues {
+    definitions().iter().map(|d| d.cle.as_str()).collect()
+}
+
+enum Place<'a> {
+    Valeur(&'a Value),
+    Absente,
+    /// Une section qui la contient n'est pas un objet (« "panneau": 3 »).
+    Perdue,
+}
+
+fn chercher<'a>(brut: &'a Value, cle: &str) -> Place<'a> {
+    let mut acc = brut;
+    for k in cle.split('.') {
+        let Some(o) = acc.as_object() else { return Place::Perdue };
+        let Some(x) = o.get(k) else { return Place::Absente };
+        acc = x;
+    }
+    Place::Valeur(acc)
+}
+
 /// Préférences lues -> (préférences complètes et valides, messages).
 pub fn valider(brut: &Value) -> (Value, Vec<Message>) {
+    let (v, messages, _) = valider_detail(brut);
+    (v, messages)
+}
+
+fn valider_detail(brut: &Value) -> (Value, Vec<Message>, NonLues) {
     let mut messages = Vec::new();
+    let mut non_lues = NonLues::new();
     if !brut.is_object() {
-        return (defauts(), vec![msg!("preferences.erreur.objet")]);
+        return (defauts(), vec![msg!("preferences.erreur.objet")], toutes_les_cles());
     }
     let mut v = defauts();
     for d in definitions() {
-        let Some(x) = obtenir(brut, &d.cle) else { continue };
+        let x = match chercher(brut, &d.cle) {
+            Place::Valeur(x) => x,
+            Place::Absente => continue,
+            Place::Perdue => {
+                non_lues.insert(&d.cle); // signalée plus bas : section inconnue
+                continue;
+            }
+        };
         match valider_valeur(d, x, &mut messages) {
             Some(ok) => placer(&mut v, &d.cle, ok),
-            None => messages.push(msg!("preferences.invalide", cle = &d.cle, valeur = court(x), defaut = court(&d.defaut))),
+            None => {
+                non_lues.insert(&d.cle);
+                messages.push(msg!("preferences.invalide", cle = &d.cle, valeur = court(x), defaut = court(&d.defaut)));
+            }
         }
     }
     // un jeu choisi doit exister (fourni ou personnalisé)
@@ -266,6 +318,7 @@ pub fn valider(brut: &Value) -> (Value, Vec<Message>) {
         if apparence::jeu_fourni(&id).is_none() && !perso.contains(&id) {
             messages.push(msg!("preferences.jeu_absent", cle = &d.cle, id = id, defaut = court(&d.defaut)));
             placer(&mut v, &d.cle, d.defaut.clone());
+            non_lues.insert(&d.cle);
         }
     }
     let mut autres = Vec::new();
@@ -273,7 +326,7 @@ pub fn valider(brut: &Value) -> (Value, Vec<Message>) {
     for cle in autres {
         messages.push(msg!("preferences.inconnue", cle = cle));
     }
-    (v, messages)
+    (v, messages, non_lues)
 }
 
 /// Étape de migration : passe un fichier de la version `n` à `n + 1`.
@@ -354,6 +407,48 @@ pub struct Chargement {
     pub messages: Vec<Message>,
     /// Copie du fichier mis de côté (corrompu ou de schéma futur).
     pub sauvegarde: Option<PathBuf>,
+    /// Clés dont la valeur enregistrée n'a pas pu être lue, quelle qu'en soit la
+    /// raison : leur valeur par défaut n'est pas un choix de l'utilisateur.
+    pub non_lues: BTreeSet<&'static str>,
+}
+
+enum Fichier {
+    Absent,
+    /// Objet JSON d'un schéma connu, pas encore validé.
+    Lu(Value),
+    Refuse { futur: bool, raison: Message },
+}
+
+/// Un autre programme (antivirus, sauvegarde) peut tenir le fichier un instant.
+const ESSAIS_LECTURE: u32 = 4;
+const PAUSE: Duration = Duration::from_millis(50);
+
+fn lire_fichier(chemin: &Path) -> io::Result<Fichier> {
+    let mut essai = 1;
+    let octets = loop {
+        match fs::read(chemin) {
+            Ok(o) => break o,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Fichier::Absent),
+            Err(e) if essai == ESSAIS_LECTURE => return Err(e),
+            Err(_) => std::thread::sleep(PAUSE),
+        }
+        essai += 1;
+    };
+    let brut = match json_strict::lire(&octets) {
+        Ok(v) if v.is_object() => v,
+        Ok(_) => return Ok(Fichier::Refuse { futur: false, raison: msg!("preferences.erreur.objet") }),
+        Err(e) => return Ok(Fichier::Refuse { futur: false, raison: msg!("preferences.erreur.json", erreur = e.to_string()) }),
+    };
+    let version_fichier = version_de(&brut);
+    if version_fichier > version() {
+        let raison = msg!("preferences.erreur.version", version = version_fichier as i64, connue = version() as i64);
+        return Ok(Fichier::Refuse { futur: true, raison });
+    }
+    Ok(Fichier::Lu(brut))
+}
+
+fn version_de(brut: &Value) -> u64 {
+    brut.get("schema_version").and_then(Value::as_u64).unwrap_or(1)
 }
 
 fn sauvegarder(chemin: &Path, horodatage: &str) -> Option<PathBuf> {
@@ -366,50 +461,205 @@ fn sauvegarder(chemin: &Path, horodatage: &str) -> Option<PathBuf> {
 /// d'un schéma futur -> copie de sauvegarde (`…sauvegarde-<horodatage>`),
 /// défauts et un message.
 pub fn charger(chemin: &Path, horodatage: &str) -> Chargement {
-    let mise_de_cote = |futur: bool, detail: Message| {
-        let sauvegarde = sauvegarder(chemin, horodatage);
-        let s = sauvegarde.as_ref().map(|p| p.display().to_string()).unwrap_or_default();
-        let m = if futur {
-            msg!("preferences.futur", detail = detail, sauvegarde = s)
-        } else {
-            msg!("preferences.illisible", detail = detail, sauvegarde = s)
-        };
-        Chargement { preferences: defauts(), messages: vec![m], sauvegarde }
-    };
-    let octets = match fs::read(chemin) {
-        Ok(o) => o,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Chargement { preferences: defauts(), messages: vec![], sauvegarde: None },
-        Err(e) => {
-            return Chargement {
-                preferences: defauts(),
-                messages: vec![msg!("preferences.illisible", detail = e.to_string(), sauvegarde = "")],
-                sauvegarde: None,
-            }
+    let perdu = |m: Message, sauvegarde| Chargement { preferences: defauts(), messages: vec![m], sauvegarde, non_lues: toutes_les_cles() };
+    match lire_fichier(chemin) {
+        Ok(Fichier::Absent) => Chargement { preferences: defauts(), messages: vec![], sauvegarde: None, non_lues: NonLues::new() },
+        Ok(Fichier::Lu(brut)) => {
+            let depuis = version_de(&brut);
+            let (brut, mut messages) = migrer(brut, depuis);
+            let (preferences, autres, non_lues) = valider_detail(&brut);
+            messages.extend(autres);
+            Chargement { preferences, messages, sauvegarde: None, non_lues }
         }
-    };
-    let octets = octets.strip_prefix(b"\xEF\xBB\xBF".as_slice()).unwrap_or(&octets);
-    let brut = match std::str::from_utf8(octets).map_err(|e| e.to_string()).and_then(|t| serde_json::from_str::<Value>(t).map_err(|e| e.to_string())) {
-        Ok(v) if v.is_object() => v,
-        Ok(_) => return mise_de_cote(false, msg!("preferences.erreur.objet")),
-        Err(e) => return mise_de_cote(false, msg!("preferences.erreur.json", erreur = e)),
-    };
-    let version_fichier = brut.get("schema_version").and_then(Value::as_u64).unwrap_or(1);
-    if version_fichier > version() {
-        return mise_de_cote(true, msg!("preferences.erreur.version", version = version_fichier as i64, connue = version() as i64));
+        Ok(Fichier::Refuse { futur, raison }) => {
+            let sauvegarde = sauvegarder(chemin, horodatage);
+            let s = sauvegarde.as_ref().map(|p| p.display().to_string()).unwrap_or_default();
+            let m = if futur {
+                msg!("preferences.futur", detail = raison, sauvegarde = s)
+            } else {
+                msg!("preferences.illisible", detail = raison, sauvegarde = s)
+            };
+            perdu(m, sauvegarde)
+        }
+        Err(e) => perdu(msg!("preferences.illisible", detail = e.to_string(), sauvegarde = ""), None),
     }
-    let (brut, mut messages) = migrer(brut, version_fichier);
-    let (preferences, autres) = valider(&brut);
-    messages.extend(autres);
-    Chargement { preferences, messages, sauvegarde: None }
 }
 
-/// Écriture atomique : fichier temporaire dans le même dossier, synchronisé,
-/// puis renommé. Les préférences sont validées d'abord : seules des valeurs
-/// valides sont écrites.
-pub fn ecrire(chemin: &Path, preferences: &Value) -> io::Result<Vec<Message>> {
-    let (v, messages) = valider(preferences);
-    ecrire_texte_atomique(chemin, &serde_json::to_string_pretty(&v).map_err(io::Error::other)?, |t, d| fs::rename(t, d))?;
-    Ok(messages)
+// ------------------------------------------------------------ enregistrement
+
+/// `preferences.json` vu par cette instance. Le vrai matériel et le simulateur
+/// l'ouvrent en même temps : l'interface envoie toutes ses valeurs, seules
+/// celles qui ont changé depuis son dernier état vont dans le fichier relu.
+pub struct Registre {
+    chemin: PathBuf,
+    suivi: Mutex<Suivi>,
+}
+
+struct Suivi {
+    /// Dernier état lu ou enregistré par cette instance.
+    connues: Value,
+    /// Valeurs du fichier jamais lues, et pas encore choisies à nouveau.
+    non_lues: NonLues,
+    /// Le fichier refusé a déjà sa copie.
+    copie: bool,
+}
+
+impl Registre {
+    pub fn new(chemin: PathBuf, lu: &Chargement) -> Registre {
+        let suivi = Suivi { connues: lu.preferences.clone(), non_lues: lu.non_lues.clone(), copie: lu.sauvegarde.is_some() };
+        Registre { chemin, suivi: Mutex::new(suivi) }
+    }
+
+    /// Enregistre les valeurs changées ; rend les messages des valeurs refusées,
+    /// qui ne changent rien au fichier.
+    ///
+    /// - Valeur abîmée dans le fichier : laissée telle quelle jusqu'à un choix.
+    /// - Fichier refusé (corrompu, schéma futur) : copié à côté s'il ne l'est pas
+    ///   déjà, puis remplacé. Un tableau qui n'a jamais pu être lu y devient « à
+    ///   choisir » ([`ID_A_CHOISIR`]) : le démarrage suivant reste bloqué.
+    /// - Rien de changé : le fichier n'est pas touché.
+    /// - Tableau choisi : jamais pris ici, voir [`Registre::choisir`].
+    pub fn enregistrer(&self, preferences: &Value, horodatage: &str) -> Result<Vec<Message>, Message> {
+        let (v, messages, refusees) = valider_detail(preferences);
+        self.ecrire(preferences, &v, &refusees, false, horodatage)?;
+        Ok(messages)
+    }
+
+    /// Enregistre tout de suite le tableau que l'utilisateur vient de choisir.
+    /// Aucun autre chemin ne change cette clé : l'état de l'interface peut être
+    /// périmé (page rechargée) ou à son défaut, et ce défaut est Sierre.
+    pub fn choisir(&self, cle: &str, choix: &ChoixPanneau, horodatage: &str) -> Result<(), Message> {
+        let mut recu = json!({});
+        placer(&mut recu, cle, serde_json::to_value(choix).expect("choix sérialisable"));
+        let (v, messages, refusees) = valider_detail(&recu);
+        match messages.into_iter().next() {
+            Some(refus) => Err(self.non_enregistrees(refus)),
+            None => self.ecrire(&recu, &v, &refusees, true, horodatage),
+        }
+    }
+
+    /// Dernier état lu ou enregistré : celui d'une page rechargée.
+    pub fn connues(&self) -> Value {
+        self.suivi.lock().unwrap_or_else(PoisonError::into_inner).connues.clone()
+    }
+
+    fn non_enregistrees(&self, erreur: Message) -> Message {
+        msg!("preferences.non_enregistrees", chemin = self.chemin.display().to_string(), erreur = erreur)
+    }
+
+    /// `choix` : seulement le tableau choisi, même égal à son défaut ; sinon tout
+    /// le reste.
+    fn ecrire(&self, recues: &Value, v: &Value, refusees: &NonLues, choix: bool, horodatage: &str) -> Result<(), Message> {
+        let io = |e: io::Error| self.non_enregistrees(msg!("brut", texte = e.to_string()));
+        let mut suivi = self.suivi.lock().unwrap_or_else(PoisonError::into_inner);
+        let changees: Vec<(&DefReglage, &Value)> = definitions()
+            .iter()
+            .filter(|d| (d.genre == "panneau") == choix)
+            .filter(|d| !refusees.contains(d.cle.as_str()) && matches!(chercher(recues, &d.cle), Place::Valeur(_)))
+            .filter_map(|d| obtenir(v, &d.cle).map(|x| (d, x)))
+            .filter(|(d, x)| choix || obtenir(&suivi.connues, &d.cle) != Some(*x))
+            .collect();
+
+        fs::create_dir_all(self.chemin.parent().unwrap_or(Path::new("."))).map_err(io)?;
+        let _verrou = verrouiller(&self.chemin).map_err(io)?;
+        let (ancien, abimees) = match lire_fichier(&self.chemin).map_err(io)? {
+            Fichier::Lu(_) | Fichier::Refuse { .. } if changees.is_empty() => return Ok(()),
+            Fichier::Lu(brut) => {
+                let depuis = version_de(&brut);
+                let brut = migrer(brut, depuis).0;
+                let abimees = valider_detail(&brut).2;
+                (Some(brut), abimees)
+            }
+            Fichier::Absent => (None, toutes_les_cles()),
+            Fichier::Refuse { .. } => {
+                if !suivi.copie && sauvegarder(&self.chemin, horodatage).is_none() {
+                    return Err(self.non_enregistrees(msg!("preferences.sans_copie")));
+                }
+                suivi.copie = true;
+                (None, toutes_les_cles())
+            }
+        };
+        let mut nouveau = ancien.clone().unwrap_or_else(|| json!({}));
+        nouveau["schema_version"] = version().into();
+        for d in definitions() {
+            let (cle, valeur) = (d.cle.as_str(), obtenir(&suivi.connues, &d.cle));
+            if let Some((_, x)) = changees.iter().find(|(c, _)| c.cle == d.cle) {
+                let present = ancien.as_ref().filter(|_| !abimees.contains(cle)).and_then(|a| obtenir(a, cle));
+                placer(&mut nouveau, cle, fusionner(d, valeur, x, present));
+            } else if let Some(x) = valeur.filter(|_| abimees.contains(cle) && !suivi.non_lues.contains(cle)) {
+                placer(&mut nouveau, cle, x.clone()); // perdue dans le fichier, connue ici
+            }
+        }
+        // section ou fichier refait : l'absence du choix voudrait dire Sierre
+        for d in definitions().iter().filter(|d| d.genre == "panneau" && abimees.contains(d.cle.as_str())) {
+            if matches!(chercher(&nouveau, &d.cle), Place::Absente) {
+                placer(&mut nouveau, &d.cle, json!({ "id": ID_A_CHOISIR, "gare": "?", "voie": null, "type": "?" }));
+            }
+        }
+        let texte = serde_json::to_string_pretty(&nouveau).map_err(|e| io(e.into()))?;
+        ecrire_texte_atomique(&self.chemin, &texte, |t, d| fs::rename(t, d)).map_err(io)?;
+        suivi.copie = false;
+        for (d, x) in changees {
+            suivi.non_lues.remove(d.cle.as_str());
+            placer(&mut suivi.connues, &d.cle, x.clone());
+        }
+        Ok(())
+    }
+}
+
+/// Un seul processus à la fois relit puis réécrit le fichier. Le verrou est sur
+/// un fichier voisin (celui des préférences est remplacé à chaque écriture) et
+/// tombe avec le processus.
+fn verrouiller(chemin: &Path) -> io::Result<fs::File> {
+    let nom = format!("{}.verrou", chemin.file_name().unwrap_or_default().to_string_lossy());
+    let verrou = fs::File::options().create(true).write(true).truncate(false).open(chemin.with_file_name(nom))?;
+    for _ in 0..60 {
+        match verrou.try_lock() {
+            Ok(()) => return Ok(verrou),
+            Err(fs::TryLockError::WouldBlock) => std::thread::sleep(PAUSE),
+            Err(fs::TryLockError::Error(e)) => return Err(e),
+        }
+    }
+    Err(io::ErrorKind::TimedOut.into())
+}
+
+/// Valeur à écrire quand une autre instance a changé la même clé entre-temps :
+/// ses tableaux sont gardés, ceux de cette instance passent devant. Trop
+/// d'entrées une fois réunies : la valeur de cette instance seule.
+fn fusionner(d: &DefReglage, avant: Option<&Value>, apres: &Value, fichier: Option<&Value>) -> Value {
+    let (Some(avant), Some(fichier)) = (avant, fichier) else { return apres.clone() };
+    let fusion = match d.genre.as_str() {
+        "compositions" => fusionner_objets(avant, apres, fichier, 1), // une composition ne se mélange pas
+        "obsoletes" => fusionner_objets(avant, apres, fichier, 3),
+        "cles_ordre" => {
+            let liste = |v: &Value| v.as_array().cloned().unwrap_or_default();
+            let (avant, apres) = (liste(avant), liste(apres));
+            let gardees = liste(fichier).into_iter().filter(|x| !avant.contains(x) || apres.contains(x)).collect::<Vec<_>>();
+            let ajoutees = apres.into_iter().filter(|x| !avant.contains(x) && !gardees.contains(x)).collect::<Vec<_>>();
+            Value::Array([gardees, ajoutees].concat())
+        }
+        _ => return apres.clone(),
+    };
+    valider_valeur(d, &fusion, &mut Vec::new()).unwrap_or_else(|| apres.clone())
+}
+
+fn fusionner_objets(avant: &Value, apres: &Value, fichier: &Value, profondeur: u8) -> Value {
+    let (Some(a), Some(n), Some(f)) = (avant.as_object(), apres.as_object(), fichier.as_object()) else { return apres.clone() };
+    let mut sortie = f.clone();
+    for k in a.keys().chain(n.keys()).collect::<BTreeSet<_>>() {
+        match (a.get(k), n.get(k)) {
+            (x, y) if x == y => {}
+            (_, None) => drop(sortie.remove(k)),
+            (x, Some(y)) => {
+                let z = match sortie.get(k) {
+                    Some(present) if profondeur > 1 => fusionner_objets(x.unwrap_or(&json!({})), y, present, profondeur - 1),
+                    _ => y.clone(),
+                };
+                sortie.insert(k.clone(), z);
+            }
+        }
+    }
+    Value::Object(sortie)
 }
 
 /// `renommer` remplacé dans les tests (panne simulée).
@@ -441,6 +691,43 @@ mod tests {
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    /// Une instance de l'application : lue une fois, puis enregistre tout l'état
+    /// de son interface, comme `preferences.ts`.
+    struct Instance {
+        registre: Registre,
+        prefs: Value,
+    }
+
+    impl Instance {
+        fn ouvrir(f: &Path) -> Instance {
+            let lu = charger(f, "h");
+            Instance { registre: Registre::new(f.to_owned(), &lu), prefs: lu.preferences }
+        }
+
+        fn enregistrer(&self) -> Vec<Message> {
+            self.registre.enregistrer(&self.prefs, "h2").unwrap()
+        }
+
+        fn changer(&mut self, cle: &str, valeur: Value) {
+            placer(&mut self.prefs, cle, valeur);
+            assert_eq!(self.enregistrer(), vec![], "{cle}");
+        }
+
+        /// La commande, puis l'interface qui retient le même choix.
+        fn choisir(&mut self, cle: &str, choix: Value) {
+            self.registre.choisir(cle, &ChoixPanneau::deserialize(&choix).unwrap(), "h2").unwrap();
+            placer(&mut self.prefs, cle, choix);
+        }
+    }
+
+    fn tableau(id: &str) -> Value {
+        json!({ "id": id, "gare": "Valbourg", "voie": "1", "type": "P5(3)", "textes": true })
+    }
+
+    fn cle_ordre(id: &str) -> String {
+        format!("{id}-0123456789abcdef")
     }
 
     #[test]
@@ -531,7 +818,8 @@ mod tests {
         let mut p = defauts();
         placer(&mut p, "apparence.accent", json!("systeme"));
         placer(&mut p, "apparence.taille_texte", json!(125));
-        assert!(ecrire(&f, &p).unwrap().is_empty());
+        let lu = charger(&f, "x");
+        assert!(Registre::new(f.clone(), &lu).enregistrer(&p, "x").unwrap().is_empty());
         assert_eq!(charger(&f, "x").preferences, p);
         let texte = fs::read_to_string(&f).unwrap();
         fs::write(&f, format!("\u{feff}{texte}")).unwrap();
@@ -582,6 +870,31 @@ mod tests {
         assert_eq!(v, json!({ "schema_version": 3 }));
     }
 
+    /// Durée de l'affichage et veille : sans limite et bleu par défaut ; une
+    /// valeur hors plage est refusée, pas arrondie.
+    #[test]
+    fn duree_de_l_affichage_et_veille() {
+        let p = defauts();
+        assert_eq!(obtenir(&p, "affichage.duree_min"), Some(&json!(0)));
+        assert_eq!(obtenir(&p, "affichage.veille"), Some(&json!("bleu")));
+        let lire = |cle: &str, v: Value| {
+            let mut p = defauts();
+            placer(&mut p, cle, v.clone());
+            let (lues, messages) = valider(&p);
+            (obtenir(&lues, cle) == Some(&v), messages.len())
+        };
+        for v in [json!(0), json!(1), json!(1440)] {
+            assert_eq!(lire("affichage.duree_min", v.clone()), (true, 0), "{v}");
+        }
+        for v in [json!(-1), json!(1441), json!(7.5), json!("60"), json!(true), Value::Null] {
+            assert_eq!(lire("affichage.duree_min", v.clone()), (false, 1), "{v}");
+        }
+        assert_eq!(lire("affichage.veille", json!("bini")), (true, 0));
+        for v in [json!("BINI"), json!("rouge"), json!(1), Value::Null] {
+            assert_eq!(lire("affichage.veille", v.clone()), (false, 1), "{v}");
+        }
+    }
+
     /// Export / import de tous les paramètres : aller-retour, refus motivés,
     /// tout ou rien.
     #[test]
@@ -623,7 +936,7 @@ mod tests {
         let bon = json!({ "panneau": {
             "choisi": { "id": "valbourg-1", "gare": "Valbourg", "voie": null, "type": "P5(3)" },
             "compositions": { "valbourg-1": { "heure": 7, "via1": null, "destination": -1 } },
-            "ordres_confirmes": ["valbourg-1", "hautepierre-ouest"],
+            "ordres_confirmes": [cle_ordre("valbourg-1"), cle_ordre("hautepierre-ouest")],
             "obsoletes_perso": { "sierre-voie-3": { "via2": { "0": true, "60": false } }, "valbourg-1": {} },
         }, "gare": { "bini_terminus": false } });
         let (v, m) = valider(&bon);
@@ -644,8 +957,13 @@ mod tests {
             ("panneau.compositions", json!({ "valbourg-1": { "Heure": 1 } })),
             ("panneau.compositions", json!({ "Valbourg 1": { "heure": 1 } })),
             ("panneau.compositions", json!([1])),
-            ("panneau.ordres_confirmes", json!(["valbourg-1", "valbourg-1"])),
-            ("panneau.ordres_confirmes", json!(["valbourg-1", 3])),
+            ("panneau.choisi", json!({ "id": "valbourg-1", "gare": "Valbourg", "voie": null, "type": "P5(3)", "textes": 1 })),
+            ("panneau.choisi", choisi("com1", "Valbourg", json!("1"), "P5(3)")),
+            ("panneau.ordres_confirmes", json!([cle_ordre("valbourg-1"), cle_ordre("valbourg-1")])),
+            ("panneau.ordres_confirmes", json!([cle_ordre("valbourg-1"), 3])),
+            ("panneau.ordres_confirmes", json!(["valbourg-1"])),
+            ("panneau.ordres_confirmes", json!(["valbourg-1-0123456789ABCDEF"])),
+            ("panneau.ordres_confirmes", json!(["../x-0123456789abcdef"])),
             ("panneau.obsoletes_perso", json!(["via2"])),
             ("panneau.obsoletes_perso", json!({ "../x": { "via2": { "3": true } } })),
             ("panneau.obsoletes_perso", json!({ "sierre-voie-3": { "Via 2": { "3": true } } })),
@@ -669,6 +987,203 @@ mod tests {
         let fichier = exporter(&v, &serde_json::to_value(crate::reglages::Reglages::default()).unwrap());
         assert_eq!(fichier["preferences"]["panneau"], json!({}));
         assert_eq!(fichier["preferences"]["gare"]["bini_terminus"], json!(false));
+    }
+
+    /// Choisi, enregistré, relu au démarrage suivant, réenregistré sans rien
+    /// toucher : le tableau avec `textes` et la disposition acceptée restent
+    /// valables, à la plus grande longueur permise.
+    #[test]
+    fn choix_et_accord_relus_au_demarrage_suivant() {
+        let d = dossier("aller-retour");
+        let f = d.join(FICHIER);
+        let id = "v".repeat(crate::panneau::ID_MAX);
+        let accords = json!([cle_ordre(&id), cle_ordre("valbourg-1")]);
+        for textes in [true, false] {
+            let mut choix = tableau(&id);
+            choix["textes"] = textes.into();
+            let mut a = Instance::ouvrir(&f);
+            a.choisir("panneau.choisi", choix.clone());
+            a.changer("panneau.ordres_confirmes", accords.clone());
+            for _ in 0..2 {
+                let lu = charger(&f, "x");
+                assert!(lu.messages.is_empty() && lu.non_lues.is_empty(), "{:?}", lu.messages);
+                assert_eq!(obtenir(&lu.preferences, "panneau.choisi"), Some(&choix));
+                assert_eq!(obtenir(&lu.preferences, "panneau.ordres_confirmes"), Some(&accords));
+                Instance::ouvrir(&f).changer("apparence.densite", json!("compacte"));
+            }
+        }
+        fs::remove_dir_all(&d).ok();
+    }
+
+    /// Le vrai matériel et le simulateur, ouverts ensemble, fermés dans les deux
+    /// ordres : chacun garde ce qu'il a changé, et rien de l'autre n'est perdu.
+    #[test]
+    fn deux_instances_dans_les_deux_ordres_de_fermeture() {
+        for reel_dabord in [true, false] {
+            let d = dossier(&format!("deux-{reel_dabord}"));
+            let f = d.join(FICHIER);
+            let mut avant = Instance::ouvrir(&f);
+            avant.changer("panneau.compositions", json!({ "commun": { "heure": 1 }, "retire": { "heure": 2 } }));
+            avant.changer("panneau.ordres_confirmes", json!([cle_ordre("commun"), cle_ordre("retire")]));
+            avant.changer("panneau.obsoletes_perso", json!({ "commun": { "via1": { "1": true, "2": true } } }));
+
+            let (mut reel, mut simulateur) = (Instance::ouvrir(&f), Instance::ouvrir(&f));
+            reel.choisir("panneau.choisi", tableau("valbourg-1"));
+            simulateur.choisir("panneau.choisi_simulateur", tableau("hautepierre-1"));
+            reel.changer("panneau.ordres_confirmes", json!([cle_ordre("commun"), cle_ordre("valbourg-1")]));
+            simulateur.changer("panneau.ordres_confirmes", json!([cle_ordre("commun"), cle_ordre("retire"), cle_ordre("hautepierre-1")]));
+            reel.changer("panneau.obsoletes_perso", json!({ "commun": { "via1": { "1": true, "2": true, "3": true } }, "valbourg-1": { "via1": { "5": true } } }));
+            simulateur.changer("panneau.obsoletes_perso", json!({ "commun": { "via1": { "1": true }, "via2": { "4": false } } }));
+            reel.changer("panneau.compositions", json!({ "commun": { "heure": 7 }, "valbourg-1": { "heure": 8 } }));
+            simulateur.changer("panneau.compositions", json!({ "commun": { "heure": 1 }, "retire": { "heure": 2 }, "hautepierre-1": { "heure": 9 } }));
+            reel.changer("apparence.densite", json!("compacte"));
+
+            for i in if reel_dabord { [&reel, &simulateur] } else { [&simulateur, &reel] } {
+                i.enregistrer(); // fermeture : tout l'état de l'interface
+            }
+            let lu = charger(&f, "x");
+            assert!(lu.messages.is_empty() && lu.non_lues.is_empty(), "{:?}", lu.messages);
+            let p = |cle: &str| obtenir(&lu.preferences, cle).unwrap().clone();
+            assert_eq!(p("panneau.choisi"), tableau("valbourg-1"));
+            assert_eq!(p("panneau.choisi_simulateur"), tableau("hautepierre-1"));
+            assert_eq!(p("panneau.ordres_confirmes"), json!([cle_ordre("commun"), cle_ordre("valbourg-1"), cle_ordre("hautepierre-1")]));
+            assert_eq!(
+                p("panneau.obsoletes_perso"),
+                json!({ "commun": { "via1": { "1": true, "3": true }, "via2": { "4": false } }, "valbourg-1": { "via1": { "5": true } } })
+            );
+            assert_eq!(p("panneau.compositions"), json!({ "commun": { "heure": 7 }, "valbourg-1": { "heure": 8 }, "hautepierre-1": { "heure": 9 } }));
+            assert_eq!(p("apparence.densite"), json!("compacte"));
+            fs::remove_dir_all(&d).ok();
+        }
+    }
+
+    /// Réunies, les entrées des deux instances dépassent le maximum : celles de
+    /// l'instance qui écrit, jamais une valeur que la relecture refuserait.
+    #[test]
+    fn trop_d_entrees_une_fois_reunies() {
+        let d = dossier("trop");
+        let f = d.join(FICHIER);
+        let max = definition("panneau.ordres_confirmes").unwrap().max.unwrap();
+        let liste = |nom: &str| (0..max).map(|i| Value::from(cle_ordre(&format!("{nom}-{i}")))).collect::<Vec<_>>();
+        let (mut a, mut b) = (Instance::ouvrir(&f), Instance::ouvrir(&f));
+        a.changer("panneau.ordres_confirmes", liste("a").into());
+        b.changer("panneau.ordres_confirmes", liste("b").into());
+        let lu = charger(&f, "x");
+        assert_eq!(lu.messages, vec![]);
+        assert_eq!(obtenir(&lu.preferences, "panneau.ordres_confirmes"), Some(&liste("b").into()));
+        fs::remove_dir_all(&d).ok();
+    }
+
+    /// Écritures en même temps dans deux fils : aucune ne se perd.
+    #[test]
+    fn ecritures_simultanees() {
+        let d = dossier("simultanees");
+        let f = d.join(FICHIER);
+        let mut instances = [Instance::ouvrir(&f), Instance::ouvrir(&f)];
+        std::thread::scope(|s| {
+            for (n, i) in instances.iter_mut().enumerate() {
+                s.spawn(move || {
+                    let mut liste = Vec::new();
+                    for k in 0..15 {
+                        liste.push(Value::from(cle_ordre(&format!("t{n}-{k}"))));
+                        i.changer("panneau.ordres_confirmes", liste.clone().into());
+                    }
+                });
+            }
+        });
+        let lu = charger(&f, "x");
+        assert_eq!(lu.messages, vec![]);
+        assert_eq!(obtenir(&lu.preferences, "panneau.ordres_confirmes").unwrap().as_array().unwrap().len(), 30);
+        fs::remove_dir_all(&d).ok();
+    }
+
+    /// Une valeur abîmée, une clé inconnue ou une valeur refusée par le Rust ne
+    /// change rien d'autre, et n'est remplacée que par un choix.
+    #[test]
+    fn valeur_abimee_gardee_jusqu_a_un_choix() {
+        let d = dossier("abimee");
+        let f = d.join(FICHIER);
+        let brut = |f: &Path| serde_json::from_str::<Value>(&fs::read_to_string(f).unwrap()).unwrap();
+        let ancien = json!({ "schema_version": 1, "apparence": { "taille_texte": 300 }, "futur": { "x": 1 }, "panneau": { "choisi": { "id": "../x" }, "choisi_simulateur": tableau("valbourg-1") } });
+        fs::write(&f, ancien.to_string()).unwrap();
+        let mut a = Instance::ouvrir(&f);
+        assert_eq!(charger(&f, "x").non_lues, NonLues::from(["apparence.taille_texte", "panneau.choisi"]));
+        a.enregistrer();
+        assert_eq!(brut(&f), ancien, "rien de changé : rien d'écrit");
+        a.changer("apparence.densite", json!("compacte"));
+        let mut attendu = ancien.clone();
+        placer(&mut attendu, "apparence.densite", json!("compacte"));
+        assert_eq!(brut(&f), attendu);
+
+        // un tableau dans l'état de l'interface n'est pas un choix : ni Sierre par
+        // défaut, ni « à choisir », ni un autre
+        for x in [json!({ "id": ID_A_CHOISIR, "gare": "?", "voie": null, "type": "?" }), defauts()["panneau"]["choisi"].clone(), tableau("autre-1")] {
+            a.changer("panneau.choisi", x);
+            assert_eq!(brut(&f), attendu);
+        }
+        // valeur refusée, ou absente de l'envoi : la clé du fichier reste
+        placer(&mut a.prefs, "panneau.choisi_simulateur", json!({ "id": 3 }));
+        assert_eq!(a.enregistrer().len(), 1);
+        a.prefs["panneau"].as_object_mut().unwrap().remove("choisi_simulateur");
+        assert_eq!(a.enregistrer(), vec![]);
+        assert_eq!(brut(&f), attendu);
+        for refusee in [json!("énorme"), Value::Null] {
+            placer(&mut a.prefs, "apparence.densite", refusee);
+            assert_eq!(a.enregistrer().len(), 1);
+            assert_eq!(brut(&f), attendu, "ni la valeur refusée, ni son défaut");
+        }
+        placer(&mut a.prefs, "apparence.densite", json!("compacte"));
+        // un vrai choix la remplace
+        a.choisir("panneau.choisi", tableau("hautepierre-1"));
+        assert_eq!(charger(&f, "x").non_lues, NonLues::from(["apparence.taille_texte"]));
+        assert_eq!(brut(&f)["panneau"], json!({ "choisi": tableau("hautepierre-1"), "choisi_simulateur": tableau("valbourg-1") }));
+
+        // section entière perdue : refaite sans que l'absence du choix dise Sierre
+        fs::write(&f, r#"{"schema_version":1,"panneau":3}"#).unwrap();
+        let mut a = Instance::ouvrir(&f);
+        a.changer("panneau.ordres_confirmes", json!([cle_ordre("valbourg-1")]));
+        for cle in ["choisi", "choisi_simulateur"] {
+            assert_eq!(brut(&f)["panneau"][cle]["id"], json!(ID_A_CHOISIR), "{cle}");
+        }
+        fs::remove_dir_all(&d).ok();
+    }
+
+    /// Fichier abîmé ou effacé pendant que l'application tourne : ce qu'elle
+    /// avait lu y revient, et l'original refusé est copié.
+    #[test]
+    fn fichier_perdu_en_cours_de_route() {
+        let d = dossier("route");
+        let f = d.join(FICHIER);
+        let mut a = Instance::ouvrir(&f);
+        a.choisir("panneau.choisi", tableau("valbourg-1"));
+        let copie = d.join(format!("{FICHIER}.sauvegarde-h2"));
+        for perdu in ["{ \"schema_ver", "effacé"] {
+            fs::remove_file(&copie).ok();
+            if perdu == "effacé" {
+                fs::remove_file(&f).unwrap();
+            } else {
+                fs::write(&f, perdu).unwrap();
+            }
+            let densite = if perdu == "effacé" { "normale" } else { "compacte" };
+            a.changer("apparence.densite", json!(densite));
+            let lu = charger(&f, "x");
+            assert!(lu.messages.is_empty() && lu.non_lues.is_empty(), "{:?}", lu.messages);
+            assert_eq!(lu.preferences, a.prefs);
+            assert_eq!(fs::read_to_string(&copie).ok().as_deref(), (perdu != "effacé").then_some(perdu));
+        }
+        // copie impossible (un dossier porte son nom) : le fichier n'est pas touché
+        fs::remove_file(&copie).ok();
+        fs::create_dir(&copie).unwrap();
+        fs::write(&f, "{").unwrap();
+        placer(&mut a.prefs, "apparence.densite", json!("compacte"));
+        let e = a.registre.enregistrer(&a.prefs, "h2").unwrap_err();
+        assert_eq!(e.cle, "preferences.non_enregistrees");
+        assert_eq!(fs::read_to_string(&f).unwrap(), "{");
+        // choix que la relecture refuserait : refusé tout de suite
+        let mut long = tableau("valbourg-1");
+        long["voie"] = json!("v".repeat(VOIE_MAX + 1));
+        assert_eq!(a.registre.choisir("panneau.choisi", &ChoixPanneau::deserialize(&long).unwrap(), "h2").unwrap_err().cle, "preferences.non_enregistrees");
+        fs::remove_dir_all(&d).ok();
     }
 
     /// `preferences.json` écrit par la 0.7.0, toutes ses clés changées : rien
@@ -708,8 +1223,13 @@ mod tests {
         assert_eq!(verifiees, 18, "toutes les clés de la 0.7.0");
         assert_eq!(obtenir(&c.preferences, "panneau.choisi").unwrap()["id"], json!(crate::panneau::SIERRE));
         // réécrit puis relu : identique
-        assert!(ecrire(&f, &c.preferences).unwrap().is_empty());
+        let registre = Registre::new(f.clone(), &c);
+        assert!(registre.enregistrer(&c.preferences, "x").unwrap().is_empty());
         assert_eq!(charger(&f, "x").preferences, c.preferences);
+        let mut changees = c.preferences.clone();
+        placer(&mut changees, "panneau.choisi", tableau("valbourg-1"));
+        registre.choisir("panneau.choisi", &ChoixPanneau::deserialize(tableau("valbourg-1")).unwrap(), "x").unwrap();
+        assert_eq!((charger(&f, "x").preferences, registre.connues()), (changees.clone(), changees));
         fs::remove_dir_all(&d).ok();
     }
 

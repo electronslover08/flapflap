@@ -78,7 +78,7 @@ fn messages() -> Vec<Message> {
     c.echo = true;
     let (s, sortie, temoin) = service(c, Bus::default());
     s.detail_octets(true);
-    s.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: ADRESSE_DEFAUT });
+    s.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: ADRESSE_DEFAUT, ..Parametres::default() });
     garder(s.executer(Operation::Afficher { positions: vec![0; 8], verifier: false, delai: 13 }), &mut tout);
     garder(s.executer(connexion(Cible::Tableau, 9600, "7X1")), &mut tout);
     garder(s.executer(connexion(Cible::Tableau, 9600, "7E1")), &mut tout);

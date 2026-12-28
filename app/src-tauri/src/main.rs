@@ -17,7 +17,7 @@ use std::time::Duration;
 
 use flapflap_core::horloge::{Horloge, HorlogeReelle};
 use flapflap_core::message;
-use flapflap_core::preferences;
+use flapflap_core::preferences::{self, Registre};
 use flapflap_core::reglages::charger_reglages;
 use flapflap_core::service::{Config, Fabrique, FabriqueReelle, FabriqueSimulee, Service};
 use tauri::{Emitter, Manager, WebviewWindow, WindowEvent};
@@ -127,12 +127,8 @@ fn main() {
     let chemins = Chemins::new(args.simulateur, args.reglages.clone());
     installer_journal_de_plantage(chemins.crash.clone());
     let (reglages, erreurs_reglages) = charger_reglages(&chemins.reglages);
-    let maintenant = sortie::heure_locale();
-    let horodatage = format!(
-        "{:04}{:02}{:02}-{:02}{:02}{:02}",
-        maintenant.annee, maintenant.mois, maintenant.jour, maintenant.heure, maintenant.minute, maintenant.seconde
-    );
-    let prefs = preferences::charger(&chemins.preferences, &horodatage);
+    let prefs = preferences::charger(&chemins.preferences, &commandes::horodatage());
+    let registre = Arc::new(Registre::new(chemins.preferences.clone(), &prefs));
 
     let horloge: Arc<dyn Horloge> = Arc::new(HorlogeReelle::new());
     let simule = args.simulateur.then(|| Arc::new(FabriqueSimulee::new(Arc::clone(&horloge))));
@@ -149,7 +145,7 @@ fn main() {
         chemin_protocole: chemins.protocole.clone(),
     }));
     let erreurs_panneaux =
-        panneaux::reprendre(&service, &chemins.panneaux, &prefs.preferences, &prefs.messages, args.simulateur);
+        panneaux::reprendre(&service, &chemins.panneaux, &prefs, args.simulateur);
     let theme = reglages.theme.clone();
     let langues_systeme = fenetre::langues_systeme();
     let langue = message::resoudre_langue(
@@ -176,7 +172,7 @@ fn main() {
         erreurs_panneaux,
         chemin_panneaux: chemins.panneaux.display().to_string(),
     };
-    let titre = panneaux::titre(&service.panneau(), args.simulateur);
+    let titre = panneaux::titre(&service, args.simulateur);
     // géométrie enregistrée : jamais en capture (le script place la fenêtre)
     let geometrie = preferences::obtenir(&prefs.preferences, "disposition.fenetre")
         .filter(|_| args.capture.is_none())
@@ -218,7 +214,7 @@ fn main() {
     constructeur
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(Etat { service, chemins, demarrage, simule, langue: panneaux::Langue::new(langue) })
+        .manage(Etat { service, chemins, demarrage, simule, langue: panneaux::Langue::new(langue), registre })
         .manage(maj::EtatMaj::default())
         .manage(suivi)
         .setup(move |app| {

@@ -103,7 +103,7 @@ fn banc(cotapi: Cotapi, bus: Bus) -> Banc {
     }));
     let _ = sortie.service.set(service.clone());
     // comme les tests Python : maintien désactivé sauf demande
-    service.parametres(Parametres { envoi_seul: true, maintenir: false, adresse: ADRESSE_DEFAUT });
+    service.parametres(Parametres { envoi_seul: true, maintenir: false, adresse: ADRESSE_DEFAUT, ..Parametres::default() });
     Banc { service, sortie, horloge, cotapi, bus, protocole }
 }
 
@@ -113,7 +113,7 @@ fn cotapi(adresse: u8, faces: usize) -> Cotapi {
 
 impl Banc {
     fn parametres(&self, envoi_seul: bool, maintenir: bool, adresse: u8) {
-        self.service.parametres(Parametres { envoi_seul, maintenir, adresse });
+        self.service.parametres(Parametres { envoi_seul, maintenir, adresse, ..Parametres::default() });
     }
 
     fn connecter(&self, cible: Cible, bauds: u32, format: &str) -> Result<Resultat, String> {

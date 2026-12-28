@@ -26,7 +26,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const MINUTE: i64 = 60;
 
-// Règles du suivi (décisions de Nathanaël : BINI, 2 et 10 minutes).
+// Règles du suivi (décisions du projet : BINI, 2 et 10 minutes).
 /// BINI reste au moins ce temps après l'arrivée du train au terminus.
 pub const BINI_APRES_ARRIVEE: i64 = 2 * MINUTE;
 /// Le train suivant prend la place de BINI ce temps avant son départ.
@@ -47,19 +47,25 @@ const APPROCHE_TERMINUS: i64 = 5 * MINUTE;
 const DECALAGE_ARRIVEES: i64 = 30;
 /// Entre deux requêtes de nature différente, au moins.
 const ESPACEMENT: i64 = 2;
+/// Une réponse qui tarde plus est perdue : le réseau abandonne avant (15 s).
+const ATTENTE_REPONSE: i64 = 30;
 
 // Fenêtre demandée.
-/// Première requête : trains déjà en retard au moment du clic.
-pub const RECUL_INITIAL: i64 = 60 * MINUTE;
-/// Requêtes suivantes : un retard annoncé juste après l'heure prévue est vu.
-pub const RECUL_MIN: i64 = 5 * MINUTE;
-const RECUL_ARRIVEES: i64 = 10 * MINUTE;
-/// Au-delà de ce recul, la réponse doit être plus longue.
-const RECUL_LONG: i64 = 15 * MINUTE;
-const LIMITE: u32 = 100;
-const LIMITE_LONGUE: u32 = 200;
-/// Un train écrasé reste ignoré ce temps (l'API peut le redonner).
-const MEMOIRE_ECRASES: i64 = 120 * MINUTE;
+/// Première requête, ou après une longue interruption : trains déjà en retard.
+pub const RECUL_INITIAL: i64 = 120 * MINUTE;
+/// Requêtes suivantes : un retard annoncé après l'heure prévue est encore vu.
+pub const RECUL_MIN: i64 = 15 * MINUTE;
+/// Trains lus après maintenant ; ceux du recul s'y ajoutent.
+const LIMITE: i64 = 100;
+/// Longueur la plus grande d'une réponse. Mesuré à Zürich HB, un lundi à midi :
+/// 226 Ko en 0,4 s, 3 h 19 de départs.
+const LIMITE_MAX: i64 = 300;
+/// Trains lus après maintenant, même avec le plus long recul : sans eux, un train
+/// très en retard cacherait le vrai prochain.
+const LIMITE_APRES: i64 = 50;
+/// Au-delà, un retard est une valeur abîmée. Un train écrasé reste ignoré ce
+/// temps (l'API peut le redonner).
+const RETARD_MAX: i64 = 24 * 60 * MINUTE;
 
 // ------------------------------------------------------------ heure
 /// Jours depuis le 1er janvier 1970 (calendrier grégorien).
@@ -137,11 +143,20 @@ fn lire_instant(t: &str) -> Option<i64> {
                 "-" => -1,
                 _ => return None,
             };
-            let minutes = d.get(3..)?.trim_start_matches(':');
-            signe * (nombre(d.get(1..3))? * 3600 + nombre(Some(minutes))? * 60)
+            let minutes = d.get(3..).map(|m| m.trim_start_matches(':')).filter(|m| m.len() == 2);
+            signe * (nombre(d.get(1..3))? * 3600 + nombre(minutes)? * 60)
         }
     };
     Some(jours(n(0..4)?, mois, jour) * 86_400 + n(11..13)? * 3600 + n(14..16)? * 60 + n(17..19)? - decalage)
+}
+
+/// Heure du serveur, dans l'en-tête `Date` de ses réponses :
+/// « Mon, 28 Dec 2026 21:28:00 GMT ».
+pub fn lire_date(t: &str) -> Option<i64> {
+    const MOIS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let [_, jour, mois, annee, heure, "GMT"] = t.split(' ').collect::<Vec<_>>()[..] else { return None };
+    let mois = MOIS.iter().position(|m| *m == mois)? + 1;
+    lire_instant(&format!("{annee}-{mois:02}-{jour}T{heure}Z"))
 }
 
 /// Heure et minute telles que l'horaire les écrit, sans conversion de fuseau.
@@ -313,7 +328,9 @@ fn lire_train(t: TrainLu) -> Option<Train> {
     let prevu = lire_instant(&depart)?;
     let heure = lire_heure(&depart)?;
     let prognostic = t.stop.prognosis.unwrap_or_default();
-    let reel = prognostic.departure.as_deref().and_then(lire_instant).unwrap_or(prevu + t.stop.delay.unwrap_or(0) * MINUTE);
+    let possible = -RETARD_MAX..=RETARD_MAX;
+    let retard = t.stop.delay.filter(|r| (-RETARD_MAX / MINUTE..=RETARD_MAX / MINUTE).contains(r));
+    let reel = prognostic.departure.as_deref().and_then(lire_instant).filter(|r| possible.contains(&(r - prevu)));
     let prevue = t.stop.platform.unwrap_or_default();
     let voie = prognostic.platform.filter(|p| !p.trim().is_empty()).unwrap_or_else(|| prevue.clone());
     let changee = !prevue.trim().is_empty() && !meme_voie(&voie, &prevue);
@@ -325,8 +342,8 @@ fn lire_train(t: TrainLu) -> Option<Train> {
         destination: t.to.unwrap_or_default(),
         prevu,
         heure,
-        reel,
-        retard: t.stop.delay,
+        reel: reel.unwrap_or(prevu + retard.unwrap_or(0) * MINUTE),
+        retard,
         voie_prevue: changee.then_some(prevue),
         voie,
         supprime: t.cancelled.unwrap_or(false),
@@ -433,13 +450,6 @@ pub fn attente(erreurs: u32) -> i64 {
     (PERIODE << erreurs.saturating_sub(1).min(8)).min(ATTENTE_MAX)
 }
 
-/// Fenêtre d'une requête : elle commence à `depuis`, ou plus tôt pour un train
-/// attendu ; un long recul demande une réponse plus longue.
-fn fenetre(maintenant: i64, depuis: i64, attendu: Option<i64>) -> (i64, u32) {
-    let depuis = attendu.map_or(depuis, |a| a.min(depuis));
-    (depuis, if maintenant - depuis > RECUL_LONG { LIMITE_LONGUE } else { LIMITE })
-}
-
 // ------------------------------------------------------------ file de la voie
 /// Une place de la file : un départ, ou un train qui finit ici.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -470,8 +480,10 @@ struct Lecture {
     /// Échecs de suite.
     erreurs: u32,
     prochaine: i64,
-    /// La prochaine requête reprend tout depuis une heure.
+    /// La prochaine requête reprend tout depuis deux heures.
     large: bool,
+    /// Secondes entre deux trains, en moyenne, dans la dernière réponse.
+    cadence: Option<i64>,
 }
 
 impl Lecture {
@@ -479,9 +491,21 @@ impl Lecture {
         Lecture { prochaine: maintenant, large: true, ..Lecture::default() }
     }
 
-    /// Une échéance trop lointaine vient d'une horloge du PC remise à l'heure.
+    /// Une dernière requête dans le futur : l'horloge du PC a été reculée.
     fn due(&self, maintenant: i64) -> bool {
-        maintenant >= self.prochaine || self.prochaine - maintenant > PERIODE_ARRIVEES + PERIODE
+        maintenant >= self.prochaine || maintenant + PERIODE < self.derniere.unwrap_or(self.prochaine)
+    }
+
+    /// Début et longueur de la prochaine réponse. `attendu` : heure prévue du plus
+    /// ancien train pas encore passé, sur **toutes** les voies, car un train en
+    /// retard peut être amené sur la nôtre.
+    fn fenetre(&self, maintenant: i64, attendu: Option<i64>) -> (i64, u32) {
+        let large = self.large || self.reussie.is_none_or(|r| maintenant - r > RECUL_MIN);
+        let voulu = attendu.map_or(0, |a| maintenant - a).max(if large { RECUL_INITIAL } else { RECUL_MIN });
+        let recul = self.cadence.map_or(voulu, |c| voulu.min(c * (LIMITE_MAX - LIMITE_APRES)));
+        let passes = self.cadence.map_or(0, |c| recul / c);
+        let limite = if large { LIMITE_MAX } else { (LIMITE + passes).min(LIMITE_MAX) };
+        (maintenant - recul, limite as u32)
     }
 
     fn envoyee(&mut self, maintenant: i64) {
@@ -489,10 +513,13 @@ impl Lecture {
         self.prochaine = maintenant + PERIODE;
     }
 
-    fn recue(&mut self, maintenant: i64) {
+    fn recue(&mut self, maintenant: i64, trains: &[Train]) {
         self.reussie = Some(maintenant);
         self.erreurs = 0;
         self.large = false;
+        let prevus = || trains.iter().map(|t| t.prevu);
+        let duree = prevus().max().zip(prevus().min()).map(|(fin, debut)| fin - debut);
+        self.cadence = duree.map(|d| d / trains.len() as i64).filter(|c| *c > 0);
     }
 
     fn echouee(&mut self, maintenant: i64) {
@@ -580,7 +607,8 @@ pub struct Suivi {
     lecture_departs: Lecture,
     lecture_arrivees: Lecture,
     lecture_parcours: Lecture,
-    en_cours: Option<Demande>,
+    /// Requête sans réponse pour l'instant, et son heure.
+    en_cours: Option<(Demande, i64)>,
     /// Dernière requête, de toute nature.
     derniere: Option<i64>,
     hors_ligne: Option<HorsLigne>,
@@ -645,6 +673,11 @@ impl Suivi {
         self.en_cours.is_some()
     }
 
+    /// La réponse attendue ne viendra plus : à l'appelant de rendre un échec.
+    pub fn sans_reponse(&self, maintenant: i64) -> bool {
+        self.en_cours.as_ref().is_some_and(|(_, envoi)| (maintenant - envoi).abs() > ATTENTE_REPONSE)
+    }
+
     pub fn voie(&self) -> &str {
         &self.voie
     }
@@ -663,18 +696,15 @@ impl Suivi {
             return None;
         }
         let demande = if self.lecture_departs.due(maintenant) {
-            let l = &self.lecture_departs;
-            let large = l.large || l.reussie.is_none_or(|r| maintenant - r > RECUL_LONG);
-            let attendu = self.departs.iter().filter(|t| meme_voie(&t.voie, &self.voie) && t.reel + DUREE_DEPART > maintenant);
-            let recul = if large { RECUL_INITIAL } else { RECUL_MIN };
-            let (depuis, limite) = fenetre(maintenant, maintenant - recul, attendu.map(|t| t.prevu).min());
+            let attendus = self.departs.iter().filter(|t| t.reel + DUREE_DEPART > maintenant);
+            let (depuis, limite) = self.lecture_departs.fenetre(maintenant, attendus.map(|t| t.prevu).min());
             self.lecture_departs.envoyee(maintenant);
             Demande::Departs { depuis, limite }
         } else if self.hors_ligne.is_some() || self.lecture_departs.reussie.is_none() {
             return None; // une seule sorte d'essai tant que l'horaire ne répond pas
         } else if self.bini && self.lecture_arrivees.due(maintenant) {
-            let recul = if self.lecture_arrivees.large { RECUL_INITIAL } else { RECUL_ARRIVEES };
-            let (depuis, limite) = fenetre(maintenant, maintenant - recul, self.terminus_attendu(maintenant).map(|t| t.prevu));
+            let attendus = self.terminus.iter().filter(|t| t.reel > maintenant);
+            let (depuis, limite) = self.lecture_arrivees.fenetre(maintenant, attendus.map(|t| t.prevu).min());
             self.lecture_arrivees.envoyee(maintenant);
             Demande::Arrivees { depuis, limite }
         } else if self.lecture_parcours.due(maintenant) {
@@ -685,7 +715,7 @@ impl Suivi {
             return None;
         };
         self.derniere = Some(maintenant);
-        self.en_cours = Some(demande.clone());
+        self.en_cours = Some((demande.clone(), maintenant));
         Some(demande)
     }
 
@@ -703,16 +733,19 @@ impl Suivi {
 
     /// Réponse de la requête en cours, ou pourquoi il n'y en a pas.
     pub fn recevoir(&mut self, maintenant: i64, reponse: Result<&[u8], Message>) -> Nouvelle {
-        let Some(demande) = self.en_cours.take() else { return Nouvelle::Rien };
+        let Some((demande, _)) = self.en_cours.take() else { return Nouvelle::Rien };
         let reponse = reponse.map_err(Panne::Passagere);
         match demande {
             Demande::Departs { .. } => match reponse.and_then(|corps| analyser(corps, self.id_api)) {
                 Ok(tableau) => {
+                    self.lecture_departs.recue(maintenant, &tableau.trains);
                     self.ecraser(maintenant); // d'après l'ancienne file, avant de l'oublier
                     self.departs = tableau.trains;
+                    for t in &mut self.departs {
+                        t.reel = t.reel.max(t.prevu); // « -2 min » : on ne part pas avant l'heure
+                    }
                     let connus: BTreeSet<&Parcours> = self.departs.iter().filter_map(|t| t.parcours.as_ref()).collect();
                     self.destinations.retain(|p, _| connus.contains(p));
-                    self.lecture_departs.recue(maintenant);
                     match self.hors_ligne.take() {
                         Some(_) => Nouvelle::Reprise,
                         None => Nouvelle::Rien,
@@ -733,8 +766,8 @@ impl Suivi {
             Demande::Arrivees { depuis, .. } => {
                 match reponse.and_then(|corps| analyser(corps, self.id_api)) {
                     Ok(tableau) => {
+                        self.lecture_arrivees.recue(maintenant, &tableau.trains);
                         self.noter_arrivees(maintenant, depuis, tableau);
-                        self.lecture_arrivees.recue(maintenant);
                         self.lecture_arrivees.prochaine = self.prochaines_arrivees(maintenant);
                     }
                     Err(_) => self.lecture_arrivees.echouee(maintenant),
@@ -747,7 +780,7 @@ impl Suivi {
                 match reponse.and_then(|corps| destination_depassee(corps, self.id_api, &destination)) {
                     Ok(depassee) => {
                         self.destinations.insert(p, depassee);
-                        self.lecture_parcours.recue(maintenant);
+                        self.lecture_parcours.recue(maintenant, &[]);
                     }
                     Err(_) => self.lecture_parcours.echouee(maintenant),
                 }
@@ -758,11 +791,13 @@ impl Suivi {
 
     /// Met à jour les terminus. Un train finit ici si sa liste d'arrêts n'a que
     /// notre gare **et** si `to` est notre gare : une liste d'un seul arrêt avec
-    /// une autre destination est un train qui change de numéro et repart.
+    /// une autre destination est un train qui change de numéro et repart. Une gare
+    /// sans nom (jamais vu) ne prouve rien.
     fn noter_arrivees(&mut self, maintenant: i64, depuis: i64, tableau: Tableau) {
         let Tableau { gare, trains } = tableau;
         let horizon = trains.iter().map(|t| t.prevu).max().unwrap_or(depuis);
-        let (finis, passages): (Vec<Train>, Vec<Train>) = trains.into_iter().partition(|t| t.arrets.is_empty() && t.destination == gare);
+        let finit = |t: &Train| t.arrets.is_empty() && !gare.is_empty() && t.destination == gare;
+        let (finis, passages): (Vec<Train>, Vec<Train>) = trains.into_iter().partition(finit);
         // deux rames réunies : l'autre partie du train repart, on peut y monter
         let repart = |t: &Train| passages.iter().any(|p| p.reel == t.reel && meme_voie(&p.voie, &t.voie));
         let lus: Vec<Train> =
@@ -775,7 +810,7 @@ impl Suivi {
         // s'il est dans la fenêtre lue : sinon, il ne vient plus.
         self.terminus.retain(|t| !cles.contains(&t.cle()) && (t.reel <= maintenant || !(depuis..=horizon).contains(&t.prevu)));
         self.terminus.extend(lus);
-        self.ecrases.retain(|(prevu, _)| maintenant - prevu < MEMOIRE_ECRASES);
+        self.ecrases.retain(|(prevu, _)| maintenant - prevu < RETARD_MAX);
     }
 
     /// Chaque minute à l'approche d'un terminus de notre voie, sinon toutes les

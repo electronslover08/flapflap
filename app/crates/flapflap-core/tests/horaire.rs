@@ -413,7 +413,7 @@ fn api_muette_des_le_depart() {
 #[test]
 fn longue_interruption() {
     let mut b = Banc::sierre(a(18, 0), "sierre_ir95_2228");
-    assert_eq!(b.demander(a(22, 23)), Demande::Departs { depuis: a(21, 23), limite: 200 });
+    assert_eq!(b.demander(a(22, 23)), Demande::Departs { depuis: a(20, 23), limite: 300 });
 }
 
 // ------------------------------------------------------------------ requêtes
@@ -432,8 +432,8 @@ fn parametres_des_requetes() {
     assert!(r.contains(&("type", "arrival".into())) && r.contains(&("datetime", "1970-01-01 01:00".into())));
 }
 
-/// `datetime` remonte au plus ancien train de notre voie encore à quai : sans
-/// cela, l'API l'oublie dès son heure prévue (vu à Olten, IC 1 de 23:00).
+/// `datetime` remonte au plus ancien train pas encore parti : sans cela, l'API
+/// l'oublie dès son heure prévue (vu à Olten, IC 1 de 23:00).
 #[test]
 fn train_en_retard_encore_a_quai() {
     let t = le(27, 23, 1) + 30;
@@ -446,21 +446,19 @@ fn train_en_retard_encore_a_quai() {
     assert_eq!(sans.vue(t).0, PhaseGare::AucunTrain, "le piège : l'IC 1 a disparu de la réponse");
     let mut b = ic1("olten_retard_apres_heure_avec_datetime");
     assert_eq!((b.vue(t), b.train(t).retard), (en_train("IC 1 23:00"), Some(11)));
-    // première requête : une heure en arrière ; ensuite, l'heure prévue de ce train
+    // première requête : deux heures en arrière ; ensuite, un quart d'heure
     let mut neuf = Banc::new(8500218, "7", false, t);
-    assert_eq!(neuf.demander(t), Demande::Departs { depuis: t - 60 * MINUTE, limite: 200 });
-    assert_eq!(b.demander(t + 60), Demande::Departs { depuis: t + 60 - RECUL_MIN, limite: 100 }, "23:00 est dans les 5 minutes");
+    assert_eq!(neuf.demander(t), Demande::Departs { depuis: t - 120 * MINUTE, limite: 300 });
+    assert!(matches!(b.demander(t + 60), Demande::Departs { depuis, .. } if depuis == t + 60 - RECUL_MIN), "23:00 est dedans");
     b.suivi.recevoir(t + 61, Ok(&reponse("olten_retard_apres_heure_avec_datetime")));
-    assert_eq!(b.demander(le(27, 23, 8)), Demande::Departs { depuis: le(27, 23, 0), limite: 100 });
-    b.suivi.recevoir(le(27, 23, 8), Ok(&reponse("olten_retard_apres_heure_avec_datetime")));
     assert_eq!(b.vue(le(27, 23, 11) + 59), en_train("IC 1 23:00"));
     assert_eq!(b.vue(le(27, 23, 12)).0, PhaseGare::AucunTrain);
 
-    // recul de plus de 15 minutes : réponse plus longue
+    // plus de 15 minutes : l'heure prévue du train ; ceux du recul s'ajoutent aux 100
     let mut b = Banc::sierre(a(22, 23), "sierre_retard_25min_modifie");
     b.vue(a(22, 23));
     b.departs(a(22, 40), &reponse("sierre_retard_25min_modifie"));
-    assert_eq!(b.demander(a(22, 44)), Demande::Departs { depuis: a(22, 28), limite: 200 });
+    assert_eq!(b.demander(a(22, 44)), Demande::Departs { depuis: a(22, 28), limite: 101 });
 }
 
 /// Une minute au moins entre deux lectures des départs, arrivées entre les deux.
@@ -510,7 +508,7 @@ fn relance_sans_nouvelle_requete() {
     let v = s.vue(a(22, 23) + 20);
     assert_eq!(v.entree.unwrap().train.nom(), "IR 95", "voie 2, 22:31");
     assert_eq!(s.demande(a(22, 23) + 59), None);
-    assert_eq!(s.demande(a(22, 24)), Some(Demande::Departs { depuis: a(21, 24), limite: 200 }), "tout est relu pour l'autre voie");
+    assert_eq!(s.demande(a(22, 24)), Some(Demande::Departs { depuis: a(20, 24), limite: 300 }), "tout est relu pour l'autre voie");
     // plus tard, ou pour une autre gare : on repart de rien
     let mut s = b.suivi.clone().reprendre(SIERRE_API, "3", false, a(22, 24));
     assert_eq!(s.vue(a(22, 24)).phase, PhaseGare::Chargement);
@@ -519,10 +517,203 @@ fn relance_sans_nouvelle_requete() {
     assert!(s.vue(a(22, 23) + 20).phase == PhaseGare::Chargement && s.demande(a(22, 23) + 20).is_some());
 }
 
+/// L'horloge du PC est remise à l'heure pendant le suivi, comme l'avertissement
+/// le demande : il ne reste pas bloqué jusqu'à l'ancienne échéance.
 #[test]
 fn horloge_du_pc_reculee() {
-    let mut b = Banc::sierre(a(22, 23), "sierre_ir95_2228");
-    assert!(b.suivi.demande(a(18, 0)).is_some(), "le suivi ne reste pas bloqué jusqu'à 22:24");
+    let sierre = || Banc::sierre(a(22, 23), "sierre_ir95_2228").suivi;
+    assert!(sierre().demande(a(18, 0)).is_some());
+    assert!(sierre().demande(a(22, 21)).is_some(), "deux minutes de moins");
+    // quelques secondes (réglage automatique) : pas de requête de plus
+    assert_eq!(sierre().demande(a(22, 23) - 20), None);
+}
+
+/// En-tête `Date` des réponses.
+#[test]
+fn date_du_serveur() {
+    assert_eq!(lire_date("Mon, 28 Dec 2026 21:28:00 GMT"), Some(a(22, 28)));
+    for t in ["", "Mon, 28 Dec 2026 21:28:00", "Mon, 28 Déc 2026 21:28:00 GMT", "Mon, 28 Dec 2026 21:28 GMT", "2026-12-28T21:28:00Z"] {
+        assert_eq!(lire_date(t), None, "{t}");
+    }
+}
+
+// ------------------------------------------------------------------ retards et fenêtre lue
+/// Un train de la fausse API : numéro, voie prévue, voie réelle, heure prévue,
+/// retard connu.
+#[derive(Clone, Copy, Debug)]
+struct Faux(u32, &'static str, &'static str, i64, Option<i64>);
+
+impl Faux {
+    /// Son départ réel, jamais avant l'heure.
+    fn depart(&self) -> i64 {
+        self.3 + self.4.unwrap_or(0).max(0) * MINUTE
+    }
+}
+
+/// Répond comme l'API : trains dont l'heure **prévue** est dans la fenêtre, dans
+/// l'ordre, `limite` au plus.
+fn servir(trains: &[Faux], d: &Demande) -> Vec<u8> {
+    let Demande::Departs { depuis, limite } = d else { panic!("{d:?}") };
+    let date = |t: i64| {
+        let h = heure_suisse(t);
+        format!("{:04}-{:02}-{:02}T{}+0100", h.annee, h.mois, h.jour, h.heure_texte())
+    };
+    let mut lus: Vec<&Faux> = trains.iter().filter(|t| t.3 >= depuis - depuis.rem_euclid(60)).collect();
+    lus.sort_by_key(|t| t.3);
+    lus.truncate(*limite as usize);
+    let lus: Vec<Value> = lus
+        .into_iter()
+        .map(|t| {
+            json!({ "name": t.0.to_string(), "category": "IR", "number": t.0.to_string(), "to": "Hautepierre",
+                "passList": [{ "station": { "id": "1", "name": null } }, { "station": { "id": "2", "name": "Hautepierre" } }],
+                "stop": { "departure": date(t.3), "delay": t.4, "platform": t.1,
+                    "prognosis": { "platform": t.2, "departure": t.4.map(|r| date(t.3 + r * MINUTE)) } } })
+        })
+        .collect();
+    json!({ "station": { "id": SIERRE_API.to_string(), "name": "Valbourg" }, "stationboard": lus }).to_string().into_bytes()
+}
+
+/// Suit la voie 3 toutes les 10 secondes : à chaque instant, ce qui est montré.
+/// Vérifie aussi qu'il part une requête par minute, pas plus.
+fn suivre(de: i64, jusqu_a: i64, trains: impl Fn(i64) -> Vec<Faux>, mut voir: impl FnMut(i64, Option<String>)) {
+    let mut b = Banc::new(SIERRE_API, "3", false, de);
+    let mut requetes = 0;
+    for t in (de..jusqu_a).step_by(10) {
+        if let Some(d) = b.suivi.demande(t) {
+            requetes += 1;
+            assert_eq!(b.suivi.recevoir(t, Ok(&servir(&trains(t), &d))), Nouvelle::Rien);
+        }
+        voir(t, b.vue(t).2);
+    }
+    assert_eq!(requetes, (jusqu_a - de + MINUTE - 1) / MINUTE);
+}
+
+/// Un train en retard passe sur notre voie, ou son retard n'est annoncé
+/// qu'après son heure prévue : il est montré quand même.
+#[test]
+fn retard_connu_apres_l_heure_prevue() {
+    let suivant = Faux(90, "3", "3", a(22, 51), None);
+    let deplace = |t: i64| vec![Faux(7, "2", if t < a(22, 45) { "2" } else { "3" }, a(22, 28), Some(20)), suivant];
+    let annonce = |t: i64| vec![Faux(7, "3", "3", a(22, 28), (t >= a(22, 40)).then_some(20)), suivant];
+    suivre(a(22, 20), a(22, 52), deplace, |t, vu| {
+        let sept = (a(22, 45)..a(22, 49)).contains(&t);
+        assert_eq!(vu.as_deref(), Some(if sept { "IR 7 22:28" } else { "IR 90 22:51" }), "{}", heure_suisse(t).heure_texte());
+    });
+    suivre(a(22, 20), a(22, 52), annonce, |t, vu| {
+        let sept = t < a(22, 29) || (a(22, 40)..a(22, 49)).contains(&t);
+        assert_eq!(vu.as_deref(), Some(if sept { "IR 7 22:28" } else { "IR 90 22:51" }), "{}", heure_suisse(t).heure_texte());
+    });
+}
+
+/// Très grande gare, 110 départs par heure : un train très en retard ne cache
+/// jamais les suivants. Il est suivi au moins deux heures.
+#[test]
+fn grand_retard_dans_une_grande_gare() {
+    let voies = ["11", "12", "3", "14", "15", "16", "17", "18", "31", "32", "33", "34"];
+    for (retard, de, jusqu_a) in [(118, a(19, 55), a(22, 5)), (240, a(21, 55), a(23, 30))] {
+        let mut trains: Vec<Faux> = (0..800).map(|i| (i, voies[i % 12])).map(|(i, v)| Faux(1000 + i as u32, v, v, a(17, 0) + i as i64 * 33, Some(0))).collect();
+        let tard = Faux(9999, "3", "3", a(20, 0), Some(retard));
+        trains.push(tard);
+        let nom = |t: &Faux| format!("IR {} {}", t.0, &heure_suisse(t.3).heure_texte()[..5]);
+        let premier = |t: i64, sans: u32| {
+            let restants = trains.iter().filter(|x| x.2 == "3" && x.0 != sans && x.depart() + MINUTE > t);
+            restants.min_by_key(|x| (x.depart(), x.3)).map(nom)
+        };
+        suivre(de, jusqu_a, |_| trains.clone(), |t, vu| {
+            let vrai = premier(t, 0);
+            if t < a(22, 0) {
+                assert_eq!(vu, vrai, "{retard} min, {}", heure_suisse(t).heure_texte());
+            } else {
+                assert!(vu == vrai || vu == premier(t, 9999), "{retard} min, {} : {vu:?}", heure_suisse(t).heure_texte());
+            }
+        });
+    }
+}
+
+/// Petite gare : un train de notre voie reste suivi, quel que soit son retard.
+/// Au clic, deux heures de retard au plus sont retrouvées.
+#[test]
+fn grand_retard_dans_une_petite_gare() {
+    let trains = |retard: i64| (0..60).map(|h| Faux(100 + h, "1", "1", a(12, 0) + i64::from(h) * 1200, None)).chain([Faux(7, "3", "3", a(15, 0), Some(retard))]).collect::<Vec<_>>();
+    suivre(a(14, 50), a(21, 2), |_| trains(360), |t, vu| {
+        assert_eq!(vu.as_deref(), (t < a(21, 1)).then_some("IR 7 15:00"), "{}", heure_suisse(t).heure_texte());
+    });
+    suivre(a(16, 55), a(17, 10), |_| trains(125), |t, vu| {
+        assert_eq!(vu.as_deref(), (t < a(17, 6)).then_some("IR 7 15:00"), "{}", heure_suisse(t).heure_texte());
+    });
+}
+
+/// Un terminus en retard, d'une autre voie, est relu depuis son heure prévue :
+/// amené sur la nôtre, il donne BINI.
+#[test]
+fn terminus_en_retard_amene_sur_notre_voie() {
+    let arrivees = |voie: &str| {
+        let mut v: Value = serde_json::from_slice(&reponse("arrivees_sierre_terminus_voie_3_modifie")).unwrap();
+        v["stationboard"][7]["stop"]["delay"] = json!(40);
+        v["stationboard"][7]["stop"]["prognosis"] = json!({ "platform": voie, "departure": "2026-12-28T23:48:00+0100" });
+        v.to_string().into_bytes()
+    };
+    let mut b = Banc::new(SIERRE_API, "3", true, a(22, 52));
+    let mut lues = Vec::new();
+    for t in (a(22, 52)..a(23, 48)).step_by(2) {
+        match b.suivi.demande(t) {
+            Some(Demande::Departs { .. }) => drop(b.suivi.recevoir(t, Ok(&reponse("departs_sierre_terminus_voie_3_modifie")))),
+            Some(Demande::Arrivees { depuis, .. }) => {
+                // l'API ne rend que ce qui est prévu dans la fenêtre
+                assert!(depuis <= a(23, 8), "{}", heure_suisse(t).heure_texte());
+                lues.push(t);
+                b.suivi.recevoir(t, Ok(&arrivees(if t < a(23, 30) { "1" } else { "3" })));
+            }
+            d => assert_eq!(d, None),
+        }
+        b.vue(t);
+    }
+    assert_eq!(b.vue(a(23, 48)), en_bini("R 91 23:08"));
+    assert!(lues.len() <= 14, "{} lectures : une par minute seulement à l'approche", lues.len());
+}
+
+/// « -2 min » : un départ n'a jamais lieu avant l'heure affichée.
+#[test]
+fn depart_annonce_en_avance() {
+    let trains = vec![Faux(7, "3", "3", a(22, 28), Some(-2)), Faux(90, "3", "3", a(22, 51), None)];
+    suivre(a(22, 20), a(22, 31), |_| trains.clone(), |t, vu| {
+        assert_eq!(vu.as_deref(), Some(if t < a(22, 29) { "IR 7 22:28" } else { "IR 90 22:51" }));
+    });
+}
+
+/// Des nombres impossibles n'arrêtent pas le suivi et ne deviennent pas un retard.
+#[test]
+fn valeurs_impossibles() {
+    let lire = |depart: &str, retard: Value, reel: Value| {
+        let mut v: Value = serde_json::from_slice(&servir(&[Faux(7, "3", "3", a(22, 28), None)], &Demande::Departs { depuis: 0, limite: 1 })).unwrap();
+        let stop = &mut v["stationboard"][0]["stop"];
+        (stop["departure"], stop["delay"], stop["prognosis"]["departure"]) = (json!(depart), retard, reel);
+        analyser(v.to_string().as_bytes(), SIERRE_API).unwrap().trains.first().map(|t| (t.reel, t.retard))
+    };
+    let bon = "2026-12-28T22:28:00+0100";
+    for r in [i64::MAX, i64::MIN, 1_000_000, -1_000_000] {
+        assert_eq!(lire(bon, json!(r), Value::Null), Some((a(22, 28), None)), "{r}");
+    }
+    assert_eq!(lire(bon, json!(600), Value::Null), Some((a(22, 28) + 600 * MINUTE, Some(600))));
+    assert_eq!(lire(bon, json!(3), json!("9999-12-31T23:59:00+0100")), Some((a(22, 31), Some(3))));
+    assert_eq!(lire(bon, json!(3), json!("2026-12-28T22:32:00+0100")), Some((a(22, 32), Some(3))));
+    for d in ["2026-12-28T22:28:00+01999999999999999999", "2026-12-28T22:28:00+é1", "2026-12-28T99:99:99+0100", "2026-12-28T22:28:00"] {
+        assert_eq!(lire(d, json!(0), Value::Null), None, "{d}");
+    }
+}
+
+/// Gare sans nom et train sans destination : pas un terminus pour autant.
+#[test]
+fn arrivee_sans_nom_ni_destination() {
+    let mut v: Value = serde_json::from_slice(&reponse("arrivees_sierre_terminus_voie_3_modifie")).unwrap();
+    v["station"]["name"] = Value::Null;
+    for t in v["stationboard"].as_array_mut().unwrap() {
+        (t["to"], t["passList"]) = (Value::Null, Value::Null);
+    }
+    let mut b = Banc::new(SIERRE_API, "3", true, a(22, 40));
+    b.departs(a(22, 40), &reponse("departs_sierre_terminus_voie_3_modifie"));
+    b.arrivees(a(22, 40) + 2, v.to_string().as_bytes());
+    assert_eq!(b.vue(a(22, 52)), en_train("R 91 00:08"));
 }
 
 /// Heure suisse sans le fuseau du PC : changements du 28.3 et du 31.10.2027.
@@ -720,7 +911,7 @@ fn case_decochee_puis_recochee() {
     assert_eq!(b.vue(a(22, 56)), en_bini("R 91 23:08"));
     assert!(matches!(b.demander(a(22, 56)), Demande::Departs { .. }));
     b.suivi.recevoir(a(22, 56), Ok(&reponse("departs_sierre_terminus_voie_3_modifie")));
-    assert!(matches!(b.demander(a(22, 56) + 2), Demande::Arrivees { limite: 200, .. }), "arrivées relues aussitôt");
+    assert!(matches!(b.demander(a(22, 56) + 2), Demande::Arrivees { limite: 300, .. }), "arrivées relues aussitôt");
     // pendant une panne, décocher retire aussi BINI
     let mut b = terminus();
     b.vue(a(22, 55));

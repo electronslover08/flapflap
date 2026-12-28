@@ -14,6 +14,7 @@
 
 use crate::apparence::est_hex;
 use crate::cotapi::{self, message_affichage};
+use crate::json_strict;
 use crate::message::{liste, Message, Param, POINT_VIRGULE, VIRGULE};
 use crate::msg;
 use crate::preferences::{ecrire_texte_atomique, texte_court, GARE_MAX, TYPE_MAX, VOIE_MAX};
@@ -32,7 +33,12 @@ pub const SCHEMA: u64 = 1;
 pub const MODULES_MAX: usize = 40;
 pub const ID_MAX: usize = 60;
 /// Taille maximale d'un fichier (un tableau complet pèse environ 110 Ko).
-pub const TAILLE_MAX: u64 = 32 * 1024 * 1024;
+pub const TAILLE_MAX: u64 = 2 * 1024 * 1024;
+/// Raisons citées pour un fichier refusé ; les autres sont comptées.
+const RAISONS_MAX: usize = 20;
+/// Écrit à la place d'un choix qui n'a pas pu être lu : aucun tableau ne peut
+/// porter cet identifiant, le démarrage suivant reste donc bloqué.
+pub const ID_A_CHOISIR: &str = "choix-a-refaire";
 const VOIES_MAX: usize = 60;
 const TEXTE_MAX: usize = 200;
 /// Cotes par défaut d'un module (mm).
@@ -45,9 +51,27 @@ const TEXTE_NEUTRE: &str = "#ffffff";
 /// Au-delà de cette largeur, un module répond un type « large ».
 const LARGE_MM: u32 = 180;
 
-/// `[a-z0-9-]` : sert aussi de nom de fichier, ne sort donc pas du dossier.
+/// `[a-z0-9-]` : sert aussi de nom de fichier, ne sort donc pas du dossier et
+/// n'est pas un périphérique de Windows (« com1.json » peut ouvrir le port).
 pub fn est_id_panneau(id: &str) -> bool {
-    (1..=ID_MAX).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    (1..=ID_MAX).contains(&id.len())
+        && id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        && !est_nom_de_windows(id)
+}
+
+fn est_nom_de_windows(id: &str) -> bool {
+    matches!(id, "con" | "prn" | "aux" | "nul")
+        || ["com", "lpt"].iter().any(|p| id.strip_prefix(p).is_some_and(|n| n.len() == 1 && ("1"..="9").contains(&n)))
+}
+
+/// Chiffres hexadécimaux de l'empreinte d'une disposition.
+const EMPREINTE: usize = 16;
+
+/// `<identifiant>-<empreinte>` : voir [`Panneau::cle_ordre`].
+pub fn est_cle_ordre(cle: &str) -> bool {
+    cle.rsplit_once('-').is_some_and(|(id, empreinte)| {
+        est_id_panneau(id) && empreinte.len() == EMPREINTE && empreinte.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    })
 }
 
 pub fn est_cle_module(cle: &str) -> bool {
@@ -665,7 +689,7 @@ impl Panneau {
         }
         let id = l.lire("id", |v| v.as_str().map(str::to_owned));
         match id.as_deref() {
-            Some(SIERRE) => l.erreurs.push(msg!("panneau.erreur.reserve", id = SIERRE)),
+            Some(i) if i == SIERRE || i == ID_A_CHOISIR || est_nom_de_windows(i) => l.erreurs.push(msg!("panneau.erreur.reserve", id = i)),
             Some(i) if !est_id_panneau(i) => {
                 l.erreurs.push(msg!("panneau.erreur.identifiant", id = i.chars().take(ID_MAX).collect::<String>(), max = ID_MAX));
             }
@@ -772,8 +796,7 @@ impl Panneau {
 
     /// Contenu d'un fichier (BOM accepté).
     pub fn lire_octets(octets: &[u8]) -> Result<Panneau, Vec<Message>> {
-        let octets = octets.strip_prefix(b"\xEF\xBB\xBF".as_slice()).unwrap_or(octets);
-        let v: Value = serde_json::from_slice(octets).map_err(|e| vec![msg!("theme.erreur.json", erreur = e.to_string())])?;
+        let v = json_strict::lire(octets).map_err(|e| vec![msg!("theme.erreur.json", erreur = e.to_string())])?;
         Panneau::lire(&v)
     }
 
@@ -860,6 +883,30 @@ impl Panneau {
     /// Au moins un texte de palette connu.
     pub fn textes_connus(&self) -> bool {
         self.modules.iter().any(|m| !m.palettes.is_empty())
+    }
+
+    /// L'ordre des modules et le nombre de palettes sont sûrs. Sans textes, ce
+    /// nombre vient du type seul : il est supposé.
+    pub fn ordre_sur(&self) -> bool {
+        self.ordre_prouve && self.textes_connus()
+    }
+
+    /// Ce que l'utilisateur accepte quand l'ordre n'est pas sûr : l'identifiant
+    /// et l'empreinte de la disposition (modules dans l'ordre du message, place
+    /// sur la façade, nombre de palettes). Un réimport qui la change demande un
+    /// nouvel accord ; des textes corrigés, non.
+    pub fn cle_ordre(&self) -> String {
+        // FNV-1a : la valeur est enregistrée, elle ne doit dépendre ni de la
+        // version de Rust ni du PC
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        for m in &self.modules {
+            let avant = self.modules.iter().filter(|x| (x.ligne, x.x_mm) < (m.ligne, m.x_mm)).count();
+            let trait_du_module = format!("{},{},{},{},{avant},{};", m.cle, cle_fonction(m.fonction), m.numero, m.ligne, m.positions);
+            for b in trait_du_module.bytes() {
+                h = (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3);
+            }
+        }
+        format!("{}-{h:016x}", self.id)
     }
 
     /// « Sierre/Siders, voie 3 », ou la gare seule.
@@ -1037,15 +1084,24 @@ pub struct ChoixPanneau {
     pub voie: Option<String>,
     #[serde(rename = "type")]
     pub type_panneau: String,
+    /// [`ResumePanneau::textes`] au moment du choix.
+    #[serde(default)]
+    pub textes: bool,
 }
 
 /// Le tableau d'un choix : intégré, importé, sinon générique. Un choix qui ne
-/// correspond plus à rien est une erreur, jamais un retour à Sierre.
+/// correspond plus à rien est une erreur, jamais un retour à Sierre ; un tableau
+/// choisi avec ses textes ne devient jamais son homonyme sans textes, dont le
+/// nombre de palettes peut différer.
 pub fn resoudre(choix: &ChoixPanneau, importes: &[Arc<Panneau>]) -> Result<Arc<Panneau>, Message> {
     if choix.id == SIERRE {
         return Ok(Arc::clone(Panneau::sierre()));
     }
-    if let Some(p) = importes.iter().find(|p| p.id == choix.id) {
+    let importe = importes.iter().find(|p| p.id == choix.id);
+    if choix.textes && !importe.is_some_and(|p| p.textes_connus()) {
+        return Err(msg!("panneau.introuvable", id = &choix.id));
+    }
+    if let Some(p) = importe {
         return Panneau::clone(p).avec_voie(choix.voie.as_deref()).map(Arc::new);
     }
     let connu = gares().iter().any(|g| g.gare == choix.gare && g.panneaux.iter().any(|p| p.id == choix.id && p.type_panneau == choix.type_panneau));
@@ -1154,7 +1210,12 @@ fn nom_fichier(chemin: &Path) -> String {
     chemin.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
-fn refus(chemin: &Path, raisons: Vec<Message>) -> Message {
+fn refus(chemin: &Path, mut raisons: Vec<Message>) -> Message {
+    let autres = raisons.len().saturating_sub(RAISONS_MAX);
+    if autres > 0 {
+        raisons.truncate(RAISONS_MAX);
+        raisons.push(msg!("panneau.erreur.autres", n = autres));
+    }
     msg!("panneau.refuse", fichier = nom_fichier(chemin), raisons = liste(raisons, POINT_VIRGULE))
 }
 
@@ -1271,7 +1332,11 @@ pub struct PanneauVue {
     pub nom: Message,
     pub voie: Option<String>,
     pub ordre_prouve: bool,
+    /// Ordre et nombre de palettes sûrs ou acceptés : sinon, l'interface demande
+    /// l'accord avant le premier envoi, même si `ordre_prouve`.
     pub ordre_confirme: bool,
+    /// Ce que l'interface ajoute à `panneau.ordres_confirmes` après l'accord.
+    pub cle_ordre: String,
     /// Programmation des modules permise (Sierre seulement).
     pub ecritures: bool,
     /// Le tableau enregistré est introuvable : cette vue n'est qu'un dessin par
@@ -1323,7 +1388,8 @@ impl Panneau {
             nom: self.nom(),
             voie: self.voie.clone(),
             ordre_prouve: self.ordre_prouve,
-            ordre_confirme: self.ordre_prouve || ordre_confirme,
+            ordre_confirme: self.ordre_sur() || ordre_confirme,
+            cle_ordre: self.cle_ordre(),
             ecritures: self.est_sierre() && bloque.is_none(),
             bloque,
             lignes: self.modules.iter().map(|m| m.ligne + 1).max().unwrap_or(0),

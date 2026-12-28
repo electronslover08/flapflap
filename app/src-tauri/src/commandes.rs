@@ -12,7 +12,7 @@ use flapflap_core::message::{depuis_io, Message};
 use flapflap_core::msg;
 use flapflap_core::palinc::{Action, Assistant, Champs, LigneModule, Maj};
 use flapflap_core::port::InfoPort;
-use flapflap_core::preferences;
+use flapflap_core::preferences::{self, Registre};
 use flapflap_core::reglages::{ecrire_reglages, Reglages};
 use flapflap_core::service::{self, EtatService, FabriqueSimulee, Operation, Parametres, ParametresConnexion, Resultat, Service};
 use flapflap_core::panneau::{self, PanneauVue};
@@ -25,7 +25,7 @@ use tauri_plugin_dialog::DialogExt;
 
 use crate::chemins::Chemins;
 use crate::fenetre::{self, AccentSysteme, BarreTitre};
-use crate::panneaux::{titre, Langue};
+use crate::panneaux::{titre, vue_courante, Langue};
 
 pub type Res<T> = Result<T, Message>;
 
@@ -97,6 +97,7 @@ pub struct Etat {
     /// Matériel simulé (`--simulateur`) : pannes provoquées pour les captures.
     pub simule: Option<Arc<FabriqueSimulee>>,
     pub langue: Langue,
+    pub registre: Arc<Registre>,
 }
 
 pub async fn bloquant<T: Send + 'static>(f: impl FnOnce() -> Res<T> + Send + 'static) -> Res<T> {
@@ -108,9 +109,11 @@ async fn operation(etat: &State<'_, Etat>, op: Operation) -> Res<Resultat> {
     bloquant(move || service.executer(op)).await
 }
 
+/// Page rechargée : le tableau et les préférences d'aujourd'hui, pas ceux du
+/// lancement (Sierre, peut-être, alors qu'un autre tableau est choisi).
 #[tauri::command]
 pub fn demarrage(etat: State<'_, Etat>) -> Demarrage {
-    etat.demarrage.clone()
+    Demarrage { panneau: vue_courante(&etat.service), preferences: etat.registre.connues(), ..etat.demarrage.clone() }
 }
 
 /// L'interface est dessinée : la fenêtre apparaît (pas de flash blanc).
@@ -305,18 +308,20 @@ pub fn accent_systeme() -> Option<AccentSysteme> {
     fenetre::accent_systeme()
 }
 
-/// Validation clé par clé puis écriture atomique de preferences.json ; renvoie
-/// les valeurs refusées (remplacées par leur défaut).
+/// Écrit dans preferences.json les valeurs que cette instance a changées
+/// ([`Registre`]) ; renvoie les valeurs refusées, qui ne changent rien au fichier.
 #[tauri::command]
 pub async fn enregistrer_preferences(etat: State<'_, Etat>, preferences: Value) -> Result<Vec<Message>, Message> {
-    let chemin = etat.chemins.preferences.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        preferences::ecrire(&chemin, &preferences).map_err(|e| {
-            msg!("preferences.non_enregistrees", chemin = chemin.display().to_string(), erreur = e.to_string())
-        })
-    })
-    .await
-    .map_err(|e| msg!("preferences.non_enregistrees", chemin = "", erreur = e.to_string()))?
+    let registre = Arc::clone(&etat.registre);
+    tauri::async_runtime::spawn_blocking(move || registre.enregistrer(&preferences, &horodatage()))
+        .await
+        .map_err(|e| msg!("preferences.non_enregistrees", chemin = "", erreur = e.to_string()))?
+}
+
+/// Heure locale pour le nom d'une copie de sauvegarde (« 20261228-140503 »).
+pub fn horodatage() -> String {
+    let m = crate::sortie::heure_locale();
+    format!("{:04}{:02}{:02}-{:02}{:02}{:02}", m.annee, m.mois, m.jour, m.heure, m.minute, m.seconde)
 }
 
 /// Résultat d'un import de jeu de couleurs.
@@ -545,10 +550,10 @@ pub async fn exporter_diagnostic(
     let profil = std::env::var("USERPROFILE").ok();
     let reglages = serde_json::to_value(&reglages).map_err(|e| msg!("brut", texte = e.to_string()))?;
     let dossier = etat.chemins.panneaux.clone();
-    let courant = etat.service.panneau();
+    let utilises = etat.service.tableaux_utilises();
     let journal = bloquant(move || {
         let (mut importes, _) = panneau::charger_dossier(&dossier);
-        importes.push(courant); // son fichier a pu changer depuis
+        importes.extend(utilises); // un fichier a pu changer ou disparaître depuis
         Ok(masquer_textes(&journal, &textes_prives(&importes)))
     })
     .await?;
@@ -595,7 +600,7 @@ pub fn geometrie_fenetre(window: WebviewWindow) -> Option<fenetre::Geometrie> {
 pub fn definir_langue(etat: State<'_, Etat>, window: WebviewWindow, langue: String) {
     let l = flapflap_core::message::resoudre_langue(&langue, &etat.demarrage.langues_systeme);
     etat.langue.definir(l);
-    let _ = window.set_title(&titre(&etat.service.panneau(), etat.demarrage.simulateur).rendre(l));
+    let _ = window.set_title(&titre(&etat.service, etat.demarrage.simulateur).rendre(l));
 }
 
 /// Arguments du processus relancé : ceux de celui-ci, sans `--simulateur` ni

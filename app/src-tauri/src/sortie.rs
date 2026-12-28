@@ -5,6 +5,7 @@
 //! | `journal`     | `{ heure, message, niveau }` (heure locale HH:MM:SS ;  |
 //! |               | message : `{ cle, params }`, traduit par l'interface) |
 //! | `etat`        | état de la liaison (connecté, cible, port, occupé...) |
+//! |               | et `veille` : fin de l'affichage, ou veille en cours  |
 //! | `alertes`     | alertes du tableau, messages (liste vide : effacer)   |
 //! | `relu`        | positions relues par R2, ou null                      |
 //! | `envoye`      | dernier envoi : `{ genre, suivi, positions }`, genre  |

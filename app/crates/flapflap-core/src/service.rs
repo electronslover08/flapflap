@@ -17,6 +17,10 @@
 //!   contrôle dans `ModulesCotapi` et `BusModules`).
 //! - BINI et les envois de « Comme en gare » sont tenus (`Tenue`) même si
 //!   « Maintenir l'affichage » est décoché.
+//! - Un affichage envoyé à la main, ou laissé par le suivi, peut avoir une durée
+//!   (`Compte`) : à l'échéance, le tableau passe au bleu ou à BINI (`Veille`).
+//!   L'échéance passe avant le renvoi du maintien. Avec une durée choisie, le
+//!   maintien n'entretient que ce qui a été envoyé sur cette liaison.
 //!
 //! Le service ne connaît pas Tauri : il parle à l'interface par le trait
 //! `Sortie` et ouvre ses ports par le trait `Fabrique` (vrai port ou matériel
@@ -58,6 +62,11 @@ const DELAI_REPONSE_TABLEAU: Duration = Duration::from_secs(1);
 const DELAI_RECHERCHE: Duration = Duration::from_millis(150);
 /// Attente après le BREAK du bouton « Réinitialiser ».
 const ATTENTE_APRES_REINIT: Duration = Duration::from_millis(300);
+/// Pendant un compte, l'heure est relue au moins à ce rythme : sous Windows,
+/// l'attente d'un fil ne compte pas le temps où le PC est en veille.
+const RELECTURE_HEURE: Duration = Duration::from_secs(15);
+/// Échéance passée, mais une opération attend son tour : la laisser entrer.
+const CEDER: Duration = Duration::from_millis(50);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -100,6 +109,29 @@ pub struct EtatService {
     pub recherche: Option<Cible>,
     /// Matériel simulé (`--simulateur`).
     pub simulateur: bool,
+    /// Fin de l'affichage et ce qui suit ; absent sans durée en cours ni veille.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub veille: Option<EtatVeille>,
+}
+
+/// Ce que montre le tableau, une fois la durée de l'affichage écoulée.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Veille {
+    #[default]
+    Bleu,
+    Bini,
+}
+
+/// Durée de l'affichage, vue par l'interface.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "etat", rename_all = "snake_case")]
+pub enum EtatVeille {
+    /// `fin` : millisecondes depuis 1970. `ensuite` : ce qui suivra vraiment ;
+    /// `raison` : pourquoi pas BINI, s'il est demandé.
+    Compte { fin: i64, ensuite: Veille, raison: Option<Msg> },
+    /// Durée écoulée, jusqu'au prochain envoi ou à la déconnexion.
+    EnVeille { montre: Veille, raison: Option<Msg> },
 }
 
 /// Réglages de l'interface utiles au fil série, transmis dès qu'ils changent.
@@ -108,11 +140,18 @@ pub struct Parametres {
     pub envoi_seul: bool,
     pub maintenir: bool,
     pub adresse: u8,
+    /// Durée de l'affichage en minutes (préférence `affichage.duree_min`) ;
+    /// 0 : sans limite. Sans effet si `maintenir` est faux : le contrôleur décide.
+    #[serde(default)]
+    pub duree_min: u16,
+    /// Ce qui suit (préférence `affichage.veille`).
+    #[serde(default)]
+    pub veille: Veille,
 }
 
 impl Default for Parametres {
     fn default() -> Self {
-        Parametres { envoi_seul: true, maintenir: true, adresse: ADRESSE_DEFAUT }
+        Parametres { envoi_seul: true, maintenir: true, adresse: ADRESSE_DEFAUT, duree_min: 0, veille: Veille::Bleu }
     }
 }
 
@@ -392,9 +431,23 @@ enum Tenue {
 enum Message {
     Operation { op: Operation, suivi: bool, reponse: mpsc::Sender<Result<Resultat, Msg>> },
     Panneau(Arc<Panneau>, mpsc::Sender<Result<(), Msg>>),
+    CommencerSuivi,
     LibererSuivi,
-    Replanifier,
+    /// Réglages changés : ce qui repart de maintenant.
+    Replanifier { maintien: bool, compte: bool },
+    /// Palettes obsolètes changées : BINI devient possible, ou ne l'est plus.
+    ActualiserVeille,
     Tic(mpsc::Sender<()>),
+}
+
+/// Durée de l'affichage en cours.
+#[derive(Clone, Copy, Debug)]
+struct Compte {
+    fin: Duration,
+    /// La même échéance, pour l'interface (millisecondes depuis 1970).
+    fin_ms: i64,
+    /// Où l'affichage a été envoyé : la veille part à la même adresse.
+    adresse: u8,
 }
 
 struct Partage {
@@ -408,8 +461,11 @@ struct Partage {
     panneau: Mutex<Arc<Panneau>>,
     /// Tableau enregistré introuvable : rien ne part avant un nouveau choix.
     blocage: Mutex<Option<Msg>>,
-    /// Tableaux dont l'ordre supposé a été accepté.
+    /// Dispositions supposées et acceptées ([`Panneau::cle_ordre`]).
     ordres_confirmes: Mutex<BTreeSet<String>>,
+    /// Tableaux importés, choisis depuis le démarrage : leurs textes ont pu
+    /// passer au journal.
+    utilises: Mutex<Vec<Arc<Panneau>>>,
     /// Palettes rendues obsolètes ou valables à la main, par tableau. Verrou
     /// toujours pris avant celui de `panneau`, jamais par le fil série.
     obsoletes: Mutex<BTreeMap<String, ObsoletesPerso>>,
@@ -457,7 +513,7 @@ impl Partage {
     }
 
     fn ordre_accepte(&self, p: &Panneau) -> bool {
-        p.ordre_prouve || verrou(&self.ordres_confirmes).contains(&p.id)
+        p.ordre_sur() || verrou(&self.ordres_confirmes).contains(&p.cle_ordre())
     }
 }
 
@@ -490,6 +546,7 @@ impl Service {
             panneau: Mutex::new(Arc::clone(Panneau::sierre())),
             blocage: Mutex::new(None),
             ordres_confirmes: Mutex::new(BTreeSet::new()),
+            utilises: Mutex::new(Vec::new()),
             obsoletes: Mutex::new(BTreeMap::new()),
             jeton: AtomicU64::new(0),
             envoi_suivi: Mutex::new(()),
@@ -502,6 +559,10 @@ impl Service {
             derniere_trame: None,
             tenue: Tenue::Aucune,
             prochain_maintien: None,
+            montre: None,
+            suivi_en_route: false,
+            compte: None,
+            en_veille: None,
             assistant: Assistant::default(),
             fiches: None,
             lu: None,
@@ -580,8 +641,13 @@ impl Service {
         self.transmettre(op, true)
     }
 
+    /// Le suivi démarre : il décide de l'affichage, qui n'a plus de durée.
+    pub fn commencer_suivi(&self) {
+        let _ = self.tx.send(Message::CommencerSuivi);
+    }
+
     /// Le suivi s'arrête : son dernier envoi suit de nouveau « Maintenir
-    /// l'affichage ». Un BINI reste tenu.
+    /// l'affichage », et sa durée part de maintenant. Un BINI reste tenu.
     pub fn liberer_suivi(&self) {
         let _ = self.tx.send(Message::LibererSuivi);
     }
@@ -659,6 +725,7 @@ impl Service {
         let mut panneau = verrou(&self.partage.panneau);
         changer(Arc::make_mut(&mut panneau))?;
         choix.insert(panneau.id.clone(), panneau.obsoletes_perso());
+        let _ = self.tx.send(Message::ActualiserVeille);
         Ok(())
     }
 
@@ -672,18 +739,28 @@ impl Service {
         verrou(&self.partage.blocage).clone()
     }
 
-    /// Accepte l'ordre supposé du tableau courant.
+    /// Accepte l'ordre et le nombre de palettes supposés du tableau courant.
     pub fn confirmer_ordre(&self) {
-        let id = self.panneau().id.clone();
-        verrou(&self.partage.ordres_confirmes).insert(id);
+        let cle = self.panneau().cle_ordre();
+        verrou(&self.partage.ordres_confirmes).insert(cle);
     }
 
-    /// Tableaux déjà acceptés (`panneau.ordres_confirmes`), au démarrage.
-    pub fn ordres_confirmes(&self, ids: impl IntoIterator<Item = String>) {
-        verrou(&self.partage.ordres_confirmes).extend(ids);
+    /// Dispositions déjà acceptées (`panneau.ordres_confirmes`), au démarrage.
+    pub fn ordres_confirmes(&self, cles: impl IntoIterator<Item = String>) {
+        verrou(&self.partage.ordres_confirmes).extend(cles);
     }
 
-    /// L'ordre du tableau courant est prouvé ou accepté.
+    /// Une ligne du journal qui ne vient pas du fil série.
+    pub fn consigner(&self, message: Msg, niveau: Niveau) {
+        self.partage.journal(message, niveau);
+    }
+
+    /// Tableaux importés, choisis depuis le démarrage (diagnostic).
+    pub fn tableaux_utilises(&self) -> Vec<Arc<Panneau>> {
+        verrou(&self.partage.utilises).clone()
+    }
+
+    /// L'ordre et le nombre de palettes du tableau courant sont sûrs ou acceptés.
     pub fn ordre_accepte(&self) -> bool {
         self.est_confirme(&self.panneau())
     }
@@ -733,13 +810,20 @@ impl Service {
         self.partage.arret.store(true, Ordering::Release);
     }
 
-    /// Réglages de l'interface (liaison, maintien, adresse) : le maintien est
-    /// replanifié.
+    /// Réglages de l'interface (liaison, maintien, adresse, durée, veille) : le
+    /// maintien est replanifié, une durée changée repart de maintenant.
     pub fn parametres(&self, p: Parametres) {
         let ancien = std::mem::replace(&mut *verrou(&self.partage.parametres), p);
-        if ancien.envoi_seul != p.envoi_seul || ancien.maintenir != p.maintenir {
-            let _ = self.tx.send(Message::Replanifier);
+        let maintien = ancien.envoi_seul != p.envoi_seul || ancien.maintenir != p.maintenir;
+        let compte = ancien.maintenir != p.maintenir || ancien.duree_min != p.duree_min;
+        if maintien || compte || ancien.veille != p.veille {
+            let _ = self.tx.send(Message::Replanifier { maintien, compte });
         }
+    }
+
+    /// Adresse des prochaines trames.
+    pub fn adresse(&self) -> u8 {
+        self.partage.parametres().adresse
     }
 
     /// Journal détaillé des octets, pendant la liaison comme avant.
@@ -755,7 +839,7 @@ impl Service {
         self.partage.fabrique.lister()
     }
 
-    /// Fait vérifier l'échéance du maintien maintenant (tests, horloge virtuelle).
+    /// Fait vérifier les échéances maintenant (tests, horloge virtuelle).
     pub fn tic(&self) {
         let (tx, rx) = mpsc::channel();
         if self.tx.send(Message::Tic(tx)).is_ok() {
@@ -792,6 +876,14 @@ struct Fil {
     /// Pourquoi `derniere_trame` est renvoyée sans tenir compte du réglage.
     tenue: Tenue,
     prochain_maintien: Option<Duration>,
+    /// Dernier envoi de cette liaison, et son adresse ; `None` : rien, ce que
+    /// montre le tableau vient d'avant.
+    montre: Option<(GenreEnvoi, u8)>,
+    /// « Comme en gare » décide de l'affichage.
+    suivi_en_route: bool,
+    compte: Option<Compte>,
+    /// Durée écoulée : ce que montre le tableau, et pourquoi pas BINI.
+    en_veille: Option<(Veille, Option<Msg>)>,
     assistant: Assistant,
     /// Modules de la dernière recherche menée au bout sur cette liaison.
     fiches: Option<Vec<Fiche>>,
@@ -806,13 +898,12 @@ struct Fil {
 impl Fil {
     fn boucle(&mut self, rx: mpsc::Receiver<Message>) {
         loop {
-            let message = match self.prochain_maintien {
-                Some(t) => {
-                    let reste = t.saturating_sub(self.cfg.horloge.maintenant());
-                    match rx.recv_timeout(reste) {
+            let message = match self.delai_echeance() {
+                Some(attente) => {
+                    match rx.recv_timeout(attente) {
                         Ok(m) => m,
                         Err(RecvTimeoutError::Timeout) => {
-                            self.verifier_maintien();
+                            self.verifier_echeances();
                             continue;
                         }
                         Err(RecvTimeoutError::Disconnected) => break,
@@ -826,10 +917,12 @@ impl Fil {
             match message {
                 Message::Operation { op, suivi, reponse } => {
                     let r = self.operation(op, suivi);
+                    let veille = self.etat_veille();
                     self.partage.occupe.store(false, Ordering::Release);
                     self.partage.publier(|e| {
                         e.occupe = false;
                         e.recherche = None;
+                        e.veille = veille;
                     });
                     let _ = reponse.send(r);
                 }
@@ -838,15 +931,35 @@ impl Fil {
                     self.partage.occupe.store(false, Ordering::Release);
                     let _ = reponse.send(r);
                 }
+                Message::CommencerSuivi => {
+                    self.suivi_en_route = true;
+                    self.relancer_compte();
+                    self.publier_veille();
+                }
                 Message::LibererSuivi => {
                     if self.tenue == Tenue::Suivi {
                         self.tenue = Tenue::Aucune;
                         self.planifier_maintien();
                     }
+                    // déjà faux : un envoi à la main a arrêté le suivi, son compte court
+                    if std::mem::take(&mut self.suivi_en_route) {
+                        self.relancer_compte();
+                        self.publier_veille();
+                    }
                 }
-                Message::Replanifier => self.planifier_maintien(),
+                Message::Replanifier { maintien, compte } => {
+                    if maintien {
+                        self.planifier_maintien();
+                    }
+                    if compte {
+                        self.relancer_compte();
+                        self.ajuster_maintien();
+                    }
+                    self.publier_veille();
+                }
+                Message::ActualiserVeille => self.publier_veille(),
                 Message::Tic(reponse) => {
-                    self.verifier_maintien();
+                    self.verifier_echeances();
                     let _ = reponse.send(());
                 }
             }
@@ -868,7 +981,17 @@ impl Fil {
         self.assistant = Assistant::default();
         self.cfg.fabrique.changer_panneau(&panneau);
         self.journal(msg!("service.panneau_choisi", panneau = panneau.nom()), Niveau::Info);
+        if !panneau.est_sierre() {
+            let mut utilises = verrou(&self.partage.utilises);
+            let textes = |p: &Panneau| p.modules.iter().map(|m| m.textes.clone()).collect::<Vec<_>>();
+            if panneau.textes_connus() && !utilises.iter().any(|p| textes(p) == textes(&panneau)) {
+                utilises.push(Arc::clone(&panneau));
+            }
+        }
         *verrou(&self.partage.panneau) = panneau;
+        // une seconde fois : « Comme en gare » démarré depuis la première suivrait
+        // la gare de l'ancien tableau
+        self.partage.jeton.fetch_add(1, Ordering::AcqRel);
         *verrou(&self.partage.blocage) = None;
         Ok(())
     }
@@ -897,6 +1020,7 @@ impl Fil {
         if let Some(raison) = blocage.filter(|_| !matches!(op, Operation::Deconnecter)) {
             return Err(self.erreur(raison));
         }
+        let adresse = self.partage.parametres().adresse;
         match op {
             Operation::Connecter(p) => self.connecter(p),
             Operation::Deconnecter => {
@@ -907,15 +1031,15 @@ impl Fil {
                     e.connecte = false;
                     e.cible = None;
                     e.port = None;
+                    e.veille = None;
                 });
                 self.journal(msg!("service.deconnecte"), Niveau::Info);
                 Ok(Resultat::Rien)
             }
             Operation::Afficher { positions, verifier, delai } => self.afficher(positions, verifier, delai, suivi),
-            Operation::Effacer => self.effacer(suivi),
-            Operation::Bini => self.bini(suivi),
+            Operation::Effacer => self.effacer(adresse, suivi),
+            Operation::Bini => self.bini(adresse, suivi),
             Operation::LireEtat => {
-                let adresse = self.partage.parametres().adresse;
                 self.liaison()?;
                 self.journal(msg!("service.lecture_etat", adresse = format!("{adresse:03}")), Niveau::Info);
                 self.questionner_journal(adresse, "M2S0S1S2S3S4R4R3R2R1")?;
@@ -1050,9 +1174,13 @@ impl Fil {
         }
     }
 
-    /// Mémorise un envoi : trame à maintenir, tenue, événement `envoye`.
-    fn retenir(&mut self, trame: Vec<u8>, genre: GenreEnvoi, suivi: bool, positions: Vec<i32>) {
+    /// Mémorise un envoi : trame à maintenir, tenue, événement `envoye`. L'ancien
+    /// affichage n'est plus là, son compte non plus.
+    fn retenir(&mut self, trame: Vec<u8>, adresse: u8, genre: GenreEnvoi, suivi: bool, positions: Vec<i32>) {
         self.derniere_trame = Some(trame);
+        self.montre = Some((genre, adresse));
+        self.suivi_en_route = suivi;
+        (self.compte, self.en_veille) = (None, None);
         self.tenue = match genre {
             GenreEnvoi::Bini => Tenue::Bini,
             GenreEnvoi::Affichage | GenreEnvoi::Bleu if suivi => Tenue::Suivi,
@@ -1061,11 +1189,14 @@ impl Fil {
         self.partage.sortie.envoye(&Envoi { genre, suivi, positions });
     }
 
-    /// Fin de liaison : un affichage tenu n'est pas renvoyé à la reconnexion.
+    /// Fin de liaison : un affichage tenu, ou dont la durée courait, n'est pas
+    /// renvoyé à la reconnexion.
     fn relacher(&mut self) {
-        if std::mem::replace(&mut self.tenue, Tenue::Aucune) != Tenue::Aucune {
+        let compte = self.compte.take().is_some();
+        if std::mem::replace(&mut self.tenue, Tenue::Aucune) != Tenue::Aucune || compte {
             self.derniere_trame = None;
         }
+        (self.montre, self.en_veille) = (None, None);
     }
 
     fn afficher(&mut self, positions: Vec<i32>, verifier: bool, delai: u32, suivi: bool) -> Result<Resultat, Echec> {
@@ -1087,7 +1218,8 @@ impl Fil {
         }
         self.liaison()?.envoyer(&trame)?;
         self.journal(msg!("service.envoye", trame = lisible(&trame)), Niveau::Ok);
-        self.retenir(trame, GenreEnvoi::Affichage, suivi, positions);
+        self.retenir(trame, adresse, GenreEnvoi::Affichage, suivi, positions);
+        self.publier_veille();
         if verifier && !envoi_seul {
             let delai = delai.clamp(DELAI_VERIF_MIN, DELAI_VERIF_MAX);
             self.journal(msg!("service.verification", delai = delai.to_string()), Niveau::Info);
@@ -1104,46 +1236,47 @@ impl Fil {
             }
         }
         self.planifier_maintien();
+        self.relancer_compte();
         Ok(Resultat::Rien)
     }
 
-    fn effacer(&mut self, suivi: bool) -> Result<Resultat, Echec> {
-        let param = self.partage.parametres();
+    fn effacer(&mut self, adresse: u8, suivi: bool) -> Result<Resultat, Echec> {
         let panneau = self.partage.panneau();
         let positions = panneau.neutres();
-        let trame = panneau.message(param.adresse, &positions).map_err(|e| self.erreur(e))?;
+        let trame = panneau.message(adresse, &positions).map_err(|e| self.erreur(e))?;
         self.liaison()?;
-        if !param.envoi_seul {
-            self.questionner_journal(param.adresse, "M2S0")?;
+        if !self.partage.parametres().envoi_seul {
+            self.questionner_journal(adresse, "M2S0")?;
         }
         self.liaison()?.envoyer(&trame)?;
         let ancienne = self.tenue;
-        self.retenir(trame, GenreEnvoi::Bleu, suivi, positions);
+        self.retenir(trame, adresse, GenreEnvoi::Bleu, suivi, positions);
         self.journal(msg!("service.neutre"), Niveau::Ok);
         // seul, le bleu n'a pas besoin de maintien : c'est le repos du contrôleur
         if ancienne != self.tenue {
             self.planifier_maintien();
+        } else {
+            self.ajuster_maintien();
         }
         Ok(Resultat::Rien)
     }
 
     /// « Ne montez pas » : palettes `bini` du tableau, le reste au bleu. Reste
     /// affiché jusqu'au prochain envoi ou à la déconnexion (`Tenue::Bini`).
-    fn bini(&mut self, suivi: bool) -> Result<Resultat, Echec> {
-        let param = self.partage.parametres();
+    fn bini(&mut self, adresse: u8, suivi: bool) -> Result<Resultat, Echec> {
         let panneau = self.partage.panneau();
         let positions = panneau
             .positions_bini()
             .ok_or_else(|| self.erreur(panneau.bini_obsolete().unwrap_or_else(|| msg!("service.bini_absent"))))?;
-        let trame = panneau.message(param.adresse, &positions).map_err(|e| self.erreur(e))?;
+        let trame = panneau.message(adresse, &positions).map_err(|e| self.erreur(e))?;
         self.verifier_ordre(&panneau)?;
         self.liaison()?;
-        if !param.envoi_seul {
-            self.questionner_journal(param.adresse, "M2S0")?;
+        if !self.partage.parametres().envoi_seul {
+            self.questionner_journal(adresse, "M2S0")?;
         }
         self.liaison()?.envoyer(&trame)?;
         self.journal(msg!("service.bini", textes = panneau.textes(&positions)), Niveau::Ok);
-        self.retenir(trame, GenreEnvoi::Bini, suivi, positions);
+        self.retenir(trame, adresse, GenreEnvoi::Bini, suivi, positions);
         self.planifier_maintien();
         Ok(Resultat::Rien)
     }
@@ -1447,14 +1580,131 @@ impl Fil {
                 e.connecte = false;
                 e.cible = None;
                 e.port = None;
+                e.veille = None;
             });
         }
     }
 
+    /// Attente avant la prochaine échéance ; `None` : attendre un message.
+    fn delai_echeance(&self) -> Option<Duration> {
+        let maintenant = self.cfg.horloge.maintenant();
+        let reste = |t: Duration| t.saturating_sub(maintenant);
+        let maintien = self.prochain_maintien.map(reste);
+        let Some(compte) = self.compte.map(|c| reste(c.fin)) else { return maintien };
+        if compte.is_zero() && self.partage.occupe.load(Ordering::Acquire) {
+            return Some(CEDER);
+        }
+        Some(maintien.map_or(compte, |m| m.min(compte)).min(RELECTURE_HEURE))
+    }
+
+    /// L'échéance de la durée d'abord : un affichage périmé n'est jamais renvoyé.
+    fn verifier_echeances(&mut self) {
+        match self.compte {
+            Some(c) if self.cfg.horloge.maintenant() >= c.fin => self.mettre_en_veille(c.adresse),
+            _ => self.verifier_maintien(),
+        }
+    }
+
+    // --------------------------------------------- durée de l'affichage, veille
+    /// La durée part de maintenant, ou s'annule : sans limite, « Maintenir »
+    /// décoché, suivi en route, BLEU ou BINI sur le tableau.
+    fn relancer_compte(&mut self) {
+        let p = self.partage.parametres();
+        let limitee = p.maintenir && p.duree_min > 0 && !self.suivi_en_route;
+        let affichage = self.montre.filter(|(genre, _)| limitee && *genre == GenreEnvoi::Affichage);
+        self.compte = affichage.map(|(_, adresse)| {
+            let duree = Duration::from_secs(60 * u64::from(p.duree_min));
+            let h = &self.cfg.horloge;
+            Compte { fin: h.maintenant() + duree, fin_ms: h.epoque_ms() + duree.as_millis() as i64, adresse }
+        });
+    }
+
+    /// Ce que montrera la veille, et pourquoi pas BINI s'il est demandé.
+    fn veille(&self) -> (Veille, Option<Msg>) {
+        if self.partage.parametres().veille == Veille::Bleu {
+            return (Veille::Bleu, None);
+        }
+        let panneau = self.partage.panneau();
+        let ordre = || (!self.partage.ordre_accepte(&panneau)).then(|| msg!("panneau.ordre_a_confirmer"));
+        match panneau.raison_bini().or_else(ordre) {
+            None => (Veille::Bini, None),
+            raison => (Veille::Bleu, raison),
+        }
+    }
+
+    fn etat_veille(&self) -> Option<EtatVeille> {
+        if let Some(c) = self.compte {
+            let (ensuite, raison) = self.veille();
+            return Some(EtatVeille::Compte { fin: c.fin_ms, ensuite, raison });
+        }
+        self.en_veille.clone().map(|(montre, raison)| EtatVeille::EnVeille { montre, raison })
+    }
+
+    fn publier_veille(&self) {
+        let veille = self.etat_veille();
+        if verrou(&self.partage.etat).veille != veille {
+            self.partage.publier(|e| e.veille = veille);
+        }
+    }
+
+    /// Durée écoulée : BLEU ou BINI, par les fonctions des boutons. Une
+    /// opération qui attend son tour passe avant.
+    fn mettre_en_veille(&mut self, adresse: u8) {
+        if self.partage.occupe.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        self.partage.publier(|e| e.occupe = true);
+        // périmé, quoi qu'il arrive à l'envoi
+        (self.compte, self.derniere_trame, self.montre) = (None, None, None);
+        self.journal(msg!("service.veille", duree = self.partage.parametres().duree_min), Niveau::Info);
+        let (mut montre, mut raison) = self.veille();
+        let mut envoi = if montre == Veille::Bini { self.bini(adresse, false) } else { Ok(Resultat::Rien) };
+        if let Err(Echec::Message(m)) = &envoi {
+            (montre, raison) = (Veille::Bleu, Some(m.clone())); // palette changée à l'instant
+        }
+        if montre == Veille::Bleu {
+            if let Some(r) = &raison {
+                self.journal(msg!("service.veille_sans_bini", raison = r.clone()), Niveau::Alerte);
+            }
+            envoi = self.effacer(adresse, false);
+        }
+        match envoi {
+            Ok(_) => self.en_veille = Some((montre, raison)),
+            Err(Echec::Io(e)) => {
+                let operation = if montre == Veille::Bini { Operation::Bini } else { Operation::Effacer }.nom();
+                self.journal(msg!("service.erreur_operation", operation = operation, erreur = depuis_io(&e)), Niveau::Erreur);
+                self.perte_liaison();
+            }
+            Err(Echec::Message(_)) => {} // déjà au journal
+        }
+        self.planifier_maintien();
+        let veille = self.etat_veille();
+        self.partage.occupe.store(false, Ordering::Release);
+        self.partage.publier(|e| {
+            e.occupe = false;
+            e.veille = veille;
+        });
+    }
+
     // ----------------------------------------------------------- maintien
-    /// Réglage « Maintenir l'affichage », ou affichage tenu.
+    /// Affichage tenu, ou réglage « Maintenir l'affichage ». Avec une durée
+    /// choisie, seulement ce qui a été envoyé sur cette liaison : entretenir un
+    /// affichage d'avant, sans compte, le laisserait sans limite.
     fn a_maintenir(&self, p: Parametres) -> bool {
-        p.maintenir || self.tenue != Tenue::Aucune
+        self.tenue != Tenue::Aucune || p.maintenir && (p.duree_min == 0 || self.montre.is_some())
+    }
+
+    /// Durée changée, ou BLEU envoyé : le maintien s'arrête, ou commence. En
+    /// route, son échéance ne bouge pas : la repousser à chaque chiffre tapé
+    /// laisserait le contrôleur sans dialogue. En envoi seul, rien à commencer
+    /// ici : un affichage s'en charge, et BLEU n'en a pas besoin.
+    fn ajuster_maintien(&mut self) {
+        let p = self.partage.parametres();
+        if !self.a_maintenir(p) {
+            self.prochain_maintien = None;
+        } else if self.prochain_maintien.is_none() && !p.envoi_seul {
+            self.planifier_maintien();
+        }
     }
 
     fn planifier_maintien(&mut self) {

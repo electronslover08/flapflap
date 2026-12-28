@@ -6,7 +6,7 @@
 //! adresses se teste en quelques millisecondes.
 
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// Date et heure locales (journal, Palinc.log). Fournies par l'application
 /// (GetLocalTime sous Windows) : la bibliothèque standard n'a pas l'heure
@@ -39,6 +39,8 @@ pub type HeureLocale = Arc<dyn Fn() -> DateHeure + Send + Sync>;
 pub trait Horloge: Send + Sync {
     /// Temps écoulé depuis une origine fixe (monotone).
     fn maintenant(&self) -> Duration;
+    /// Millisecondes depuis 1970, UTC : pour montrer une heure, pas pour compter.
+    fn epoque_ms(&self) -> i64;
     fn attendre(&self, duree: Duration);
 }
 
@@ -62,6 +64,10 @@ impl Default for HorlogeReelle {
 impl Horloge for HorlogeReelle {
     fn maintenant(&self) -> Duration {
         self.origine.elapsed()
+    }
+
+    fn epoque_ms(&self) -> i64 {
+        SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64)
     }
 
     fn attendre(&self, duree: Duration) {
@@ -88,6 +94,10 @@ impl HorlogeVirtuelle {
 impl Horloge for HorlogeVirtuelle {
     fn maintenant(&self) -> Duration {
         *self.t.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    fn epoque_ms(&self) -> i64 {
+        self.maintenant().as_millis() as i64
     }
 
     fn attendre(&self, duree: Duration) {

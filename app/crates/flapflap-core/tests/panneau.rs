@@ -35,7 +35,7 @@ impl Drop for Dossier {
 }
 
 fn choix(id: &str, gare: &str, voie: Option<&str>, type_panneau: &str) -> ChoixPanneau {
-    ChoixPanneau { id: id.into(), gare: gare.into(), voie: voie.map(Into::into), type_panneau: type_panneau.into() }
+    ChoixPanneau { id: id.into(), gare: gare.into(), voie: voie.map(Into::into), type_panneau: type_panneau.into(), textes: false }
 }
 
 // ------------------------------------------------------------------ Sierre
@@ -352,7 +352,7 @@ fn import_valide_un_par_un_et_ecrit_sous_l_identifiant() {
     let refuses: Vec<String> = refuses.iter().map(ToString::to_string).collect();
     assert_eq!(refuses, [
         "b.json : identifiant « valbourg-1 » déjà lu dans un autre fichier",
-        "c.json : identifiant « sierre-voie-3 » réservé au tableau intégré",
+        "c.json : identifiant « sierre-voie-3 » réservé (tableau intégré, application ou Windows)",
     ]);
     // relu tel quel, sans fichier temporaire restant
     let (relus, erreurs) = charger_dossier(&destination);
@@ -368,6 +368,121 @@ fn import_valide_un_par_un_et_ecrit_sous_l_identifiant() {
 // ------------------------------------------------------------------ gares
 /// Les 113 gares se choisissent, voie par voie ; les types hors portée sont
 /// dans la liste, avec leur raison.
+/// Une clé écrite deux fois : le fichier dit deux choses, il est refusé (la
+/// seconde remplaçait la première sans rien dire).
+#[test]
+fn cles_en_double_refusees() {
+    let texte = valbourg().to_string();
+    assert!(Panneau::lire_octets(texte.as_bytes()).is_ok());
+    let palette = r##""12":{"couleur_texte":"#ffffff","fond":"#2d327d","italique":false,"oeil":false,"texte":"AUTRE"},"12":{"##;
+    for (avant, apres) in [("\"12\":{", palette), ("\"gare\":\"Valbourg\"", "\"gare\":\"Valbourg\",\"gare\":\"Autre\"")] {
+        let double = texte.replacen(avant, apres, 1);
+        assert_ne!(double, texte);
+        let raisons = Panneau::lire_octets(double.as_bytes()).unwrap_err();
+        assert_eq!(raisons.len(), 1);
+        assert_eq!(raisons[0].cle, "theme.erreur.json");
+        assert!(raisons[0].to_string().contains("duplicate key"), "{}", raisons[0]);
+    }
+}
+
+/// Un fichier démesuré est refusé en une phrase lisible.
+#[test]
+fn refus_d_un_fichier_demesure() {
+    let d = Dossier::new("demesure");
+    let dest = d.0.join("panneaux");
+    let refus = |v: &Value| {
+        let source = d.ecrire("source.json", v.to_string());
+        let (importes, refus) = importer(&[source], &dest);
+        assert!(importes.is_empty());
+        assert_eq!(refus.len(), 1);
+        refus[0].to_string()
+    };
+    let mut v = valbourg();
+    for i in 0..30_000 {
+        v["modules"][3]["palettes"][format!("x{i:05}")] = json!({});
+    }
+    let texte = refus(&v);
+    assert!(texte.contains("x00019") && !texte.contains("x00020") && texte.ends_with("et 29980 autres raisons"), "{texte}");
+    assert!(texte.len() < 2000, "{} octets", texte.len());
+    // 20 raisons : toutes citées ; 21 : « et 1 autre raison »
+    for (n, fin) in [(20, "x00019 hors plage 0-60"), (21, "et 1 autre raison")] {
+        let mut v = valbourg();
+        for i in 0..n {
+            v["modules"][3]["palettes"][format!("x{i:05}")] = json!({});
+        }
+        assert!(refus(&v).ends_with(fin), "{}", refus(&v));
+    }
+    let mut v = valbourg();
+    v["source"] = json!("x".repeat(TAILLE_MAX as usize));
+    assert!(refus(&v).contains("fichier trop gros"));
+}
+
+/// « com1.json » peut ouvrir le port série : ces noms, celui de Sierre et celui
+/// d'un choix à refaire ne sont pas des tableaux.
+#[test]
+fn identifiants_reserves() {
+    let mut reserves: Vec<String> = ["con", "prn", "aux", "nul", SIERRE, ID_A_CHOISIR].map(str::to_owned).to_vec();
+    reserves.extend((1..=9).flat_map(|n| [format!("com{n}"), format!("lpt{n}")]));
+    for id in reserves {
+        let mut v = valbourg();
+        v["id"] = json!(id);
+        let raisons = Panneau::lire(&v).unwrap_err();
+        assert_eq!(raisons.iter().map(|m| m.cle.as_str()).collect::<Vec<_>>(), ["panneau.erreur.reserve"], "{id}");
+        assert_eq!(est_id_panneau(&id), id == SIERRE || id == ID_A_CHOISIR, "{id}");
+    }
+    for id in ["com", "com0", "com10", "lpt12", "nul-1", "console", "auxerre"] {
+        let mut v = valbourg();
+        v["id"] = json!(id);
+        assert!(est_id_panneau(id) && Panneau::lire(&v).is_ok(), "{id}");
+    }
+}
+
+/// L'accord porte sur une disposition : ordre, place et nombre de palettes la
+/// changent ; des textes, une voie ou une palette obsolète, non.
+#[test]
+fn cle_d_une_disposition() {
+    let cle = |v: &Value| lire(v).cle_ordre();
+    let base = hautepierre();
+    let depart = cle(&base);
+    assert!(est_cle_ordre(&depart) && depart.starts_with(&format!("{}-", lire(&base).id)), "{depart}");
+    let mut textes = base.clone();
+    textes["modules"][3]["palettes"]["1"] = textes["modules"][0]["palettes"]["1"].clone();
+    textes["ordre_prouve"] = json!(true);
+    assert_eq!(cle(&textes), depart);
+    assert_eq!(Panneau::clone(&lire(&base)).avec_voie(Some("2")).unwrap().cle_ordre(), depart);
+
+    let n = base["modules"].as_array().unwrap().len();
+    let mut echange = base.clone();
+    echange["modules"].as_array_mut().unwrap().swap(n - 1, n - 2);
+    for (i, m) in echange["modules"].as_array_mut().unwrap().iter_mut().enumerate() {
+        m["rang"] = json!(i);
+    }
+    let mut places = base.clone();
+    let lieu = |v: &Value, i: usize| (v["modules"][i]["ligne"].clone(), v["modules"][i]["x_mm"].clone());
+    let (a, b) = (lieu(&base, n - 1), lieu(&base, n - 2));
+    (places["modules"][n - 2]["ligne"], places["modules"][n - 2]["x_mm"]) = a;
+    (places["modules"][n - 1]["ligne"], places["modules"][n - 1]["x_mm"]) = b;
+    let mut nombre = base.clone();
+    let m = (0..n).find(|&i| base["modules"][i]["positions"] == 62).unwrap();
+    nombre["modules"][m]["positions"] = json!(40);
+    nombre["modules"][m]["table"] = json!("40");
+    nombre["modules"][m]["neutre"] = json!(39);
+    nombre["modules"][m]["palettes"] = json!({});
+    nombre["modules"][m]["obsoletes"] = json!([]);
+    let mut autres = vec![depart];
+    for v in [&mut echange, &mut places, &mut nombre] {
+        v.as_object_mut().unwrap().remove("r4_attendu");
+        autres.push(cle(v));
+    }
+    assert_eq!(autres.iter().collect::<BTreeSet<_>>().len(), 4, "{autres:?}");
+
+    for faux in ["valbourg-1", "valbourg-1-0123456789abcde", "valbourg-1-0123456789ABCDEF", "-0123456789abcdef", "0123456789abcdef", "com1-0123456789abcdef", "a/b-0123456789abcdef"] {
+        assert!(!est_cle_ordre(faux), "{faux}");
+    }
+    let long = "a".repeat(ID_MAX);
+    assert!(est_cle_ordre(&format!("{long}-0123456789abcdef")) && !est_cle_ordre(&format!("{long}a-0123456789abcdef")));
+}
+
 #[test]
 fn les_113_gares_se_choisissent() {
     let liste = lister(&[]);

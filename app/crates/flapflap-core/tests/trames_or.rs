@@ -82,7 +82,7 @@ fn banc(nom: &str, cotapi: Cotapi, bus: Bus) -> Banc {
         heure: Arc::new(|| DateHeure { annee: 2026, mois: 11, jour: 16, heure: 9, minute: 5, seconde: 7 }),
         chemin_protocole: protocole.clone(),
     }));
-    service.parametres(Parametres { envoi_seul: true, maintenir: false, adresse: ADRESSE_DEFAUT });
+    service.parametres(Parametres { envoi_seul: true, maintenir: false, adresse: ADRESSE_DEFAUT, ..Parametres::default() });
     Banc { service, sortie, horloge, cotapi, bus, protocole, erreurs: Vec::new() }
 }
 
@@ -188,14 +188,14 @@ fn scenario(nom: &str) -> Value {
     match nom {
         "tableau_relecture" => {
             let mut b = banc(nom, Cotapi::new(20, 1), Bus::default());
-            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20 });
+            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20, ..Parametres::default() });
             b.connecter(Cible::Tableau, 9600, "7E1");
             b.op(Operation::Afficher { positions: depart(), verifier: true, delai: 13 });
             b.op(Operation::LireEtat);
             b.op(Operation::Effacer);
             b.op(Operation::Reinitialiser);
             b.op(Operation::ChercherTableau);
-            b.service.parametres(Parametres { envoi_seul: false, maintenir: true, adresse: 20 });
+            b.service.parametres(Parametres { envoi_seul: false, maintenir: true, adresse: 20, ..Parametres::default() });
             b.tic(60);
             b.tic(60);
             b.op(Operation::Deconnecter);
@@ -206,7 +206,7 @@ fn scenario(nom: &str) -> Value {
             b.connecter(Cible::Tableau, 9600, "7E1");
             b.op(Operation::Afficher { positions: depart(), verifier: true, delai: 13 });
             b.op(Operation::LireEtat);
-            b.service.parametres(Parametres { envoi_seul: true, maintenir: true, adresse: 20 });
+            b.service.parametres(Parametres { envoi_seul: true, maintenir: true, adresse: 20, ..Parametres::default() });
             b.tic(180);
             b.tic(180);
             b.resultat()
@@ -215,7 +215,7 @@ fn scenario(nom: &str) -> Value {
             let mut c = Cotapi::new(20, 1);
             c.test_local = true;
             let mut b = banc(nom, c, Bus::default());
-            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20 });
+            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20, ..Parametres::default() });
             b.connecter(Cible::Tableau, 9600, "7E1");
             b.op(Operation::Afficher { positions: depart(), verifier: false, delai: 13 });
             b.resultat()
@@ -225,7 +225,7 @@ fn scenario(nom: &str) -> Value {
             // octets ne sont pas enregistrés ici (les mêmes trames le sont par
             // tableau_relecture) ; restent le journal et les erreurs
             let mut b = banc(nom, Cotapi::new(20, 1), Bus::default());
-            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20 });
+            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20, ..Parametres::default() });
             b.connecter(Cible::Tableau, 9600, "8N1");
             b.op(Operation::LireEtat);
             b.op(Operation::Afficher { positions: vec![99; 8], verifier: false, delai: 13 });
@@ -286,7 +286,7 @@ fn scenario(nom: &str) -> Value {
             c.pertes = 2;
             let mut b = banc(nom, c, Bus::default());
             b.service.detail_octets(true);
-            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20 });
+            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20, ..Parametres::default() });
             b.connecter(Cible::Tableau, 9600, "7E1");
             b.op(Operation::LireEtat);
             b.cotapi.appareil().pertes = 10;
@@ -298,7 +298,7 @@ fn scenario(nom: &str) -> Value {
             // tableau en 020, questions en 021 : silence (octets enregistrés)
             let mut b = banc(nom, Cotapi::new(20, 1), Bus::default());
             b.service.detail_octets(true);
-            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 21 });
+            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 21, ..Parametres::default() });
             b.connecter(Cible::Tableau, 9600, "7E1");
             b.op(Operation::Afficher { positions: depart(), verifier: true, delai: 13 });
             b.op(Operation::LireEtat);
@@ -310,7 +310,7 @@ fn scenario(nom: &str) -> Value {
             c.echo = true;
             let mut b = banc(nom, c, Bus::default());
             b.service.detail_octets(true);
-            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20 });
+            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20, ..Parametres::default() });
             b.connecter(Cible::Tableau, 9600, "7E1");
             b.op(Operation::Afficher { positions: depart(), verifier: true, delai: 13 });
             b.op(Operation::Reinitialiser);
@@ -318,7 +318,7 @@ fn scenario(nom: &str) -> Value {
         }
         "tableau_debranche" => {
             let mut b = banc(nom, Cotapi::new(20, 1), Bus::default());
-            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20 });
+            b.service.parametres(Parametres { envoi_seul: false, maintenir: false, adresse: 20, ..Parametres::default() });
             b.connecter(Cible::Tableau, 9600, "7E1");
             b.op(Operation::Afficher { positions: depart(), verifier: false, delai: 13 });
             b.cotapi.debrancher();
@@ -331,7 +331,7 @@ fn scenario(nom: &str) -> Value {
         "maintien" => {
             // relecture : S0 chaque minute ; redémarrage (PF), silence, adaptateur perdu
             let mut b = banc(nom, Cotapi::new(20, 1), Bus::default());
-            b.service.parametres(Parametres { envoi_seul: false, maintenir: true, adresse: 20 });
+            b.service.parametres(Parametres { envoi_seul: false, maintenir: true, adresse: 20, ..Parametres::default() });
             b.connecter(Cible::Tableau, 9600, "7E1");
             b.op(Operation::Afficher { positions: depart(), verifier: false, delai: 13 });
             b.op(Operation::Reinitialiser);

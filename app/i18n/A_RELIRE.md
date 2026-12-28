@@ -15,13 +15,28 @@ nécessaire avant toute diffusion.
 `parametres.section.mises_a_jour` ; textes changés : `confidentialite.intro`, `apropos.mises_a_jour`,
 `parametres.confirmer.message`.
 
-**Ajoutées en 0.8.0, traduites par Claude, jamais relues** : `panneau.*`, `gare.*`, `palette.numero`,
-`palette.obsolete`, `selecteur.nom_obsolete`, `liste.option_obsolete`, `liste.cachees`, `module.*_n`,
+**Ajoutées en 0.8.0, traduites par Claude, jamais relues** (350 clés) : `info.*` (description au
+survol de chaque bouton, et raison quand il est grisé), `panneau.*`, `gare.*`, `obsoletes.*`, `apercu.comme_gare`,
+`palette.numero`, `palette.obsolete`, `selecteur.nom_obsolete`, `liste.option_obsolete`, `liste.cachees`,
+`liste.montrer_cachees`, `liste.devenue_*`, `raccourci.obsolete`, `raccourci.action.obsolete`, `module.*_n`,
 `module.via`, `module.autre`, `affichage.bini*`, `affichage.effacer_info`, `affichage.au_tableau`,
-`operation.bini`, `service.bini*`, `service.panneau_choisi`, `fenetre.titre_panneau*`, `cotapi.*_panneau`,
-`reglage.disposition.palettes_obsoletes*`, `reglage.gare.*`, `parametres.panneau`, `assistant.panneau.*`,
-`apropos.horaire`, `confidentialite.panneaux`, `diagnostic.texte_masque` ; textes changés :
-`affichage.effacer`, `operation.effacement`, `confidentialite.intro`, `parametres.confirmer.message`.
+`operation.bini`, `service.bini*`, `service.panneau_choisi`, `fenetre.titre_panneau*`, `fenetre.titre_sans_tableau*`, `cotapi.*_panneau`,
+`reglage.disposition.palettes_obsoletes*`, `reglage.gare.*`, `reglage.general.langue.systeme`,
+`parametres.panneau`, `assistant.panneau.*`, `action.panneau`, `apropos.horaire`,
+`confidentialite.panneaux`, `confidentialite.modules`, `diagnostic.texte_masque`, `assistant.test.suivi`, `affichage.sans_textes`,
+`preferences.refusee`, `preferences.sans_copie`, `reglage.affichage.*`, `info.affichage.veille.*`, `info.duree.*`, `veille.*`,
+`service.veille*`, `parametres.maintenir_effet`, `commun.minutes` ; textes changés : `aide.affichage.texte`, `aide.modules.texte`,
+`apercu.voie`, `affichage.effacer`, `operation.effacement`, `palinc.module_sierre`, `palinc.reparer_aide`,
+`reparer.choisir_place`, `parametres.confirmer.message`, `confidentialite.intro`,
+`apropos.description`, `assistant.accueil.texte`, `programmer.confirmer.message`, `parametres.annule`,
+`parametres.maintenir_aide`.
+
+**À relire en premier** : la consigne « ne coupe pas le courant » (`reparer.confirmer.message`,
+`programmer.confirmer.message`), refaite en allemand, en italien et en anglais le 28.12.2026. En allemand, 25 autres textes
+ont changé ce jour-là : tutoiement, « Anzeiger » pour le tableau, « Blatt » dans les phrases, « Einrichtungsassistent ».
+
+Contrôle automatique de ces clés, 28.12.2026 : ni « ß », ni tutoiement en allemand, ni forme de
+politesse en italien, ni guillemets français en anglais, aucun texte resté en français.
 
 **Relecture par Claude, 17.11.2026** (pas un locuteur natif) :
 - contrôles automatiques des 716 clés d'alors et des documents juridiques (retirés en 0.6.0) :
@@ -42,7 +57,9 @@ Priorités :
 
 1. **Sécurité et actions sur le matériel** : `aide.*`, `cotapi.alerte.*`
    (interrupteur TEST, paire MSB), `palinc.p00.*` (30 V, carte retirée),
-   `assistant.*` (changement d'adresse, calibration).
+   `assistant.*` (changement d'adresse, calibration), `affichage.bini*`,
+   `panneau.ordre*` (ordre des modules supposé), `gare.*` (« reconstitué »,
+   jamais « copie » ; « pas de temps réel » n'est pas « à l'heure »).
 2. **Noms de boutons cités entre crochets** : `[Weiter]`, `[Avanti]`, `[Next]`…
    doivent être exactement les libellés des boutons (`palinc.suivant`,
    `palinc.precedent`, `palinc.demarrer`, `liaison.deconnecter`).
@@ -72,6 +89,8 @@ dictionnaires (le Rust rend le français avec des espaces ordinaires).
 | module à palettes | Fallblattmodul | modulo a palette | flap module |
 | voie | Gleis | binario | track |
 | neutre (position) | neutral | neutra | blank |
+| BLEU, BINI (boutons) | BLAU, BINI | BLU, BINI | BLUE, BINI |
+| comme en gare | wie im Bahnhof | come in stazione | as at the station |
 | obsolète (palette) | veraltet | obsoleta | obsolete |
 | relecture | Rücklesen | rilettura | readback |
 | envoi seul | nur senden | solo invio | send only |
@@ -93,7 +112,7 @@ dictionnaires (le Rust rend le français avec des espaces ordinaires).
   Palinc.log (« OK », « Pulses hors limites »).
 - Noms des champs du format JSON des jeux de couleurs (`format`, `mode`,
   `clair`, `sombre`, `barre`…), cités dans les messages d'erreur.
-- MODE_EMPLOI.pdf (documentation en français).
+- MODE_EMPLOI.pdf (nom de fichier ; le mode d'emploi est dans les quatre langues depuis la 0.8.0).
 
 ## Règles pour modifier une traduction
 

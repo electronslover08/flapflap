@@ -2,11 +2,12 @@
 //! import d'un catalogue. Les tableaux importés sont dans
 //! `%APPDATA%\FlapFlap\panneaux\` ; ils ne quittent jamais ce PC.
 
-use flapflap_core::message::{Message, Param};
+use flapflap_core::message::Message;
 use flapflap_core::msg;
 use flapflap_core::panneau::{self, ChoixPanneau, ObsoletesPerso, Panneau, PanneauVue, ResumePanneau, SIERRE};
-use flapflap_core::preferences;
+use flapflap_core::preferences::{self, Chargement, Registre};
 use flapflap_core::service::Service;
+use flapflap_core::Niveau;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -15,7 +16,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use tauri::{AppHandle, State, WebviewWindow};
 use tauri_plugin_dialog::DialogExt;
 
-use crate::commandes::{bloquant, Etat, Res};
+use crate::commandes::{bloquant, horodatage, Etat, Res};
 
 /// Langue de l'interface (titre de la fenêtre).
 pub struct Langue(Mutex<&'static str>);
@@ -43,15 +44,16 @@ fn cle_choix(simulateur: bool) -> &'static str {
     }
 }
 
-/// Au démarrage : reprend le tableau enregistré. S'il est introuvable ou
-/// invalide, le service refuse toute opération jusqu'à un nouveau choix ; les
-/// raisons sont rendues. `refus` : messages de la lecture des préférences.
-pub fn reprendre(service: &Service, dossier: &Path, prefs: &Value, refus: &[Message], simulateur: bool) -> Vec<Message> {
+/// Au démarrage : reprend le tableau enregistré. S'il est introuvable, ou si
+/// son choix n'a pas pu être lu, le service refuse toute opération jusqu'à un
+/// nouveau choix ; les raisons sont rendues.
+pub fn reprendre(service: &Service, dossier: &Path, lu: &Chargement, simulateur: bool) -> Vec<Message> {
+    let prefs = &lu.preferences;
     let confirmes = preferences::obtenir(prefs, "panneau.ordres_confirmes").and_then(Value::as_array);
     service.ordres_confirmes(confirmes.into_iter().flatten().filter_map(Value::as_str).map(str::to_owned));
     // clé invalide : aucun choix, et la raison est dans les erreurs des préférences
     let obsoletes = preferences::obtenir(prefs, "panneau.obsoletes_perso").map(BTreeMap::<String, ObsoletesPerso>::deserialize);
-    let mut raisons = reprendre_choix(service, dossier, prefs, refus, simulateur);
+    let mut raisons = reprendre_choix(service, dossier, lu, simulateur);
     match obsoletes {
         Some(Ok(choix)) => raisons.extend(service.obsoletes_enregistrees(choix)),
         Some(Err(e)) => raisons.push(msg!("brut", texte = e.to_string())),
@@ -60,12 +62,11 @@ pub fn reprendre(service: &Service, dossier: &Path, prefs: &Value, refus: &[Mess
     raisons
 }
 
-fn reprendre_choix(service: &Service, dossier: &Path, prefs: &Value, refus: &[Message], simulateur: bool) -> Vec<Message> {
+fn reprendre_choix(service: &Service, dossier: &Path, lu: &Chargement, simulateur: bool) -> Vec<Message> {
     let cle = cle_choix(simulateur);
-    // valeur enregistrée invalide : son défaut serait Sierre, sans que
-    // l'utilisateur l'ait choisi
-    let invalide = refus.iter().any(|m| m.cle == "preferences.invalide" && m.params.get("cle") == Some(&Param::from(cle)));
-    let choix = preferences::obtenir(prefs, cle).filter(|_| !invalide).map(ChoixPanneau::deserialize);
+    // choix perdu (fichier ou valeur illisible) : son défaut serait Sierre, sans
+    // que l'utilisateur l'ait choisi
+    let choix = preferences::obtenir(&lu.preferences, cle).filter(|_| !lu.non_lues.contains(cle)).map(ChoixPanneau::deserialize);
     let Some(Ok(choix)) = choix else {
         service.bloquer(msg!("panneau.introuvable", id = "?"));
         return Vec::new(); // la raison est déjà dans les erreurs des préférences
@@ -87,7 +88,15 @@ pub fn vue_courante(service: &Service) -> PanneauVue {
 }
 
 /// Titre de la fenêtre : gare et voie, « SIMULATEUR » avec `--simulateur`.
-pub fn titre(panneau: &Panneau, simulateur: bool) -> Message {
+/// Tableau introuvable : aucun nom, celui de Sierre n'est là que par défaut.
+pub fn titre(service: &Service, simulateur: bool) -> Message {
+    if service.blocage().is_some() {
+        return if simulateur { msg!("fenetre.titre_sans_tableau_simulateur") } else { msg!("fenetre.titre_sans_tableau") };
+    }
+    titre_du_tableau(&service.panneau(), simulateur)
+}
+
+fn titre_du_tableau(panneau: &Panneau, simulateur: bool) -> Message {
     let gare = &panneau.gare;
     match (panneau.est_sierre(), &panneau.voie, simulateur) {
         (true, _, false) => msg!("fenetre.titre"),
@@ -122,18 +131,24 @@ pub fn panneau_courant(etat: State<'_, Etat>) -> PanneauVue {
     vue_courante(&etat.service)
 }
 
-/// Change de tableau (refusé si connecté). L'interface enregistre ensuite le
-/// choix dans les préférences.
+/// Change de tableau, puis enregistre aussitôt ce choix : une coupure juste
+/// après ne ramène pas l'ancien. Un échec d'écriture est dit au journal.
+fn choisir(service: &Service, registre: &Registre, dossier: &Path, simulateur: bool, choix: &ChoixPanneau) -> Res<PanneauVue> {
+    service.choisir_panneau(panneau::charger(dossier, choix)?)?;
+    if let Err(raison) = registre.choisir(cle_choix(simulateur), choix, &horodatage()) {
+        service.consigner(raison, Niveau::Alerte);
+    }
+    Ok(vue_courante(service))
+}
+
+/// Change de tableau (refusé si connecté) et enregistre le choix.
 #[tauri::command]
 pub async fn choisir_panneau(etat: State<'_, Etat>, window: WebviewWindow, choix: ChoixPanneau) -> Res<PanneauVue> {
     let dossier = etat.chemins.panneaux.clone();
-    let service = Arc::clone(&etat.service);
-    let vue = bloquant(move || {
-        service.choisir_panneau(panneau::charger(&dossier, &choix)?)?;
-        Ok(vue_courante(&service))
-    })
-    .await?;
-    let _ = window.set_title(&titre(&etat.service.panneau(), etat.demarrage.simulateur).rendre(etat.langue.actuelle()));
+    let (service, registre) = (Arc::clone(&etat.service), Arc::clone(&etat.registre));
+    let simulateur = etat.demarrage.simulateur;
+    let vue = bloquant(move || choisir(&service, &registre, &dossier, simulateur, &choix)).await?;
+    let _ = window.set_title(&titre(&etat.service, etat.demarrage.simulateur).rendre(etat.langue.actuelle()));
     Ok(vue)
 }
 
@@ -149,8 +164,8 @@ pub async fn apercu_panneau(etat: State<'_, Etat>, choix: ChoixPanneau) -> Res<P
     .await
 }
 
-/// L'utilisateur accepte l'ordre supposé du tableau courant (l'interface
-/// ajoute l'identifiant à `panneau.ordres_confirmes`).
+/// L'utilisateur accepte l'ordre et le nombre de palettes supposés du tableau
+/// courant (l'interface ajoute `cle_ordre` à `panneau.ordres_confirmes`).
 #[tauri::command]
 pub fn confirmer_ordre(etat: State<'_, Etat>) {
     etat.service.confirmer_ordre();
@@ -219,7 +234,6 @@ mod tests {
     use super::*;
     use flapflap_core::horloge::{DateHeure, HorlogeVirtuelle};
     use flapflap_core::service::{Config, EtatService, FabriqueSimulee, Sortie};
-    use flapflap_core::Niveau;
     use serde_json::json;
 
     struct Muet;
@@ -247,22 +261,191 @@ mod tests {
         json!({ "id": id, "gare": gare, "voie": voie, "type": genre })
     }
 
+    fn dossier(nom: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("flapflap-panneaux-{nom}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    /// Préférences écrites telles quelles, puis lues comme au démarrage.
+    fn lire(prefs: &Value) -> Chargement {
+        static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let d = dossier(&format!("lire-{}", N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+        let f = d.join("preferences.json");
+        std::fs::write(&f, prefs.to_string()).unwrap();
+        let lu = preferences::charger(&f, "h");
+        let _ = std::fs::remove_dir_all(&d);
+        lu
+    }
+
+    /// Démarrage : (identifiant, blocage, écritures dans les modules permises).
+    fn demarrer(fichier: &Path, panneaux: &Path, simulateur: bool) -> (Service, Chargement, (String, Option<String>, bool)) {
+        let lu = preferences::charger(fichier, "h");
+        let s = service();
+        reprendre(&s, panneaux, &lu, simulateur);
+        let vue = vue_courante(&s);
+        let etat = (vue.resume.id.clone(), vue.bloque.map(|m| m.cle), vue.ecritures);
+        (s, lu, etat)
+    }
+
+    /// Quelle que soit la façon dont `preferences.json` est abîmé, tout reste
+    /// bloqué, même après un enregistrement et un redémarrage, jusqu'à ce que
+    /// l'utilisateur choisisse (Sierre compris).
+    #[test]
+    fn preferences_abimees_jamais_sierre() {
+        let bon = json!({ "schema_version": 1, "panneau": {
+            "choisi": choisi("aarau-p5v3", "Aarau", "4", "P5v(3)"), "choisi_simulateur": choisi("aarau-p5v3", "Aarau", "4", "P5v(3)") } })
+        .to_string();
+        let latin1: Vec<u8> = bon.replace("Aarau", "Zürich").chars().map(|c| c as u32 as u8).collect();
+        let cas: [(&str, Vec<u8>); 10] = [
+            ("coupé", bon.as_bytes()[..bon.len() - 5].to_vec()),
+            ("vide", vec![]),
+            ("zéros", vec![0; 200]),
+            ("latin-1", latin1),
+            ("UTF-16", bon.encode_utf16().flat_map(u16::to_le_bytes).collect()),
+            ("liste", b"[]".to_vec()),
+            ("schéma futur", bon.replace("\"schema_version\":1", "\"schema_version\":2").into_bytes()),
+            ("section perdue", br#"{"schema_version":1,"panneau":3}"#.to_vec()),
+            ("clé en double", br#"{"schema_version":1,"panneau":{},"panneau":{}}"#.to_vec()),
+            ("choix invalide", br#"{"schema_version":1,"panneau":{"choisi":3,"choisi_simulateur":null}}"#.to_vec()),
+        ];
+        let d = dossier("abimees");
+        let f = d.join("preferences.json");
+        let bloque = ("sierre-voie-3".to_owned(), Some("panneau.introuvable".to_owned()), false);
+        for (nom, octets) in cas {
+            for simulateur in [false, true] {
+                std::fs::write(&f, &octets).unwrap();
+                let (_, lu, etat) = demarrer(&f, &d, simulateur);
+                assert_eq!(etat, bloque, "{nom}, simulateur {simulateur}");
+                assert!(!lu.messages.is_empty(), "{nom} : la raison est dite");
+                // l'interface enregistre tout son état, Sierre par défaut compris
+                let registre = Registre::new(f.clone(), &lu);
+                let mut prefs = lu.preferences.clone();
+                prefs["apparence"]["densite"] = json!("compacte");
+                registre.enregistrer(&prefs, "h").unwrap();
+                for s in [false, true] {
+                    let (_, lu, etat) = demarrer(&f, &d, s);
+                    assert_eq!(etat, bloque, "{nom} : second démarrage, simulateur {s}");
+                    assert_eq!(lu.preferences["apparence"]["densite"], json!("compacte"), "{nom}");
+                }
+                // Sierre, choisi dans la liste
+                let sierre = &panneau::lister(&[])[0];
+                let choix = json!({ "id": sierre.id, "gare": sierre.gare, "voie": "3", "type": sierre.type_panneau, "textes": sierre.textes });
+                choisir(&service(), &registre, &d, simulateur, &ChoixPanneau::deserialize(choix).unwrap()).unwrap();
+                assert_eq!(demarrer(&f, &d, simulateur).2, ("sierre-voie-3".to_owned(), None, true), "{nom}");
+                assert_eq!(demarrer(&f, &d, !simulateur).2, bloque, "{nom} : l'autre choix reste à faire");
+            }
+        }
+        // illisible sans être abîmé (ici, un dossier porte son nom)
+        std::fs::remove_file(&f).unwrap();
+        std::fs::create_dir(&f).unwrap();
+        assert_eq!(demarrer(&f, &d, false).2, bloque);
+        // absent : première installation
+        std::fs::remove_dir(&f).unwrap();
+        assert_eq!(demarrer(&f, &d, false).2, ("sierre-voie-3".to_owned(), None, true));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// Un tableau importé, choisi avec ses textes : fichier disparu ou refusé,
+    /// tout est bloqué au lieu de passer à la ligne publique du même nom.
+    #[test]
+    fn fichier_importe_disparu() {
+        let d = dossier("disparu");
+        let (f, panneaux) = (d.join("preferences.json"), d.join("panneaux"));
+        let fichier = panneaux.join("aarau-p5v3.json");
+        let palette = json!({ "texte": "Montclair", "fond": "#2d327d", "couleur_texte": "#ffffff", "italique": false, "oeil": false });
+        let modules: Vec<Value> = [("heure", 0, 0, 40), ("minute", 0, 162, 62), ("retard", 0, 388, 40), ("categorie", 0, 751, 40), ("via", 1, 0, 62), ("remarque", 1, 751, 62), ("destination", 2, 0, 62)]
+            .iter()
+            .enumerate()
+            .map(|(rang, (cle, ligne, x, positions))| {
+                json!({ "cle": cle, "fonction": cle, "ligne": ligne, "x_mm": x, "largeur_mm": 738, "positions": positions, "table": positions.to_string(),
+                    "rang": rang, "neutre": positions - 1, "palettes": { "4": palette }, "obsoletes": [] })
+            })
+            .collect();
+        let importe = json!({ "schema": 1, "id": "aarau-p5v3", "gare": "Aarau", "type": "P5v(3)", "voies": ["4"], "etat": "non_controle",
+            "ordre_prouve": true, "bini": [], "modules": modules });
+        std::fs::create_dir_all(&panneaux).unwrap();
+        let mut choix = choisi("aarau-p5v3", "Aarau", "4", "P5v(3)");
+        choix["textes"] = true.into();
+        let registre = Registre::new(f.clone(), &preferences::charger(&f, "h"));
+        let choisir = |choix: Value| choisir(&service(), &registre, &panneaux, false, &ChoixPanneau::deserialize(choix).unwrap());
+
+        std::fs::write(&fichier, importe.to_string()).unwrap();
+        assert!(choisir(choix).unwrap().bloque.is_none());
+        let (s, _, etat) = demarrer(&f, &panneaux, false);
+        assert_eq!(etat, ("aarau-p5v3".into(), None, false));
+        assert!(s.panneau().textes_connus() && s.ordre_accepte());
+        let bloque = ("sierre-voie-3".to_owned(), Some("panneau.introuvable".to_owned()), false);
+        let mut sans_textes = importe.clone();
+        for m in sans_textes["modules"].as_array_mut().unwrap() {
+            m["palettes"] = json!({});
+        }
+        for contenu in ["{", &sans_textes.to_string()] {
+            std::fs::write(&fichier, contenu).unwrap();
+            assert_eq!(demarrer(&f, &panneaux, false).2, bloque);
+        }
+        std::fs::remove_file(&fichier).unwrap();
+        assert_eq!(demarrer(&f, &panneaux, false).2, bloque);
+        // choisi sans textes (ou par une version qui ne le disait pas) : la ligne
+        // publique est bien celle qu'on a choisie
+        for textes in [Some(false), None] {
+            let mut choix = choisi("aarau-p5v3", "Aarau", "4", "P5v(3)");
+            if let Some(t) = textes {
+                choix["textes"] = t.into();
+            }
+            choisir(choix).unwrap();
+            let (s, _, etat) = demarrer(&f, &panneaux, false);
+            assert_eq!(etat, ("aarau-p5v3".into(), None, false));
+            assert!(!s.ordre_accepte(), "sans textes : le nombre de palettes est supposé");
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// Le choix est sur le disque dès que la commande répond, et aucun état de
+    /// l'interface ne le remplace (page rechargée, valeur qu'elle refuse).
+    #[test]
+    fn choix_enregistre_par_la_commande_seule() {
+        let d = dossier("commande");
+        let f = d.join("preferences.json");
+        let aarau = ChoixPanneau::deserialize(choisi("aarau-p5v3", "Aarau", "4", "P5v(3)")).unwrap();
+        for simulateur in [false, true] {
+            let lu = preferences::charger(&f, "h");
+            let registre = Registre::new(f.clone(), &lu);
+            choisir(&service(), &registre, &d, simulateur, &aarau).unwrap();
+            assert_eq!(demarrer(&f, &d, simulateur).2, ("aarau-p5v3".into(), None, false), "coupure juste après le choix");
+            // état du lancement (Sierre), une préférence changée
+            let mut prefs = lu.preferences.clone();
+            prefs["apparence"]["densite"] = json!(if simulateur { "normale" } else { "compacte" });
+            registre.enregistrer(&prefs, "h").unwrap();
+            let (_, relu, etat) = demarrer(&f, &d, simulateur);
+            assert_eq!(etat.0, "aarau-p5v3");
+            assert_eq!(relu.preferences, registre.connues(), "ce que reçoit une page rechargée");
+        }
+        // refusé (tableau inconnu) : l'ancien choix reste
+        let registre = Registre::new(f.clone(), &preferences::charger(&f, "h"));
+        let inconnu = ChoixPanneau::deserialize(choisi("valbourg-1", "Valbourg", "1", "P5(3)")).unwrap();
+        assert_eq!(choisir(&service(), &registre, &d, false, &inconnu).unwrap_err().cle, "panneau.introuvable");
+        assert_eq!(demarrer(&f, &d, false).2 .0, "aarau-p5v3");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     /// Le tableau enregistré est repris ; absent ou invalide, tout est refusé
     /// au lieu de revenir à Sierre.
     #[test]
     fn choix_repris_au_demarrage() {
         let absent = std::env::temp_dir().join(format!("flapflap-sans-panneaux-{}", std::process::id()));
         let essai = |prefs: Value, simulateur: bool| {
-            let (valides, refus) = preferences::valider(&prefs);
             let s = service();
-            let raisons = reprendre(&s, &absent, &valides, &refus, simulateur);
+            let raisons = reprendre(&s, &absent, &lire(&prefs), simulateur);
             let cles: Vec<String> = raisons.into_iter().map(|m| m.cle).collect();
             (s.panneau().id.clone(), s.blocage().map(|m| m.to_string()), cles, s.ordre_accepte())
         };
         // première installation, ou préférences de la 0.7.0
         assert_eq!(essai(json!({}), false), ("sierre-voie-3".into(), None, vec![], true));
         let aarau = choisi("aarau-p5v3", "Aarau", "4", "P5v(3)");
-        assert_eq!(essai(json!({ "panneau": { "choisi": aarau } }), false), ("aarau-p5v3".into(), None, vec![], true));
+        // ordre prouvé mais aucun texte : le nombre de palettes reste à accepter
+        assert_eq!(essai(json!({ "panneau": { "choisi": aarau } }), false), ("aarau-p5v3".into(), None, vec![], false));
         // le simulateur a son propre choix
         assert_eq!(essai(json!({ "panneau": { "choisi": aarau } }), true).0, "sierre-voie-3");
         assert_eq!(essai(json!({ "panneau": { "choisi_simulateur": aarau } }), true).0, "aarau-p5v3");
@@ -280,11 +463,11 @@ mod tests {
         // abîmée ne bloque rien
         let perso = json!({ "sierre-voie-3": { "via2": { "3": true } }, "aarau-p5v3": { "autre1": { "2": true }, "via9": { "1": true } } });
         let lus = |prefs: Value| {
-            let (valides, refus) = preferences::valider(&prefs);
+            let lu = lire(&prefs);
             let s = service();
-            let raisons = reprendre(&s, &absent, &valides, &refus, false);
+            let raisons = reprendre(&s, &absent, &lu, false);
             let vue = vue_courante(&s);
-            (serde_json::to_value(vue.obsoletes_perso).unwrap(), raisons.len(), refus.len(), vue.raison_bini.map(|m| m.cle))
+            (serde_json::to_value(vue.obsoletes_perso).unwrap(), raisons.len(), lu.messages.len(), vue.raison_bini.map(|m| m.cle))
         };
         let grise = Some("affichage.bini_obsolete".to_owned());
         assert_eq!(lus(json!({ "panneau": { "obsoletes_perso": perso } })), (json!({ "via2": { "3": true } }), 0, 0, grise));
@@ -292,24 +475,38 @@ mod tests {
         assert_eq!((choix, raisons, refus), (json!({ "autre1": { "2": true } }), 1, 0), "module inconnu : ignoré et signalé");
         assert_eq!(lus(json!({ "panneau": { "obsoletes_perso": { "sierre-voie-3": { "via2": { "3": "oui" } } } } })), (json!({}), 0, 1, None));
 
-        // ordre supposé : confirmé une fois pour toutes
-        let olten = choisi("baden-p4v2", "Baden", "2", "P4v(2)");
-        assert!(!essai(json!({ "panneau": { "choisi": olten } }), false).3);
-        assert!(essai(json!({ "panneau": { "choisi": olten, "ordres_confirmes": ["baden-p4v2"] } }), false).3);
+        // disposition supposée : acceptée une fois pour toutes, par sa clé
+        for (choix, genre) in [(choisi("baden-p4v2", "Baden", "2", "P4v(2)"), "P4v(2)"), (aarau, "P5v(3)")] {
+            assert!(!essai(json!({ "panneau": { "choisi": choix } }), false).3);
+            let gare = choix["gare"].as_str().unwrap();
+            let cle = Panneau::generique(genre, gare, None).unwrap().cle_ordre();
+            assert!(essai(json!({ "panneau": { "choisi": choix, "ordres_confirmes": [cle] } }), false).3);
+            let autre = format!("{}-0123456789abcdef", choix["id"].as_str().unwrap());
+            assert!(!essai(json!({ "panneau": { "choisi": choix, "ordres_confirmes": [autre] } }), false).3);
+        }
     }
 
     #[test]
     fn titre_de_la_fenetre() {
         let sierre = Panneau::sierre();
         let aarau = |voie| Panneau::generique("P5v(3)", "Aarau", voie).unwrap();
-        assert_eq!(titre(sierre, false).rendre("fr"), msg!("fenetre.titre").rendre("fr"));
-        assert_eq!(titre(sierre, true).rendre("de"), msg!("fenetre.titre_simulateur").rendre("de"));
+        assert_eq!(titre_du_tableau(sierre, false).rendre("fr"), msg!("fenetre.titre").rendre("fr"));
+        assert_eq!(titre_du_tableau(sierre, true).rendre("de"), msg!("fenetre.titre_simulateur").rendre("de"));
         for simulateur in [false, true] {
             for langue in ["fr", "de", "it", "en"] {
-                let (avec, sans) = (titre(&aarau(Some("4")), simulateur).rendre(langue), titre(&aarau(None), simulateur).rendre(langue));
+                let titre = |voie| titre_du_tableau(&aarau(voie), simulateur).rendre(langue);
+                let (avec, sans) = (titre(Some("4")), titre(None));
                 assert!(avec.contains("Aarau") && avec.contains('4') && !avec.contains("Sierre"), "{avec}");
                 assert!(sans.contains("Aarau") && !sans.contains('4') && !sans.contains('{'), "{sans}");
             }
+        }
+        // tableau introuvable : jamais le nom de Sierre
+        let s = service();
+        assert!(titre(&s, false).rendre("fr").contains("Sierre"));
+        s.bloquer(msg!("panneau.introuvable", id = "x"));
+        for simulateur in [false, true] {
+            let sans = titre(&s, simulateur).rendre("fr");
+            assert!(!sans.contains("Sierre") && sans.contains("SIMULATEUR") == simulateur, "{sans}");
         }
     }
 }

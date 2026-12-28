@@ -156,7 +156,7 @@ fn banc_avec(nom: &str, fixe: Option<Temoin<Fixe>>, sans_break: Option<bool>) ->
         heure: Arc::new(|| DateHeure { annee: 2026, mois: 12, jour: 24, heure: 18, minute: 5, seconde: 7 }),
         chemin_protocole: dossier.join("Palinc.log"),
     });
-    service.parametres(Parametres { envoi_seul: true, maintenir: false, adresse: 20 });
+    service.parametres(Parametres { envoi_seul: true, maintenir: false, adresse: 20, ..Parametres::default() });
     Banc { service, journal, cotapi, bus, dossier }
 }
 

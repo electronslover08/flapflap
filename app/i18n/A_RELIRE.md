@@ -15,8 +15,8 @@ nécessaire avant toute diffusion.
 `parametres.section.mises_a_jour` ; textes changés : `confidentialite.intro`, `apropos.mises_a_jour`,
 `parametres.confirmer.message`.
 
-**Ajoutées en 0.8.0, traduites par Claude, jamais relues** (350 clés) : `info.*` (description au
-survol de chaque bouton, et raison quand il est grisé), `panneau.*`, `gare.*`, `obsoletes.*`, `apercu.comme_gare`,
+**Ajoutées en 0.8.0, traduites par Claude, jamais relues** (365 clés) : `info.*` (description au
+survol de chaque bouton, et raison quand il est grisé), `panneau.*` (dont `panneau.quitter.*`), `gare.*`, `obsoletes.*`, `apercu.comme_gare`,
 `palette.numero`, `palette.obsolete`, `selecteur.nom_obsolete`, `liste.option_obsolete`, `liste.cachees`,
 `liste.montrer_cachees`, `liste.devenue_*`, `raccourci.obsolete`, `raccourci.action.obsolete`, `module.*_n`,
 `module.via`, `module.autre`, `affichage.bini*`, `affichage.effacer_info`, `affichage.au_tableau`,

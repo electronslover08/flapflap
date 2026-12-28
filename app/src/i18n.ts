@@ -115,12 +115,15 @@ export function t(cle: Cle, p: Params = {}): string {
 /** Comme t(), pour une clé construite (codes de message, libellés par clé).
  *  La typographie s'applique au gabarit seul : un paramètre (trame, chemin,
  *  texte d'une palette, erreur du système) est inséré tel quel. `{nom:<12}` :
- *  aligné à gauche sur 12 caractères (journal technique, comme le Rust). */
+ *  aligné à gauche sur 12 caractères (journal technique, comme le Rust).
+ *  Un paramètre qui finit par un point (« Langnau i.E. ») en fin de phrase
+ *  n'en ajoute pas un deuxième. */
 export function texte(cle: string, p: Params = {}): string {
-  return typographie(gabarit(cle, p)).replace(/\{(\w+)(?::<(\d+))?\}/g, (tout, k: string, largeur?: string) => {
+  return typographie(gabarit(cle, p)).replace(/\{(\w+)(?::<(\d+))?\}/g, (tout, k: string, largeur: string | undefined, ici: number, phrase: string) => {
     if (!(k in p)) return tout;
     const v = String(p[k]);
-    return largeur ? v.padEnd(Number(largeur)) : v;
+    if (largeur) return v.padEnd(Number(largeur));
+    return /[^.]\.$/.test(v) && /^\.(?!\.)/.test(phrase.slice(ici + tout.length)) ? v.slice(0, -1) : v;
   });
 }
 

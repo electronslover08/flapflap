@@ -14,6 +14,12 @@ import { panneau } from "./panneau";
 import { positionMinute, type Cle } from "./tables";
 import type { ResumePanneau, Veille } from "./types";
 
+/** Version d'exemple des captures : celle d'après la version installée. */
+function versionSuivante(installee: string): string {
+  const [majeure = 0, mineure = 0] = installee.split(".").map((x) => Number.parseInt(x, 10));
+  return `${majeure}.${mineure + 1}.0`;
+}
+
 const pause = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 
 async function libre(app: App): Promise<void> {
@@ -627,7 +633,7 @@ async function jouer(app: App, scenario: string, etat: EtatScenario): Promise<vo
     case "maj-telechargement":
     case "parametres-maj": {
       // jamais d'accès à Internet en capture : état montré tel quel
-      const maj = { version: "0.8.0", notes: "Première nouveauté de cette version, en une phrase.\n\nDeuxième nouveauté, un peu plus longue, pour voir comment le texte passe à la ligne dans le bandeau." };
+      const maj = { version: versionSuivante(app.d.version), notes: "Première nouveauté de cette version, en une phrase.\n\nDeuxième nouveauté, un peu plus longue, pour voir comment le texte passe à la ligne dans le bandeau." };
       await composer(app);
       if (scenario === "maj-telechargement") app.maj.montrer({ phase: "telechargement", maj, progression: { recu: 1_430_000, total: 2_570_000 } });
       else app.maj.montrer({ phase: "disponible", maj, reporte: scenario === "parametres-maj" });

@@ -330,6 +330,11 @@
   display: inline;
 }
 
+/* l'écart entre les textes, que la mise en ligne supprime */
+.ligne-suivi[data-actif][data-veille] .annonce > * {
+  margin-inline-end: var(--e-3);
+}
+
 .veille-tableau {
   display: inline-flex;
   align-items: center;
@@ -924,14 +929,15 @@
   border-top: 1px solid var(--c-separateur);
 }
 
+/* un chemin de fichier n'a pas d'espace où passer à la ligne */
 .choix-tableau .message {
   align-self: stretch;
+  overflow-wrap: anywhere;
 }
 
 .choix-tableau .message ul {
   margin: var(--e-1) 0 0;
   padding-left: var(--e-4);
-  overflow-wrap: anywhere;
 }
 
 /* ------------------------------------------------------------ aide */

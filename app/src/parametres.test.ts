@@ -90,7 +90,7 @@ describe("page", () => {
         { id: "accessibilite", titre: "parametres.accessibilite", icone: "accessibility", contenu: h("div", {}, ...lignes.map((l) => l.element)), lignes },
         { id: "journal", titre: "parametres.journal", icone: "document_text", contenu: h("div", {}, journal.element), lignes: [journal] },
       ],
-      { quitter: () => undefined, annuler: () => undefined, toutReinitialiser: () => undefined },
+      { quitter: () => undefined, changerSection: (_id, suite) => suite(), annuler: () => undefined, toutReinitialiser: () => undefined },
     );
     document.body.append(pp.element);
     pp.ouvrir("accessibilite");

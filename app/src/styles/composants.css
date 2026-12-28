@@ -583,8 +583,14 @@
   overflow: auto;
 }
 
+/* « Garder {gare}, voie {voie} » : un long nom passe à la ligne */
 .dialogue.confirmation > .pied {
   flex: none;
+  flex-wrap: wrap;
+}
+
+.dialogue.confirmation > .pied > .bouton {
+  white-space: normal;
 }
 
 .dialogue .pied .bouton {

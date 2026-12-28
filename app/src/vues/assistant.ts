@@ -14,6 +14,7 @@
 // même sans réponse du tableau).
 
 import type { ChoixTableau } from "../composants/choix_panneau";
+import { surEchap } from "../composants/dialogue";
 import { griser, info, retraduireInfos } from "../composants/infobulle";
 import { Segmente } from "../composants/segmente";
 import { deroulante, h, icone, option, paragraphes, type Icone } from "../dom";
@@ -87,6 +88,7 @@ export class Assistant {
   private majTest: (() => void) | null = null;
   /** Étape « Ta gare et ton tableau » : créée une fois, la recherche reste. */
   private tableau: ChoixTableau | null = null;
+  private oublierEchap: (() => void) | null = null;
 
   constructor(private readonly a: ActionsAssistant) {
     this.etapes = [
@@ -105,15 +107,19 @@ export class Assistant {
     info(this.btPasser, "info.assistant.passer");
     info(this.btPrecedent, "info.assistant.precedent");
     info(this.btSuivant, () => t(this.index === this.etapes.length - 1 ? "info.assistant.terminer" : "info.assistant.suivant"));
-    this.btPasser.addEventListener("click", () => this.element.close());
-    this.btPrecedent.addEventListener("click", () => this.aller(this.index - 1));
-    this.btSuivant.addEventListener("click", () => {
-      if (this.index < this.etapes.length - 1) this.aller(this.index + 1);
-      else this.element.close();
-    });
+    this.btPasser.addEventListener("click", () => this.quitterEtape(() => this.element.close()));
+    this.btPrecedent.addEventListener("click", () => this.quitterEtape(() => this.aller(this.index - 1)));
+    this.btSuivant.addEventListener("click", () =>
+      this.quitterEtape(() => {
+        if (this.index < this.etapes.length - 1) this.aller(this.index + 1);
+        else this.element.close();
+      }),
+    );
     // Échap, Passer, Commencer : la fermeture vaut « fait » (relançable) ;
     // jamais vers le simulateur
     this.element.addEventListener("close", () => {
+      this.oublierEchap?.();
+      this.oublierEchap = null;
       if (!this.versSimulateur) this.a.fait();
       this.element.remove();
     });
@@ -129,6 +135,12 @@ export class Assistant {
     this.resultat = null;
     if (!this.element.isConnected) document.body.append(this.element);
     if (!this.element.open) this.element.showModal();
+    // Échap : fermé par le navigateur, sauf si une gare attend sa réponse
+    this.oublierEchap ??= surEchap(this.element, (e) => {
+      if (this.etape() !== "panneau" || !this.tableau?.enAttente()) return;
+      e.preventDefault();
+      this.quitterEtape(() => this.element.close());
+    });
     this.aller(Math.max(0, this.etapes.findIndex((e) => e.id === id)));
   }
 
@@ -148,6 +160,13 @@ export class Assistant {
   /** Étape courante (captures, tests). */
   etape(): string {
     return this.etapes[this.index]?.id ?? "";
+  }
+
+  /** Quitte l'étape ; celle de la gare demande d'abord ce que devient une gare
+   *  cliquée mais pas choisie. */
+  private quitterEtape(suite: () => void): void {
+    if (this.etape() === "panneau" && this.tableau) this.tableau.quitter(suite);
+    else suite();
   }
 
   private aller(i: number): void {

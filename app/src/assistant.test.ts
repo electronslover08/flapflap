@@ -32,7 +32,7 @@ function actions(sur: Partial<ActionsAssistant> = {}): ActionsAssistant & { jour
     },
     actualiserPorts: () => Promise.resolve(),
     // testé à part (choix_panneau.test.ts)
-    choixTableau: () => ({ element: document.createElement("div"), traduire: () => undefined, ouvrir: () => Promise.resolve(), etatChange: () => undefined }) as unknown as ChoixTableau,
+    choixTableau: () => ({ element: document.createElement("div"), traduire: () => undefined, ouvrir: () => Promise.resolve(), etatChange: () => undefined, enAttente: () => false, quitter: (suite: () => void) => suite() }) as unknown as ChoixTableau,
     liaison: () => liaison,
     choisirLiaison: (v) => {
       liaison = v;

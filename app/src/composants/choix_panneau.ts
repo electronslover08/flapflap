@@ -4,7 +4,8 @@
 //
 // Rien n'est supposé en silence : voie inconnue = saisie libre ; type non pris
 // en charge = montré, avec la raison ; textes, ordre des modules ou état du
-// tableau non sûrs = dits avant le choix.
+// tableau non sûrs = dits avant le choix ; gare cliquée mais pas choisie =
+// question avant de quitter la page (`quitter`) ou de connecter (`trancher`).
 
 import { deroulante, h, icone, option, type Icone } from "../dom";
 import { rendre, t, traduireMessage, type Cle, type Texte } from "../i18n";
@@ -14,6 +15,7 @@ import { rapport } from "../palettes/rendu";
 import { Panneau, panneau } from "../panneau";
 import type { ChoixPanneau, EtatPanneau, ImportCatalogue, ListePanneaux, PanneauVue, ResumePanneau } from "../types";
 import { ApercuTableau } from "./apercu";
+import { demander, type Reponse } from "./dialogue";
 import { griser, info, retraduireInfos, type SourceInfo } from "./infobulle";
 
 export interface ContexteChoix {
@@ -31,6 +33,12 @@ export interface ContexteChoix {
   messageErreur(e: unknown): Texte;
 }
 
+/** Descriptions des deux réponses qui continuent : ce qui suit la question. */
+export interface InfosReponses {
+  choisir: SourceInfo;
+  garder: SourceInfo;
+}
+
 const ETATS: Readonly<Record<EtatPanneau, Cle>> = {
   essaye: "panneau.etat.essaye",
   controle_sur_document: "panneau.etat.controle",
@@ -46,6 +54,8 @@ const chercher = (texte: string): string => normaliser(texte.replace(/[-/.()']/g
 
 /** Voies dans l'ordre des quais : 2 avant 10, puis les lettres. */
 const parVoie = (a: string, b: string): number => a.localeCompare(b, undefined, { numeric: true });
+
+const libelleType = (p: ResumePanneau): string => [p.type, p.variante, p.lieu].filter((x) => !!x).join(" · ");
 
 let instances = 0;
 
@@ -83,6 +93,11 @@ export class ChoixTableau {
   private echec: Texte | null = null;
   private jeton = 0;
   private occupation = false;
+  /** L'utilisateur a changé la gare, la voie ou le type : ouvrir la page n'est
+   *  pas un choix. Faux de nouveau une fois le tableau choisi, ou gardé. */
+  private modifie = false;
+  private enCours: Promise<void> | null = null;
+  private enQuestion = false;
   private erreurs: Texte[] = [];
   private dernierImport: ImportCatalogue | null = null;
   private erreurImport: Texte | null = null;
@@ -130,13 +145,10 @@ export class ChoixTableau {
     } catch (e) {
       this.erreurs = [this.c.messageErreur(e)];
     }
-    const { vue } = panneau();
+    // sélection de l'utilisateur : gardée ; sinon, le tableau actuel, même
+    // choisi ailleurs entre-temps
     const la = this.gare !== null && this.gares.has(this.gare);
-    if (!la) {
-      this.gare = null;
-      // un tableau introuvable n'est jamais remplacé par un autre en silence
-      if (!vue.bloque && this.gares.has(vue.gare)) this.prendreGare(vue.gare, vue.voie);
-    }
+    if (!la || !(this.modifie || this.estActuel())) this.reprendreActuel();
     this.filtrer();
     this.majBilan();
     await this.montrer();
@@ -189,8 +201,26 @@ export class ChoixTableau {
   private choix(): ChoixPanneau | null {
     const r = this.resume();
     if (!r) return null;
-    const voie = this.voie === AUTRE ? this.voieLibre.trim() : this.voie;
-    return { id: r.id, gare: r.gare, voie: voie || null, type: r.type, textes: r.textes };
+    return { id: r.id, gare: r.gare, voie: this.voieChoisie(), type: r.type, textes: r.textes };
+  }
+
+  /** Voie de la sélection ; null : aucune, ou inconnue. */
+  private voieChoisie(): string | null {
+    return (this.voie === AUTRE ? this.voieLibre.trim() : this.voie) || null;
+  }
+
+  private estActuel(): boolean {
+    const a = panneau().vue;
+    return !a.bloque && a.id === this.resume()?.id && a.voie === this.voieChoisie();
+  }
+
+  /** Montre le tableau actuel ; introuvable, il n'est jamais remplacé par un
+   *  autre en silence. */
+  private reprendreActuel(): void {
+    const { vue } = panneau();
+    this.modifie = false;
+    this.gare = null;
+    if (!vue.bloque && this.gares.has(vue.gare)) this.prendreGare(vue.gare, vue.voie);
   }
 
   private prendreGare(gare: string, voie: string | null = null): void {
@@ -264,7 +294,10 @@ export class ChoixTableau {
   private aller(i: number): void {
     const g = this.visibles[Math.max(0, Math.min(this.visibles.length - 1, i))];
     if (g === undefined || g === this.gare) return;
-    this.prendreGare(g);
+    this.modifie = true;
+    const a = panneau().vue;
+    // revenir à la gare actuelle, c'est revenir à sa voie
+    this.prendreGare(g, !a.bloque && a.gare === g ? a.voie : null);
     this.marquer();
     void this.montrer();
   }
@@ -335,6 +368,7 @@ export class ChoixTableau {
       const champ = h("input", { class: "champ court", type: "text", id: connues.length ? `${id}-libre` : id, maxlength: 10, spellcheck: false, autocomplete: "off", "aria-label": t("panneau.voie_libre"), "aria-describedby": `${id}-aide` });
       champ.value = this.voieLibre;
       champ.addEventListener("input", () => {
+        this.modifie = true;
         this.voieLibre = champ.value;
         this.etatChange();
       });
@@ -347,6 +381,7 @@ export class ChoixTableau {
       const liste = h("select", { class: "champ", id }, ...connues.map((v) => option(v)), ...(inconnues ? [option(AUTRE, t("panneau.autre_voie"))] : []));
       liste.value = this.voie;
       liste.addEventListener("change", () => {
+        this.modifie = true;
         this.voie = liste.value;
         this.prendreType();
         void this.montrer().then(() => this.details.querySelector<HTMLElement>(`#${id}`)?.focus());
@@ -376,10 +411,9 @@ export class ChoixTableau {
   private champType(): HTMLElement | null {
     const l = this.candidats();
     const nom = `${this.id}-type`;
-    const libelle = (p: ResumePanneau) => [p.type, p.variante, p.lieu].filter((x) => !!x).join(" · ");
     if (l.length < 2) {
       const p = l[0];
-      return p ? h("p", { class: "ligne" }, h("span", { class: "secondaire" }, t("panneau.type")), h("span", { class: "fort" }, libelle(p))) : null;
+      return p ? h("p", { class: "ligne" }, h("span", { class: "secondaire" }, t("panneau.type")), h("span", { class: "fort" }, libelleType(p))) : null;
     }
     return h(
       "div",
@@ -390,6 +424,7 @@ export class ChoixTableau {
         r.checked = p.id === this.choisi;
         r.disabled = p.refus !== null;
         r.addEventListener("change", () => {
+          this.modifie = true;
           this.choisi = p.id;
           void this.montrer().then(() => this.details.querySelector<HTMLElement>(`#${nom}-${i}`)?.focus());
         });
@@ -397,7 +432,7 @@ export class ChoixTableau {
           "label",
           { class: "case haut", for: r.id },
           r,
-          h("span", { class: "colonne serree" }, h("span", {}, libelle(p)), p.refus ? h("span", { class: "legende secondaire" }, traduireMessage(p.refus)) : null),
+          h("span", { class: "colonne serree" }, h("span", {}, libelleType(p)), p.refus ? h("span", { class: "legende secondaire" }, traduireMessage(p.refus)) : null),
         );
       }),
     );
@@ -423,7 +458,12 @@ export class ChoixTableau {
     return h("div", { class: "colonne serree" }, ...notes);
   }
 
-  async valider(): Promise<void> {
+  /** « Choisir ce tableau » ; un deuxième appel attend le premier. */
+  valider(): Promise<void> {
+    return (this.enCours ??= this.enregistrer().finally(() => (this.enCours = null)));
+  }
+
+  private async enregistrer(): Promise<void> {
     if (!this.vue && !this.echec) await this.montrer(); // voie qui vient d'être écrite
     const c = this.choix();
     if (!c || this.impossible()) return this.etatChange();
@@ -432,6 +472,7 @@ export class ChoixTableau {
     try {
       await this.c.choisir(c);
       this.reimportes.delete(c.id);
+      this.modifie = false;
       this.dernierChoix = { niveau: "succes", texte: null };
     } catch (e) {
       this.dernierChoix = { niveau: "erreur", texte: this.c.messageErreur(e) };
@@ -441,6 +482,93 @@ export class ChoixTableau {
     this.majResultat();
     this.majBilan();
     this.etatChange();
+  }
+
+  // ---------------------------------------------------------------- sélection en attente
+  /** Une sélection de l'utilisateur n'est pas (encore) le tableau actuel. */
+  enAttente(): boolean {
+    return this.modifie && !this.estActuel();
+  }
+
+  /** Quitter la page ou connecter attend une réponse : une sélection à
+   *  trancher, ou un choix qui s'enregistre encore. */
+  aTrancher(): boolean {
+    return this.enCours !== null || this.enAttente();
+  }
+
+  /** Avant de quitter la page (assistant, Paramètres) : `suite` tout de suite
+   *  s'il n'y a rien en attente, sinon selon la réponse. */
+  quitter(suite: () => void): void {
+    if (!this.aTrancher()) return suite();
+    void this.trancher().then((oui) => {
+      if (oui) suite();
+    });
+  }
+
+  /** Demande que faire de la sélection ; vrai : continuer. Faux : l'utilisateur
+   *  reste, le choix a échoué, ou la question est déjà posée. Une gare cliquée
+   *  sans être choisie laisserait l'ancien tableau, et ses écritures permises,
+   *  sans un mot. */
+  async trancher(infos: InfosReponses = { choisir: "info.panneau.choisir", garder: "info.panneau.garder" }): Promise<boolean> {
+    if (this.enQuestion) return false;
+    this.enQuestion = true;
+    try {
+      return await this.demanderChoix(infos);
+    } finally {
+      this.enQuestion = false;
+    }
+  }
+
+  private async demanderChoix(infos: InfosReponses): Promise<boolean> {
+    // « Choisir ce tableau » vient d'être cliqué : sa réponse décide
+    if (this.enCours) {
+      await this.enCours;
+      return !this.enAttente();
+    }
+    await this.montrer(); // voie écrite sans quitter le champ
+    const r = this.resume();
+    const raison = this.impossible();
+    const a = panneau().vue;
+    let nom = this.vue ? rendre(this.vue.nom) : this.nomSelection();
+    let actuel = panneau().nom();
+    // même gare et même voie : le type les distingue
+    if (r && !a.bloque && nom === actuel) [nom, actuel] = [`${nom} · ${libelleType(r)}`, `${actuel} · ${libelleType(a)}`];
+    const garder: Reponse = a.bloque
+      ? { libelle: t("panneau.quitter.sans_choisir"), info: "info.panneau.sans_choisir" }
+      : { libelle: t("panneau.quitter.garder", { panneau: actuel }), info: infos.garder };
+    const reponse = await demander({
+      titre: t(raison ? "panneau.quitter.impossible" : "panneau.quitter.titre", { panneau: nom }),
+      message: [
+        raison ? (typeof raison === "function" ? raison() : t(raison)) : t("panneau.quitter.message"),
+        a.bloque ? traduireMessage(a.bloque) : t(raison ? "panneau.quitter.reste" : "panneau.actuel", { panneau: actuel }),
+      ].join("\n\n"),
+      reponses: [
+        raison ? { libelle: t("panneau.quitter.revenir"), info: "info.panneau.revenir", accent: true } : { libelle: t("panneau.choisir"), info: infos.choisir, accent: true },
+        garder,
+      ],
+      focus: 0,
+    });
+    if (reponse === 1) {
+      this.recherche.value = ""; // sinon la gare actuelle peut manquer à la liste
+      this.reprendreActuel();
+      this.filtrer();
+      await this.montrer();
+      return true;
+    }
+    if (reponse === 0 && !raison) {
+      await this.valider();
+      if (!this.enAttente()) return true;
+      this.resultat.scrollIntoView({ block: "nearest" });
+    }
+    // le dessin a été refait : le focus revient au bouton, ou à la recherche
+    (this.btChoisir.disabled ? this.recherche : this.btChoisir).focus();
+    return false;
+  }
+
+  private nomSelection(): string {
+    const gare = this.gare ?? "";
+    const voie = this.voieChoisie();
+    return voie === null ? gare : t("panneau.nom", { gare, voie });
   }
 
   private majResultat(): void {

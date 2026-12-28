@@ -260,7 +260,8 @@ export class App {
     this.maj = this.creerMaj();
     this.choixTableau = this.creerChoixTableau();
     this.parametres = new PageParametres(this.construireSections(), {
-      quitter: () => this.fermerParametres(),
+      quitter: () => this.quitterParametres(),
+      changerSection: (id, suite) => this.changerSection(id, suite),
       annuler: () => this.annulerParametres(),
       toutReinitialiser: () => void this.toutReinitialiser(),
     });
@@ -386,10 +387,11 @@ export class App {
 
   /** Ouvre l'assistant (vue Affichage : profil du tableau, 9600 7E1). */
   ouvrirAssistant(etape?: string): void {
-    if (this.parametres.ouverte()) this.fermerParametres();
-    fermerCalque();
-    if (this.vue !== "affichage" && !this.etat.connecte) this.montrerVue("affichage");
-    this.assistant.ouvrir(etape);
+    this.quitterParametres(() => {
+      fermerCalque();
+      if (this.vue !== "affichage" && !this.etat.connecte) this.montrerVue("affichage");
+      this.assistant.ouvrir(etape);
+    });
   }
 
   /** Test de l'assistant : la connexion de « Connecter ». Un suivi en cours est
@@ -1118,6 +1120,7 @@ export class App {
     this.majEtat(await api.etatService());
     this.definirGare(await api.gareEtat()); // page rechargée pendant un suivi
     this.montrerVue("affichage"); // au démarrage : toujours Affichage
+    if (this.etat.connecte) this.appliquerProfil(); // page rechargée : `montrerVue` ne le fait que déconnecté
     this.changerLiaison(false);
     await this.composer();
     await this.rafraichirPorts(r.port);
@@ -1219,19 +1222,40 @@ export class App {
 
   // ================================================================== calques
   basculerParametres(): void {
-    if (this.parametres.ouverte()) this.fermerParametres();
+    if (this.parametres.ouverte()) this.quitterParametres();
     else this.ouvrirParametres();
   }
 
   /** Page Paramètres, sur une section (par défaut : la dernière ouverte). */
   ouvrirParametres(section?: string): void {
+    if (this.parametres.ouverte() && section !== undefined && section !== this.parametres.sectionActive()) {
+      this.changerSection(section, () => this.montrerParametres(section));
+    } else this.montrerParametres(section);
+  }
+
+  private montrerParametres(section?: string): void {
     fermerCalque();
     if (!this.parametres.ouverte()) this.instantane = { prefs: this.prefs.tout(), theme: this.theme.value as Theme, journal: this.journalOuvert };
     this.parametres.ouvrir(section);
     this.btParametres.setAttribute("aria-expanded", "true");
   }
 
-  fermerParametres(): void {
+  /** Une gare cliquée mais pas choisie se dit avant de changer de section. */
+  private changerSection(id: string, suite: () => void): void {
+    if (id === "panneau") suite();
+    else this.choixTableau.quitter(suite);
+  }
+
+  /** Ferme la page, si elle est ouverte, puis `suite` ; même question. */
+  private quitterParametres(suite: () => void = () => undefined): void {
+    if (!this.parametres.ouverte()) return suite();
+    this.choixTableau.quitter(() => {
+      this.fermerParametres();
+      suite();
+    });
+  }
+
+  private fermerParametres(): void {
     this.parametres.fermer();
     this.btParametres.setAttribute("aria-expanded", "false");
     this.btParametres.focus();
@@ -1281,7 +1305,8 @@ export class App {
   }
 
   private appliquerProfil(): void {
-    const [baud, format] = profil(this.cibleVue());
+    // liaison ouverte (page rechargée) : ce qui est branché, pas la vue
+    const [baud, format] = profil((this.etat.connecte && this.etat.cible) || this.cibleVue());
     this.baud.value = baud;
     this.format.value = format;
     this.majResume();
@@ -1679,11 +1704,22 @@ export class App {
     }
   }
 
-  async basculerConnexion(): Promise<void> {
+  /** « Connecter », « Déconnecter », « Reconnecter ». Une gare cliquée mais pas
+   *  choisie se tranche avant d'ouvrir la liaison. Faux : l'utilisateur a
+   *  préféré rester, ou son choix a échoué ; rien n'est ouvert. */
+  async basculerConnexion(): Promise<boolean> {
     if (this.etat.connecte) {
       this.deconnexionDemandee = true;
       await this.operation(api.deconnecter());
-      return;
+      return true;
+    }
+    if (this.choixTableau.aTrancher()) {
+      const continuer = await this.choixTableau.trancher({
+        // choisir un tableau arrête le suivi : aucun train ne part
+        choisir: () => `${t("info.panneau.choisir")}\n${t("info.connecter")}`,
+        garder: () => `${t("info.panneau.abandonner")}\n${t(this.trainALaConnexion() ? "info.connecter_suivi" : "info.connecter")}`,
+      });
+      if (!continuer) return false;
     }
     this.pousserParametres();
     await this.operation(
@@ -1695,6 +1731,7 @@ export class App {
         rts_emission: this.rts.checked,
       }),
     );
+    return true;
   }
 
   /** Met à jour l'aperçu et la trame ; renvoie false si la composition est invalide. */
@@ -1788,7 +1825,7 @@ export class App {
   async demarrer(): Promise<void> {
     if (!this.etat.connecte) {
       if (this.vue !== "modules") this.montrerVue("modules");
-      await this.basculerConnexion();
+      if (!(await this.basculerConnexion())) return;
     }
     await this.palinc("demarrer");
   }

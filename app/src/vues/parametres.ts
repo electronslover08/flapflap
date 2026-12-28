@@ -30,6 +30,8 @@ export interface SectionParametres {
 
 export interface ActionsParametres {
   quitter(): void;
+  /** Avant de montrer une autre section : `suite` quand c'est permis. */
+  changerSection(id: string, suite: () => void): void;
   annuler(): void;
   toutReinitialiser(): void;
 }
@@ -74,7 +76,7 @@ export class PageParametres {
     info(this.btTout, "info.param.tout");
     this.recherche.addEventListener("input", () => this.filtrer());
     for (const s of sections) {
-      const b = h("button", { type: "button", class: "bouton discret onglet-section", "data-section": s.id, onclick: () => this.montrer(s.id, true) });
+      const b = h("button", { type: "button", class: "bouton discret onglet-section", "data-section": s.id, onclick: () => this.actions.changerSection(s.id, () => this.montrer(s.id, true)) });
       info(b, () => texte(`info.section.${s.id}`));
       this.boutons.set(s.id, b);
       this.nav.append(b);

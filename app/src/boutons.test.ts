@@ -18,6 +18,7 @@ import { fermerCalque } from "./composants/calques";
 import { texteVeille } from "./vues/suivi";
 import { confirmer } from "./composants/dialogue";
 import { definirLangue, traduireMessage } from "./i18n";
+import { jouerCapture } from "./capture";
 import { App } from "./main";
 import { changerPanneau, panneau, vueSierre } from "./panneau";
 
@@ -1151,5 +1152,411 @@ describe("durée de l'affichage et veille du tableau", () => {
     expect([app.prefs.get("affichage.duree_min"), app.prefs.get("affichage.veille")]).toEqual([0, "bleu"]);
     expect(derniers()).toMatchObject({ duree_min: 0, veille: "bleu" });
     for (const c of ["afficher", "bini", "effacer"]) expect(tauri.recues(c)).toEqual([]);
+  });
+});
+
+describe("une gare cliquée mais pas choisie n'est jamais oubliée en silence", () => {
+  const lu = (el: Element | null | undefined) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
+  const question = () => document.querySelector<HTMLDialogElement>("dialog.confirmation[open]");
+  const libelles = () => [...(question()?.querySelectorAll("button") ?? [])].map(lu);
+  const repondre = async (texte: string) => {
+    bouton(texte, question() ?? document.createElement("div"))?.click();
+    await calme();
+  };
+  const echap = (cible: EventTarget) => cible.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+
+  interface Chemin {
+    nom: string;
+    page: (app: App) => HTMLElement;
+    ouvrir: (app: App) => void;
+    partir: (app: App) => void;
+    parti: (app: App) => boolean;
+  }
+  const assistant = { page: (app: App) => app.assistant.element, ouvrir: (app: App) => app.ouvrirAssistant("panneau") };
+  const parametres = { page: (app: App) => app.parametres.element, ouvrir: (app: App) => app.ouvrirParametres("panneau") };
+  const CHEMINS: Chemin[] = [
+    { nom: "assistant, « Suivant »", ...assistant, partir: (app) => bouton("Suivant", app.assistant.element)?.click(), parti: (app) => app.assistant.etape() === "securite" },
+    { nom: "assistant, « Précédent »", ...assistant, partir: (app) => bouton("Précédent", app.assistant.element)?.click(), parti: (app) => app.assistant.etape() === "accueil" },
+    { nom: "assistant, « Passer l'assistant »", ...assistant, partir: (app) => bouton("Passer l'assistant", app.assistant.element)?.click(), parti: (app) => !app.assistant.ouverte() },
+    // rien en attente : la fermeture reste celle du navigateur, absente ici
+    { nom: "assistant, Échap", ...assistant, partir: (app) => void (echap(document.body) && app.assistant.element.close()), parti: (app) => !app.assistant.ouverte() },
+    { nom: "Paramètres, « Retour »", ...parametres, partir: (app) => bouton("Retour", app.parametres.element)?.click(), parti: (app) => !app.parametres.ouverte() },
+    { nom: "Paramètres, Échap", ...parametres, partir: (app) => void echap(app.parametres.element), parti: (app) => !app.parametres.ouverte() },
+    { nom: "Paramètres, bouton de l'en-tête", ...parametres, partir: (app) => app.btParametres.click(), parti: (app) => !app.parametres.ouverte() },
+    { nom: "Paramètres, autre section", ...parametres, partir: () => document.querySelector<HTMLButtonElement>(".onglet-section[data-section=general]")?.click(), parti: (app) => app.parametres.sectionActive() === "general" },
+    { nom: "Paramètres, section ouverte d'ailleurs", ...parametres, partir: (app) => app.ouvrirParametres("connexion"), parti: (app) => app.parametres.sectionActive() === "connexion" },
+    { nom: "Paramètres, vers l'assistant", ...parametres, partir: (app) => app.ouvrirAssistant(), parti: (app) => app.assistant.ouverte() && !app.parametres.ouverte() },
+  ];
+
+  async function cliquer(page: HTMLElement, gare: string): Promise<void> {
+    const champ = page.querySelector<HTMLInputElement>("[role=combobox]");
+    if (!champ) throw new Error("recherche absente");
+    champ.value = gare;
+    champ.dispatchEvent(new Event("input"));
+    page.querySelector<HTMLElement>(".option-gare")?.click();
+    await calme();
+  }
+  const selection = (page: HTMLElement) => lu(page.querySelector("[aria-selected=true] .nom-gare"));
+
+  describe.each(CHEMINS)("$nom", ({ page, ouvrir, partir, parti }) => {
+    async function preparer(gare: string | null, avant: (f: FauxTauri) => void = () => undefined): Promise<App> {
+      const app = await lancer({}, avant);
+      ouvrir(app);
+      await calme();
+      if (gare !== null) await cliquer(page(app), gare);
+      return app;
+    }
+
+    it("rien de cliqué : on part, sans question", async () => {
+      const app = await preparer(null);
+      expect(parti(app)).toBe(false);
+      partir(app);
+      expect([parti(app), question()]).toEqual([true, null]);
+    });
+
+    it("revenu sur le tableau actuel : on part, sans question", async () => {
+      const app = await preparer("montclair");
+      await cliquer(page(app), "sierre");
+      partir(app);
+      expect([parti(app), question(), tauri.choisi]).toEqual([true, null, null]);
+    });
+
+    it("choix possible, « Choisir ce tableau » : enregistré, puis on part", async () => {
+      const app = await preparer("montclair");
+      partir(app);
+      await calme();
+      expect(parti(app)).toBe(false);
+      expect(lu(question()?.querySelector("h2"))).toBe("Choisir Montclair, voie 1 ?");
+      expect(lu(question())).toContain("Tableau actuel : Sierre/Siders, voie 3");
+      expect(libelles()).toEqual(["Choisir ce tableau", "Garder Sierre/Siders, voie 3"]);
+      expect(fautes()).toEqual([]);
+      await repondre("Choisir ce tableau");
+      expect(tauri.choisi).toMatchObject({ id: "montclair-1", voie: "1" });
+      expect([parti(app), question(), panneau().vue.gare]).toEqual([true, null, "Montclair"]);
+    });
+
+    it("choix possible, « Garder » : rien n'est enregistré, et la sélection revient au tableau actuel", async () => {
+      const app = await preparer("montclair");
+      partir(app);
+      await calme();
+      await repondre("Garder Sierre/Siders, voie 3");
+      expect([parti(app), question(), tauri.choisi]).toEqual([true, null, null]);
+      ouvrir(app);
+      await calme();
+      expect(selection(page(app))).toBe("Sierre/Siders");
+      partir(app);
+      expect([parti(app), question()]).toEqual([true, null]);
+    });
+
+    it("choix impossible : dit pourquoi et ce qui reste ; « Revenir » garde la sélection", async () => {
+      const app = await preparer("rivebelle");
+      partir(app);
+      await calme();
+      expect(lu(question()?.querySelector("h2"))).toBe("Choix impossible : Rivebelle-les-Bains");
+      expect(lu(question())).toContain("une ligne s'écrit lettre par lettre");
+      expect(lu(question())).toContain("Le tableau actuel reste Sierre/Siders, voie 3.");
+      expect(libelles()).toEqual(["Revenir", "Garder Sierre/Siders, voie 3"]);
+      expect(fautes()).toEqual([]);
+      await repondre("Revenir");
+      expect([parti(app), question(), selection(page(app))]).toEqual([false, null, "Rivebelle-les-Bains"]);
+      partir(app);
+      await calme();
+      await repondre("Garder Sierre/Siders, voie 3");
+      expect([parti(app), tauri.choisi]).toEqual([true, null]);
+    });
+
+    it("Échap dans la question : on reste, et la question revient au départ suivant", async () => {
+      const app = await preparer("montclair");
+      for (let i = 0; i < 2; i++) {
+        partir(app);
+        await calme();
+        expect(libelles()).toHaveLength(2);
+        echap(question() ?? document.body);
+        await calme();
+        expect([parti(app), question(), selection(page(app))]).toEqual([false, null, "Montclair"]);
+      }
+      expect(tauri.choisi).toBeNull();
+    });
+
+    it("enregistrement refusé : on reste sur la page, avec le message", async () => {
+      const app = await preparer("montclair", (f) => (f.refus["choisir_panneau"] = { cle: "panneau.choix_non_enregistre", params: { raison: "Accès refusé" } }));
+      partir(app);
+      await calme();
+      await repondre("Choisir ce tableau");
+      expect([parti(app), question(), selection(page(app)), panneau().vue.gare]).toEqual([false, null, "Montclair", "Sierre/Siders"]);
+      expect(lu(page(app).querySelector(".message[data-niveau=erreur]"))).toContain("ton choix n'a pas pu être enregistré. Réessaie. Accès refusé");
+    });
+
+    it("connecté : la question dit de déconnecter d'abord", async () => {
+      const app = await preparer("montclair", (f) => (f.etat = { ...f.etat, connecte: true, cible: "tableau", port: "COM3" }));
+      partir(app);
+      await calme();
+      expect(lu(question())).toContain("Déconnecte d'abord le tableau pour changer de gare.");
+      expect(libelles()).toEqual(["Revenir", "Garder Sierre/Siders, voie 3"]);
+    });
+
+    it("sans tableau actuel : aucune phrase ne prétend en garder un", async () => {
+      const app = await preparer(null, (f) => (f.vue = { ...vueSierre(), bloque: { cle: "panneau.aucun_choisi" } }));
+      partir(app);
+      expect([parti(app), question()]).toEqual([true, null]);
+      ouvrir(app);
+      await calme();
+      for (const [gare, premier] of [["rivebelle", "Revenir"], ["montclair", "Choisir ce tableau"]] as const) {
+        await cliquer(page(app), gare);
+        partir(app);
+        await calme();
+        expect(lu(question())).toContain("Aucun tableau choisi : envois bloqués.");
+        expect(lu(question())).not.toMatch(/Sierre|Garder|tableau actuel/i);
+        expect(libelles()).toEqual([premier, "Continuer sans choisir"]);
+        expect(fautes()).toEqual([]);
+        if (premier === "Revenir") await repondre("Revenir");
+      }
+      await repondre("Continuer sans choisir");
+      expect([parti(app), tauri.choisi, page(app).querySelector("[aria-selected=true]")]).toEqual([true, null, null]);
+    });
+  });
+
+  it("autre gare, puis de nouveau la gare actuelle : sa voie revient aussi, sans question", async () => {
+    const app = await lancer();
+    await app.choisirPanneau({ id: "montclair-1", gare: "Montclair", voie: "2", type: "P5(3)", textes: false });
+    app.ouvrirParametres("panneau");
+    await calme();
+    await cliquer(app.parametres.element, "rivebelle");
+    await cliquer(app.parametres.element, "montclair");
+    expect(app.parametres.element.querySelector<HTMLSelectElement>(".details-tableau select")?.value).toBe("2");
+    bouton("Retour", app.parametres.element)?.click();
+    expect([question(), app.parametres.ouverte()]).toEqual([null, false]);
+  });
+
+  it("tableau changé dans l'assistant : les Paramètres montrent le nouveau, sans question", async () => {
+    const app = await lancer();
+    app.ouvrirParametres("panneau");
+    await calme();
+    expect(selection(app.parametres.element)).toBe("Sierre/Siders");
+    app.ouvrirAssistant("panneau");
+    await calme();
+    await cliquer(app.assistant.element, "montclair");
+    bouton("Choisir ce tableau", app.assistant.element)?.click();
+    await calme();
+    bouton("Passer l'assistant", app.assistant.element)?.click();
+    app.ouvrirParametres("panneau");
+    await calme();
+    expect(selection(app.parametres.element)).toBe("Montclair");
+    bouton("Retour", app.parametres.element)?.click();
+    expect([question(), app.parametres.ouverte()]).toEqual([null, false]);
+  });
+
+  it("deux clics sur « Suivant » : une seule question", async () => {
+    const app = await lancer();
+    app.ouvrirAssistant("panneau");
+    await calme();
+    await cliquer(app.assistant.element, "montclair");
+    for (let i = 0; i < 2; i++) bouton("Suivant", app.assistant.element)?.click();
+    await calme();
+    expect(document.querySelectorAll("dialog.confirmation")).toHaveLength(1);
+  });
+
+  it("« Choisir ce tableau », puis « Suivant » aussitôt : attend la réponse, sans question", async () => {
+    const app = await lancer();
+    app.ouvrirAssistant("panneau");
+    await calme();
+    await cliquer(app.assistant.element, "montclair");
+    bouton("Choisir ce tableau", app.assistant.element)?.click();
+    bouton("Suivant", app.assistant.element)?.click();
+    await calme();
+    expect([question(), app.assistant.etape(), panneau().vue.gare]).toEqual([null, "securite", "Montclair"]);
+  });
+
+  it("même gare et même voie, autre type : les deux noms disent le type", async () => {
+    const app = await lancer();
+    await app.choisirPanneau({ id: "montclair-1", gare: "Montclair", voie: "2", type: "P5(3)", textes: false });
+    app.ouvrirParametres("panneau");
+    await calme();
+    const radios = app.parametres.element.querySelectorAll<HTMLInputElement>("input[type=radio][value^=montclair]");
+    radios[1]?.click();
+    await calme();
+    bouton("Retour", app.parametres.element)?.click();
+    await calme();
+    expect(lu(question()?.querySelector("h2"))).toBe("Choisir Montclair, voie 2 · P5(2) ?");
+    expect(libelles()[1]).toBe("Garder Montclair, voie 2 · P5(3)");
+  });
+
+  it("gare cliquée depuis la recherche, dans une autre section : « Retour » demande aussi", async () => {
+    const app = await lancer();
+    app.ouvrirParametres("panneau");
+    await calme();
+    document.querySelector<HTMLButtonElement>(".onglet-section[data-section=general]")?.click();
+    await cliquer(app.parametres.element, "montclair");
+    bouton("Retour", app.parametres.element)?.click();
+    await calme();
+    expect(libelles()).toHaveLength(2);
+  });
+
+  describe.each<{ nom: string; connecter: (app: App) => void }>([
+    { nom: "« Connecter »", connecter: (app) => app.btConnecter.click() },
+    {
+      nom: "« Reconnecter »",
+      connecter: (app) => {
+        app.log({ cle: "service.liaison_perdue", params: {} }, "erreur");
+        expect(app.btAction.textContent).toBe("Reconnecter");
+        app.btAction.click();
+      },
+    },
+    { nom: "début de la calibration", connecter: (app) => void app.demarrer() },
+  ])("ouvrir la liaison, $nom", ({ connecter }) => {
+    const actions = () => tauri.recues("choisir_panneau", "connecter");
+    async function preparer(gare: string | null, avant: (f: FauxTauri) => void = () => undefined): Promise<App> {
+      const app = await lancer({}, avant);
+      app.ouvrirParametres("panneau");
+      await calme();
+      if (gare !== null) await cliquer(app.parametres.element, gare);
+      connecter(app);
+      await calme();
+      return app;
+    }
+
+    it("rien en attente : connecte tout de suite, sans question", async () => {
+      await preparer(null);
+      expect([question(), actions()]).toEqual([null, ["connecter"]]);
+    });
+
+    it("« Choisir ce tableau » : choisit, puis connecte, sans autre clic", async () => {
+      const app = await preparer("montclair");
+      expect(lu(question()?.querySelector("h2"))).toBe("Choisir Montclair, voie 1 ?");
+      expect(libelles()).toEqual(["Choisir ce tableau", "Garder Sierre/Siders, voie 3"]);
+      expect(actions()).toEqual([]);
+      expect(fautes()).toEqual([]);
+      await repondre("Choisir ce tableau");
+      expect([question(), actions(), panneau().vue.gare, app.parametres.ouverte()]).toEqual([null, ["choisir_panneau", "connecter"], "Montclair", true]);
+    });
+
+    it("« Garder » : connecte sur le tableau actuel, choix possible ou non", async () => {
+      for (const gare of ["montclair", "rivebelle"]) {
+        const app = await preparer(gare);
+        expect(actions()).toEqual([]);
+        await repondre("Garder Sierre/Siders, voie 3");
+        expect([question(), actions(), selection(app.parametres.element)]).toEqual([null, ["connecter"], "Sierre/Siders"]);
+      }
+    });
+
+    it("« Revenir » : ne connecte pas, la sélection reste", async () => {
+      const app = await preparer("rivebelle");
+      expect(libelles()).toEqual(["Revenir", "Garder Sierre/Siders, voie 3"]);
+      await repondre("Revenir");
+      expect([question(), actions(), tauri.recues("palinc"), selection(app.parametres.element)]).toEqual([null, [], [], "Rivebelle-les-Bains"]);
+    });
+
+    it("Échap : ne connecte pas, et la question revient au clic suivant", async () => {
+      const app = await preparer("montclair");
+      echap(question() ?? document.body);
+      await calme();
+      expect([question(), actions(), tauri.recues("palinc"), selection(app.parametres.element)]).toEqual([null, [], [], "Montclair"]);
+      connecter(app);
+      await calme();
+      expect(libelles()).toHaveLength(2);
+    });
+
+    it("enregistrement refusé : ne connecte pas, le message est sur la page", async () => {
+      const app = await preparer("montclair", (f) => (f.refus["choisir_panneau"] = { cle: "panneau.choix_non_enregistre", params: { raison: "Accès refusé" } }));
+      await repondre("Choisir ce tableau");
+      expect([question(), actions(), tauri.recues("palinc"), panneau().vue.gare]).toEqual([null, ["choisir_panneau"], [], "Sierre/Siders"]);
+      expect(lu(app.parametres.element.querySelector(".message[data-niveau=erreur]"))).toContain("Accès refusé");
+    });
+  });
+
+  it("« Choisir ce tableau », puis « Connecter » aussitôt : le tableau d'abord, une seule connexion", async () => {
+    const app = await lancer();
+    app.ouvrirParametres("panneau");
+    await calme();
+    await cliquer(app.parametres.element, "montclair");
+    bouton("Choisir ce tableau", app.parametres.element)?.click();
+    for (let i = 0; i < 2; i++) app.btConnecter.click();
+    await calme();
+    expect([question(), tauri.recues("choisir_panneau", "connecter")]).toEqual([null, ["choisir_panneau", "connecter"]]);
+  });
+
+  it("question avant de connecter : les descriptions disent que le port s'ouvre, et si le train part", async () => {
+    const app = await lancer();
+    app.ouvrirParametres("panneau");
+    await calme();
+    await cliquer(app.parametres.element, "montclair");
+    tauri.emettre("gare", suivi({ envoye: false }));
+    app.btConnecter.click();
+    await calme();
+    const [choisir, garder] = [...(question()?.querySelectorAll("button") ?? [])].map((b) => b.title);
+    // choisir un tableau arrête le suivi : rien ne part
+    expect(choisir).toContain("Ne change pas ce que montre le tableau");
+    expect(garder).toContain("envoie aussitôt le train suivi");
+  });
+
+  it("déconnecter : jamais de question", async () => {
+    const app = await lancer({}, (f) => (f.etat = { ...f.etat, connecte: true, cible: "tableau", port: "COM3" }));
+    app.ouvrirParametres("panneau");
+    await calme();
+    await cliquer(app.parametres.element, "montclair");
+    app.btConnecter.click();
+    await calme();
+    expect([question(), tauri.recues("deconnecter")]).toEqual([null, ["deconnecter"]]);
+  });
+
+  it("« Tester la liaison » de l'assistant : jamais atteint avec un choix en attente", async () => {
+    const app = await lancer();
+    app.ouvrirParametres("panneau");
+    await calme();
+    await cliquer(app.parametres.element, "montclair");
+    app.ouvrirAssistant();
+    await calme();
+    await repondre("Garder Sierre/Siders, voie 3");
+    bouton("Suivant", app.assistant.element)?.click();
+    await calme();
+    await cliquer(app.assistant.element, "montclair");
+    bouton("Suivant", app.assistant.element)?.click();
+    await calme();
+    await repondre("Garder Sierre/Siders, voie 3");
+    bouton("Suivant", app.assistant.element)?.click();
+    expect(app.assistant.etape()).toBe("connexion");
+    document.querySelector<HTMLButtonElement>("#assistant-tester")?.click();
+    await calme();
+    expect([question(), tauri.recues("choisir_panneau", "connecter")]).toEqual([null, ["connecter"]]);
+  });
+
+  it("fermer la fenêtre de l'application : jamais bloqué", async () => {
+    const app = await lancer();
+    app.ouvrirParametres("panneau");
+    await calme();
+    await cliquer(app.parametres.element, "montclair");
+    await app.fermer();
+    expect([question(), tauri.recues("quitter"), tauri.choisi]).toEqual([null, ["quitter"], null]);
+  });
+});
+
+describe("page rechargée pendant une connexion", () => {
+  it.each([["tableau", "9600", "7E1"], ["modules", "19200", "8N2"]] as const)("%s : vitesse et format du profil, pas les premiers de la liste", async (cible, bauds, format) => {
+    const app = await lancer({}, (f) => (f.etat = { ...f.etat, connecte: true, cible, port: "COM3" }));
+    expect([app.baud.value, app.format.value]).toEqual([bauds, format]);
+    expect(app.baud.disabled).toBe(true);
+  });
+});
+
+describe("captures de mise à jour", () => {
+  it.each(["0.8.0", "1.12.3", "2.0.0-beta.1"])("installée %s : la version d'exemple est toujours plus haute", async (version) => {
+    const app = await lancer({ version, simulateur: true, capture: "maj-disponible" });
+    await jouerCapture(app, "maj-disponible");
+    const vues = [...(app.maj.bandeau.textContent ?? "").matchAll(/\d+\.\d+\.\d+/g)].map((x) => x[0].split(".").map(Number));
+    const [exemple, installee] = vues;
+    expect(vues).toHaveLength(2);
+    const i = exemple?.findIndex((n, j) => n !== installee?.[j]) ?? -1;
+    expect(exemple?.[i] ?? 0).toBeGreaterThan(installee?.[i] ?? 0);
+  });
+});
+
+describe("noms de gare qui finissent par un point", () => {
+  it("un seul point à la fin de la phrase, dans les quatre langues", () => {
+    for (const l of ["fr", "de", "it", "en"]) {
+      definirLangue(l);
+      expect(traduireMessage({ cle: "panneau.choisi", params: { panneau: "Montclair i.E." } })).toMatch(/Montclair i\.E\.$/);
+      expect(traduireMessage({ cle: "panneau.choisi", params: { panneau: "Montclair, voie 2" } })).toMatch(/Montclair, voie 2\.$/);
+    }
+    definirLangue("fr");
   });
 });

@@ -84,13 +84,12 @@ série ni aux fichiers.
 | `vues/apparence.ts` | Section Apparence (intégrée) : mode, jeux, accent, barre de titre, contrastes, jeux personnalisés (éditeur, export, import) |
 | `styles/` | Design system : `jetons.css` (structure : rampe, espacements, hauteurs, rayons, ombres, durées), `couleurs-windows.css` (jeux clair/sombre, jetons `--c-*`), `base.css`, `composants.css`, `vues.css` |
 | `icones/` | Icônes SVG Fluent UI System Icons (MIT, `LICENCE.txt`, `SOURCE.md`) ; `icone(nom)` crée un `<svg>` en `currentColor` |
-| `palettes/rendu.ts` | **Seul** module de rendu : plan de dessin pur + exécution canvas ; aperçu, relecture, boutons, liste. Ne dépend d'aucun thème : fond autour du boîtier transparent, titres en HTML |
+| `palettes/rendu.ts` | **Seul** module de rendu : plan de dessin pur + exécution canvas ; tableau à composer, tableau relu, liste, aperçu des Paramètres. `elargi` : le boîtier prend toute la largeur (vue Affichage). Ne dépend d'aucun thème : fond autour du boîtier transparent, titres en HTML |
 | `palettes/pictogrammes.ts` | Pictogrammes écrits entre crochets dans un fichier de tableau (« [avion] »), dessinés avec les icônes Fluent |
 | `panneau.ts` | Tableau courant, reçu du Rust : modules, noms, palettes, BINI, place de chaque module |
 | `palettes/ajuster.ts`, `filtre.ts` | Taille du texte (mesure injectée) ; recherche sans accents |
-| `composants/` | Sélecteur + liste de palettes, aperçu (toile seule), journal, champ numérique, sélecteur segmenté, calques, ligne de réglage d'après le schéma (`reglage.ts`), confirmation `<dialog>` (`dialogue.ts`), choix de la gare et de la voie (`choix_panneau.ts`), description au survol et raison d'un bouton grisé (`infobulle.ts`) |
-| `vues/affichage.ts` | Aperçu en bandeau (taille des boîtiers selon la place, relu R2 à côté ou dessous, écarts en texte), composition rangée comme le tableau |
-| `vues/grille.ts` | Sélecteurs rangés comme les modules du tableau courant |
+| `composants/` | Tableau à composer, un bouton par module (`tableau_compo.ts`), sélecteur + liste de palettes, dessin d'un tableau (toile seule), journal, champ numérique, sélecteur segmenté, calques, ligne de réglage d'après le schéma (`reglage.ts`), confirmation `<dialog>` (`dialogue.ts`), choix de la gare et de la voie (`choix_panneau.ts`), description au survol et raison d'un bouton grisé (`infobulle.ts`) |
+| `vues/affichage.ts` | Tableau à composer et, avec relecture, tableau relu R2 dessous (écarts en texte), en pleine largeur ; ils se partagent la hauteur, rien ne défile (contrôlé par `capture.ts`). Pendant « Comme en gare », le tableau montre le train et ses cases ne s'ouvrent plus |
 | `vues/suivi.ts` | Bandeau de « Comme en gare » : train suivi, retard, messages, BINI automatique |
 | `vues/modules.ts` | Assistant en 5 étapes (fenêtres 00-05 de Palinc_Test), liste des modules, essai de position |
 | `statut.ts` | Ce qui monte du journal vers la barre d'état ; action proposée par clé de message (`actionStatut`) |
@@ -106,7 +105,7 @@ série ni aux fichiers.
 (trame lisible + hexa calculées en Rust, aucune copie du protocole en TS) →
 « Envoyer » → commande `afficher` → `Service::executer` → fil série :
 questions éventuelles (relecture), `Liaison::envoyer`, vérification R1/R2 →
-événements `journal`, `alertes`, `relu` → barre d'état, journal, aperçu
+événements `journal`, `alertes`, `relu` → barre d'état, journal, tableau relu
 relu. Le résultat de la commande arrive à la fin de l'opération.
 
 **Une seule opération à la fois.** Le service refuse aussitôt une opération
@@ -133,6 +132,12 @@ de la dernière trame toutes les 3 min (envoi seul) ou S0 chaque minute et
 renvoi si PF ou TO (relecture). Les réglages de l'interface (liaison,
 maintien, durée, veille, adresse) lui sont transmis dès qu'ils changent
 (`parametres`).
+
+**Relecture programmée.** « Envoyer » attend le délai « Vérifier après », puis
+relit R1 et R2 : le port est occupé pendant ce temps. Après BINI, le bleu et un
+train suivi, le fil série note seulement l'échéance (`Fil.relecture`) et relit
+quand elle arrive ; les boutons restent libres, et un nouvel envoi remplace la
+relecture prévue. Rien de tout cela en envoi seul.
 
 **Durée et veille.** Les 8 minutes avant le bleu sont dans le contrôleur. Une
 durée choisie est comptée par le fil série depuis le dernier envoi fait à la

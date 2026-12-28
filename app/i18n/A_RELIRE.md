@@ -31,6 +31,11 @@ survol de chaque bouton, et raison quand il est grisé), `panneau.*` (dont `pann
 `apropos.description`, `assistant.accueil.texte`, `programmer.confirmer.message`, `parametres.annule`,
 `parametres.maintenir_aide`.
 
+**Changées en 0.8.1, traduites par Claude, jamais relues** : `affichage.suivi_en_cours` (nouvelle) ;
+textes changés : `aide.affichage.texte`, `affichage.maintenant`, `affichage.effacer`, `affichage.bini`, `affichage.bini_tenue`,
+`reglage.disposition.details_techniques.aide`, `panneau.ordre.message_nombre`, `gare.apercu`, `info.envoyer`,
+`info.panneau.choisir`.
+
 **À relire en premier** : la consigne « ne coupe pas le courant » (`reparer.confirmer.message`,
 `programmer.confirmer.message`), refaite en allemand, en italien et en anglais le 28.12.2026. En allemand, 25 autres textes
 ont changé ce jour-là : tutoiement, « Anzeiger » pour le tableau, « Blatt » dans les phrases, « Einrichtungsassistent ».

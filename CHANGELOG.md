@@ -11,6 +11,48 @@ Quatre rubriques : **Ajouts**, **Modifications**, **Corrections**, **Retraits**
 0.8.0, la section d'une version est aussi le texte de sa page GitHub
 (`outils/publier.py`).
 
+## [0.8.1] — 28.12.2026 (un accueil sans défilement)
+
+> **Compose directement sur le tableau.** Les listes de l'accueil ont disparu : tu cliques sur une case du tableau, tu choisis sa palette, et tout tient dans la fenêtre.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app/captures/relecture-dark-1100x700.png">
+  <img src="app/captures/relecture-light-1100x700.png" alt="Le nouvel accueil : le tableau à composer, et le tableau relu dessous">
+</picture>
+
+| | En bref |
+|---|---|
+| ✨ **Ajouts** | Composer en cliquant sur le tableau, relecture après BINI, le bleu et « Comme en gare » |
+| 🔧 **Modifications** | Tableaux en pleine largeur, accueil sans défilement, boutons renommés |
+| 🩹 **Corrections** | Trame des détails techniques pendant « Comme en gare » |
+| 🗑️ **Retraits** | L'aperçu et les listes de palettes de l'accueil |
+
+> [!IMPORTANT]
+> Seul le tableau de **Sierre, voie 3** (P5v(3), contrôleur COTAP-I) a été essayé pour de vrai, avec la version 0.7.0. Les nouveautés de la 0.8.1 n'ont été essayées qu'avec le simulateur.
+
+### ✨ Ajouts
+
+- **Un tableau où tu cliques.** Chaque case ouvre la liste de ses palettes. Une case vide porte le nom de son module, et tout se fait aussi au clavier.
+- **BINI, le bleu et « Comme en gare » sont relus aussi.** Avec la relecture, FlapFlap contrôle le tableau après le délai « Vérifier après », comme pour un envoi. Les boutons restent libres pendant l'attente.
+
+### 🔧 Modifications
+
+- **Plus besoin de défiler.** Le tableau à composer et le tableau relu prennent toute la largeur et se partagent la hauteur, même avec le journal ouvert.
+- **« Comme en gare » se montre sur le tableau à composer.** Le train suivi prend sa place et les cases ne s'ouvrent plus. Ta composition est gardée : elle revient quand tu arrêtes le suivi. « Envoyer au tableau » attend aussi cet arrêt.
+- **« Pas encore relu »** n'est écrit que dans le panneau du tableau relu.
+- **Des noms plus clairs** : « Mettre au BLEU » devient « Mettre sur bleu », « Mettre à BINI » devient « Mettre un BINI », et l'horloge devient le bouton « Choisir l'heure réelle », sous le tableau.
+- **Beaucoup d'écarts à la relecture** : le texte tient sur deux lignes, la liste entière est au survol.
+- **Mode d'emploi** : textes et images du nouvel accueil, dans les quatre langues.
+
+### 🩹 Corrections
+
+- **Détails techniques** : pendant « Comme en gare », la trame est celle du train affiché, et plus celle de ta composition.
+
+### 🗑️ Retraits
+
+- **L'aperçu de l'accueil** : il répétait le tableau à composer. L'aperçu de Paramètres > Gare et tableau reste.
+- **Les listes de palettes** sous le tableau, remplacées par les cases.
+
 ## [0.8.0] — 28.12.2026 (choix de la gare et « Comme en gare »)
 
 > **Ta gare, ta voie, ton tableau.** FlapFlap ne connaît plus seulement Sierre : 113 gares suisses, un suivi des vrais trains, BINI en un clic, et un mode d'emploi complet en quatre langues.

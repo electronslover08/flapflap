@@ -86,6 +86,8 @@
   "preferences.non_enregistrees": "Präferenzen nicht gespeichert ({chemin}): {erreur}",
   "preferences.sans_copie": "Datei unlesbar, und ihre Sicherungskopie ist fehlgeschlagen: Sie bleibt unverändert",
   "preferences.refusee": "Präferenz abgelehnt, nicht gespeichert: {cle}",
+  "preferences.verrou_pris": "Ein anderes FlapFlap-Fenster verwendet «{chemin}»",
+  "preferences.sans_verrou": "«{chemin}» nicht verwendbar ({erreur}). Ihre Wahl wird trotzdem gespeichert; öffnen Sie FlapFlap nicht zweimal gleichzeitig.",
 
   "theme.erreur.objet": "Die Datei enthält kein Farbschema (JSON-Objekt erwartet).",
   "theme.erreur.format": "Unbekanntes Format: «format» muss «{attendu}» sein.",
@@ -717,6 +719,7 @@
   "service.panneau_choisi": "Gewählter Anzeiger: {panneau}.",
   "service.veille": "Anzeigedauer abgelaufen ({duree} min): Der Anzeiger ist jetzt in Ruhe.",
   "service.veille_sans_bini": "Ruheanzeige BLAU statt BINI: {raison}",
+  "service.affichage_oublie": "Seit über 8 min keine Verbindung mit dem Anzeiger: Er kann auf Blau stehen. Senden Sie die Anzeige erneut, um sie zu halten.",
 
   "reglages.composition_invalide": "«composition» ungültig: neutrale Anzeige",
   "reglages.position_invalide": "composition, {module}: ungültige Position ({valeur}): neutral",
@@ -1058,6 +1061,7 @@
   "panneau.reimporte": "Der aktuelle Anzeiger wurde neu importiert, die alten Daten gelten aber noch. Wählen Sie ihn erneut, um die neuen zu verwenden.",
   "panneau.ordre.plus_tard": "Jetzt wird nichts gesendet: Ihre Zustimmung gilt für die kommenden Sendungen.",
   "panneau.ordre.accepter": "Akzeptieren",
+  "panneau.choix_non_enregistre": "Der Anzeiger wurde nicht gewechselt: Ihre Wahl konnte nicht gespeichert werden. Versuchen Sie es noch einmal. {raison}",
 
   "gare.bouton": "Wie im Bahnhof",
   "gare.info": "Folgt live dem nächsten Zug des Gleises, nach dem offiziellen Fahrplan. Ein bis zwei Abfragen pro Minute an transport.opendata.ch.",
@@ -1113,7 +1117,7 @@
   "info.selecteur": "Das Blatt dieses Moduls wählen. Sendet nichts an den Anzeiger.",
   "info.selecteur_obsolete": "Veraltetes Blatt: noch im Modul, aber nicht mehr gültig. Es lässt sich trotzdem senden.",
   "info.activer_relecture": "Stellt die Verbindung auf «mit Rücklesen» um: Der Anzeiger antwortet dem PC.",
-  "info.gare_arreter": "Beendet Abfragen und automatische Sendungen. Ändert den Anzeiger nicht.",
+  "info.gare_arreter": "Beendet Abfragen und automatische Sendungen. Ändert den Anzeiger nicht. Bleibt ein Zug angezeigt, beginnt seine begrenzte Anzeigedauer jetzt.",
   "info.journal": "Zeigt oder verbirgt die Meldungen und den Austausch mit dem Anzeiger.",
   "info.alerte": "Öffnet das Protokoll mit den Einzelheiten der Meldung.",
   "info.aide": "Erklärt die offene Ansicht und zeigt die Tastenkürzel.",

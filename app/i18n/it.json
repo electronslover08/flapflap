@@ -86,6 +86,8 @@
   "preferences.non_enregistrees": "Preferenze non salvate ({chemin}): {erreur}",
   "preferences.sans_copie": "file illeggibile, e la sua copia di sicurezza non è riuscita: resta com'è",
   "preferences.refusee": "Preferenza rifiutata, non salvata: {cle}",
+  "preferences.verrou_pris": "un'altra finestra di FlapFlap sta usando «{chemin}»",
+  "preferences.sans_verrou": "«{chemin}» inutilizzabile ({erreur}). Le tue scelte sono salvate comunque; non aprire due FlapFlap insieme.",
 
   "theme.erreur.objet": "Il file non contiene uno schema di colori (atteso un oggetto JSON).",
   "theme.erreur.format": "Formato sconosciuto: «format» deve valere «{attendu}».",
@@ -717,6 +719,7 @@
   "service.panneau_choisi": "Tabellone scelto: {panneau}.",
   "service.veille": "Durata della visualizzazione trascorsa ({duree} min): il tabellone è ora a riposo.",
   "service.veille_sans_bini": "A riposo in BLU invece di BINI: {raison}",
+  "service.affichage_oublie": "Oltre 8 min senza dialogo: il tabellone può essere passato al blu. Per mantenerla, invia di nuovo la visualizzazione.",
 
   "reglages.composition_invalide": "«composition» non valida: visualizzazione neutra",
   "reglages.position_invalide": "composition, {module}: posizione non valida ({valeur}): neutra",
@@ -1058,6 +1061,7 @@
   "panneau.reimporte": "Il tabellone attuale è stato reimportato, ma valgono ancora i dati vecchi. Sceglilo di nuovo per usare quelli nuovi.",
   "panneau.ordre.plus_tard": "Ora non parte nulla: il tuo accordo vale per gli invii futuri.",
   "panneau.ordre.accepter": "Accetta",
+  "panneau.choix_non_enregistre": "Il tabellone non è cambiato: non è stato possibile salvare la tua scelta. Riprova. {raison}",
 
   "gare.bouton": "Come in stazione",
   "gare.info": "Segue in diretta il prossimo treno del binario, secondo l'orario ufficiale. Da una a due richieste al minuto a transport.opendata.ch.",
@@ -1113,7 +1117,7 @@
   "info.selecteur": "Scegli la paletta di questo modulo. Non invia nulla al tabellone.",
   "info.selecteur_obsolete": "Paletta obsoleta: ancora nel modulo, ma non più valida. Si invia comunque.",
   "info.activer_relecture": "Passa il collegamento a «con rilettura»: il tabellone risponde al PC.",
-  "info.gare_arreter": "Ferma le richieste e gli invii automatici. Non cambia il tabellone.",
+  "info.gare_arreter": "Ferma le richieste e gli invii automatici. Non cambia il tabellone. Se resta visualizzato un treno, la sua durata limitata parte in quel momento.",
   "info.journal": "Mostra o nasconde i messaggi e gli scambi con il tabellone.",
   "info.alerte": "Apre il registro, dove l'avviso è dettagliato.",
   "info.aide": "Spiega la vista aperta e mostra le scorciatoie da tastiera.",

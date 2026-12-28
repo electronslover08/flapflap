@@ -174,20 +174,25 @@ export class LigneSuivi {
     this.derniere.hidden = !derniere;
     this.derniere.textContent = derniere ? t("gare.derniere", { heure: HEURE_SUISSE.format(derniere) }) : "";
     this.rendreHorloge(actif ? this.etat.horloge : null);
-    const veille = actif ? null : this.veille;
-    this.rendreVeille(veille);
+    // pendant le suivi, le compte continue jusqu'à son premier envoi
+    this.rendreVeille(this.veille);
     if (actif) this.rendreSuivi();
     else {
       const arret = this.etat.message ? [this.note("info", traduireMessage(this.etat.message))] : [];
       // en veille, « Au tableau : … » dirait la même chose
-      const texte = this.aide || (veille?.etat === "en_veille" ? "" : this.envoi);
-      const pasBini = veille?.raison ? traduireMessage(veille.raison) : "";
-      this.poser(texte ? [h("span", {}, texte)] : arret, [
-        ...(texte ? arret : []),
-        ...(pasBini ? [this.note("info", t("veille.sans_bini", { raison: pasBini }))] : []),
-        ...this.raisons.filter((x) => x !== pasBini).map((x) => this.note("info", x)),
-      ]);
+      const texte = this.aide || (this.veille?.etat === "en_veille" ? "" : this.envoi);
+      this.poser(texte ? [h("span", {}, texte)] : arret, [...(texte ? arret : []), ...this.notesDuTableau()]);
     }
+  }
+
+  /** Pourquoi la veille ne montre pas BINI, puis les raisons du tableau ; pas
+   *  deux fois la même, ni celle que dit déjà le suivi. */
+  private notesDuTableau(dit = ""): HTMLElement[] {
+    const pasBini = this.veille?.raison ? traduireMessage(this.veille.raison) : "";
+    return [
+      ...(pasBini ? [this.note("info", t("veille.sans_bini", { raison: pasBini }))] : []),
+      ...this.raisons.filter((x) => x !== pasBini && x !== dit).map((x) => this.note("info", x)),
+    ];
   }
 
   /** Réécrite seulement si elle change : l'annonce n'est pas redite. */
@@ -245,7 +250,7 @@ export class LigneSuivi {
       ...(message && !dit ? [this.note(e.phase === "hors_ligne" ? "warning" : "info", message, e.phase === "hors_ligne" ? "alerte" : "")] : []),
       ...(e.manques ?? []).map((m) => this.note("warning", traduireMessage(m), "alerte")),
       ...(obsoletes.length ? [this.note("info", t("gare.obsoletes", { liste: obsoletes.join(" ; ") }))] : []),
-      ...this.raisons.filter((x) => x !== message).map((x) => this.note("info", x)),
+      ...this.notesDuTableau(message),
     ]);
   }
 

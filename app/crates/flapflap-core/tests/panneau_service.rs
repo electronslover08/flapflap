@@ -298,7 +298,10 @@ fn decocher_maintenir_pendant_un_bini() {
             b.passer(echeance);
         }
         assert_eq!(activite(&b), avant, "plus de maintien (envoi seul : {envoi_seul})");
-        // recoché : le maintien ordinaire reprend
+        // recoché avant la mise au bleu du contrôleur : le maintien reprend
+        b.faire(afficher(&DEPART));
+        let avant = activite(&b);
+        b.passer(minutes(4));
         b.regler(envoi_seul, true);
         b.passer(echeance);
         assert_eq!(activite(&b), avant + 1);
@@ -1096,25 +1099,19 @@ fn bleu_et_bini_a_la_main_sans_limite() {
     }
 }
 
-/// Règle 3 : pas de durée pendant le suivi, dès son démarrage ; à son arrêt,
-/// elle part si un affichage est là.
+/// Règles 3 et 3 bis : le compte d'un affichage à la main continue jusqu'au
+/// premier envoi du suivi, puis plus de durée ; à l'arrêt du suivi, elle part si
+/// un affichage est là.
 #[test]
 fn pas_de_duree_pendant_le_suivi() {
-    // démarré pendant un compte, sans rien envoyer, puis arrêté
-    let b = Banc::affiche(true, 5, Veille::Bleu);
+    // un suivi arrêté sans avoir rien envoyé ne touche pas au compte
+    let b = Banc::affiche(true, 7, Veille::Bleu);
     b.minute_par_minute(4);
-    b.service.commencer_suivi();
-    b.vider();
-    assert_eq!(b.vue(), Vue::Aucune);
-    b.durer(true, 7, Veille::Bleu);
-    b.minute_par_minute(30);
-    assert!(b.affichages().iter().all(|t| t == TRAME_DEPART));
     b.service.liberer_suivi();
     b.vider();
-    assert_eq!(b.vue(), reste(7, Veille::Bleu));
+    assert_eq!(b.vue(), reste(3, Veille::Bleu));
 
     // un train du suivi
-    b.service.commencer_suivi();
     b.service.executer_suivi(afficher(&DEPART), b.service.jeton()).unwrap();
     b.minute_par_minute(30);
     assert_eq!((b.vue(), b.affichages().last().unwrap().as_str()), (Vue::Aucune, TRAME_DEPART));
@@ -1127,7 +1124,6 @@ fn pas_de_duree_pendant_le_suivi() {
 
     // son BINI et son bleu restent
     for (op, trame) in [(Operation::Bini, BINI), (Operation::Effacer, BLEU)] {
-        b.service.commencer_suivi();
         b.service.executer_suivi(op, b.service.jeton()).unwrap();
         b.service.liberer_suivi();
         b.minute_par_minute(30);
@@ -1136,7 +1132,6 @@ fn pas_de_duree_pendant_le_suivi() {
 
     // un envoi à la main arrête le suivi, qui ne le dit qu'après : le compte
     // de cet envoi n'en repart pas
-    b.service.commencer_suivi();
     b.service.executer_suivi(afficher(&DEPART), b.service.jeton()).unwrap();
     b.faire(afficher(&DEPART));
     b.minute_par_minute(2);
@@ -1270,7 +1265,8 @@ fn veille_apres_l_operation_en_cours() {
 #[test]
 fn deconnexion_juste_avant_l_echeance() {
     for suite in [Cible::Tableau, Cible::Modules, Cible::ModulesCotapi] {
-        for autre in [false, true] {
+        // un autre tableau choisi ; la limite retirée avant la reconnexion
+        for (autre, retiree) in [(false, false), (false, true), (true, false)] {
             let b = Banc::affiche(false, 5, Veille::Bini);
             b.minute_par_minute(4);
             b.passer(Duration::from_secs(59));
@@ -1278,6 +1274,9 @@ fn deconnexion_juste_avant_l_echeance() {
             assert_eq!(b.vue(), Vue::Aucune);
             if autre {
                 b.service.choisir_panneau(lire(&valbourg())).unwrap();
+            }
+            if retiree {
+                b.durer(false, 0, Veille::Bini);
             }
             b.passer(UNE_MINUTE);
             b.ouvrir(suite).unwrap();
@@ -1288,7 +1287,7 @@ fn deconnexion_juste_avant_l_echeance() {
             b.minute_par_minute(5);
             // un autre tableau : un autre contrôleur simulé, qui n'a rien reçu
             let recus = if autre { vec![] } else { vec![TRAME_DEPART.to_owned()] };
-            assert_eq!((b.affichages(), b.vue()), (recus, Vue::Aucune), "{suite:?}, {autre}");
+            assert_eq!((b.affichages(), b.vue()), (recus, Vue::Aucune), "{suite:?}, {autre}, {retiree}");
         }
     }
 }
@@ -1304,7 +1303,6 @@ impl Banc {
         (0..minutes).map(|_| { self.passer(UNE_MINUTE); ecrits() }).collect()
     }
     fn suivi(&self, op: Operation) {
-        self.service.commencer_suivi();
         self.service.executer_suivi(op, self.service.jeton()).unwrap();
     }
     fn reconnecter(&self) {
@@ -1356,7 +1354,7 @@ fn une_duree_n_entretient_pas_l_affichage_d_avant() {
 #[test]
 fn une_duree_ne_coupe_pas_le_maintien_d_un_affichage_voulu() {
     type Scenario = (&'static str, fn(&Banc));
-    let scenarios: [Scenario; 13] = [
+    let scenarios: [Scenario; 12] = [
         ("affichage", |b| b.faire(afficher(&DEPART))),
         ("affichage, puis « Lire l'état »", |b| {
             b.faire(afficher(&DEPART));
@@ -1372,10 +1370,6 @@ fn une_duree_ne_coupe_pas_le_maintien_d_un_affichage_voulu() {
         ("affichage, puis réinitialisation", |b| {
             b.faire(afficher(&DEPART));
             b.faire(Operation::Reinitialiser);
-        }),
-        ("suivi démarré, rien d'envoyé encore", |b| {
-            b.faire(afficher(&DEPART));
-            b.service.commencer_suivi();
         }),
         ("suivi en cours, train", |b| b.suivi(afficher(&DEPART))),
         ("suivi en cours, bleu", |b| b.suivi(Operation::Effacer)),
@@ -1506,10 +1500,11 @@ fn changer_la_duree_ou_la_veille() {
     b.minute_par_minute(120);
     b.durer(false, 5, Veille::Bini);
     assert_eq!((b.vue(), b.envois().len()), (reste(5, Veille::Bini), 1), "limite posée après coup");
-    // « Maintenir » décoché : le contrôleur décide ; recoché : repart de maintenant
+    // « Maintenir » décoché : le contrôleur décide ; recoché avant les 8 minutes :
+    // repart de maintenant
     b.passer(UNE_MINUTE);
     b.service.parametres(Parametres { envoi_seul: false, maintenir: false, duree_min: 5, veille: Veille::Bini, ..Parametres::default() });
-    b.minute_par_minute(20);
+    b.minute_par_minute(6);
     assert_eq!((b.vue(), b.envois().len()), (Vue::Aucune, 1));
     b.durer(false, 5, Veille::Bini);
     assert_eq!(b.vue(), reste(5, Veille::Bini));
@@ -1532,14 +1527,192 @@ fn sans_maintien_pas_de_duree() {
     assert_eq!((b.affichages(), b.vue()), (vec![TRAME_DEPART.to_owned()], Vue::Aucune));
 }
 
-/// L'adresse changée pendant le compte : la veille va au tableau qui montre
-/// l'affichage périmé, comme les renvois du maintien.
+/// L'adresse changée pendant le compte : renvois, questions du maintien et
+/// veille vont au tableau qui montre l'affichage, au-delà des 8 minutes du
+/// contrôleur. La nouvelle adresse sert au clic suivant.
 #[test]
 fn la_veille_part_a_l_adresse_de_l_affichage() {
-    let b = Banc::affiche(true, 5, Veille::Bleu);
-    b.service.parametres(Parametres { adresse: 21, duree_min: 5, ..Parametres::default() });
-    b.minute_par_minute(5);
-    assert_eq!(b.affichages().last().unwrap(), BLEU);
+    for envoi_seul in [true, false] {
+        let b = Banc::affiche(envoi_seul, 20, Veille::Bini);
+        b.service.parametres(Parametres { envoi_seul, adresse: 21, duree_min: 20, veille: Veille::Bini, ..Parametres::default() });
+        let mut trafic = b.trafic(50);
+        assert_eq!(b.vue(), Vue::EnVeille(Veille::Bini, None));
+        let muettes = trafic.iter().map(Vec::is_empty).collect::<Vec<_>>();
+        assert!(!muettes.windows(4).any(|m| m.iter().all(|vide| *vide)), "jamais 4 min sans dialogue : {trafic:?}");
+        assert!(trafic.concat().iter().all(|t| t.starts_with("01 12 30 32 30 ")), "envoi seul : {envoi_seul}, {trafic:?}");
+        assert_eq!(b.affichages().last().unwrap(), BINI);
+        b.ecrits.lock().unwrap().clear();
+        b.faire(Operation::LireEtat);
+        b.faire(afficher(&DEPART));
+        trafic = b.trafic(3);
+        assert!(trafic.concat().iter().all(|t| t.starts_with("01 12 30 32 31 ")), "{trafic:?}");
+    }
+}
+
+/// « Maintenir » décoché plus de 8 minutes : le contrôleur a pu mettre le
+/// tableau au bleu. Recoché, ni compte ni renvoi avant un nouvel envoi, même si
+/// le contrôleur réclame le texte.
+#[test]
+fn maintenir_recoche_apres_le_bleu_du_controleur() {
+    let decocher = |b: &Banc, envoi_seul, duree_min| {
+        b.service.parametres(Parametres { envoi_seul, maintenir: false, duree_min, ..Parametres::default() });
+        b.vider();
+    };
+    for envoi_seul in [true, false] {
+        for duree in [0, 30] {
+            for reconnecte in [false, true] {
+                let cas = format!("envoi seul : {envoi_seul}, durée {duree}, reconnecté : {reconnecte}");
+                let b = Banc::affiche(envoi_seul, duree, Veille::Bleu);
+                decocher(&b, envoi_seul, duree);
+                assert_eq!(b.vue(), Vue::Aucune, "{cas}");
+                if reconnecte {
+                    b.faire(Operation::Deconnecter);
+                }
+                b.minute_par_minute(60);
+                if reconnecte {
+                    b.ouvrir(Cible::Tableau).unwrap(); // les questions ne ramènent pas l'affichage
+                }
+                b.faire(Operation::LireEtat);
+                b.cotapi.appareil().break_recu(Duration::from_millis(250)); // S0 = PF : « renvoyez »
+                b.durer(envoi_seul, duree, Veille::Bleu);
+                assert_eq!(b.vue(), Vue::Aucune, "{cas}");
+                b.minute_par_minute(30);
+                assert_eq!((b.affichages().len(), b.vue()), (1, Vue::Aucune), "{cas}");
+                assert_eq!(b.journal().contains("a pu passer au bleu"), !reconnecte, "{cas}\n{}", b.journal());
+                b.faire(afficher(&DEPART));
+                let attendue = if duree == 0 { Vue::Aucune } else { reste(30, Veille::Bleu) };
+                assert_eq!(b.vue(), attendue, "{cas}");
+                b.minute_par_minute(3);
+                assert_eq!(b.affichages().len(), if envoi_seul { 3 } else { 2 }, "{cas}");
+            }
+
+            // moins de 8 minutes : toujours là, et entretenu avant la huitième ;
+            // le temps passé avec le maintien ne compte pas
+            let b = Banc::affiche(envoi_seul, duree, Veille::Bleu);
+            b.minute_par_minute(21);
+            decocher(&b, envoi_seul, duree);
+            b.minute_par_minute(5);
+            b.faire(Operation::LireEtat); // un dialogue : 8 minutes de plus
+            b.minute_par_minute(6);
+            b.passer(Duration::from_secs(50));
+            b.durer(envoi_seul, duree, Veille::Bleu);
+            assert_eq!(b.vue(), if duree == 0 { Vue::Aucune } else { reste(30, Veille::Bleu) });
+            b.ecrits.lock().unwrap().clear();
+            b.passer(Duration::from_secs(45));
+            let entretien = if envoi_seul { TRAME_DEPART } else { S0 };
+            let ecrits: Vec<String> = b.ecrits.lock().unwrap().iter().map(|t| hexa(t)).collect();
+            assert_eq!(ecrits, [entretien], "envoi seul : {envoi_seul}, durée {duree}");
+            assert!(!b.journal().contains("a pu passer au bleu"), "{}", b.journal());
+        }
+        // un BINI est tenu même décoché : rien à oublier
+        let b = Banc::affiche(envoi_seul, 0, Veille::Bleu);
+        b.faire(Operation::Bini);
+        decocher(&b, envoi_seul, 0);
+        b.minute_par_minute(60);
+        b.durer(envoi_seul, 0, Veille::Bleu);
+        let attendu = if envoi_seul { vec![BINI; 10] } else { vec![S0; 30] };
+        assert_eq!(b.trafic(30).concat(), attendu);
+    }
+    // même si le tableau a été muet plus de 8 minutes : il revient avec lui
+    let b = Banc::affiche(false, 0, Veille::Bleu);
+    b.faire(Operation::Bini);
+    decocher(&b, false, 0);
+    b.cotapi.appareil().adresse = 33;
+    b.minute_par_minute(20);
+    b.durer(false, 0, Veille::Bleu);
+    b.cotapi.appareil().adresse = ADRESSE_DEFAUT;
+    b.cotapi.appareil().break_recu(Duration::from_millis(250));
+    b.minute_par_minute(2);
+    assert_eq!(b.affichages(), [TRAME_DEPART, BINI, BINI]);
+}
+
+/// Une durée est choisie après une déconnexion ou une reconnexion, puis remise à
+/// « Sans limite » : l'affichage de la liaison précédente ne revient pas, même
+/// si le contrôleur le réclame.
+#[test]
+fn une_duree_fait_oublier_l_affichage_d_avant() {
+    for avant_la_connexion in [true, false] {
+        for apres in [1, 20] {
+            let b = Banc::affiche(false, 0, Veille::Bleu);
+            b.faire(Operation::Deconnecter);
+            if avant_la_connexion {
+                b.durer(false, 30, Veille::Bleu);
+            }
+            b.passer(UNE_MINUTE);
+            b.ouvrir(Cible::Tableau).unwrap();
+            b.durer(false, 30, Veille::Bleu);
+            b.minute_par_minute(apres);
+            b.cotapi.appareil().break_recu(Duration::from_millis(250));
+            b.durer(false, 0, Veille::Bleu);
+            b.minute_par_minute(10);
+            assert_eq!((b.affichages().len(), b.vue()), (1, Vue::Aucune), "{avant_la_connexion}, {apres} min");
+        }
+    }
+    // un bleu à la main, sans compte
+    let b = banc();
+    b.durer(false, 30, Veille::Bini);
+    b.ouvrir(Cible::Tableau).unwrap();
+    b.faire(Operation::Effacer);
+    b.reconnecter();
+    b.cotapi.appareil().break_recu(Duration::from_millis(250));
+    b.durer(false, 0, Veille::Bini);
+    b.minute_par_minute(10);
+    assert_eq!(b.affichages(), [BLEU]);
+}
+
+/// Un clic pendant l'envoi de la veille ou du maintien attend sa fin, au lieu
+/// d'être refusé.
+#[test]
+fn clic_pendant_un_envoi_du_fil() {
+    // (ligne écrite pendant l'envoi, minutes avant lui)
+    let autre = [15, 2, 39, 61, 61, 61, 61, 26];
+    let trame = hexa(&Panneau::sierre().message(ADRESSE_DEFAUT, &autre).unwrap());
+    for (ligne, duree) in [("Durée de l'affichage écoulée", 2), ("Maintien : affichage renvoyé", 60)] {
+        for deconnecter in [false, true] {
+            let clic = move || if deconnecter { Operation::Deconnecter } else { afficher(&autre) };
+            let b = Banc::affiche(true, duree, Veille::Bleu);
+            let fait = Arc::new(Mutex::new(None));
+            let garde = fait.clone();
+            *b.sortie.rappel.lock().unwrap() = Some(Box::new(move |texte, s| {
+                if texte.starts_with(ligne) && garde.lock().unwrap().is_none() {
+                    let (service, avant) = (s.clone(), s.jeton());
+                    *garde.lock().unwrap() = Some(std::thread::spawn(move || service.executer(clic())));
+                    while s.jeton() == avant {
+                        std::thread::yield_now(); // le clic a bien eu lieu pendant l'envoi
+                    }
+                    std::thread::sleep(Duration::from_millis(50)); // le temps d'un refus
+                }
+            }));
+            b.minute_par_minute(3);
+            let r = fait.lock().unwrap().take().expect(ligne).join().unwrap();
+            r.unwrap_or_else(|e| panic!("{ligne} : {e}\n{}", b.journal()));
+            let e = b.service.etat();
+            assert_eq!((e.connecte, e.occupe), (!deconnecter, false));
+            let attendu = match (deconnecter, duree) {
+                (false, _) => trame.as_str(), // l'envoi demandé l'emporte
+                (true, 2) => BLEU,
+                (true, _) => TRAME_DEPART,
+            };
+            assert_eq!(b.affichages().last().unwrap(), attendu);
+        }
+    }
+}
+
+/// L'horloge du PC corrigée pendant le compte : l'heure annoncée suit, la durée
+/// ne change pas.
+#[test]
+fn horloge_du_pc_corrigee_pendant_le_compte() {
+    let b = Banc::affiche(true, 30, Veille::Bleu);
+    b.passer(UNE_MINUTE);
+    for ecart in [3_600_000, -3_600_000, -5_000] {
+        b.horloge.corriger(ecart);
+        b.passer(Duration::from_secs(1));
+        assert_eq!(b.vue(), reste(29, Veille::Bleu), "corrigée de {ecart} ms");
+    }
+    b.minute_par_minute(28);
+    assert_eq!(b.vue(), reste(1, Veille::Bleu));
+    b.passer(UNE_MINUTE);
+    assert_eq!(b.vue(), Vue::EnVeille(Veille::Bleu, None));
 }
 
 /// 0, le défaut : ce qui sort du port est ce que la 0.7.0 envoyait, octet pour

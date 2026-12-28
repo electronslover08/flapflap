@@ -131,13 +131,17 @@ pub fn panneau_courant(etat: State<'_, Etat>) -> PanneauVue {
     vue_courante(&etat.service)
 }
 
-/// Change de tableau, puis enregistre aussitôt ce choix : une coupure juste
-/// après ne ramène pas l'ancien. Un échec d'écriture est dit au journal.
+/// Enregistre le choix, puis change de tableau : une coupure juste après ne
+/// ramène pas l'ancien. Un choix impossible à enregistrer ne change rien, au
+/// lieu de laisser le lancement suivant revenir à l'ancien sans le dire.
 fn choisir(service: &Service, registre: &Registre, dossier: &Path, simulateur: bool, choix: &ChoixPanneau) -> Res<PanneauVue> {
-    service.choisir_panneau(panneau::charger(dossier, choix)?)?;
-    if let Err(raison) = registre.choisir(cle_choix(simulateur), choix, &horodatage()) {
-        service.consigner(raison, Niveau::Alerte);
-    }
+    service.choisir_panneau_apres(panneau::charger(dossier, choix)?, || {
+        registre.choisir(cle_choix(simulateur), choix, &horodatage()).map_err(|raison| {
+            let refus = msg!("panneau.choix_non_enregistre", raison = raison);
+            service.consigner(refus.clone(), Niveau::Alerte);
+            refus
+        })
+    })?;
     Ok(vue_courante(service))
 }
 
@@ -230,7 +234,7 @@ pub async fn importer_catalogue(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use flapflap_core::horloge::{DateHeure, HorlogeVirtuelle};
     use flapflap_core::service::{Config, EtatService, FabriqueSimulee, Sortie};
@@ -246,7 +250,7 @@ mod tests {
         fn progression(&self, _: Option<u8>) {}
     }
 
-    fn service() -> Service {
+    pub(crate) fn service() -> Service {
         let horloge = Arc::new(HorlogeVirtuelle::new());
         Service::demarrer(Config {
             fabrique: Arc::new(FabriqueSimulee::new(horloge.clone())),
@@ -427,6 +431,42 @@ mod tests {
         let inconnu = ChoixPanneau::deserialize(choisi("valbourg-1", "Valbourg", "1", "P5(3)")).unwrap();
         assert_eq!(choisir(&service(), &registre, &d, false, &inconnu).unwrap_err().cle, "panneau.introuvable");
         assert_eq!(demarrer(&f, &d, false).2 .0, "aarau-p5v3");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// Fichier tenu par un autre programme (antivirus, sauvegarde) : le tableau
+    /// ne change pas sans être enregistré, et le choix reste à refaire. Tenu un
+    /// court moment, il est attendu.
+    #[test]
+    #[cfg(windows)]
+    fn choix_impossible_a_enregistrer() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let d = dossier("tenu");
+        let f = d.join("preferences.json");
+        // sans FILE_SHARE_DELETE : lecture et écriture passent, le renommage non
+        let tenir = || std::fs::File::options().read(true).share_mode(1 | 2).open(&f).unwrap();
+        let aarau = ChoixPanneau::deserialize(choisi("aarau-p5v3", "Aarau", "4", "P5v(3)")).unwrap();
+        for simulateur in [false, true] {
+            std::fs::write(&f, r#"{"schema_version":1}"#).unwrap();
+            let s = service();
+            let (jeton, registre) = (s.jeton(), Registre::new(f.clone(), &preferences::charger(&f, "h")));
+            let tenu = tenir();
+            let refus = choisir(&s, &registre, &d, simulateur, &aarau).unwrap_err();
+            assert_eq!(refus.cle, "panneau.choix_non_enregistre");
+            assert!(refus.to_string().contains("preferences.json"), "{refus}");
+            assert_eq!((s.panneau().id.as_str(), s.jeton()), ("sierre-voie-3", jeton), "le tableau et le suivi continuent");
+            drop(tenu);
+            assert_eq!(demarrer(&f, &d, simulateur).2 .0, s.panneau().id, "le lancement suivant montre le même tableau");
+            // un nouvel essai, le fichier relâché peu après
+            let tenu = tenir();
+            let relacher = std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_millis(300));
+                drop(tenu);
+            });
+            assert_eq!(choisir(&s, &registre, &d, simulateur, &aarau).unwrap().resume.id, "aarau-p5v3");
+            relacher.join().unwrap();
+            assert_eq!(demarrer(&f, &d, simulateur).2 .0, "aarau-p5v3");
+        }
         let _ = std::fs::remove_dir_all(&d);
     }
 

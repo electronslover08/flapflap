@@ -1049,7 +1049,7 @@ describe("durée de l'affichage et veille du tableau", () => {
     expect(ligne("affichage.veille").textContent).not.toContain("BINI impossible");
   });
 
-  it("près de l'aperçu : l'heure de fin et la suite, puis la veille ; rien sans compte ni pendant le suivi", async () => {
+  it("près de l'aperçu : l'heure de fin et la suite, puis la veille ; rien sans compte", async () => {
     vi.useFakeTimers({ now: new Date(2026, 11, 28, 14, 35), toFake: ["Date"] });
     await lancer();
     tauri.changerEtat({ connecte: true, cible: "tableau", port: "COM3" });
@@ -1063,7 +1063,11 @@ describe("durée de l'affichage et veille du tableau", () => {
     tauri.changerEtat({ occupe: true });
     tauri.changerEtat({ occupe: false });
     expect(zone.firstChild).toBe(enfant);
+    // « Comme en gare » qui n'a encore rien envoyé : le compte continue
+    tauri.emettre("gare", suivi({ phase: "hors_ligne", train: null, positions: null, envoye: false, message: { cle: "gare.erreur.http", params: { code: 503 } } }));
+    expect(bandeau()).toBe("Affiché jusqu'à 14:45, puis BINI");
     tauri.emettre("gare", suivi());
+    tauri.changerEtat({ veille: undefined }); // son premier train est parti
     expect(bandeau()).toBe("");
     tauri.emettre("gare", { actif: false, phase: "arret" });
     tauri.emettre("envoye", { genre: "bini", suivi: false, positions: vueSierre().modules.map((m) => vueSierre().bini_palettes.find((v) => v.module === m.cle)?.position ?? m.neutre) });
@@ -1074,14 +1078,32 @@ describe("durée de l'affichage et veille du tableau", () => {
     expect(bandeau()).toBe("");
   });
 
-  it("BINI choisi mais impossible : la vraie suite, et la raison une seule fois", async () => {
+  it("BINI choisi mais impossible : la vraie suite, et la raison une seule fois, avec et sans « Comme en gare »", async () => {
     await lancer();
     const raison = { cle: "affichage.bini_absent" };
     tauri.changerEtat({ connecte: true, cible: "tableau", port: "COM3", veille: { etat: "compte", fin: Date.now() + 1000, ensuite: "bleu", raison } });
-    expect(bandeau()).toMatch(/puis BLEU$/);
-    const tout = document.querySelector(".ligne-suivi")?.textContent ?? "";
-    expect(tout.split("valable.")).toHaveLength(2);
-    expect(tout).toContain("Veille au BLEU à la place.");
+    for (const actif of [false, true]) {
+      if (actif) tauri.emettre("gare", suivi({ phase: "chargement", train: null, positions: null, envoye: false }));
+      expect(bandeau()).toMatch(/puis BLEU$/);
+      const tout = document.querySelector(".ligne-suivi")?.textContent ?? "";
+      expect(tout.split("valable.")).toHaveLength(2);
+      expect(tout).toContain("Veille au BLEU à la place.");
+    }
+  });
+
+  it("Échap dans le champ : le nombre tapé est abandonné, le compte ne repart pas", async () => {
+    const app = await lancer();
+    cocher(app, true);
+    app.prefs.set("affichage.duree_min", 30);
+    app.ouvrirParametres("connexion");
+    const champ = document.querySelector<HTMLInputElement>("#duree-affichage") as HTMLInputElement;
+    champ.focus();
+    const avant = envoyes().length;
+    champ.value = "5";
+    champ.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    champ.dispatchEvent(new Event("blur"));
+    expect(envoyes()).toHaveLength(avant);
+    expect([app.prefs.get("affichage.duree_min"), champ.value]).toEqual([30, "30"]);
   });
 
   it("fin après minuit : « demain », dans les quatre langues", () => {

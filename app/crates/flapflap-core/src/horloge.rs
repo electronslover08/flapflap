@@ -5,6 +5,7 @@
 //! virtuelle, une attente avance le temps sans dormir : la recherche des 256
 //! adresses se teste en quelques millisecondes.
 
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -79,6 +80,8 @@ impl Horloge for HorlogeReelle {
 #[derive(Default)]
 pub struct HorlogeVirtuelle {
     t: Mutex<Duration>,
+    /// Écart de l'heure montrée, en millisecondes.
+    ecart: AtomicI64,
 }
 
 impl HorlogeVirtuelle {
@@ -89,6 +92,11 @@ impl HorlogeVirtuelle {
     pub fn avancer(&self, duree: Duration) {
         *self.t.lock().unwrap_or_else(|p| p.into_inner()) += duree;
     }
+
+    /// L'heure du PC est corrigée, sans que le temps passe.
+    pub fn corriger(&self, ms: i64) {
+        self.ecart.fetch_add(ms, Ordering::Relaxed);
+    }
 }
 
 impl Horloge for HorlogeVirtuelle {
@@ -97,7 +105,7 @@ impl Horloge for HorlogeVirtuelle {
     }
 
     fn epoque_ms(&self) -> i64 {
-        self.maintenant().as_millis() as i64
+        self.maintenant().as_millis() as i64 + self.ecart.load(Ordering::Relaxed)
     }
 
     fn attendre(&self, duree: Duration) {

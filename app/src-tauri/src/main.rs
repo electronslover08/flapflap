@@ -12,7 +12,7 @@ mod sortie;
 use std::io::Write;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use flapflap_core::horloge::{Horloge, HorlogeReelle};
@@ -214,7 +214,7 @@ fn main() {
     constructeur
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(Etat { service, chemins, demarrage, simule, langue: panneaux::Langue::new(langue), registre })
+        .manage(Etat { service, chemins, reglages: Mutex::new(demarrage.reglages.clone()), demarrage, simule, langue: panneaux::Langue::new(langue), registre })
         .manage(maj::EtatMaj::default())
         .manage(suivi)
         .setup(move |app| {

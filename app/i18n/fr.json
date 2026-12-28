@@ -86,6 +86,8 @@
   "preferences.non_enregistrees": "Préférences non enregistrées ({chemin}) : {erreur}",
   "preferences.sans_copie": "fichier illisible, et sa copie de sauvegarde a échoué : il est laissé tel quel",
   "preferences.refusee": "Préférence refusée, non enregistrée : {cle}",
+  "preferences.verrou_pris": "une autre fenêtre FlapFlap utilise « {chemin} »",
+  "preferences.sans_verrou": "« {chemin} » inutilisable ({erreur}). Tes choix sont enregistrés quand même ; n'ouvre pas deux FlapFlap à la fois.",
 
   "theme.erreur.objet": "Le fichier ne contient pas un jeu de couleurs (objet JSON attendu).",
   "theme.erreur.format": "Format inconnu : « format » doit valoir « {attendu} ».",
@@ -721,6 +723,7 @@
   "service.panneau_choisi": "Tableau choisi : {panneau}.",
   "service.veille": "Durée de l'affichage écoulée ({duree} min) : le tableau passe en veille.",
   "service.veille_sans_bini": "Veille au BLEU à la place de BINI : {raison}",
+  "service.affichage_oublie": "Plus de 8 min sans dialogue : le tableau a pu passer au bleu. Pour le maintenir, renvoie ton affichage.",
 
   "reglages.composition_invalide": "« composition » invalide : affichage neutre",
   "reglages.position_invalide": "composition, {module} : position invalide ({valeur}) : neutre",
@@ -1062,6 +1065,7 @@
   "panneau.reimporte": "Le tableau actuel a été réimporté, mais ses anciennes données servent encore. Choisis-le à nouveau pour employer les nouvelles.",
   "panneau.ordre.plus_tard": "Rien ne part maintenant : ton accord vaut pour les envois à venir.",
   "panneau.ordre.accepter": "Accepter",
+  "panneau.choix_non_enregistre": "Le tableau n'a pas changé : ton choix n'a pas pu être enregistré. Réessaie. {raison}",
 
   "gare.bouton": "Comme en gare",
   "gare.info": "Suit en direct le prochain train de la voie, d'après l'horaire officiel. Une à deux requêtes par minute à transport.opendata.ch.",
@@ -1117,7 +1121,7 @@
   "info.selecteur": "Choisis la palette de ce module. N'envoie rien au tableau.",
   "info.selecteur_obsolete": "Palette obsolète : encore dans le module, mais plus valable. Elle s'envoie quand même.",
   "info.activer_relecture": "Passe la liaison en « avec relecture » : le tableau répond au PC.",
-  "info.gare_arreter": "Arrête les requêtes et les envois automatiques. Ne change pas le tableau.",
+  "info.gare_arreter": "Arrête les requêtes et les envois automatiques. Ne change pas le tableau. Si un train reste affiché, sa durée limitée part à ce moment.",
   "info.journal": "Montre ou cache les messages et les échanges avec le tableau.",
   "info.alerte": "Ouvre le journal, où l'alerte est détaillée.",
   "info.aide": "Explique la vue ouverte et montre les raccourcis clavier.",

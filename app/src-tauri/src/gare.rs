@@ -394,7 +394,6 @@ impl Moteur {
         }
         self.suivi = Some((id, suivi));
         self.session = Some(Session { jeton, panneau: panneau.id.clone(), bini });
-        self.cfg.service.commencer_suivi();
         (self.refuse, self.annonce, self.raison_bini) = (None, None, None);
         (self.ecart, self.ecart_annonce) = (0, false);
         self.journal(msg!("gare.actif", panneau = panneau.nom()), Niveau::Info);
@@ -1016,8 +1015,8 @@ mod tests {
         assert!(b.etat().actif);
     }
 
-    /// Durée de l'affichage : le suivi l'annule dès le clic, avant son premier
-    /// envoi ; elle repart à l'arrêt si un train est là, pas pour BINI.
+    /// Durée de l'affichage : le premier envoi du suivi l'annule ; elle repart à
+    /// l'arrêt si un train est là, pas pour BINI.
     #[test]
     fn duree_de_l_affichage_pendant_le_suivi() {
         let minutes = |n: u64| std::time::Duration::from_secs(60 * n);
@@ -1032,12 +1031,9 @@ mod tests {
         assert!(compte(&b));
         b.envois();
 
-        // l'horaire n'a pas encore répondu
+        // l'horaire n'a pas encore répondu : le compte continue
         b.demarrer("3", true).unwrap();
-        assert!(!compte(&b));
-        b.materiel.1.avancer(minutes(20));
-        b.service.tic();
-        assert_eq!(b.envois(), vec![], "le tableau garde l'affichage");
+        assert!(compte(&b));
         b.jusqu_a(a(22, 23) + 10);
         assert_eq!(b.envois(), [train(&IR95)]);
         b.materiel.1.avancer(minutes(20));
@@ -1069,6 +1065,36 @@ mod tests {
         b.materiel.1.avancer(minutes(60));
         b.service.tic();
         assert_eq!(b.envois(), vec![]);
+    }
+
+    /// L'horaire ne répond pas dès le départ : l'affichage fait à la main ne reste
+    /// pas sans limite. La veille part à son heure, le suivi continue, et son
+    /// premier train prend la place de la veille.
+    #[test]
+    fn horaire_muet_des_le_debut_avec_une_duree() {
+        let minute = std::time::Duration::from_secs(60);
+        for envoi_seul in [true, false] {
+            let mut b = Banc::new(a(22, 20));
+            b.service.parametres(Parametres { envoi_seul, duree_min: 2, veille: Veille::Bini, ..Parametres::default() });
+            b.connecter();
+            b.manuel(Operation::Afficher { positions: IR90.to_vec(), verifier: false, delai: 0 });
+            b.envois();
+            (b.departs, b.arrivees) = (panne(), panne());
+            b.demarrer("3", true).unwrap();
+            for passees in 1..=3 {
+                b.materiel.1.avancer(minute);
+                b.service.tic();
+                b.jusqu_a(a(22, 20) + 60 * passees);
+                let attendu = if passees == 2 { vec![(GenreEnvoi::Bini, false, BINI.to_vec())] } else { vec![] };
+                assert_eq!(b.envois(), attendu, "minute {passees}");
+                assert!(b.etat().actif);
+            }
+            assert_eq!(b.service.etat().veille, Some(EtatVeille::EnVeille { montre: Veille::Bini, raison: None }));
+            (b.departs, b.arrivees) = (enregistree(enregistre!("sierre_ir95_2228")), enregistree(SANS_ARRIVEE));
+            b.jusqu_a(a(22, 28));
+            assert_eq!(b.envois(), [train(&IR95)]);
+            assert_eq!(b.service.etat().veille, None);
+        }
     }
 
     /// Une durée est choisie et le câble se débranche pendant le suivi : à la
@@ -1114,30 +1140,42 @@ mod tests {
     /// revient pas à la reconnexion, même si le contrôleur le réclame.
     #[test]
     fn veille_manquee_puis_reconnexion() {
-        let b = Banc::new(a(22, 23));
-        b.service.parametres(Parametres { envoi_seul: false, duree_min: 1, ..Parametres::default() });
-        b.connecter();
-        b.manuel(Operation::Afficher { positions: IR90.to_vec(), verifier: false, delai: 0 });
-        b.materiel.0.lock().unwrap().cotapi.debrancher();
-        b.materiel.1.avancer(std::time::Duration::from_secs(60));
-        b.service.tic();
-        assert!(!b.service.etat().connecte);
-        *b.materiel.0.lock().unwrap() = FabriqueSimulee::new(b.materiel.1.clone());
-        b.connecter();
-        // contrôleur redémarré : S0 demande un renvoi
-        b.materiel.0.lock().unwrap().cotapi.appareil().break_recu(std::time::Duration::from_millis(250));
-        b.materiel.1.avancer(std::time::Duration::from_secs(60));
-        b.service.tic();
-        // même si l'on retire la limite, ce qui fait reprendre les questions
-        b.service.parametres(Parametres { envoi_seul: false, ..Parametres::default() });
-        b.service.tic();
-        let questions = b.materiel.0.lock().unwrap().cotapi.appareil().questions;
-        b.materiel.1.avancer(std::time::Duration::from_secs(60));
-        b.service.tic();
-        assert_eq!(b.materiel.0.lock().unwrap().cotapi.appareil().questions, questions + 1);
-        let recus = b.materiel.0.lock().unwrap().cotapi.appareil().recus.clone();
-        assert!(recus.iter().all(|t| t[5] != 0x02), "{recus:?}");
-        assert!(b.service.etat().connecte);
+        let minute = std::time::Duration::from_secs(60);
+        // la limite est retirée avant la reconnexion, ou après
+        for avant in [false, true] {
+            let b = Banc::new(a(22, 23));
+            b.service.parametres(Parametres { envoi_seul: false, duree_min: 1, ..Parametres::default() });
+            b.connecter();
+            b.manuel(Operation::Afficher { positions: IR90.to_vec(), verifier: false, delai: 0 });
+            b.materiel.0.lock().unwrap().cotapi.debrancher();
+            b.materiel.1.avancer(minute);
+            b.service.tic();
+            assert!(!b.service.etat().connecte);
+            *b.materiel.0.lock().unwrap() = FabriqueSimulee::new(b.materiel.1.clone());
+            let sans_limite = || {
+                b.service.parametres(Parametres { envoi_seul: false, ..Parametres::default() });
+                b.service.tic();
+            };
+            if avant {
+                sans_limite();
+            }
+            b.connecter();
+            // contrôleur redémarré : S0 demande un renvoi
+            b.materiel.0.lock().unwrap().cotapi.appareil().break_recu(std::time::Duration::from_millis(250));
+            b.materiel.1.avancer(minute);
+            b.service.tic();
+            // même si l'on retire la limite, ce qui fait reprendre les questions
+            if !avant {
+                sans_limite();
+            }
+            let questions = b.materiel.0.lock().unwrap().cotapi.appareil().questions;
+            b.materiel.1.avancer(minute);
+            b.service.tic();
+            assert_eq!(b.materiel.0.lock().unwrap().cotapi.appareil().questions, questions + 1);
+            let recus = b.materiel.0.lock().unwrap().cotapi.appareil().recus.clone();
+            assert!(recus.iter().all(|t| t[5] != 0x02), "{recus:?}");
+            assert!(b.service.etat().connecte);
+        }
     }
 
     /// Action pendant une requête : la réponse, arrivée après, n'envoie rien.

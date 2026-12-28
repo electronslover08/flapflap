@@ -18,7 +18,7 @@ use flapflap_core::service::{self, EtatService, FabriqueSimulee, Operation, Para
 use flapflap_core::panneau::{self, PanneauVue};
 use serde::Serialize;
 use serde_json::Value;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use tauri::window::Color;
 use tauri::{AppHandle, State, Theme, WebviewWindow};
 use tauri_plugin_dialog::DialogExt;
@@ -98,6 +98,26 @@ pub struct Etat {
     pub simule: Option<Arc<FabriqueSimulee>>,
     pub langue: Langue,
     pub registre: Arc<Registre>,
+    /// Derniers réglages reçus de l'interface.
+    pub reglages: Mutex<Reglages>,
+}
+
+impl Etat {
+    /// Page rechargée : le tableau, les préférences et les réglages
+    /// d'aujourd'hui, pas ceux du lancement (Sierre, peut-être, alors qu'un
+    /// autre tableau est choisi).
+    fn demarrage_actuel(&self) -> Demarrage {
+        Demarrage {
+            panneau: vue_courante(&self.service),
+            preferences: self.registre.connues(),
+            reglages: self.reglages.lock().unwrap_or_else(PoisonError::into_inner).clone(),
+            ..self.demarrage.clone()
+        }
+    }
+
+    fn retenir_reglages(&self, reglages: &Reglages) {
+        *self.reglages.lock().unwrap_or_else(PoisonError::into_inner) = reglages.clone();
+    }
 }
 
 pub async fn bloquant<T: Send + 'static>(f: impl FnOnce() -> Res<T> + Send + 'static) -> Res<T> {
@@ -109,11 +129,9 @@ async fn operation(etat: &State<'_, Etat>, op: Operation) -> Res<Resultat> {
     bloquant(move || service.executer(op)).await
 }
 
-/// Page rechargée : le tableau et les préférences d'aujourd'hui, pas ceux du
-/// lancement (Sierre, peut-être, alors qu'un autre tableau est choisi).
 #[tauri::command]
 pub fn demarrage(etat: State<'_, Etat>) -> Demarrage {
-    Demarrage { panneau: vue_courante(&etat.service), preferences: etat.registre.connues(), ..etat.demarrage.clone() }
+    etat.demarrage_actuel()
 }
 
 /// L'interface est dessinée : la fenêtre apparaît (pas de flash blanc).
@@ -240,6 +258,7 @@ pub async fn palinc(etat: State<'_, Etat>, action: Action, champs: Champs) -> Re
 #[tauri::command]
 pub async fn enregistrer_reglages(etat: State<'_, Etat>, reglages: Reglages) -> Res<()> {
     let chemin = etat.chemins.reglages.clone();
+    etat.retenir_reglages(&reglages); // même si l'écriture échoue : le prochain enregistrement les reprend
     bloquant(move || {
         ecrire_reglages(&chemin, &reglages)
             .map_err(|e| msg!("commande.reglages_non_enregistres", chemin = chemin.display().to_string(), erreur = e.to_string()))
@@ -641,4 +660,49 @@ pub fn relancer(app: AppHandle, simulateur: bool) -> Res<()> {
 #[tauri::command]
 pub fn quitter(app: AppHandle) {
     app.exit(0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Page rechargée : les réglages changés depuis le lancement restent.
+    #[test]
+    fn page_rechargee_avec_les_derniers_reglages() {
+        let service = Arc::new(crate::panneaux::tests::service());
+        let chemins = Chemins::new(true, Some(std::env::temp_dir().join("flapflap-jamais-ecrit").join("reglages.json")));
+        let lu = preferences::charger(&chemins.preferences, "h");
+        let etat = Etat {
+            demarrage: Demarrage {
+                reglages: Reglages::default(),
+                erreurs_reglages: vec![],
+                preferences: lu.preferences.clone(),
+                erreurs_preferences: vec![],
+                chemin_preferences: String::new(),
+                accent_systeme: None,
+                langues_systeme: vec![],
+                build: InfoBuild::actuel(),
+                windows: String::new(),
+                webview: String::new(),
+                chemin_reglages: String::new(),
+                chemin_protocole: String::new(),
+                version: String::new(),
+                simulateur: true,
+                capture: None,
+                panneau: vue_courante(&service),
+                erreurs_panneaux: vec![],
+                chemin_panneaux: String::new(),
+            },
+            registre: Arc::new(Registre::new(chemins.preferences.clone(), &lu)),
+            service,
+            chemins,
+            simule: None,
+            langue: Langue::new("fr"),
+            reglages: Mutex::new(Reglages::default()),
+        };
+        assert_eq!(etat.demarrage_actuel().reglages, Reglages::default());
+        let changes = Reglages { port: "COM7".into(), adresse: 4, theme: "dark".into(), ..Reglages::default() };
+        etat.retenir_reglages(&changes);
+        assert_eq!(etat.demarrage_actuel().reglages, changes);
+    }
 }

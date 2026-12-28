@@ -1,6 +1,6 @@
 // Champ numérique avec boutons − / + (remplace ChampNombre de fia_gui.py) :
 // une valeur tapée est ramenée dans [mini, maxi] (Entrée ou sortie du champ),
-// une valeur illisible devient la valeur par défaut.
+// une valeur illisible devient la valeur par défaut. Échap abandonne la saisie.
 
 import { h, icone } from "../dom";
 import { t } from "../i18n";
@@ -60,6 +60,7 @@ export function champNombre(options: {
   input.addEventListener("blur", normaliser);
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter") normaliser();
+    else if (e.key === "Escape") input.value = format(derniere); // la touche fait aussi son effet ailleurs (fermer la page)
     else if (e.key === "ArrowUp") {
       e.preventDefault();
       pas(1);

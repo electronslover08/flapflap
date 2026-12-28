@@ -28,7 +28,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::{Mutex, OnceLock, PoisonError};
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Duration;
 
 const SCHEMA: &str = include_str!("../../../preferences/schema.json");
@@ -502,11 +502,13 @@ struct Suivi {
     non_lues: NonLues,
     /// Le fichier refusé a déjà sa copie.
     copie: bool,
+    /// « Écrit sans verrou » déjà dit.
+    sans_verrou: bool,
 }
 
 impl Registre {
     pub fn new(chemin: PathBuf, lu: &Chargement) -> Registre {
-        let suivi = Suivi { connues: lu.preferences.clone(), non_lues: lu.non_lues.clone(), copie: lu.sauvegarde.is_some() };
+        let suivi = Suivi { connues: lu.preferences.clone(), non_lues: lu.non_lues.clone(), copie: lu.sauvegarde.is_some(), sans_verrou: false };
         Registre { chemin, suivi: Mutex::new(suivi) }
     }
 
@@ -520,8 +522,13 @@ impl Registre {
     /// - Rien de changé : le fichier n'est pas touché.
     /// - Tableau choisi : jamais pris ici, voir [`Registre::choisir`].
     pub fn enregistrer(&self, preferences: &Value, horodatage: &str) -> Result<Vec<Message>, Message> {
-        let (v, messages, refusees) = valider_detail(preferences);
-        self.ecrire(preferences, &v, &refusees, false, horodatage)?;
+        let (v, mut messages, refusees) = valider_detail(preferences);
+        if let Some(sans_verrou) = self.ecrire(preferences, &v, &refusees, false, horodatage)? {
+            let mut suivi = self.suivi();
+            if !std::mem::replace(&mut suivi.sans_verrou, true) {
+                messages.push(sans_verrou);
+            }
+        }
         Ok(messages)
     }
 
@@ -534,13 +541,17 @@ impl Registre {
         let (v, messages, refusees) = valider_detail(&recu);
         match messages.into_iter().next() {
             Some(refus) => Err(self.non_enregistrees(refus)),
-            None => self.ecrire(&recu, &v, &refusees, true, horodatage),
+            None => self.ecrire(&recu, &v, &refusees, true, horodatage).map(|_| ()),
         }
     }
 
     /// Dernier état lu ou enregistré : celui d'une page rechargée.
     pub fn connues(&self) -> Value {
-        self.suivi.lock().unwrap_or_else(PoisonError::into_inner).connues.clone()
+        self.suivi().connues.clone()
+    }
+
+    fn suivi(&self) -> MutexGuard<'_, Suivi> {
+        self.suivi.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     fn non_enregistrees(&self, erreur: Message) -> Message {
@@ -548,10 +559,10 @@ impl Registre {
     }
 
     /// `choix` : seulement le tableau choisi, même égal à son défaut ; sinon tout
-    /// le reste.
-    fn ecrire(&self, recues: &Value, v: &Value, refusees: &NonLues, choix: bool, horodatage: &str) -> Result<(), Message> {
+    /// le reste. Rend pourquoi le fichier a été écrit sans verrou, le cas échéant.
+    fn ecrire(&self, recues: &Value, v: &Value, refusees: &NonLues, choix: bool, horodatage: &str) -> Result<Option<Message>, Message> {
         let io = |e: io::Error| self.non_enregistrees(msg!("brut", texte = e.to_string()));
-        let mut suivi = self.suivi.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut suivi = self.suivi();
         let changees: Vec<(&DefReglage, &Value)> = definitions()
             .iter()
             .filter(|d| (d.genre == "panneau") == choix)
@@ -560,10 +571,18 @@ impl Registre {
             .filter(|(d, x)| choix || obtenir(&suivi.connues, &d.cle) != Some(*x))
             .collect();
 
+        // rien de changé : le fichier doit seulement être là
+        if changees.is_empty() && !matches!(lire_fichier(&self.chemin).map_err(io)?, Fichier::Absent) {
+            return Ok(None);
+        }
         fs::create_dir_all(self.chemin.parent().unwrap_or(Path::new("."))).map_err(io)?;
-        let _verrou = verrouiller(&self.chemin).map_err(io)?;
+        let (_verrou, sans_verrou) = match verrouiller(&self.chemin) {
+            Verrou::Pris(f) => (Some(f), None),
+            Verrou::Occupe(chemin) => return Err(self.non_enregistrees(msg!("preferences.verrou_pris", chemin = chemin.display().to_string()))),
+            Verrou::Impossible(chemin, e) => (None, Some(msg!("preferences.sans_verrou", chemin = chemin.display().to_string(), erreur = e.to_string()))),
+        };
         let (ancien, abimees) = match lire_fichier(&self.chemin).map_err(io)? {
-            Fichier::Lu(_) | Fichier::Refuse { .. } if changees.is_empty() => return Ok(()),
+            Fichier::Lu(_) | Fichier::Refuse { .. } if changees.is_empty() => return Ok(None), // écrit entre-temps
             Fichier::Lu(brut) => {
                 let depuis = version_de(&brut);
                 let brut = migrer(brut, depuis).0;
@@ -597,30 +616,56 @@ impl Registre {
             }
         }
         let texte = serde_json::to_string_pretty(&nouveau).map_err(|e| io(e.into()))?;
-        ecrire_texte_atomique(&self.chemin, &texte, |t, d| fs::rename(t, d)).map_err(io)?;
+        ecrire_texte_atomique(&self.chemin, &texte, renommer).map_err(io)?;
         suivi.copie = false;
         for (d, x) in changees {
             suivi.non_lues.remove(d.cle.as_str());
             placer(&mut suivi.connues, &d.cle, x.clone());
         }
-        Ok(())
+        Ok(sans_verrou)
     }
+}
+
+/// Un antivirus ou une sauvegarde peut tenir le fichier un court moment : le
+/// renommage est réessayé pendant une seconde.
+fn renommer(de: &Path, vers: &Path) -> io::Result<()> {
+    for _ in 0..20 {
+        if fs::rename(de, vers).is_ok() {
+            return Ok(());
+        }
+        std::thread::sleep(PAUSE);
+    }
+    fs::rename(de, vers)
+}
+
+enum Verrou {
+    Pris(fs::File),
+    /// Une autre fenêtre le tient depuis trop longtemps.
+    Occupe(PathBuf),
+    /// Impossible à ouvrir ou à prendre : il ne protège que de deux fenêtres
+    /// qui enregistrent en même temps, et ne doit pas empêcher d'enregistrer.
+    Impossible(PathBuf, io::Error),
 }
 
 /// Un seul processus à la fois relit puis réécrit le fichier. Le verrou est sur
 /// un fichier voisin (celui des préférences est remplacé à chaque écriture) et
 /// tombe avec le processus.
-fn verrouiller(chemin: &Path) -> io::Result<fs::File> {
-    let nom = format!("{}.verrou", chemin.file_name().unwrap_or_default().to_string_lossy());
-    let verrou = fs::File::options().create(true).write(true).truncate(false).open(chemin.with_file_name(nom))?;
+fn verrouiller(chemin: &Path) -> Verrou {
+    let nom = chemin.with_file_name(format!("{}.verrou", chemin.file_name().unwrap_or_default().to_string_lossy()));
+    // en lecture seule (copie d'un autre PC, par exemple), il se prend aussi
+    let ouvert = fs::File::options().create(true).write(true).truncate(false).open(&nom).or_else(|e| fs::File::open(&nom).map_err(|_| e));
+    let verrou = match ouvert {
+        Ok(f) => f,
+        Err(e) => return Verrou::Impossible(nom, e),
+    };
     for _ in 0..60 {
         match verrou.try_lock() {
-            Ok(()) => return Ok(verrou),
+            Ok(()) => return Verrou::Pris(verrou),
             Err(fs::TryLockError::WouldBlock) => std::thread::sleep(PAUSE),
-            Err(fs::TryLockError::Error(e)) => return Err(e),
+            Err(fs::TryLockError::Error(e)) => return Verrou::Impossible(nom, e),
         }
     }
-    Err(io::ErrorKind::TimedOut.into())
+    Verrou::Occupe(nom)
 }
 
 /// Valeur à écrire quand une autre instance a changé la même clé entre-temps :
@@ -836,6 +881,47 @@ mod tests {
         assert_eq!(e.to_string(), "panne");
         assert_eq!(fs::read_to_string(&f).unwrap(), "ancien");
         assert_eq!(fs::read_dir(&d).unwrap().count(), 1, "temporaire supprimé");
+        fs::remove_dir_all(&d).ok();
+    }
+
+    /// Le fichier `.verrou` ne protège que de deux fenêtres à la fois : l'avoir
+    /// en lecture seule, ou pas du tout, n'empêche pas d'enregistrer.
+    #[test]
+    fn verrou_abime_ou_pris() {
+        let d = dossier("verrou");
+        let f = d.join(FICHIER);
+        let verrou = d.join(format!("{FICHIER}.verrou"));
+        let mut a = Instance::ouvrir(&f);
+        fs::write(&verrou, "").unwrap();
+        let droits = |seule: bool| {
+            let mut p = fs::metadata(&verrou).unwrap().permissions();
+            p.set_readonly(seule);
+            fs::set_permissions(&verrou, p).unwrap();
+        };
+        droits(true);
+        a.changer("apparence.taille_texte", json!(110));
+        // en lecture seule, il protège encore
+        let autre = fs::File::open(&verrou).unwrap();
+        autre.lock().unwrap();
+        placer(&mut a.prefs, "apparence.taille_texte", json!(125));
+        let e = a.registre.enregistrer(&a.prefs, "h").unwrap_err();
+        assert_eq!(e.cle, "preferences.non_enregistrees");
+        assert!(e.to_string().contains(&verrou.display().to_string()), "{e}");
+        // rien de changé : ni attente, ni erreur
+        placer(&mut a.prefs, "apparence.taille_texte", json!(110));
+        a.enregistrer();
+        drop(autre);
+        droits(false);
+        // impossible à créer : écrit quand même, dit une seule fois
+        fs::remove_file(&verrou).unwrap();
+        fs::create_dir(&verrou).unwrap();
+        a.choisir("panneau.choisi", tableau("valbourg-1"));
+        placer(&mut a.prefs, "apparence.taille_texte", json!(125));
+        let dits: Vec<String> = a.enregistrer().into_iter().map(|m| m.cle).collect();
+        assert_eq!(dits, ["preferences.sans_verrou"]);
+        a.changer("apparence.taille_texte", json!(90));
+        let lu = charger(&f, "h").preferences;
+        assert_eq!((&lu["apparence"]["taille_texte"], &lu["panneau"]["choisi"]["id"]), (&json!(90), &json!("valbourg-1")));
         fs::remove_dir_all(&d).ok();
     }
 

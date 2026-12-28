@@ -86,6 +86,8 @@
   "preferences.non_enregistrees": "Preferences not saved ({chemin}): {erreur}",
   "preferences.sans_copie": "file unreadable, and its backup copy failed: it is left as it is",
   "preferences.refusee": "Preference refused, not saved: {cle}",
+  "preferences.verrou_pris": "another FlapFlap window is using “{chemin}”",
+  "preferences.sans_verrou": "“{chemin}” cannot be used ({erreur}). Your choices are saved anyway; do not open two FlapFlap windows at once.",
 
   "theme.erreur.objet": "The file does not contain a color scheme (JSON object expected).",
   "theme.erreur.format": "Unknown format: “format” must be “{attendu}”.",
@@ -717,6 +719,7 @@
   "service.panneau_choisi": "Board selected: {panneau}.",
   "service.veille": "Display time is up ({duree} min): the board is now idle.",
   "service.veille_sans_bini": "Idle display BLUE instead of BINI: {raison}",
+  "service.affichage_oublie": "More than 8 min without dialogue: the board may have gone blue. To keep your display, send it again.",
 
   "reglages.composition_invalide": "“composition” invalid: blank display",
   "reglages.position_invalide": "composition, {module}: invalid position ({valeur}): blank",
@@ -1058,6 +1061,7 @@
   "panneau.reimporte": "The current board has been imported again, but the old data is still in use. Choose it again to use the new data.",
   "panneau.ordre.plus_tard": "Nothing is sent now: your agreement applies to later sends.",
   "panneau.ordre.accepter": "Accept",
+  "panneau.choix_non_enregistre": "The board has not changed: your choice could not be saved. Try again. {raison}",
 
   "gare.bouton": "As at the station",
   "gare.info": "Follows the next train of the track live, from the official timetable. One or two requests per minute to transport.opendata.ch.",
@@ -1113,7 +1117,7 @@
   "info.selecteur": "Choose the flap of this module. Sends nothing to the board.",
   "info.selecteur_obsolete": "Obsolete flap: still in the module, but no longer valid. It can still be sent.",
   "info.activer_relecture": "Switches the connection to “with readback”: the board answers the PC.",
-  "info.gare_arreter": "Stops the requests and automatic sends. Does not change the board.",
+  "info.gare_arreter": "Stops the requests and automatic sends. Does not change the board. If a train stays displayed, its limited display time starts then.",
   "info.journal": "Shows or hides the messages and exchanges with the board.",
   "info.alerte": "Opens the log, where the alert is detailed.",
   "info.aide": "Explains the open view and shows the keyboard shortcuts.",

@@ -1,21 +1,23 @@
 <chapitre sous="Le nom de chaque zone, employé dans tout le manuel.">
 <idx t="écran principal"/>
-<vue src="journal" alt="L'écran principal de FlapFlap après un envoi relu, avec douze repères numérotés">L'écran principal, après un envoi relu. Les numéros sont expliqués ci-dessous.</vue>
+<vue src="journal" larg="88" alt="L'écran principal de FlapFlap après un envoi relu, avec treize repères numérotés">L'écran principal, après un envoi relu. Les numéros sont expliqués ci-dessous.</vue>
 <reperes vue="journal"><li cle="vues" cote="gauche"><b>Les deux vues</b> : {{ui:vue.affichage}} et {{ui:vue.modules}}. À leur gauche, les paramètres.</li>
 <li cle="etat-connexion" cote="bas"><b>L'état de la liaison</b> et le port. Un point vert : le port est ouvert.</li>
-<li cle="connecter" cote="bas"><b>{{ui:liaison.connecter}}</b> ou <b>{{ui:liaison.deconnecter}}</b>.</li>
-<li cle="apercu" cote="gauche"><b>L'aperçu</b> « {{ui:apercu.a_envoyer}} » : ta composition. À droite, ce que le tableau dit montrer. Au-dessus, le résultat de la comparaison.</li>
+<li cle="connecter" cote="gauche"><b>{{ui:liaison.connecter}}</b> ou <b>{{ui:liaison.deconnecter}}</b>.</li>
+<li cle="champs" cote="gauche"><b>Le tableau à composer</b> : clique sur une case pour choisir sa palette ([[composer]]).</li>
+<li cle="heure" cote="droite"><b>{{ui:affichage.maintenant}}</b> : met l'heure du PC dans les cases de l'heure.</li>
+<li cle="relu" cote="gauche"><b>« {{ui:apercu.relu}} »</b> : ce que le tableau dit montrer, et la comparaison.</li>
 <li cle="lire-etat" cote="bas"><b>{{ui:affichage.lire_etat}}</b> : demande au tableau ce qu'il montre. Rien ne bouge.</li>
+<li cle="comme-en-gare" cote="droite"><b>{{ui:gare.bouton}}</b> : suit le prochain train ([[gare]]).</li>
 <li cle="bleu" cote="gauche"><b>{{ui:affichage.effacer}}</b> : tout le tableau sans texte ([[bleu-bini]]).</li>
 <li cle="bini" cote="bas"><b>{{ui:affichage.bini}}</b> : « Ne montez pas », tout de suite.</li>
-<li cle="envoyer" cote="droite"><b>{{ui:affichage.envoyer}}</b> : les palettes tournent.</li>
-<li cle="comme-en-gare" cote="gauche"><b>{{ui:gare.bouton}}</b> : suit le prochain train ([[gare]]).</li>
-<li cle="champs" cote="haut"><b>Les champs</b> : un par module. La petite horloge met l'heure du PC. Au-dessus, une ligne dit pourquoi tu ne peux pas envoyer, ce qui est au tableau quand ce n'est pas l'aperçu, ou jusqu'à quand l'affichage reste ([[apres.veille]]).</li>
+<li cle="envoyer" cote="bas"><b>{{ui:affichage.envoyer}}</b> : les palettes tournent.</li>
 <li cle="journal" cote="gauche"><b>Le journal</b> : tout ce qui s'est passé, avec l'heure ([[apres.journal]]).</li>
 <li cle="barre-etat" cote="bas"><b>La barre d'état</b> : le dernier message, les réglages de liaison, et l'aide ({{touches:raccourci.aide}}).</li></reperes>
+<p>Près des boutons, une ligne dit pourquoi tu ne peux pas envoyer, ce qui est au tableau quand il montre autre chose que l'écran, ou jusqu'à quand l'affichage reste ([[apres.veille]]).</p>
 <p>Le titre de la fenêtre porte la gare et la voie. S'il dit « aucun tableau choisi », tous les envois sont bloqués : [[panneau.introuvable]].</p>
 
 <h2 id="gris">Un bouton gris, un bouton absent</h2>
 <idx t="bouton grisé"/>
 <ul><li><b>Gris</b> : l'action est impossible pour l'instant. Pose le pointeur dessus : FlapFlap dit pourquoi.</li>
-<li><b>Absent</b> : il dépend d'une option qui est désactivée. Exemple : <b>{{ui:affichage.lire_etat}}</b> n'existe pas en envoi seul.</li></ul>
+<li><b>Absent</b> : il dépend d'une option qui est désactivée. Exemple : <b>{{ui:affichage.lire_etat}}</b> et le tableau relu n'existent pas en envoi seul.</li></ul>

@@ -1,21 +1,23 @@
 <chapitre sous="Il nome di ogni zona, usato in tutto il manuale.">
 <idx t="schermata principale"/>
-<vue src="journal" alt="La schermata principale di FlapFlap dopo un invio riletto, con dodici riferimenti numerati">La schermata principale, dopo un invio riletto. I numeri sono spiegati qui sotto.</vue>
+<vue src="journal" larg="88" alt="La schermata principale di FlapFlap dopo un invio riletto, con tredici riferimenti numerati">La schermata principale, dopo un invio riletto. I numeri sono spiegati qui sotto.</vue>
 <reperes vue="journal"><li cle="vues" cote="gauche"><b>Le due viste</b>: {{ui:vue.affichage}} e {{ui:vue.modules}}. Alla loro sinistra, le impostazioni.</li>
 <li cle="etat-connexion" cote="bas"><b>Lo stato della connessione</b> e la porta. Un punto verde: la porta è aperta.</li>
-<li cle="connecter" cote="bas"><b>{{ui:liaison.connecter}}</b> o <b>{{ui:liaison.deconnecter}}</b>.</li>
-<li cle="apercu" cote="gauche"><b>L'anteprima</b> «{{ui:apercu.a_envoyer}}»: la tua composizione. A destra, quello che il tabellone dice di mostrare; sopra, l'esito del confronto.</li>
+<li cle="connecter" cote="gauche"><b>{{ui:liaison.connecter}}</b> o <b>{{ui:liaison.deconnecter}}</b>.</li>
+<li cle="champs" cote="gauche"><b>Il tabellone da comporre</b>: clicca su una casella per scegliere la sua paletta ([[composer]]).</li>
+<li cle="heure" cote="droite"><b>{{ui:affichage.maintenant}}</b>: mette l'ora del PC nelle caselle dell'ora.</li>
+<li cle="relu" cote="gauche"><b>«{{ui:apercu.relu}}»</b>: quello che il tabellone dice di mostrare, e il confronto.</li>
 <li cle="lire-etat" cote="bas"><b>{{ui:affichage.lire_etat}}</b>: chiede al tabellone che cosa mostra. Non si muove nulla.</li>
+<li cle="comme-en-gare" cote="droite"><b>{{ui:gare.bouton}}</b>: segue il prossimo treno ([[gare]]).</li>
 <li cle="bleu" cote="gauche"><b>{{ui:affichage.effacer}}</b>: tutto il tabellone senza testo ([[bleu-bini]]).</li>
 <li cle="bini" cote="bas"><b>{{ui:affichage.bini}}</b>: «non salire», subito.</li>
-<li cle="envoyer" cote="droite"><b>{{ui:affichage.envoyer}}</b>: le palette girano.</li>
-<li cle="comme-en-gare" cote="gauche"><b>{{ui:gare.bouton}}</b>: segue il prossimo treno ([[gare]]).</li>
-<li cle="champs" cote="haut"><b>I campi</b>: uno per modulo. Il piccolo orologio inserisce l'ora del PC. Sopra, una riga dice perché non puoi inviare, che cosa c'è sul tabellone se non è l'anteprima, o fino a quando ci resta ([[apres.veille]]).</li>
+<li cle="envoyer" cote="bas"><b>{{ui:affichage.envoyer}}</b>: le palette girano.</li>
 <li cle="journal" cote="gauche"><b>Il registro</b>: tutto quello che è successo, con l'ora ([[apres.journal]]).</li>
 <li cle="barre-etat" cote="bas"><b>La barra di stato</b>: l'ultimo messaggio, le impostazioni della connessione e l'aiuto ({{touches:raccourci.aide}}).</li></reperes>
+<p>Vicino ai pulsanti, una riga dice perché non puoi inviare, che cosa c'è sul tabellone quando non è quello che vedi sullo schermo, o fino a quando ci resta ([[apres.veille]]).</p>
 <p>Il titolo della finestra porta la stazione e il binario. Se dice «nessun tabellone scelto», tutti gli invii sono bloccati: [[panneau.introuvable]].</p>
 
 <h2 id="gris">Un pulsante grigio, un pulsante assente</h2>
 <idx t="pulsante grigio"/>
 <ul><li><b>Grigio</b>: per ora l'azione è impossibile. Passaci sopra con il puntatore: FlapFlap dice perché.</li>
-<li><b>Assente</b>: dipende da un'opzione disattivata. Esempio: <b>{{ui:affichage.lire_etat}}</b> non esiste in solo invio.</li></ul>
+<li><b>Assente</b>: dipende da un'opzione disattivata. Esempio: <b>{{ui:affichage.lire_etat}}</b> e il tabellone riletto non esistono in solo invio.</li></ul>

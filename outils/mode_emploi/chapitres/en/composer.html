@@ -6,9 +6,9 @@
 <schema src="module" alt="Drum seen from the side and module seen from the front: half a flap drops and shows the next text">The drum always turns the same way, from one flap to the next.</schema>
 
 <h2 id="champs">The eight fields of Sierre</h2>
-<p>Another board has other fields: FlapFlap shows those of its modules.</p>
+<p>Another board has other fields: FlapFlap shows those of its modules. On the screen, click a field of the board to choose its flap.</p>
 <table class="cle"><thead><tr><th style="width:44mm">Field</th><th>What goes in it</th></tr></thead>
-<tr><td>{{ui:module.heure}} and {{ui:module.minute}}</td><td>The departure time. The small clock fills in the time of the PC.</td></tr>
+<tr><td>{{ui:module.heure}} and {{ui:module.minute}}</td><td>The departure time. The <b>{{ui:affichage.maintenant}}</b> button fills in the time of the PC.</td></tr>
 <tr><td>{{ui:module.retard}}</td><td>The announced delay. With no delay, the blue flap, which has no text.</td></tr>
 <tr><td>{{ui:module.categorie}}</td><td>The type of train: its logo and color are printed.</td></tr>
 <tr><td>{{ui:module.via1}} and {{ui:module.via2}}</td><td>The stations served on the way.</td></tr>
@@ -23,9 +23,9 @@
 <li>Click <b>{{ui:module.destination}}</b>. The list opens: each line shows the flap and its number.</li>
 <li>Type “gen”: the list keeps only the flaps that contain these letters. Choose “{{palette:destination:12}}”.</li>
 <li>Fill in {{ui:module.via1}}, {{ui:module.via2}} and {{ui:module.remarque}} in the same way.</li>
-<li>Look at the preview: this is what you will get.</li>
+<li>Look at the board on the screen: this is what you will get.</li>
 <li>Click <b>{{ui:affichage.envoyer}}</b>, or press {{touches:raccourci.envoyer}}.</li></ol></div>
-<voir><p>The flaps turn, for 12 seconds at most, then the board shows the same as the preview. <span class="vrai">{{t:essaye}}</span></p></voir>
+<voir><p>The flaps turn, for 12 seconds at most, then the board shows the same as the screen. <span class="vrai">{{t:essaye}}</span></p></voir>
 <sinon><ul><li>Nothing moves: [[panne-affichage]].</li><li>A single module is wrong: [[panne-module]].</li><li>FlapFlap asks a question before sending: [[panneau.ordre]].</li></ul></sinon>
 
 <h2 id="liste">Searching in a list</h2>
@@ -35,7 +35,7 @@
 <li>The “{{ui:palette.legende_neutre}}” line sets the module to blue.</li>
 <li>The “@” line puts the module out of use ([[apres.absent]]).</li>
 <li>The “{{ui:palette.obsolete}}” mark points out a flap that is no longer valid ([[obsoletes]]).</li></ul></div>
-<vue src="liste-categorie" x="566" y="105" w="434" h="388" alt="List of the category flaps, with their numbers">The list of a field: the flap, then its number.</vue></div>
+<vue src="liste-categorie" x="656" y="211" w="434" h="438" alt="List of the category flaps, with their numbers">The list of a field: the flap, then its number.</vue></div>
 
 <h2 id="envoi">What happens after the click</h2>
 <idx t="readback"/>

@@ -24,7 +24,7 @@
 <tr><td>{{ui:parametres.liaison}}</td><td>Choose <b>{{ui:liaison.relecture}}</b> ([[connecter.liaisons]]).</td><td>send only</td></tr>
 <tr><td>{{ui:parametres.adresse}}</td><td>The address of the controller, not of a module.</td><td>020</td></tr>
 <tr><td>{{ui:parametres.rts}}</td><td>Leave it unticked. When ticked, nothing was displayed in Sierre. <span class="vrai">{{t:essaye}}</span></td><td>unticked</td></tr>
-<tr><td>{{ui:parametres.verifier}}</td><td>Reads the board back after each send, 12 to 60 seconds later. Before 12 seconds, the flaps are still turning. Absent in send only mode.</td><td>ticked, 13 s</td></tr>
+<tr><td>{{ui:parametres.verifier}}</td><td>Reads the board back after each send, including BINI, blue and followed trains, 12 to 60 seconds later. Before 12 seconds, the flaps are still turning. Absent in send only mode.</td><td>ticked, 13 s</td></tr>
 <tr><td>{{ui:parametres.maintenir}}</td><td>Stops the board from going blue after 8 minutes ([[apres.maintien]]).</td><td>ticked</td></tr>
 <tr><td>{{ui:reglage.affichage.duree_min}}</td><td>From 1 to 1440 minutes, if hold is ticked ([[apres.veille]]). <span class="sim">{{t:simule}}</span></td><td>{{ui:reglage.affichage.duree_min.0}}</td></tr>
 <tr><td>{{ui:reglage.affichage.veille}}</td><td>What the board shows after that time: blue or BINI. <span class="sim">{{t:simule}}</span></td><td>{{ui:reglage.affichage.veille.bleu}}</td></tr>
@@ -42,7 +42,7 @@
 <tr><td>{{ui:reglage.apparence.animations}}</td><td>Always off if Windows asks for fewer animations.</td><td>ticked</td></tr>
 <tr><td>{{ui:reglage.apparence.contraste_bordures}}</td><td>Borders that are easier to see everywhere.</td><td>unticked</td></tr>
 <tr><td>{{ui:reglage.apparence.densite}}</td><td>Normal, or compact to see more at once.</td><td>normal</td></tr>
-<tr><td>{{ui:reglage.disposition.details_techniques}}</td><td>Always shows the message sent, under the preview.</td><td>unticked</td></tr>
+<tr><td>{{ui:reglage.disposition.details_techniques}}</td><td>Always shows the message of the board on the screen, under it.</td><td>unticked</td></tr>
 <tr><td>{{ui:reglage.disposition.palettes_obsoletes}}</td><td>Show them, mark them or hide them ([[obsoletes]]).</td><td>mark</td></tr></table>
 <vue src="apparence" x="215" y="145" w="875" h="491" larg="72" alt="The Appearance page of the settings">The {{ui:apparence.titre}} page: the preview on the right follows every setting.</vue>
 

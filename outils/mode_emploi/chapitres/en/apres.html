@@ -2,16 +2,16 @@
 <avant><ul><li>A display that has been sent ([[composer]]).</li><li>The “{{ui:liaison.relecture}}” mode for the check.</li></ul></avant>
 <h2 id="relecture">Reading the result</h2>
 <idx t="readback"/><idx t="difference"/>
-<p>13 seconds after sending, FlapFlap questions the board and compares its answer with what it sent. The result is written above the preview.</p>
-<vue src="relecture-ecart" x="12" y="92" w="1076" h="200" alt="Readback with a difference on Via 2">A difference: the {{ui:module.via2}} module says it is showing something else.</vue>
+<p>13 seconds after sending, FlapFlap questions the board and compares its answer with what it sent. The result is written above the board that was read back. Blue, BINI and followed trains are read back in the same way.</p>
+<vue src="relecture-ecart" x="12" y="366" w="1076" h="258" alt="Readback with a difference on Via 2">A difference: the {{ui:module.via2}} module says it is showing something else.</vue>
 <table class="cle"><thead><tr><th style="width:66mm">Message</th><th>Meaning, and what next</th></tr></thead>
 <tr><td>{{ui:relu.identique_envoi}}</td><td>Each module says it is in the right position.</td></tr>
 <tr><td>{{ui:relu.identique_composition}}</td><td>Same as above. Nothing has been sent since you connected: FlapFlap compares with your composition.</td></tr>
 <tr><td>{{ui:relu.ecarts|n=1|liste=…}}</td><td>One module did not get there. Wait a few seconds, click <b>{{ui:affichage.lire_etat}}</b>, then send again. If it is still wrong: [[panne-module]].</td></tr>
-<tr><td>{{ui:relu.pas_encore}}</td><td>Nothing has been read since you connected or last sent. FlapFlap does not read back by itself after blue, BINI or a followed train: click <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
+<tr><td>{{ui:relu.pas_encore}}</td><td>Nothing has been read since you connected or last sent. Wait for the delay to end. If <b>{{ui:parametres.verifier}}</b> is unticked, click <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
 <tr><td>{{ui:relu.indisponible}}</td><td>Click <b>{{ui:relu.activer}}</b>.</td></tr>
 <tr><td>{{ui:relu.illisible}}</td><td>Click <b>{{ui:affichage.lire_etat}}</b> again. If it goes on: [[panne-liaison]].</td></tr></table>
-<p>Do you change a field after sending? A line above the fields reminds you what was sent last: “{{ui:affichage.au_tableau|texte=…}}”</p>
+<p>Do you change a field after sending? A line near the buttons reminds you what was sent last: “{{ui:affichage.au_tableau|texte=…}}”</p>
 <avertissement titre="The board does not see its flaps"><p>A module reports the position it <b>thinks</b> it is in. If its zero has shifted, FlapFlap writes “same as sent” while your eye sees another text. Your eye is right: [[calibrer]].</p></avertissement>
 
 <h2 id="maintien">Keeping the display</h2>
@@ -32,7 +32,7 @@
 <li><b>{{ui:reglage.affichage.veille}}</b>: choose <b>{{ui:reglage.affichage.veille.bleu}}</b> or <b>{{ui:reglage.affichage.veille.bini}}</b>.</li>
 <li>Send your display. The time starts when sending is finished.</li></ol></div>
 <vue src="parametres-veille" x="225" y="380" w="720" h="286" alt="The Display time and Idle display settings">Here, 30 minutes, then BINI.</vue></div>
-<voir><p>Above the fields: “{{ui:veille.compte|heure=14:45|ensuite=BINI}}”. At that time, the board changes and the line becomes “{{ui:veille.en_veille|montre=BINI}}”.</p></voir>
+<voir><p>Near the buttons: “{{ui:veille.compte|heure=14:45|ensuite=BINI}}”. At that time, the board changes and the line becomes “{{ui:veille.en_veille|montre=BINI}}”.</p></voir>
 <sinon titre="BINI is not possible"><p>The reason is written there, and FlapFlap uses blue ([[bleu-bini.grise]]).</p></sinon>
 <attention titre="Leave FlapFlap open and connected"><p>FlapFlap does the counting and sends the idle display. If it is closed or disconnected, the board goes blue after 8 minutes, whatever your setting.</p></attention>
 <table class="cle"><thead><tr><th style="width:66mm">What you do</th><th>What happens to the display time</th></tr></thead>

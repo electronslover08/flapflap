@@ -130,10 +130,10 @@
     {
      "id": "bleu-bini",
      "titre": {
-      "fr": "Mettre au BLEU, mettre à BINI",
-      "de": "Auf BLAU stellen, auf BINI stellen",
-      "it": "Mettere in BLU, mettere su BINI",
-      "en": "Setting to BLUE, setting to BINI"
+      "fr": "Mettre sur bleu, mettre un BINI",
+      "de": "Auf Blau stellen, ein BINI setzen",
+      "it": "Mettere sul blu, mettere un BINI",
+      "en": "Setting to blue, setting a BINI"
      }
     },
     {

@@ -2,16 +2,16 @@
 <avant><ul><li>Un affichage envoyé ([[composer]]).</li><li>La liaison « {{ui:liaison.relecture}} » pour la vérification.</li></ul></avant>
 <h2 id="relecture">Lire le résultat</h2>
 <idx t="relecture"/><idx t="écart"/>
-<p>13 secondes après l'envoi, FlapFlap interroge le tableau et compare sa réponse avec ce qu'il a envoyé. Le résultat s'écrit au-dessus de l'aperçu.</p>
-<vue src="relecture-ecart" x="12" y="92" w="1076" h="200" alt="Relecture avec un écart sur Via 2">Un écart : le module {{ui:module.via2}} dit montrer autre chose que prévu.</vue>
+<p>13 secondes après l'envoi, FlapFlap interroge le tableau et compare sa réponse avec ce qu'il a envoyé. Le résultat s'écrit au-dessus du tableau relu. Le bleu, BINI et les trains suivis sont relus de la même façon.</p>
+<vue src="relecture-ecart" x="12" y="366" w="1076" h="258" alt="Relecture avec un écart sur Via 2">Un écart : le module {{ui:module.via2}} dit montrer autre chose que prévu.</vue>
 <table class="cle"><thead><tr><th style="width:66mm">Message</th><th>Sens et suite</th></tr></thead>
 <tr><td>{{ui:relu.identique_envoi}}</td><td>Chaque module dit être à la bonne position.</td></tr>
 <tr><td>{{ui:relu.identique_composition}}</td><td>De même. Rien n'est parti depuis la connexion : FlapFlap compare avec ta composition.</td></tr>
 <tr><td>{{ui:relu.ecarts|n=1|liste=…}}</td><td>Un module n'est pas arrivé. Attends quelques secondes, clique sur <b>{{ui:affichage.lire_etat}}</b>, puis renvoie. S'il reste faux : [[panne-module]].</td></tr>
-<tr><td>{{ui:relu.pas_encore}}</td><td>Aucune lecture depuis la connexion ou le dernier envoi. FlapFlap ne relit pas tout seul après le bleu, BINI ou un train suivi : clique sur <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
+<tr><td>{{ui:relu.pas_encore}}</td><td>Aucune lecture depuis la connexion ou le dernier envoi. Attends la fin du délai. Si <b>{{ui:parametres.verifier}}</b> est décoché, clique sur <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
 <tr><td>{{ui:relu.indisponible}}</td><td>Clique sur <b>{{ui:relu.activer}}</b>.</td></tr>
 <tr><td>{{ui:relu.illisible}}</td><td>Refais <b>{{ui:affichage.lire_etat}}</b>. Si cela dure : [[panne-liaison]].</td></tr></table>
-<p>Tu changes un champ après l'envoi ? Une ligne au-dessus des champs rappelle ce qui est parti en dernier : « {{ui:affichage.au_tableau|texte=…}} »</p>
+<p>Tu changes un champ après l'envoi ? Une ligne près des boutons rappelle ce qui est parti en dernier : « {{ui:affichage.au_tableau|texte=…}} »</p>
 <avertissement titre="Le tableau ne voit pas ses palettes"><p>Un module annonce la position où il <b>croit</b> être. Si son zéro est décalé, FlapFlap écrit « identique » alors que ton œil voit un autre texte. C'est ton œil qui a raison : [[calibrer]].</p></avertissement>
 
 <h2 id="maintien">Garder l'affichage</h2>
@@ -32,7 +32,7 @@
 <li><b>{{ui:reglage.affichage.veille}}</b> : choisis <b>{{ui:reglage.affichage.veille.bleu}}</b> ou <b>{{ui:reglage.affichage.veille.bini}}</b>.</li>
 <li>Envoie ton affichage. La durée part à la fin de l'envoi.</li></ol></div>
 <vue src="parametres-veille" x="225" y="380" w="720" h="286" alt="Les réglages Durée de l'affichage et Veille du tableau">Ici, 30 minutes, puis BINI.</vue></div>
-<voir><p>Au-dessus des champs : « {{ui:veille.compte|heure=14:45|ensuite=BINI}} ». À cette heure, le tableau change et la ligne devient « {{ui:veille.en_veille|montre=BINI}} ».</p></voir>
+<voir><p>Près des boutons : « {{ui:veille.compte|heure=14:45|ensuite=BINI}} ». À cette heure, le tableau change et la ligne devient « {{ui:veille.en_veille|montre=BINI}} ».</p></voir>
 <sinon titre="BINI est impossible"><p>La raison est écrite, et FlapFlap prend le bleu ([[bleu-bini.grise]]).</p></sinon>
 <attention titre="Laisse FlapFlap ouvert et connecté"><p>C'est lui qui compte et qui envoie la veille. S'il est fermé ou déconnecté, le tableau passe au bleu après 8 minutes, quel que soit ton réglage.</p></attention>
 <table class="cle"><thead><tr><th style="width:66mm">Ce que tu fais</th><th>Ce que devient la durée</th></tr></thead>

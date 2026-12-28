@@ -1,16 +1,16 @@
 <chapitre sous="Der Anzeiger folgt von selbst dem nächsten Zug auf Ihrem Gleis.">
 <idx t="Wie im Bahnhof"/><idx t="Fahrplan"/>
-<avant><ul><li>Der richtige Anzeiger und das richtige Gleis sind gewählt ([[panneau]]), und ihre Texte sind bekannt.</li><li>Der PC hat Zugang zum Internet.</li><li>FlapFlap ist mit dem Anzeiger verbunden. Sonst: nur Vorschau, dann Senden, sobald die Verbindung steht.</li><li>Die Uhr des PC geht richtig ([[gare.horloge]]).</li></ul></avant>
+<avant><ul><li>Der richtige Anzeiger und das richtige Gleis sind gewählt ([[panneau]]), und ihre Texte sind bekannt.</li><li>Der PC hat Zugang zum Internet.</li><li>FlapFlap ist mit dem Anzeiger verbunden. Sonst ist der Zug nur auf dem Bildschirm und wird gesendet, sobald die Verbindung steht.</li><li>Die Uhr des PC geht richtig ([[gare.horloge]]).</li></ul></avant>
 <p>FlapFlap liest den offiziellen Fahrplan, wählt den nächsten Zug des Gleises, stellt die Blätter zusammen und sendet sie. Bei jeder Änderung beginnt es von vorn. <span class="sim">{{t:simule}}</span></p>
 
 <h2 id="lancer">Starten und beenden</h2>
 <ol class="etapes"><li>Klicken Sie auf <b>{{ui:gare.bouton}}</b>. Vor diesem Klick werden keine Daten abgefragt.</li>
 <li>Warten Sie einige Sekunden: «{{ui:gare.chargement}}».</li>
 <li>Zum Beenden klicken Sie auf <b>{{ui:gare.arreter}}</b>. Der Anzeiger behält, was er zeigt ([[apres.veille]]).</li></ol>
-<vue src="comme-en-gare" alt="Laufendes Folgen: der Zug, sein Zustand, die Zeit der Aktualisierung und die Schaltfläche Folgen beenden">Das Folgen, hier mit dem Simulator und einem aufgezeichneten Zug. Ihre Zusammenstellung bleibt darunter unverändert.</vue>
-<voir><p>Die Leiste nennt den Zug: Linie, Zeit, Ziel, Verspätung. Die Vorschau trägt den Titel «{{ui:apercu.comme_gare}}».</p></voir>
+<vue src="comme-en-gare" alt="Laufendes Folgen: der Zug, sein Zustand, die Zeit der Aktualisierung und die Schaltfläche Folgen beenden">Das Folgen, hier mit dem Simulator und einem aufgezeichneten Zug. Ihre Zusammenstellung bleibt erhalten: Sie kommt am Ende zurück.</vue>
+<voir><p>Die Leiste nennt den Zug: Linie, Zeit, Ziel, Verspätung. Der Anzeiger auf dem Bildschirm zeigt diesen Zug und trägt die Etikette «{{ui:apercu.comme_gare}}».</p></voir>
 <sinon><p>Die Leiste sagt, warum: [[messages.gare]].</p></sinon>
-<remarque titre="Ein Befehl von Hand hat Vorrang"><p><b>{{ui:affichage.envoyer}}</b>, <b>{{ui:affichage.effacer}}</b>, <b>{{ui:affichage.bini}}</b> und <b>{{ui:liaison.deconnecter}}</b> beenden das Folgen, auch wenn der Befehl nicht gelingt. Ebenso die Schaltfläche <b>{{ui:assistant.tester}}</b> des Einrichtungsassistenten. <b>{{ui:affichage.lire_etat}}</b> beendet es nicht. Während des Folgens wird die Anzeige immer gehalten.</p></remarque>
+<remarque titre="Ein Befehl von Hand hat Vorrang"><p><b>{{ui:affichage.effacer}}</b>, <b>{{ui:affichage.bini}}</b> und <b>{{ui:liaison.deconnecter}}</b> beenden das Folgen, auch wenn der Befehl nicht gelingt. Ebenso die Schaltfläche <b>{{ui:assistant.tester}}</b> des Einrichtungsassistenten. <b>{{ui:affichage.lire_etat}}</b> beendet es nicht. <b>{{ui:affichage.envoyer}}</b> und die Felder des Anzeigers bleiben gesperrt bis <b>{{ui:gare.arreter}}</b>. Während des Folgens wird die Anzeige immer gehalten.</p></remarque>
 
 <h2 id="montre">Was der Anzeiger zeigt</h2>
 <table class="cle"><thead><tr><th style="width:48mm">Situation</th><th>Am Anzeiger</th></tr></thead>
@@ -34,7 +34,7 @@
 <h2 id="panne">Verspätung und Internet-Ausfall</h2>
 <idx t="Verspätung"/>
 <schema src="retard-panne" alt="Vier Verspätungen und das gewählte Blatt; dann der Ablauf eines Internet-Ausfalls">Oben die Wahl des Verspätungsblatts. Unten ein Internet-Ausfall.</schema>
-<p>Während eines Ausfalls müssen Sie nichts tun: Das Folgen geht von selbst weiter. Ist das Kabel des Anzeigers ausgesteckt, läuft das Folgen als Vorschau weiter und sendet den Zug nach dem Neuverbinden erneut.</p>
+<p>Während eines Ausfalls müssen Sie nichts tun: Das Folgen geht von selbst weiter. Ist das Kabel des Anzeigers ausgesteckt, läuft das Folgen auf dem Bildschirm weiter und sendet den Zug nach dem Neuverbinden erneut.</p>
 <remarque titre="Sehr grosse Verspätungen"><ul><li>Mehr als 2 Stunden Verspätung beim Klick: FlapFlap findet den Zug nicht.</li><li>Eine Verspätung, die mehr als 15 Minuten nach der geplanten Zeit gemeldet wird, kann verpasst werden.</li><li>In einem sehr grossen Bahnhof folgt FlapFlap einem Zug bis zu etwa 2 h 15 Verspätung.</li></ul></remarque>
 
 <h2 id="horloge">Die Uhr des PC stellen</h2>

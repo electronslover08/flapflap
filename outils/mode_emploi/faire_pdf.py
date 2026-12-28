@@ -51,7 +51,7 @@ from pathlib import Path
 
 import controles
 
-VERSION = "0.8.0"  # version que le texte décrit
+VERSION = "0.8.1"  # version que le texte décrit
 ICI = Path(__file__).resolve().parent
 RACINE = ICI.parent.parent
 SORTIE = RACINE / "MODE_EMPLOI.pdf"

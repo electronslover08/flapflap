@@ -1,21 +1,23 @@
 <chapitre sous="Der Name jedes Bereichs, wie ihn die ganze Anleitung verwendet.">
 <idx t="Hauptbildschirm"/>
-<vue src="journal" alt="Der Hauptbildschirm von FlapFlap nach einem zurückgelesenen Senden, mit zwölf nummerierten Markierungen">Nach dem Senden und Rücklesen. Die Nummern sind unten erklärt.</vue>
+<vue src="journal" larg="88" alt="Der Hauptbildschirm von FlapFlap nach einem zurückgelesenen Senden, mit dreizehn nummerierten Markierungen">Nach dem Senden und Rücklesen. Die Nummern sind unten erklärt.</vue>
 <reperes vue="journal"><li cle="vues" cote="gauche"><b>Die zwei Ansichten</b>: {{ui:vue.affichage}} und {{ui:vue.modules}}. Links davon die Einstellungen.</li>
 <li cle="etat-connexion" cote="bas"><b>Der Zustand der Verbindung</b> und der Port. Ein grüner Punkt: Der Port ist offen.</li>
-<li cle="connecter" cote="bas"><b>{{ui:liaison.connecter}}</b> oder <b>{{ui:liaison.deconnecter}}</b>.</li>
-<li cle="apercu" cote="gauche"><b>Die Vorschau</b> «{{ui:apercu.a_envoyer}}»: Ihre Zusammenstellung. Rechts steht, was der Anzeiger meldet, darüber das Ergebnis des Vergleichs.</li>
+<li cle="connecter" cote="gauche"><b>{{ui:liaison.connecter}}</b> oder <b>{{ui:liaison.deconnecter}}</b>.</li>
+<li cle="champs" cote="gauche"><b>Der Anzeiger zum Zusammenstellen</b>: Klicken Sie auf ein Feld, um sein Blatt zu wählen ([[composer]]).</li>
+<li cle="heure" cote="droite"><b>{{ui:affichage.maintenant}}</b>: setzt die Zeit des PC in die Zeitfelder ein.</li>
+<li cle="relu" cote="gauche"><b>«{{ui:apercu.relu}}»</b>: was der Anzeiger zu zeigen meldet, mit dem Vergleich.</li>
 <li cle="lire-etat" cote="bas"><b>{{ui:affichage.lire_etat}}</b>: fragt den Anzeiger, was er zeigt. Nichts bewegt sich.</li>
+<li cle="comme-en-gare" cote="droite"><b>{{ui:gare.bouton}}</b>: folgt dem nächsten Zug ([[gare]]).</li>
 <li cle="bleu" cote="gauche"><b>{{ui:affichage.effacer}}</b>: der ganze Anzeiger ohne Text ([[bleu-bini]]).</li>
 <li cle="bini" cote="bas"><b>{{ui:affichage.bini}}</b>: «Bitte nicht einsteigen», sofort.</li>
-<li cle="envoyer" cote="droite"><b>{{ui:affichage.envoyer}}</b>: Die Blätter drehen.</li>
-<li cle="comme-en-gare" cote="gauche"><b>{{ui:gare.bouton}}</b>: folgt dem nächsten Zug ([[gare]]).</li>
-<li cle="champs" cote="haut"><b>Die Felder</b>: eines pro Modul. Die kleine Uhr setzt die Zeit des PC ein. Darüber steht, warum Sie nicht senden können, was statt der Vorschau am Anzeiger steht oder bis wann es bleibt ([[apres.veille]]).</li>
+<li cle="envoyer" cote="bas"><b>{{ui:affichage.envoyer}}</b>: Die Blätter drehen.</li>
 <li cle="journal" cote="gauche"><b>Das Protokoll</b>: alles, was geschehen ist, mit der Uhrzeit ([[apres.journal]]).</li>
 <li cle="barre-etat" cote="bas"><b>Die Statusleiste</b>: letzte Meldung, Einstellungen der Verbindung, Hilfe ({{touches:raccourci.aide}}).</li></reperes>
+<p>Bei den Schaltflächen steht, warum Sie nicht senden können, was der Anzeiger zeigt, wenn es nicht dasselbe ist wie auf dem Bildschirm, oder bis wann die Anzeige bleibt ([[apres.veille]]).</p>
 <p>Im Titel des Fensters stehen Bahnhof und Gleis. Steht dort «kein Anzeiger gewählt», ist jedes Senden gesperrt: [[panneau.introuvable]].</p>
 
 <h2 id="gris">Eine Schaltfläche ist grau, eine Schaltfläche fehlt</h2>
 <idx t="graue Schaltfläche"/>
 <ul><li><b>Grau</b>: im Moment nicht möglich. Zeigen Sie mit der Maus darauf: FlapFlap sagt, warum.</li>
-<li><b>Fehlt</b>: Die Option dazu ist ausgeschaltet. Beispiel: <b>{{ui:affichage.lire_etat}}</b> fehlt bei «nur senden».</li></ul>
+<li><b>Fehlt</b>: Die Option dazu ist ausgeschaltet. Beispiel: <b>{{ui:affichage.lire_etat}}</b> und der gelesene Anzeiger fehlen bei «nur senden».</li></ul>

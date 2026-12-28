@@ -6,9 +6,9 @@
 <schema src="module" alt="Rullo visto di lato e modulo visto di fronte: una mezza paletta cade e mostra il testo successivo">Il rullo gira sempre nello stesso senso, da una paletta alla successiva.</schema>
 
 <h2 id="champs">Gli otto campi di Sierre</h2>
-<p>Un altro tabellone ha altri campi: FlapFlap mostra quelli dei suoi moduli.</p>
+<p>Un altro tabellone ha altri campi: FlapFlap mostra quelli dei suoi moduli. Ogni casella del tabellone sullo schermo è un campo; clicca su di essa per scegliere la sua paletta.</p>
 <table class="cle"><thead><tr><th style="width:44mm">Campo</th><th>Che cosa ci si mette</th></tr></thead>
-<tr><td>{{ui:module.heure}} e {{ui:module.minute}}</td><td>L'ora di partenza. Il piccolo orologio mette quella del PC.</td></tr>
+<tr><td>{{ui:module.heure}} e {{ui:module.minute}}</td><td>L'ora di partenza. Il pulsante <b>{{ui:affichage.maintenant}}</b> mette quella del PC.</td></tr>
 <tr><td>{{ui:module.retard}}</td><td>Il ritardo annunciato. Senza ritardo, la paletta blu, che non ha testo.</td></tr>
 <tr><td>{{ui:module.categorie}}</td><td>Il tipo di treno: il suo logo e il suo colore sono stampati.</td></tr>
 <tr><td>{{ui:module.via1}} e {{ui:module.via2}}</td><td>Le stazioni servite lungo il percorso.</td></tr>
@@ -23,9 +23,9 @@
 <li>Clicca su <b>{{ui:module.destination}}</b>. Si apre l'elenco: ogni riga mostra la paletta e il suo numero.</li>
 <li>Scrivi «gen»: nell'elenco restano solo le palette che contengono queste lettere. Scegli «{{palette:destination:12}}».</li>
 <li>Compila {{ui:module.via1}}, {{ui:module.via2}} e {{ui:module.remarque}} allo stesso modo.</li>
-<li>Guarda l'anteprima: è quello che otterrai.</li>
+<li>Guarda il tabellone sullo schermo: è quello che otterrai.</li>
 <li>Clicca su <b>{{ui:affichage.envoyer}}</b>, oppure {{touches:raccourci.envoyer}}.</li></ol></div>
-<voir><p>Le palette girano, 12 secondi al massimo, poi il tabellone mostra la stessa cosa dell'anteprima. <span class="vrai">{{t:essaye}}</span></p></voir>
+<voir><p>Le palette girano, 12 secondi al massimo, poi il tabellone mostra la stessa cosa dello schermo. <span class="vrai">{{t:essaye}}</span></p></voir>
 <sinon><ul><li>Non si muove nulla: [[panne-affichage]].</li><li>Un solo modulo è sbagliato: [[panne-module]].</li><li>FlapFlap fa una domanda prima di inviare: [[panneau.ordre]].</li></ul></sinon>
 
 <h2 id="liste">Cercare in un elenco</h2>
@@ -35,7 +35,7 @@
 <li>La riga «{{ui:palette.legende_neutre}}» mette il modulo sul blu.</li>
 <li>La riga «@» mette il modulo fuori servizio ([[apres.absent]]).</li>
 <li>Il segno «{{ui:palette.obsolete}}» indica una paletta che non è più valida ([[obsoletes]]).</li></ul></div>
-<vue src="liste-categorie" x="578" y="105" w="434" h="388" alt="Elenco delle palette della categoria, con il loro numero">L'elenco di un campo: la paletta, poi il suo numero.</vue></div>
+<vue src="liste-categorie" x="656" y="211" w="434" h="438" alt="Elenco delle palette della categoria, con il loro numero">L'elenco di un campo: la paletta, poi il suo numero.</vue></div>
 
 <h2 id="envoi">Che cosa succede dopo il clic</h2>
 <idx t="rilettura"/>

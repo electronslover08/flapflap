@@ -2,16 +2,16 @@
 <avant><ul><li>Una visualizzazione inviata ([[composer]]).</li><li>La modalità «{{ui:liaison.relecture}}» per la verifica.</li></ul></avant>
 <h2 id="relecture">Leggere il risultato</h2>
 <idx t="rilettura"/><idx t="differenza"/>
-<p>13 secondi dopo l'invio, FlapFlap interroga il tabellone e confronta la sua risposta con quello che ha inviato. Il risultato appare sopra l'anteprima.</p>
-<vue src="relecture-ecart" x="12" y="92" w="1076" h="222" alt="Rilettura con una differenza su Via 2">Una differenza: il modulo {{ui:module.via2}} dice di mostrare altro rispetto al previsto.</vue>
+<p>13 secondi dopo l'invio, FlapFlap interroga il tabellone e confronta la sua risposta con quello che ha inviato. Il risultato appare sopra il tabellone riletto. Il blu, BINI e i treni seguiti sono riletti allo stesso modo.</p>
+<vue src="relecture-ecart" x="12" y="366" w="1076" h="258" alt="Rilettura con una differenza su Via 2">Una differenza: il modulo {{ui:module.via2}} dice di mostrare altro rispetto al previsto.</vue>
 <table class="cle"><thead><tr><th style="width:66mm">Messaggio</th><th>Significato e seguito</th></tr></thead>
 <tr><td>{{ui:relu.identique_envoi}}</td><td>Ogni modulo dice di essere nella posizione giusta.</td></tr>
 <tr><td>{{ui:relu.identique_composition}}</td><td>Idem. Dalla connessione non è partito nulla: FlapFlap confronta con la tua composizione.</td></tr>
 <tr><td>{{ui:relu.ecarts|n=1|liste=…}}</td><td>Un modulo non è arrivato. Aspetta qualche secondo, clicca su <b>{{ui:affichage.lire_etat}}</b>, poi invia di nuovo. Se resta sbagliato: [[panne-module]].</td></tr>
-<tr><td>{{ui:relu.pas_encore}}</td><td>Nessuna lettura dalla connessione o dall'ultimo invio. FlapFlap non rilegge da solo dopo il blu, BINI o un treno seguito: clicca su <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
+<tr><td>{{ui:relu.pas_encore}}</td><td>Nessuna lettura dalla connessione o dall'ultimo invio. Aspetta la fine del tempo previsto. Se <b>{{ui:parametres.verifier}}</b> non è spuntato, clicca su <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
 <tr><td>{{ui:relu.indisponible}}</td><td>Clicca su <b>{{ui:relu.activer}}</b>.</td></tr>
 <tr><td>{{ui:relu.illisible}}</td><td>Ripeti <b>{{ui:affichage.lire_etat}}</b>. Se continua: [[panne-liaison]].</td></tr></table>
-<p>Cambi un campo dopo l'invio? Una riga sopra i campi ricorda che cosa è partito per ultimo: «{{ui:affichage.au_tableau|texte=…}}»</p>
+<p>Cambi un campo dopo l'invio? Una riga vicino ai pulsanti ricorda che cosa è partito per ultimo: «{{ui:affichage.au_tableau|texte=…}}»</p>
 <avertissement titre="Il tabellone non vede le sue palette"><p>Un modulo annuncia la posizione in cui <b>crede</b> di essere. Se il suo zero è spostato, FlapFlap scrive «identico» mentre il tuo occhio vede un altro testo. Ha ragione il tuo occhio: [[calibrer]].</p></avertissement>
 
 <h2 id="maintien">Mantenere la visualizzazione</h2>
@@ -32,7 +32,7 @@
 <li><b>{{ui:reglage.affichage.veille}}</b>: scegli <b>{{ui:reglage.affichage.veille.bleu}}</b> o <b>{{ui:reglage.affichage.veille.bini}}</b>.</li>
 <li>Invia la tua visualizzazione. La durata parte alla fine dell'invio.</li></ol></div>
 <vue src="parametres-veille" x="225" y="380" w="720" h="286" alt="Le impostazioni Durata della visualizzazione e Visualizzazione a riposo">Qui 30 minuti, poi BINI.</vue></div>
-<voir><p>Sopra i campi: «{{ui:veille.compte|heure=14:45|ensuite=BINI}}». A quell'ora il tabellone cambia e la riga diventa «{{ui:veille.en_veille|montre=BINI}}».</p></voir>
+<voir><p>Vicino ai pulsanti: «{{ui:veille.compte|heure=14:45|ensuite=BINI}}». A quell'ora il tabellone cambia e la riga diventa «{{ui:veille.en_veille|montre=BINI}}».</p></voir>
 <sinon titre="BINI è impossibile"><p>Il motivo è scritto, e FlapFlap prende il blu ([[bleu-bini.grise]]).</p></sinon>
 <attention titre="Lascia FlapFlap aperto e connesso"><p>È FlapFlap che conta e che invia la visualizzazione a riposo. Se è chiuso o disconnesso, il tabellone passa sul blu dopo 8 minuti, qualunque sia la tua impostazione.</p></attention>
 <table class="cle"><thead><tr><th style="width:66mm">Che cosa fai</th><th>Che cosa succede alla durata</th></tr></thead>

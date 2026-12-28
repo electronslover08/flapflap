@@ -2,16 +2,16 @@
 <avant><ul><li>Eine gesendete Anzeige ([[composer]]).</li><li>Der Modus «{{ui:liaison.relecture}}» für die Kontrolle.</li></ul></avant>
 <h2 id="relecture">Das Ergebnis lesen</h2>
 <idx t="Rücklesen"/><idx t="Abweichung"/>
-<p>13 Sekunden nach dem Senden fragt FlapFlap den Anzeiger ab und vergleicht seine Antwort mit dem, was es gesendet hat. Das Ergebnis steht über der Vorschau.</p>
-<vue src="relecture-ecart" x="12" y="92" w="1076" h="222" alt="Rücklesen mit einer Abweichung bei Via 2">Eine Abweichung: Das Modul {{ui:module.via2}} zeigt nach eigener Angabe etwas anderes als vorgesehen.</vue>
+<p>13 Sekunden nach dem Senden fragt FlapFlap den Anzeiger ab und vergleicht seine Antwort mit dem, was es gesendet hat. Das Ergebnis steht über dem gelesenen Anzeiger. Blau, BINI und verfolgte Züge werden genauso zurückgelesen.</p>
+<vue src="relecture-ecart" x="12" y="366" w="1076" h="258" alt="Rücklesen mit einer Abweichung bei Via 2">Eine Abweichung: Das Modul {{ui:module.via2}} zeigt nach eigener Angabe etwas anderes als vorgesehen.</vue>
 <table class="cle"><thead><tr><th style="width:66mm">Meldung</th><th>Bedeutung, und wie weiter</th></tr></thead>
 <tr><td>{{ui:relu.identique_envoi}}</td><td>Jedes Modul meldet die richtige Position.</td></tr>
 <tr><td>{{ui:relu.identique_composition}}</td><td>Ebenso. Seit dem Verbinden wurde nichts gesendet: FlapFlap vergleicht mit Ihrer Zusammenstellung.</td></tr>
 <tr><td>{{ui:relu.ecarts|n=1|liste=…}}</td><td>Ein Modul ist nicht angekommen. Warten Sie einige Sekunden, klicken Sie auf <b>{{ui:affichage.lire_etat}}</b> und senden Sie dann noch einmal. Bleibt es falsch: [[panne-module]].</td></tr>
-<tr><td>{{ui:relu.pas_encore}}</td><td>Seit dem Verbinden oder dem letzten Senden wurde nichts gelesen. Nach Blau, nach BINI oder bei einem verfolgten Zug liest FlapFlap nicht von selbst zurück: Klicken Sie auf <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
+<tr><td>{{ui:relu.pas_encore}}</td><td>Seit dem Verbinden oder dem letzten Senden wurde nichts gelesen. Warten Sie die Frist ab. Ist <b>{{ui:parametres.verifier}}</b> abgewählt, klicken Sie auf <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
 <tr><td>{{ui:relu.indisponible}}</td><td>Klicken Sie auf <b>{{ui:relu.activer}}</b>.</td></tr>
 <tr><td>{{ui:relu.illisible}}</td><td>Wiederholen Sie <b>{{ui:affichage.lire_etat}}</b>. Bleibt es so: [[panne-liaison]].</td></tr></table>
-<p>Sie ändern nach dem Senden ein Feld? Eine Zeile über den Feldern erinnert daran, was zuletzt gesendet wurde: «{{ui:affichage.au_tableau|texte=…}}»</p>
+<p>Sie ändern nach dem Senden ein Feld? Eine Zeile bei den Schaltflächen erinnert daran, was zuletzt gesendet wurde: «{{ui:affichage.au_tableau|texte=…}}»</p>
 <avertissement titre="Der Anzeiger sieht seine Blätter nicht"><p>Ein Modul meldet die Position, auf der es zu stehen <b>glaubt</b>. Ist sein Nullpunkt verschoben, schreibt FlapFlap «wie gesendet», während Ihr Auge einen anderen Text sieht. Ihr Auge hat recht: [[calibrer]].</p></avertissement>
 
 <h2 id="maintien">Die Anzeige halten</h2>
@@ -32,7 +32,7 @@
 <li><b>{{ui:reglage.affichage.veille}}</b>: Wählen Sie <b>{{ui:reglage.affichage.veille.bleu}}</b> oder <b>{{ui:reglage.affichage.veille.bini}}</b>.</li>
 <li>Senden Sie Ihre Anzeige. Die Dauer beginnt, wenn das Senden beendet ist.</li></ol></div>
 <vue src="parametres-veille" x="225" y="380" w="720" h="286" alt="Die Einstellungen Anzeigedauer und Ruheanzeige">Hier 30 Minuten, dann BINI.</vue></div>
-<voir><p>Über den Feldern: «{{ui:veille.compte|heure=14:45|ensuite=BINI}}». Zu dieser Zeit wechselt der Anzeiger, und die Zeile lautet «{{ui:veille.en_veille|montre=BINI}}».</p></voir>
+<voir><p>Bei den Schaltflächen: «{{ui:veille.compte|heure=14:45|ensuite=BINI}}». Zu dieser Zeit wechselt der Anzeiger, und die Zeile lautet «{{ui:veille.en_veille|montre=BINI}}».</p></voir>
 <sinon titre="BINI unmöglich"><p>Der Grund steht da, und FlapFlap nimmt Blau ([[bleu-bini.grise]]).</p></sinon>
 <attention titre="Lassen Sie FlapFlap offen und verbunden"><p>FlapFlap zählt die Zeit und sendet die Ruheanzeige. Ist es geschlossen oder getrennt, geht der Anzeiger nach 8 Minuten auf Blau, was immer Sie eingestellt haben.</p></attention>
 <table class="cle"><thead><tr><th style="width:66mm">Was Sie tun</th><th>Was mit der Dauer geschieht</th></tr></thead>

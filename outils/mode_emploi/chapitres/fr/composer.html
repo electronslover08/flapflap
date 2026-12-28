@@ -6,9 +6,9 @@
 <schema src="module" alt="Rouleau vu de côté et module vu de face : une demi-palette tombe et montre le texte suivant">Le rouleau tourne toujours dans le même sens, d'une palette à la suivante.</schema>
 
 <h2 id="champs">Les huit champs de Sierre</h2>
-<p>Un autre tableau a d'autres champs : FlapFlap montre ceux de ses modules.</p>
+<p>Un autre tableau a d'autres champs : FlapFlap montre ceux de ses modules. Chaque case du tableau à l'écran est un champ ; clique dessus pour choisir sa palette.</p>
 <table class="cle"><thead><tr><th style="width:44mm">Champ</th><th>Ce qu'on y met</th></tr></thead>
-<tr><td>{{ui:module.heure}} et {{ui:module.minute}}</td><td>L'heure du départ. La petite horloge met celle du PC.</td></tr>
+<tr><td>{{ui:module.heure}} et {{ui:module.minute}}</td><td>L'heure du départ. Le bouton <b>{{ui:affichage.maintenant}}</b> met celle du PC.</td></tr>
 <tr><td>{{ui:module.retard}}</td><td>Le retard annoncé. Sans retard, la palette bleue, qui n'a pas de texte.</td></tr>
 <tr><td>{{ui:module.categorie}}</td><td>Le type de train : son logo et sa couleur sont imprimés.</td></tr>
 <tr><td>{{ui:module.via1}} et {{ui:module.via2}}</td><td>Les gares desservies en route.</td></tr>
@@ -23,9 +23,9 @@
 <li>Clique sur <b>{{ui:module.destination}}</b>. La liste s'ouvre : chaque ligne montre la palette et son numéro.</li>
 <li>Tape « gen » : la liste ne garde que les palettes qui contiennent ces lettres. Choisis « {{palette:destination:12}} ».</li>
 <li>Remplis {{ui:module.via1}}, {{ui:module.via2}} et {{ui:module.remarque}} de la même façon.</li>
-<li>Regarde l'aperçu : c'est ce que tu vas obtenir.</li>
+<li>Regarde le tableau à l'écran : c'est ce que tu vas obtenir.</li>
 <li>Clique sur <b>{{ui:affichage.envoyer}}</b>, ou {{touches:raccourci.envoyer}}.</li></ol></div>
-<voir><p>Les palettes tournent, 12 secondes au plus, puis le tableau montre la même chose que l'aperçu. <span class="vrai">{{t:essaye}}</span></p></voir>
+<voir><p>Les palettes tournent, 12 secondes au plus, puis le tableau montre la même chose que l'écran. <span class="vrai">{{t:essaye}}</span></p></voir>
 <sinon><ul><li>Rien ne bouge : [[panne-affichage]].</li><li>Un seul module est faux : [[panne-module]].</li><li>FlapFlap pose une question avant d'envoyer : [[panneau.ordre]].</li></ul></sinon>
 
 <h2 id="liste">Chercher dans une liste</h2>
@@ -35,7 +35,7 @@
 <li>La ligne « {{ui:palette.legende_neutre}} » met le module au bleu.</li>
 <li>La ligne « @ » met le module hors service ([[apres.absent]]).</li>
 <li>Une marque « {{ui:palette.obsolete}} » signale une palette qui n'est plus valable ([[obsoletes]]).</li></ul></div>
-<vue src="liste-categorie" x="552" y="105" w="434" h="388" alt="Liste des palettes de la catégorie, avec leur numéro">La liste d'un champ : la palette, puis son numéro.</vue></div>
+<vue src="liste-categorie" x="656" y="211" w="434" h="438" alt="Liste des palettes de la catégorie, avec leur numéro">La liste d'un champ : la palette, puis son numéro.</vue></div>
 
 <h2 id="envoi">Ce qui se passe après le clic</h2>
 <idx t="relecture"/>

@@ -6,9 +6,9 @@
 <schema src="module" alt="Walze von der Seite und Modul von vorn: Ein halbes Blatt fällt und zeigt den nächsten Text">Die Walze dreht immer in dieselbe Richtung, von einem Blatt zum nächsten.</schema>
 
 <h2 id="champs">Die acht Felder von Siders</h2>
-<p>Ein anderer Anzeiger hat andere Felder: FlapFlap zeigt jene seiner Module.</p>
+<p>Ein anderer Anzeiger hat andere Felder: FlapFlap zeigt jene seiner Module. Klicken Sie auf dem Bildschirm auf ein Feld des Anzeigers, um sein Blatt zu wählen.</p>
 <table class="cle"><thead><tr><th style="width:44mm">Feld</th><th>Was hineinkommt</th></tr></thead>
-<tr><td>{{ui:module.heure}} und {{ui:module.minute}}</td><td>Die Abfahrtszeit. Die kleine Uhr übernimmt die Zeit des PC.</td></tr>
+<tr><td>{{ui:module.heure}} und {{ui:module.minute}}</td><td>Die Abfahrtszeit. Die Schaltfläche <b>{{ui:affichage.maintenant}}</b> übernimmt die Zeit des PC.</td></tr>
 <tr><td>{{ui:module.retard}}</td><td>Die angekündigte Verspätung. Ohne Verspätung das blaue Blatt, das keinen Text hat.</td></tr>
 <tr><td>{{ui:module.categorie}}</td><td>Die Art des Zugs: Sein Logo und seine Farbe sind aufgedruckt.</td></tr>
 <tr><td>{{ui:module.via1}} und {{ui:module.via2}}</td><td>Die Bahnhöfe, an denen der Zug unterwegs hält.</td></tr>
@@ -23,9 +23,9 @@
 <li>Klicken Sie auf <b>{{ui:module.destination}}</b>. Die Liste öffnet sich: Jede Zeile zeigt das Blatt und seine Nummer.</li>
 <li>Tippen Sie «gen»: In der Liste bleiben nur die Blätter mit diesen Buchstaben. Wählen Sie «{{palette:destination:12}}».</li>
 <li>Füllen Sie {{ui:module.via1}}, {{ui:module.via2}} und {{ui:module.remarque}} auf dieselbe Weise aus.</li>
-<li>Schauen Sie auf die Vorschau: Das werden Sie erhalten.</li>
+<li>Schauen Sie auf den Anzeiger am Bildschirm: Das werden Sie erhalten.</li>
 <li>Klicken Sie auf <b>{{ui:affichage.envoyer}}</b> oder drücken Sie {{touches:raccourci.envoyer}}.</li></ol></div>
-<voir><p>Die Blätter drehen, höchstens 12 Sekunden, dann zeigt der Anzeiger dasselbe wie die Vorschau. <span class="vrai">{{t:essaye}}</span></p></voir>
+<voir><p>Die Blätter drehen, höchstens 12 Sekunden, dann zeigt der Anzeiger dasselbe wie der Bildschirm. <span class="vrai">{{t:essaye}}</span></p></voir>
 <sinon><ul><li>Nichts bewegt sich: [[panne-affichage]].</li><li>Nur ein Modul ist falsch: [[panne-module]].</li><li>FlapFlap stellt vor dem Senden eine Frage: [[panneau.ordre]].</li></ul></sinon>
 
 <h2 id="liste">In einer Liste suchen</h2>
@@ -35,7 +35,7 @@
 <li>Die Zeile «{{ui:palette.legende_neutre}}» stellt das Modul auf Blau.</li>
 <li>Die Zeile «@» setzt das Modul ausser Betrieb ([[apres.absent]]).</li>
 <li>Die Kennzeichnung «{{ui:palette.obsolete}}» steht bei einem Blatt, das nicht mehr gültig ist ([[obsoletes]]).</li></ul></div>
-<vue src="liste-categorie" x="585" y="105" w="434" h="388" alt="Liste der Blätter der Kategorie mit ihrer Nummer">Die Liste eines Felds: das Blatt, dann seine Nummer.</vue></div>
+<vue src="liste-categorie" x="656" y="211" w="434" h="438" alt="Liste der Blätter der Kategorie mit ihrer Nummer">Die Liste eines Felds: das Blatt, dann seine Nummer.</vue></div>
 
 <h2 id="envoi">Was nach dem Klick geschieht</h2>
 <idx t="Rücklesen"/>

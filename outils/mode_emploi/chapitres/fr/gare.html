@@ -1,16 +1,16 @@
 <chapitre sous="Le tableau suit tout seul le prochain train de ta voie.">
 <idx t="Comme en gare"/><idx t="horaire"/>
-<avant><ul><li>Le bon tableau et la bonne voie sont choisis ([[panneau]]), et leurs textes sont connus.</li><li>Le PC a accès à Internet.</li><li>FlapFlap est connecté au tableau. Sinon : aperçu seul, puis envoi dès la connexion.</li><li>L'horloge du PC est juste ([[gare.horloge]]).</li></ul></avant>
+<avant><ul><li>Le bon tableau et la bonne voie sont choisis ([[panneau]]), et leurs textes sont connus.</li><li>Le PC a accès à Internet.</li><li>FlapFlap est connecté au tableau. Sinon, le train n'est montré qu'à l'écran, puis envoyé dès la connexion.</li><li>L'horloge du PC est juste ([[gare.horloge]]).</li></ul></avant>
 <p>FlapFlap lit l'horaire officiel, choisit le prochain train de la voie, compose les palettes et les envoie. Il recommence à chaque changement. <span class="sim">{{t:simule}}</span></p>
 
 <h2 id="lancer">Lancer et arrêter</h2>
 <ol class="etapes"><li>Clique sur <b>{{ui:gare.bouton}}</b>. Aucune donnée n'est demandée avant ce clic.</li>
 <li>Attends quelques secondes : « {{ui:gare.chargement}} ».</li>
 <li>Pour finir, clique sur <b>{{ui:gare.arreter}}</b>. Le tableau garde ce qu'il montre ([[apres.veille]]).</li></ol>
-<vue src="comme-en-gare" alt="Suivi en cours : le train, son état, l'heure de mise à jour et le bouton Arrêter le suivi">Le suivi, ici avec le simulateur et un train enregistré. Ta composition reste dessous, sans changer.</vue>
-<voir><p>Le bandeau nomme le train : ligne, heure, destination, retard. L'aperçu porte « {{ui:apercu.comme_gare}} ».</p></voir>
+<vue src="comme-en-gare" alt="Suivi en cours : le train, son état, l'heure de mise à jour et le bouton Arrêter le suivi">Le suivi, ici avec le simulateur et un train enregistré. Ta composition est gardée : elle revient à l'arrêt.</vue>
+<voir><p>Le bandeau nomme le train : ligne, heure, destination, retard. Le tableau à l'écran montre ce train et porte l'étiquette « {{ui:apercu.comme_gare}} ».</p></voir>
 <sinon><p>Le bandeau dit pourquoi : [[messages.gare]].</p></sinon>
-<remarque titre="Une commande à la main l'emporte"><p><b>{{ui:affichage.envoyer}}</b>, <b>{{ui:affichage.effacer}}</b>, <b>{{ui:affichage.bini}}</b> et <b>{{ui:liaison.deconnecter}}</b> arrêtent le suivi, même si la commande échoue. Le bouton <b>{{ui:assistant.tester}}</b> de l'assistant aussi. <b>{{ui:affichage.lire_etat}}</b> ne l'arrête pas. Pendant le suivi, l'affichage est toujours maintenu.</p></remarque>
+<remarque titre="Une commande à la main l'emporte"><p><b>{{ui:affichage.effacer}}</b>, <b>{{ui:affichage.bini}}</b> et <b>{{ui:liaison.deconnecter}}</b> arrêtent le suivi, même si la commande échoue. Le bouton <b>{{ui:assistant.tester}}</b> de l'assistant aussi. <b>{{ui:affichage.lire_etat}}</b> ne l'arrête pas. <b>{{ui:affichage.envoyer}}</b> et les cases du tableau attendent <b>{{ui:gare.arreter}}</b>. Pendant le suivi, l'affichage est toujours maintenu.</p></remarque>
 
 <h2 id="montre">Ce que le tableau montre</h2>
 <table class="cle"><thead><tr><th style="width:48mm">Situation</th><th>Au tableau</th></tr></thead>
@@ -34,7 +34,7 @@
 <h2 id="panne">Retard, et panne d'Internet</h2>
 <idx t="retard"/>
 <schema src="retard-panne" alt="Quatre retards et la palette choisie ; puis le déroulement d'une coupure d'Internet">En haut, le choix de la palette de retard. En bas, une coupure d'Internet.</schema>
-<p>Tu n'as rien à faire pendant une coupure : le suivi reprend seul. Si le câble du tableau est débranché, le suivi continue en aperçu et renvoie le train à la reconnexion.</p>
+<p>Tu n'as rien à faire pendant une coupure : le suivi reprend seul. Si le câble du tableau est débranché, le suivi continue à l'écran et renvoie le train à la reconnexion.</p>
 <remarque titre="Les très grands retards"><ul><li>Plus de 2 heures de retard au moment du clic : FlapFlap ne retrouve pas le train.</li><li>Un retard annoncé plus de 15 minutes après l'heure prévue peut être manqué.</li><li>Dans une très grande gare, FlapFlap suit un train jusqu'à environ 2 h 15 de retard.</li></ul></remarque>
 
 <h2 id="horloge">Régler l'horloge du PC</h2>

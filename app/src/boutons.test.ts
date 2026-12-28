@@ -633,8 +633,12 @@ describe("« Relu » ne parle que du dernier envoi", () => {
     }
     tauri.emettre("relu", BLEU());
     expect(etat()?.dataset["etat"]).toBe("ecart");
+    // coupé à deux lignes par le style : la liste entière est au survol
+    expect(etat()?.title).toBe(etat()?.textContent);
+    expect(etat()?.title).toContain("Destination");
     tauri.emettre("relu", AUTRE());
     expect(etat()?.dataset["etat"]).toBe("identique");
+    expect(etat()?.title).toBe("");
   });
 
   it("déconnecté : l'ancienne lecture n'est pas comparée à la composition", async () => {

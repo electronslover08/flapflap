@@ -163,6 +163,30 @@
   gap: var(--e-2);
 }
 
+/* Beaucoup d'écarts : deux lignes au plus, à côté du titre. Les deux tableaux les
+   montrent, et la liste entière est au survol. */
+.panneau-relu .fin-entete {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+.panneau-relu .fin-entete > .bouton {
+  flex: none;
+}
+
+.etat-relu {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.etat-relu > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .etat-relu .icone,
 .sans-relecture .icone {
   color: var(--c-texte-2);

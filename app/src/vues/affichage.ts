@@ -152,7 +152,7 @@ export class VueAffichage {
     );
     this.panneauRelu = h(
       "section",
-      { class: "bloc", "aria-labelledby": "titre-relu", hidden: true },
+      { class: "bloc panneau-relu", "aria-labelledby": "titre-relu", hidden: true },
       h("div", { class: "entete-section" }, fixe("h2", "apercu.relu", { id: "titre-relu" }), h("span", { class: "fin-entete" }, this.etatRelu, this.btEtat)),
       this.relu.element,
       this.attente,
@@ -403,6 +403,7 @@ export class VueAffichage {
     this.attente.hidden = lisible;
     if (lisible) this.relu.mettreAJour(p);
     const e = this.etatRelu;
+    e.title = "";
     if (!this.relecture) {
       e.dataset.etat = "indisponible";
       e.replaceChildren();
@@ -433,7 +434,9 @@ export class VueAffichage {
       e.replaceChildren(icone("checkmark_circle"), h("span", {}, t(base === "envoi" ? "relu.identique_envoi" : "relu.identique_composition")));
     } else {
       e.dataset.etat = "ecart";
-      e.replaceChildren(icone("warning"), h("span", {}, t("relu.ecarts", { n: liste.length, liste: liste.join(" ; ") })));
+      // deux lignes à l'écran (vues.css) : la liste entière est au survol
+      e.title = t("relu.ecarts", { n: liste.length, liste: liste.join(" ; ") });
+      e.replaceChildren(icone("warning"), h("span", {}, e.title));
     }
   }
 }

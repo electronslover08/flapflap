@@ -1212,7 +1212,7 @@ impl Fil {
     }
 
     /// Un ordre supposé peut mettre une palette au mauvais endroit : à accepter
-    /// avant le premier envoi. « Mettre au BLEU » n'en dépend pas.
+    /// avant le premier envoi. « Mettre sur bleu » n'en dépend pas.
     fn verifier_ordre(&self, panneau: &Panneau) -> Result<(), Echec> {
         if self.partage.ordre_accepte(panneau) {
             Ok(())

@@ -528,7 +528,7 @@ fn lire_module(v: &Value, indice: usize, erreurs: &mut Vec<Message>) -> Option<M
             continue;
         };
         match lire_palette(v) {
-            // le neutre est bleu et vide : imprimé, « Mettre au BLEU » l'afficherait
+            // le neutre est bleu et vide : imprimé, « Mettre sur bleu » l'afficherait
             Ok(palette) if p == dernier && !palette.texte_complet().is_empty() => erreurs.push(hors_plage(p.to_string())),
             Ok(_) if p == dernier => {}
             Ok(palette) => {

@@ -1096,10 +1096,10 @@
    "en": "actual delay: 75 min"
   },
   "lu3": {
-   "fr": "retard inconnu",
-   "de": "Verspätung unbekannt",
-   "it": "ritardo sconosciuto",
-   "en": "delay unknown"
+   "fr": "inconnu, ou moins de 3 min",
+   "de": "unbekannt oder unter 3 min",
+   "it": "sconosciuto o sotto 3 min",
+   "en": "unknown, or under 3 min"
   },
   "t1": {
    "fr": "Le tableau montre la palette de retard la plus proche",

@@ -183,25 +183,61 @@ export function rapport(p: Panneau = panneau()): number {
 }
 const MARGE = 1;
 
-/** Une face du tableau, boîtier centré dans la zone, fond transparent
- *  (positions dans l'ordre des modules ; null : inconnue). */
+export interface Zone {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Place (px) du boîtier et des modules dans une zone de dessin. */
+export interface Geometrie {
+  boitier: Zone;
+  /** px par mm, en hauteur et pour la plaque de voie. */
+  s: number;
+  /** px par mm, en largeur, pour les modules : plus que `s` si on élargit. */
+  sx: number;
+  /** Origine de la zone des modules. */
+  xm: number;
+  ym: number;
+  /** Dans l'ordre des modules. */
+  modules: Zone[];
+}
+
+/** Boîtier centré dans la zone. `elargi` : il prend toute la largeur, seuls les
+ *  modules s'élargissent ; hauteurs, plaque et textes gardent leur forme. */
+export function geometrie(largeur: number, hauteur: number, p: Panneau = panneau(), elargi = false): Geometrie {
+  const b = boitier(p);
+  const w = Math.max(largeur, 40);
+  const h = Math.max(hauteur, 10);
+  const s = Math.min((w - 2 * MARGE) / b.largeur, (h - 2 * MARGE) / b.hauteur);
+  const fixe = b.gauche + CADRE_MM; // plaque et bords
+  const lb = elargi ? w - 2 * MARGE : b.largeur * s;
+  const sx = elargi ? (lb - fixe * s) / (b.largeur - fixe) : s;
+  const zone = { x: (w - lb) / 2, y: (h - b.hauteur * s) / 2, w: lb, h: b.hauteur * s };
+  // avec une plaque : le bord, la plaque, la séparation, puis les modules
+  // (dans cet ordre : au bit près, les nombres de la 0.7.0)
+  const xm = b.gauche ? zone.x + (CADRE_MM / 2 + b.gauche) * s + 10 * s : zone.x + (CADRE_MM / 2) * s;
+  const ym = zone.y + (CADRE_MM / 2) * s;
+  return { boitier: zone, s, sx, xm, ym, modules: p.modules.map((c) => ({ x: xm + c.x_mm * sx, y: ym + c.y_mm * s, w: c.largeur_mm * sx, h: c.hauteur_mm * s })) };
+}
+
+/** Une face du tableau, fond transparent (positions dans l'ordre des modules ;
+ *  null : inconnue). */
 export function planTableau(
   m: Mesureur,
   largeur: number,
   hauteur: number,
   positions: readonly (number | null)[] | null,
   p: Panneau = panneau(),
+  elargi = false,
 ): Ordre[] {
-  const { largeur: LARGEUR_MM, hauteur: HAUTEUR_MM, gauche } = boitier(p);
-  const w = Math.max(largeur, 40);
-  const h = Math.max(hauteur, 10);
-  const s = Math.min((w - 2 * MARGE) / LARGEUR_MM, (h - 2 * MARGE) / HAUTEUR_MM);
-  const x0 = (w - LARGEUR_MM * s) / 2;
-  const y0 = (h - HAUTEUR_MM * s) / 2;
+  const { hauteur: HAUTEUR_MM, gauche } = boitier(p);
+  const { boitier: b, s, sx, xm, ym, modules } = geometrie(largeur, hauteur, p, elargi);
+  const { x: x0, y: y0 } = b;
   const ordres: Ordre[] = [
-    { type: "rect", x: x0, y: y0, w: LARGEUR_MM * s, h: HAUTEUR_MM * s, fond: BOITIER, trait: BOITIER_BORD, epaisseur: 2 },
+    { type: "rect", x: x0, y: y0, w: b.w, h: b.h, fond: BOITIER, trait: BOITIER_BORD, epaisseur: 2 },
   ];
-  let xm = x0 + (CADRE_MM / 2) * s; // origine de la zone des modules
   if (gauche) {
     // plaque du numéro de voie (zone gauche) ; vide si la voie n'est pas connue
     const cx = x0 + (20 + gauche / 2) * s;
@@ -217,20 +253,19 @@ export function planTableau(
     // séparation zone gauche / modules
     const xs = x0 + (20 + gauche) * s;
     ordres.push({ type: "ligne", x1: xs, y1: y0 + 8 * s, x2: xs, y2: y0 + (HAUTEUR_MM - 8) * s, couleur: BOITIER_BORD, epaisseur: 2 });
-    xm = xs + 10 * s;
   }
-  const ym = y0 + 20 * s;
   // places fermées par une bande fixe (à Sierre, entre minute et retard)
   for (const v of p.vue.places_vides) {
     const ligne = p.modules.filter((x) => x.ligne === v.ligne);
     if (!ligne.length) continue;
     const haut = Math.min(...ligne.map((x) => x.y_mm));
     const bas = Math.max(...ligne.map((x) => x.y_mm + x.hauteur_mm));
-    ordres.push({ type: "rect", x: xm + v.x_mm * s, y: ym + haut * s, w: v.largeur_mm * s, h: (bas - haut) * s, fond: BANDE_FIXE });
+    ordres.push({ type: "rect", x: xm + v.x_mm * sx, y: ym + haut * s, w: v.largeur_mm * sx, h: (bas - haut) * s, fond: BANDE_FIXE });
   }
   p.modules.forEach((c, i) => {
     const pos = positions ? (positions[i] ?? null) : null;
-    ordres.push(...planPalette(m, xm + c.x_mm * s, ym + c.y_mm * s, c.largeur_mm * s, c.hauteur_mm * s, c.cle, pos, p));
+    const z = modules[i];
+    if (z) ordres.push(...planPalette(m, z.x, z.y, z.w, z.h, c.cle, pos, p));
   });
   return ordres;
 }

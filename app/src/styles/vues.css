@@ -71,26 +71,68 @@
 }
 
 /* ------------------------------------------------------------ vue Affichage */
+/* Conteneur : la hauteur au plus d'un tableau se calcule sur sa largeur. */
+#vue-affichage {
+  padding: var(--e-2) var(--e-4) var(--e-3);
+  container-type: inline-size;
+}
+
+/* Une seule colonne pour les trois blocs (display: contents) : leurs tableaux se
+   partagent à parts égales la hauteur que laissent les textes et les boutons.
+   Sous la hauteur minimale d'un tableau, et là seulement, la vue défile. */
 .affichage {
   display: flex;
   flex-direction: column;
-  gap: var(--e-4);
+  gap: var(--e-1);
+  height: 100%;
 }
 
-.apercus {
+.affichage > .bloc {
+  display: contents;
+}
+
+.affichage > .bloc > * {
+  flex: none;
+}
+
+.affichage .entete-section {
+  gap: var(--e-05) var(--e-4);
+  min-height: calc(28px * var(--echelle));
+}
+
+.entete-section .fin-entete {
   display: flex;
-  flex-direction: column;
-  gap: var(--e-2);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-05) var(--e-4);
+  margin-left: auto;
 }
 
-/* Hauteur et disposition des boîtiers calculées par vues/affichage.ts selon la
-   place (largeur ET hauteur de la vue) : aucun vide sous le boîtier. */
-.zone-apercus {
+/* Dessin d'un tableau : toute la largeur, jamais plus haut que le vrai. */
+.affichage > .bloc > .toile,
+.affichage > .bloc > .attente {
+  flex: 1 1 0;
+  min-height: 72px;
+  max-height: calc(100cqw / var(--forme, 4));
+}
+
+.toile {
+  position: relative;
+}
+
+.affichage .toile canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.attente {
   display: grid;
-  grid-auto-rows: minmax(0, 1fr);
-  gap: var(--e-3);
-  min-height: 120px;
-  max-width: 100%;
+  place-content: center;
+  color: var(--c-texte-2);
+  text-align: center;
+  border: 1px dashed var(--c-bordure);
+  border-radius: var(--r-controle);
 }
 
 .tableau-introuvable {
@@ -113,75 +155,16 @@
   max-width: 60ch;
 }
 
-.zone-apercus:not(.deux) figcaption {
-  display: none;
-}
-
-.entete-section .fin-entete {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--e-2) var(--e-4);
-  margin-left: auto;
-}
-
-.apercu .attente:not([hidden]) {
-  flex: 1;
-}
-
-.zone-apercus.cote-a-cote {
-  grid-template-columns: 1fr 1fr;
-}
-
-.apercu {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e-1);
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-}
-
-.apercu figcaption {
-  color: var(--c-texte-2);
-  font-size: var(--t-legende);
-  line-height: var(--l-legende);
-}
-
-.apercu .toile {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-}
-
-.apercu .toile canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-
-.apercu .attente {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--e-2);
-  height: 100%;
-  min-height: 0;
-  padding: var(--e-3);
-  color: var(--c-texte-2);
-  text-align: center;
-  border: 1px dashed var(--c-bordure);
-  border-radius: var(--r-controle);
-}
-
-.etat-relu {
+.etat-relu,
+.sans-relecture {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--e-2);
 }
 
-.etat-relu .icone {
+.etat-relu .icone,
+.sans-relecture .icone {
   color: var(--c-texte-2);
 }
 
@@ -205,29 +188,137 @@
   font: var(--t-mono) / var(--l-mono) var(--police-mono);
 }
 
-.composition {
+/* ------------------------------------------------------------ tableau à composer */
+/* Un bouton transparent par module, posé sur le dessin par tableau_compo.ts.
+   Sur l'objet réel, couleurs des palettes (posées par le code), jamais thémées. */
+.module-compo {
+  position: absolute;
   display: flex;
-  flex-direction: column;
-  gap: var(--e-3);
-  min-width: 0;
-  max-width: calc(1040px * var(--echelle));
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-1);
+  padding: 0 8px;
+  overflow: hidden;
+  font: inherit;
+  color: var(--palette-texte);
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  container-type: size;
 }
 
-/* Sous les actions principales : aide, « Au tableau : … » et « Comme en gare ».
-   Au repos, une hauteur de bouton. Pendant le suivi, le bandeau pousse la
-   grille vers le bas : ni l'aperçu ni les actions ne bougent. */
+/* coin plié : ce module s'ouvre (bord sombre : visible sur une palette blanche) */
+.module-compo::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 10px;
+  height: 10px;
+  background: linear-gradient(135deg, var(--palette-bord) 60%, var(--palette-texte) 60%);
+  opacity: 0.8;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.module-compo:hover,
+.module-compo[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--palette-texte) 16%, transparent);
+  box-shadow: inset 0 0 0 2px var(--palette-texte), inset 0 0 0 3px var(--palette-bord);
+}
+
+.module-compo:hover::after,
+.module-compo[aria-expanded="true"]::after {
+  opacity: 1;
+}
+
+.module-compo:is(:focus-visible, [data-focus-capture]) {
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px var(--c-focus-interieur);
+}
+
+/* Palette vide : le nom du module, plus léger qu'un texte imprimé, au-dessus du
+   pli du volet. */
+.module-compo .nom-module {
+  align-self: flex-start;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: var(--t-legende);
+  line-height: var(--l-legende);
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.module-compo:not([data-vide]) .nom-module {
+  visibility: hidden;
+}
+
+.module-compo .marques {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--e-1);
+  margin-left: auto;
+  padding-top: 3px;
+}
+
+.module-compo .numero {
+  font-size: var(--t-legende);
+  line-height: var(--l-legende);
+}
+
+:root:not([data-numeros]) .module-compo .numero {
+  display: none;
+}
+
+/* Module étroit (une lettre, une heure) : pas la place d'un nom. */
+@container (max-width: 44px) {
+  .module-compo .nom-module,
+  .module-compo .marques {
+    display: none;
+  }
+}
+
+.heure-reelle {
+  align-self: center;
+}
+
+/* Les actions, en bas de la vue : rien de ce qui apparaît au-dessus ne les
+   déplace, ce sont les tableaux qui laissent la place. */
+.composition > .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2) var(--e-4);
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.actions-gare,
+.actions-envoi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.actions-gare {
+  gap: var(--e-2) var(--e-4);
+}
+
+.actions-envoi {
+  margin-left: auto;
+}
+
+/* Bandeau : aide, « Au tableau : … », durée et veille, train suivi. */
 .ligne-suivi {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: var(--e-05) var(--e-4);
-  min-height: var(--h-controle);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-05);
 }
 
-/* le temps d'une mesure (vues/affichage.ts) */
-.ligne-suivi.au-repos {
-  height: var(--h-controle);
-  overflow: hidden;
+/* vide, il reste dans la page (zones annoncées), sans place ni écart */
+.ligne-suivi[data-vide] {
+  position: absolute;
 }
 
 .ligne-suivi > .principal,
@@ -239,23 +330,9 @@
 }
 
 .ligne-suivi > .principal {
-  min-height: var(--h-controle);
   color: var(--c-texte-2);
 }
 
-.ligne-suivi > .bouton {
-  grid-column: 3;
-  grid-row: 1;
-}
-
-.ligne-suivi > .case {
-  grid-column: 2;
-  grid-row: 1;
-  min-height: var(--h-controle);
-}
-
-/* Le suivi en deux rangées : le train et les commandes, puis le reste sur
-   toute la largeur, à la suite. */
 .ligne-suivi[data-actif] {
   padding-left: var(--e-3);
   box-shadow: inset 3px 0 0 var(--c-accent);
@@ -285,20 +362,13 @@
   color: var(--c-erreur);
 }
 
-/* Horloge du PC fausse : sa propre rangée, au-dessus du reste. */
-.horloge-suivi {
-  grid-column: 1 / -1;
-  grid-row: 2;
-}
-
-.horloge-suivi:empty {
+.horloge-suivi:empty,
+.details-suivi:empty {
   display: none;
 }
 
 .details-suivi {
   display: flex;
-  grid-column: 1 / -1;
-  grid-row: 3;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--e-05) var(--e-4);
@@ -313,10 +383,6 @@
 .details-suivi .note-suivi > .icone,
 .horloge-suivi .note-suivi > .icone {
   margin-top: 0;
-}
-
-.details-suivi:empty {
-  display: none;
 }
 
 /* « Affiché jusqu'à 14:45, puis BINI », puis « Au tableau : … » à la suite, dans
@@ -376,78 +442,6 @@
 
 .note-suivi[data-niveau="erreur"] > .icone {
   color: var(--c-erreur);
-}
-
-/* Sélecteurs rangés comme les modules du tableau (vues/grille.ts) : deux pistes
-   par colonne du tableau, le libellé et les sélecteurs. À Sierre : heure,
-   minute, retard | catégorie ; via 1 | remarque ; via 2 | destination. */
-.grille-compo {
-  display: grid;
-  grid-template-columns: max-content max-content max-content max-content;
-  gap: var(--e-3) var(--e-4);
-  align-items: center;
-  justify-content: start;
-}
-
-.grille-compo[data-colonnes="1"] {
-  grid-template-columns: max-content max-content;
-}
-
-.grille-compo[data-colonnes="3"] {
-  grid-template-columns: repeat(6, max-content);
-}
-
-.grille-compo > label,
-.grille-compo > .nom-cellule {
-  white-space: nowrap;
-}
-
-/* Pendant le suivi, les notes du bandeau (deux rangées) ne poussent pas la
-   dernière rangée hors d'une fenêtre de 1100 x 700. */
-.ligne-suivi[data-actif]:not(.au-repos) ~ .grille-compo {
-  row-gap: calc(6px * var(--echelle));
-  margin-top: calc(-1 * var(--e-1));
-}
-
-/* Une rangée de plus pour l'horloge : la place vient des écarts, en grand
-   texte aussi (125 %, allemand). */
-.ligne-suivi[data-actif][data-horloge]:not(.au-repos) {
-  row-gap: 0;
-}
-
-.ligne-suivi[data-actif][data-horloge]:not(.au-repos) ~ .grille-compo {
-  row-gap: calc(2px * var(--echelle));
-  margin-top: calc(-1 * var(--e-2));
-}
-
-/* Rangée de petits modules (lettres) : toute la largeur de la grille, sans
-   l'élargir. */
-.grille-compo > .rangee {
-  grid-column: 2 / -1;
-  flex-wrap: wrap;
-  width: 0;
-  min-width: 100%;
-}
-
-.grille-compo .cellule {
-  display: flex;
-  align-items: center;
-  gap: var(--e-2);
-}
-
-.grille-compo .cellule > label {
-  margin-left: var(--e-2);
-  white-space: nowrap;
-}
-
-/* Place insuffisante (grand texte, langue longue) : une seule colonne de
-   sélecteurs ; la bascule est mesurée par vues/affichage.ts (débordement). */
-.grille-compo.etroite {
-  grid-template-columns: max-content max-content;
-}
-
-.grille-compo.etroite > .sans-module {
-  display: none;
 }
 
 /* ------------------------------------------------------------ vue Modules */

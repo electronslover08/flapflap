@@ -24,7 +24,7 @@ describe("sélecteur de palettes", () => {
     document.body.replaceChildren();
     changements = 0;
     liste = new ListePalettes(factice);
-    sel = new SelecteurPalette("destination", factice, liste, () => changements++);
+    sel = new SelecteurPalette("destination", liste, () => changements++);
     document.body.append(sel.bouton);
   });
 

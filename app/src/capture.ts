@@ -287,6 +287,9 @@ export function debordements(racine: ParentNode = document): string[] {
     if (coupe && el.scrollWidth > el.clientWidth + 1 && texte) sortie.push(`coupé : <${el.tagName.toLowerCase()} class="${el.className}"> « ${texte} » (${el.scrollWidth} > ${el.clientWidth})`);
   }
   const app = document.getElementById("app");
+  // promesse de la 0.8.1 : l'accueil tient dans la fenêtre
+  const vue = document.getElementById("vue-affichage");
+  if (vue && vue.scrollHeight > vue.clientHeight + 1) sortie.push(`accueil : défilement vertical (${vue.scrollHeight} > ${vue.clientHeight})`);
   if (app && app.scrollWidth > app.clientWidth + 1) sortie.push(`fenêtre : défilement horizontal (${app.scrollWidth} > ${app.clientWidth})`);
   return sortie;
 }
@@ -312,7 +315,7 @@ const REPERES: Record<string, (app: App) => Record<string, Element | null>> = {
       "etat-connexion": app.etatLiaison,
       connecter: app.btConnecter,
       apercu: a.apercu.canvas,
-      champs: a.grille,
+      champs: a.compo.element,
       envoyer: a.btAfficher,
       bleu: a.btEffacer,
       bini: a.btBini,
@@ -532,6 +535,34 @@ async function jouer(app: App, scenario: string, etat: EtatScenario): Promise<vo
       await app.afficher();
       await libre(app);
       await app.lireEtat();
+      await libre(app);
+      break;
+    case "relecture-attente":
+      // envoyé, pas encore relu : dit dans le panneau relu, nulle part ailleurs
+      relecture(app);
+      await connecter(app);
+      await composer(app);
+      await app.afficher();
+      await libre(app);
+      break;
+    case "relecture-journal":
+      // le cas le plus serré : trois tableaux, et le journal ouvert
+      relecture(app);
+      await connecter(app);
+      await composer(app);
+      await app.afficher();
+      await app.lireEtat();
+      await libre(app);
+      app.basculerJournal(true);
+      break;
+    case "bini-relu":
+      // BINI est relu tout seul après « Vérifier après », sans bloquer
+      relecture(app, true);
+      app.delai.definir(0); // ramené au plus court permis
+      await connecter(app);
+      await composer(app);
+      await app.bini();
+      for (let i = 0; i < 400 && !app.affichage.positionsRelues; i++) await pause(50);
       await libre(app);
       break;
     case "relecture-ecart":

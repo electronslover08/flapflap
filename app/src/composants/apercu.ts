@@ -1,7 +1,7 @@
 // Aperçu d'une face du tableau courant (ou de celui qu'on s'apprête à choisir),
 // dessiné comme la liste de sérigraphie : plaque de voie, disposition, couleurs
-// des palettes. Toile seule : le titre est en HTML (figcaption), le fond autour
-// du boîtier est transparent. Redessiné à chaque changement de taille.
+// des palettes. Toile seule : le titre est en HTML, le fond autour du boîtier
+// est transparent. Redessiné à chaque changement de taille.
 
 import { h } from "../dom";
 import type { Mesureur } from "../palettes/ajuster";
@@ -17,7 +17,8 @@ export class ApercuTableau {
   /** Tableau dessiné ; null : le tableau courant. */
   tableau: Panneau | null = null;
 
-  constructor(private readonly mesureur: Mesureur) {
+  /** `elargi` : le boîtier prend toute la largeur (vue Affichage). */
+  constructor(private readonly mesureur: Mesureur, protected readonly elargi = false) {
     this.canvas = h("canvas", { role: "img" });
     this.element = h("div", { class: "toile" }, this.canvas);
     new ResizeObserver(() => this.dessiner()).observe(this.element);
@@ -40,6 +41,6 @@ export class ApercuTableau {
     const ctx = preparerCanvas(this.canvas, w, hh);
     if (!ctx) return;
     ctx.clearRect(0, 0, w, hh);
-    dessiner(ctx, planTableau(this.mesureur, w, hh, this.positions, this.tableau ?? panneau()));
+    dessiner(ctx, planTableau(this.mesureur, w, hh, this.positions, this.tableau ?? panneau(), this.elargi));
   }
 }

@@ -1,6 +1,6 @@
-// Sélecteur d'un module de « Composer l'affichage » : un bouton qui montre la
-// palette choisie, dessinée comme sur le tableau, et une liste déroulante des
-// palettes du module avec recherche (« laus » -> Lausanne) et clavier
+// Sélecteur d'un module de « Composer l'affichage » : un bouton posé sur le
+// module, dans le tableau à composer (tableau_compo.ts dessine la palette
+// choisie dessous), et une liste déroulante de ses palettes avec recherche (« laus » -> Lausanne) et clavier
 // (↑ ↓ Pg↑ Pg↓ Entrée Tab Échap ; une lettre tapée sur le bouton ouvre la
 // liste et devient la recherche). Portage de SelecteurPalette et
 // ListePalettes (fia_gui.py) ; la molette et le pavé tactile sont gérés par
@@ -13,7 +13,7 @@
 // choisit pas la palette, n'envoie rien et ne ferme pas la liste. La palette
 // déjà choisie se montre et se signale toujours, même avec « cacher ».
 
-import { h, icone } from "../dom";
+import { h } from "../dom";
 import { t } from "../i18n";
 import { filtrerEntrees } from "../palettes/filtre";
 import type { Mesureur } from "../palettes/ajuster";
@@ -63,37 +63,38 @@ function etatPerso(cle: string, pos: number): string {
 export class SelecteurPalette {
   readonly bouton: HTMLButtonElement;
   position: number;
-  private readonly canvas: HTMLCanvasElement;
+  /** Nom du module, montré seulement quand sa palette est vide (bleue). */
+  private readonly nom: HTMLSpanElement;
   private readonly numero: HTMLSpanElement;
   private readonly marque: HTMLSpanElement;
 
   constructor(
     readonly cle: string,
-    private readonly mesureur: Mesureur,
     private readonly liste: ListePalettes,
+    /** Palette choisie par l'utilisateur. */
     private readonly auChangement: () => void,
+    /** Palette changée, d'où que ça vienne : le tableau est à redessiner. */
+    private readonly auDessin: () => void = () => undefined,
   ) {
     this.position = panneau().neutre(cle);
-    this.canvas = h("canvas", { "aria-hidden": "true" });
+    this.nom = h("span", { class: "nom-module" });
     this.numero = h("span", { class: "numero" });
     this.marque = h("span", { class: "marque", hidden: true });
     this.bouton = h(
       "button",
       {
         type: "button",
-        class: "selecteur",
+        class: "module-compo",
         "aria-haspopup": "listbox",
         "aria-expanded": "false",
         id: `selecteur-${cle}`,
         onclick: () => this.liste.ouvrir(this, ""),
         onkeydown: (e: KeyboardEvent) => this.touche(e),
       },
-      this.canvas,
-      this.numero,
-      this.marque,
-      icone("chevron_down", undefined, true),
+      this.nom,
+      h("span", { class: "marques" }, this.numero, this.marque),
     );
-    this.dessiner();
+    this.rafraichir();
   }
 
   get entrees(): readonly Entree[] {
@@ -118,22 +119,25 @@ export class SelecteurPalette {
   /** Change la palette sans prévenir (réglages chargés). */
   definir(position: number): void {
     this.position = position;
-    this.dessiner();
+    this.rafraichir();
+    this.auDessin();
   }
 
-  dessiner(): void {
+  /** Textes du bouton : nom, numéro, marque « obsolète », description. */
+  rafraichir(): void {
     const p = panneau();
-    dessinerPalette(this.canvas, this.mesureur, this.cle, this.position, px(D.haut_palette_bouton));
     const e = this.entree;
     // Nom accessible : libellé du module + texte de la palette (V21) ; le
     // numéro de position n'est affiché que sur demande (réglage, V08).
     const params = { module: p.libelle(this.cle), texte: p.texte(this.cle, this.position), numero: this.position };
     const signale = this.signale();
+    this.nom.textContent = p.libelle(this.cle);
+    this.bouton.toggleAttribute("data-vide", this.position === p.neutre(this.cle));
     this.numero.textContent = e ? legende(e) : `#${this.position}`;
     this.marque.hidden = !signale;
     this.marque.replaceChildren(...(signale ? [marqueObsolete()] : []));
     this.bouton.setAttribute("aria-label", t(signale ? "selecteur.nom_obsolete" : "selecteur.nom", params));
-    info(this.bouton, () => (this.signale() ? etatPerso(this.cle, this.position) + t("info.selecteur_obsolete") : t("info.selecteur")));
+    info(this.bouton, () => `${panneau().libelle(this.cle)}\n${this.signale() ? etatPerso(this.cle, this.position) + t("info.selecteur_obsolete") : t("info.selecteur")}`);
   }
 
   private touche(e: KeyboardEvent): void {

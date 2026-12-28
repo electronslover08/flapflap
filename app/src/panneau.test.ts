@@ -7,10 +7,9 @@ import { TYPES_DESSINES, vueSansTextes, vueValbourg } from "../donnees-test/fict
 import { definirLangue } from "./i18n";
 import type { Mesureur } from "./palettes/ajuster";
 import { filtrerEntrees } from "./palettes/filtre";
-import { planPalette, planTableau, rapport } from "./palettes/rendu";
-import { Panneau, changerPanneau, nomPalette, panneau, vueSierre } from "./panneau";
+import { geometrie, planPalette, planTableau, rapport } from "./palettes/rendu";
+import { Panneau, changerPanneau, nomPalette, vueSierre } from "./panneau";
 import { CHAMPS } from "./tables";
-import { grilleCompo } from "./vues/grille";
 
 const px = (p: string) => Number(/(\d+)px/.exec(p)?.[1] ?? 0);
 const factice: Mesureur = { largeur: (texte, p) => texte.length * 0.6 * px(p), interligne: (p) => 1.15 * px(p) };
@@ -38,16 +37,6 @@ describe("Sierre, inchangé", () => {
     const octets = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tout)));
     expect([...octets].map((b) => b.toString(16).padStart(2, "0")).join("")).toBe("8d5157b176b00b1ec9b9f58f83de9e732033e25266bda11feee79d0edb7d81da");
   });
-
-  it("grille de la 0.7.0 : heure, minute, retard | catégorie ; via 1 | remarque ; via 2 | destination", () => {
-    const g = grilleCompo(panneau());
-    expect(g.colonnes).toBe(2);
-    expect(g.lignes.map((l) => l.map((c) => c.modules.map((m) => m.cle)))).toEqual([
-      [["heure", "minute", "retard"], ["categorie"]],
-      [["via1"], ["remarque"]],
-      [["via2"], ["destination"]],
-    ]);
-  });
 });
 
 describe("tous les types dessinés", () => {
@@ -55,7 +44,7 @@ describe("tous les types dessinés", () => {
     expect(TYPES_DESSINES).toHaveLength(18);
   });
 
-  it.each(TYPES_DESSINES)("%s : chaque module dans le boîtier, une fois dans la grille", (type) => {
+  it.each(TYPES_DESSINES)("%s : chaque module dans le boîtier", (type) => {
     const p = new Panneau(vueSansTextes(type));
     const h = 300;
     const w = Math.round(h * rapport(p));
@@ -70,16 +59,27 @@ describe("tous les types dessinés", () => {
     // sans textes : le numéro de chaque palette est écrit
     const ecrits = ordres.filter((o) => o.type === "texte").map((o) => (o.type === "texte" ? o.texte : ""));
     for (let i = 0; i < p.modules.length; i++) expect(ecrits).toContain(`#${i}`);
-    const g = grilleCompo(p);
-    const ranges = g.lignes.flatMap((l) => l.flatMap((c) => c.modules.map((m) => m.cle)));
-    expect([...ranges].sort()).toEqual(p.modules.map((m) => m.cle).sort());
-    for (const l of g.lignes) expect(new Set(l.map((c) => c.colonne)).size).toBe(l.length);
   });
 
-  it("P3ev(3) : ses 17 lettres sur une seule rangée", () => {
-    const g = grilleCompo(new Panneau(vueSansTextes("P3ev(3)")));
-    expect(g.lignes[g.lignes.length - 1]).toMatchObject([{ lettres: true }]);
-    expect(g.lignes[g.lignes.length - 1]?.[0]?.modules).toHaveLength(17);
+  it.each(TYPES_DESSINES)("%s : élargi, il prend toute la largeur sans changer de hauteur ni chevaucher ses modules", (type) => {
+    const p = new Panneau(vueSansTextes(type));
+    for (const [w, h] of [[1068, 125], [1068, 204], [1888, 252], [1888, 400]] as const) {
+      const [normal, large] = [geometrie(w, h, p), geometrie(w, h, p, true)];
+      expect(large.boitier.x).toBeCloseTo(1);
+      expect(large.boitier.w).toBeCloseTo(w - 2);
+      expect(large.s).toBe(normal.s);
+      expect(large.sx).toBeGreaterThanOrEqual(large.s - 1e-9);
+      // les cases à cliquer sont exactement les palettes dessinées
+      const rects = planTableau(factice, w, h, p.modules.map(() => null), p, true).filter((o) => o.type === "rect");
+      large.modules.forEach((z, i) => {
+        expect(rects.some((o) => o.type === "rect" && o.x === z.x && o.y === z.y && o.w === z.w && o.h === z.h)).toBe(true);
+        expect(z.x + z.w).toBeLessThanOrEqual(w);
+        for (const y of large.modules.slice(i + 1)) {
+          const separes = z.x + z.w <= y.x + 0.01 || y.x + y.w <= z.x + 0.01 || z.y + z.h <= y.y + 0.01 || y.y + y.h <= z.y + 0.01;
+          expect(separes).toBe(true);
+        }
+      });
+    }
   });
 });
 

@@ -35,6 +35,9 @@ export interface Parametres {
   duree_min: number;
   /** affichage.veille */
   veille: Veille;
+  /** « Vérifier après », en secondes, pour BINI, le bleu et les trains du suivi ;
+   *  null : pas de relecture. */
+  verification: number | null;
 }
 
 export interface ParametresConnexion {

@@ -1,28 +1,25 @@
-// Vue « Affichage » (décision C2, piste 2 « aperçu en bandeau ») : l'aperçu du
-// tableau en pleine largeur, puis la composition dont les sélecteurs sont rangés
-// comme les modules sur le tableau choisi (grille.ts). En relecture, le tableau
-// relu (R2) est dessiné à côté ou dessous et les écarts sont listés en texte
-// (V20). Trame et hexa sont dans « Détails techniques » repliables.
+// Vue « Affichage » : jusqu'à trois tableaux l'un sous l'autre, chacun sur toute
+// la largeur. L'aperçu, le tableau relu (R2, en liaison « avec relecture ») et
+// le tableau à composer, où un clic sur un module ouvre la liste de ses
+// palettes. Ils se partagent la hauteur libre (vues.css) : rien ne défile.
+// Trame et hexa sont dans « Détails techniques » repliables.
 //
-// Trois actions principales à droite du titre : BLEU, BINI, Envoyer. Le reste
-// est sur sa propre ligne, après elles (suivi.ts). Pendant « Comme en gare »,
-// l'aperçu montre le train suivi ; la composition ne change pas.
+// En bas, dans l'ordre : l'heure réelle, le bandeau (suivi.ts), les actions.
+// Pendant « Comme en gare », l'aperçu montre le train suivi ; la composition ne
+// change pas.
 
 import { h, icone, unClic } from "../dom";
 import { ApercuTableau } from "../composants/apercu";
 import { info } from "../composants/infobulle";
 import { ListePalettes, SelecteurPalette } from "../composants/selecteur";
+import { TableauCompo } from "../composants/tableau_compo";
 import { rendre, t, traduireMessage } from "../i18n";
 import type { Mesureur } from "../palettes/ajuster";
 import { rapport } from "../palettes/rendu";
 import { panneau } from "../panneau";
 import { tables } from "../tables";
-import type { EtatGare, Envoi, ModuleVue } from "../types";
-import { grilleCompo, type CelluleCompo } from "./grille";
+import type { EtatGare, Envoi } from "../types";
 import { GARE_ARRETEE, LigneSuivi, type ActionsSuivi, type LiaisonOuverte } from "./suivi";
-
-/** Hauteur minimale d'un boîtier (px) : en dessous, la vue défile. */
-const MINI = 120;
 
 export interface ActionsAffichage extends ActionsSuivi {
   composition: () => void;
@@ -84,8 +81,9 @@ export class VueAffichage {
   readonly suivi: LigneSuivi;
   readonly btDetails: HTMLButtonElement;
   readonly trames: HTMLDivElement;
-  readonly grille: HTMLDivElement;
-  /** Relecture active (liaison « avec relecture ») : deux boîtiers. */
+  /** Tableau à composer : un bouton par module. */
+  readonly compo: TableauCompo;
+  /** Relecture active (liaison « avec relecture ») : un tableau de plus. */
   relecture = false;
   /** Dernier affichage parti, à la main ou par le suivi (référence des écarts). */
   dernierEnvoi: Envoi | null = null;
@@ -94,43 +92,31 @@ export class VueAffichage {
   /** Lues APRÈS `dernierEnvoi` : une lecture d'avant ne dit rien de lui. */
   positionsRelues: (number | null)[] | null = null;
 
-  private readonly zone: HTMLDivElement;
-  /** Tableau enregistré introuvable : à la place de l'aperçu et des sélecteurs,
-   *  qui seraient ceux d'un autre. */
+  /** Tableau enregistré introuvable : à la place des tableaux, qui seraient ceux
+   *  d'un autre. */
   private readonly introuvable = h("div", { class: "tableau-introuvable", role: "alert", hidden: true });
-  private readonly contenu: HTMLDivElement;
-  private readonly composition: HTMLElement;
-  private readonly figRelu: HTMLElement;
-  private readonly attente: HTMLDivElement;
-  private readonly etatRelu: HTMLSpanElement;
+  /** Tableau relu : son titre, son état et son dessin, ensemble. */
+  private readonly panneauRelu: HTMLElement;
+  private readonly attente = h("div", { class: "attente" });
+  private readonly etatRelu = h("span", { class: "etat-relu", role: "status" });
+  /** « envoi seul » : pourquoi il n'y a pas de tableau relu, et le bouton. */
+  private readonly sansRelecture = h("span", { class: "sans-relecture" });
   private readonly libellesTextes: { el: HTMLElement; cle: Parameters<typeof t>[0] }[] = [];
   /** « Sierre/Siders, voie 3 · P5v(3) » (retraduit dans traduire()). */
   private readonly voie = h("span", { class: "secondaire" });
   /** L'aperçu montre le train suivi, pas la composition. */
-  private readonly legendeApercu = h("figcaption", {});
   private readonly badgeGare = h("span", { class: "badge", hidden: true });
-  /** Libellés des modules : reconstruits avec la grille. */
-  private libellesModules: { el: HTMLElement; texte: () => string }[] = [];
 
-  constructor(private readonly m: Mesureur, private readonly liste: ListePalettes, private readonly a: ActionsAffichage, simulateur = false) {
-    const fixe = (tag: "span" | "h2" | "figcaption" | "summary" | "label", cle: Parameters<typeof t>[0], props: Record<string, unknown> = {}) => {
+  constructor(m: Mesureur, private readonly liste: ListePalettes, private readonly a: ActionsAffichage, simulateur = false) {
+    const fixe = (tag: "span" | "h2" | "label", cle: Parameters<typeof t>[0], props: Record<string, unknown> = {}) => {
       const el = h(tag, props);
       this.libellesTextes.push({ el, cle });
       return el;
     };
 
     // ------------------------------------------------------------ aperçu
-    this.apercu = new ApercuTableau(m);
-    this.relu = new ApercuTableau(m);
-    this.attente = h("div", { class: "attente" });
-    this.figRelu = h("figure", { class: "apercu relu", hidden: true }, fixe("figcaption", "apercu.relu"), this.relu.element, this.attente);
-    this.zone = h(
-      "div",
-      { class: "zone-apercus" },
-      h("figure", { class: "apercu" }, this.legendeApercu, this.apercu.element),
-      this.figRelu,
-    );
-    this.etatRelu = h("span", { class: "etat-relu", role: "status" });
+    this.apercu = new ApercuTableau(m, true);
+    this.relu = new ApercuTableau(m, true);
     this.trame = h("input", { class: "champ selectionnable", readOnly: true, id: "trame", spellcheck: false });
     this.hexa = h("input", { class: "champ selectionnable", readOnly: true, id: "hexa", spellcheck: false });
     this.trames = h(
@@ -149,22 +135,27 @@ export class VueAffichage {
       "aria-controls": "trames",
       onclick: () => this.montrerDetails(this.trames.hidden, true),
     });
-    // titre, état de la relecture et détails sur une seule ligne : la place
-    // verticale va au boîtier (budget à 1100 × 668, journal ouvert)
     const apercus = h(
       "section",
-      { class: "apercus", "aria-labelledby": "titre-apercu" },
+      { class: "bloc", "aria-labelledby": "titre-apercu" },
       h(
         "div",
         { class: "entete-section" },
         fixe("h2", "apercu.titre", { id: "titre-apercu" }),
         this.voie,
         this.badgeGare,
-        h("span", { class: "fin-entete" }, this.etatRelu, this.btEtat, this.btDetails),
+        h("span", { class: "fin-entete" }, this.sansRelecture, this.btDetails),
       ),
-      this.zone,
+      this.apercu.element,
       this.introuvable,
       this.trames,
+    );
+    this.panneauRelu = h(
+      "section",
+      { class: "bloc", "aria-labelledby": "titre-relu", hidden: true },
+      h("div", { class: "entete-section" }, fixe("h2", "apercu.relu", { id: "titre-relu" }), h("span", { class: "fin-entete" }, this.etatRelu, this.btEtat)),
+      this.relu.element,
+      this.attente,
     );
 
     // ------------------------------------------------------------ composition
@@ -174,78 +165,44 @@ export class VueAffichage {
     this.btEffacer = h("button", { type: "button", class: "bouton", onclick: unClic(a.effacer) }, bleu, fixe("span", "affichage.effacer"));
     this.btBini = h("button", { type: "button", class: "bouton", onclick: unClic(a.bini) }, icone("prohibited"), fixe("span", "affichage.bini"));
     this.btAfficher = h("button", { type: "button", class: "bouton accent", onclick: unClic(a.afficher) }, icone("send"), fixe("span", "affichage.envoyer"));
-    this.btMaintenant = h("button", { type: "button", class: "bouton carre", onclick: a.maintenant }, icone("clock"));
+    this.btMaintenant = h("button", { type: "button", class: "bouton heure-reelle", onclick: a.maintenant }, icone("clock"), fixe("span", "affichage.maintenant"));
     this.suivi = new LigneSuivi(a, simulateur);
     this.erreur = h("p", { class: "erreur", role: "alert", hidden: true });
-    this.grille = h("div", { class: "grille-compo" });
-    this.composition = h(
+    this.compo = new TableauCompo(m);
+    const composition = h(
       "section",
-      { class: "composition", "aria-labelledby": "titre-composition" },
+      { class: "bloc composition", "aria-labelledby": "titre-composition" },
+      h("div", { class: "entete-section" }, fixe("h2", "affichage.composer", { id: "titre-composition" }), fixe("span", "affichage.composer_info", { class: "secondaire" })),
+      this.compo.element,
+      this.btMaintenant,
+      this.erreur,
+      this.suivi.element,
       h(
         "div",
-        { class: "entete-section" },
-        fixe("h2", "affichage.composer", { id: "titre-composition" }),
-        h("div", { class: "actions" }, this.btEffacer, this.btBini, this.btAfficher),
+        { class: "actions" },
+        h("div", { class: "actions-gare" }, this.suivi.bouton, this.suivi.etiquetteBini),
+        h("div", { class: "actions-envoi" }, this.btEffacer, this.btBini, this.btAfficher),
       ),
-      this.suivi.element,
-      this.grille,
-      this.erreur,
     );
 
-    this.contenu = h("div", { class: "affichage" }, apercus, this.composition);
-    this.element = h("div", { class: "vue", id: "vue-affichage" }, this.contenu);
-    const observateur = new ResizeObserver(() => this.disposer());
-    observateur.observe(this.element);
-    observateur.observe(this.composition);
-    this.construireGrille();
+    this.element = h("div", { class: "vue", id: "vue-affichage" }, h("div", { class: "affichage" }, apercus, this.panneauRelu, composition));
+    this.construireSelecteurs();
     this.traduire();
   }
 
-  /** Sélecteurs rangés comme les modules du tableau courant. */
-  private construireGrille(): void {
+  /** Un sélecteur par module du tableau courant, posé sur son module. */
+  private construireSelecteurs(): void {
     const p = panneau();
     this.tableau = p.vue.id;
-    this.libellesModules = [];
-    this.selecteurs = new Map(p.modules.map((x) => [x.cle, new SelecteurPalette(x.cle, this.m, this.liste, this.a.composition)]));
-    const { colonnes, lignes } = grilleCompo(p);
-    const heures = p.modules.filter((x) => x.fonction === "heure");
-    const etiquette = (x: ModuleVue, texte: () => string) => {
-      const el = h("label", { for: `selecteur-${x.cle}` });
-      this.libellesModules.push({ el, texte });
-      return el;
-    };
-    const nom = (x: ModuleVue) => () => rendre(x.nom);
-    const contenu = (c: CelluleCompo): HTMLElement[] => {
-      const premier = c.modules[0];
-      if (!premier) return [];
-      if (c.lettres) {
-        const dernier = c.modules[c.modules.length - 1] ?? premier;
-        const titre = h("span", { class: "nom-cellule" });
-        this.libellesModules.push({ el: titre, texte: () => t("affichage.modules_plage", { de: premier.numero, a: dernier.numero }) });
-        return [titre, h("div", { class: "cellule rangee" }, ...c.modules.map((x) => this.selecteur(x.cle).bouton))];
-      }
-      // heure et minute ensemble sous « Départ », comme sur le tableau
-      const depart = premier.fonction === "heure" && c.modules[1]?.fonction === "minute";
-      const texte = depart ? () => (heures.length > 1 ? t("affichage.depart_n", { n: premier.numero }) : t("affichage.depart")) : nom(premier);
-      const enfants: Node[] = [];
-      c.modules.forEach((x, i) => {
-        if (i > 0 && !(depart && i === 1)) enfants.push(etiquette(x, nom(x)));
-        enfants.push(this.selecteur(x.cle).bouton);
-        if (depart && i === 1 && premier === heures[0]) enfants.push(this.btMaintenant);
-      });
-      return [etiquette(premier, texte), h("div", { class: "cellule" }, ...enfants)];
-    };
-    const elements: HTMLElement[] = [];
-    for (const ligne of lignes) {
-      const lettres = ligne[0]?.lettres === true;
-      for (let c = 0; c < (lettres ? 1 : colonnes); c++) {
-        const cellule = ligne.find((x) => x.colonne === c);
-        // place sans module : les cellules suivantes restent dans leur colonne
-        elements.push(...(cellule ? contenu(cellule) : [h("span", { class: "sans-module" }), h("span", { class: "sans-module" })]));
-      }
-    }
-    this.grille.dataset.colonnes = String(colonnes);
-    this.grille.replaceChildren(...elements);
+    this.selecteurs = new Map(p.modules.map((x) => [x.cle, new SelecteurPalette(x.cle, this.liste, this.a.composition, () => this.dessinerCompo())]));
+    this.compo.poser([...this.selecteurs.values()]);
+    // hauteur au plus : celle du vrai tableau sur toute la largeur (vues.css)
+    this.element.style.setProperty("--forme", rapport(p).toFixed(4));
+    this.dessinerCompo();
+  }
+
+  private dessinerCompo(): void {
+    this.compo.mettreAJour([...this.selecteurs.values()].map((s) => s.position));
   }
 
   selecteur(cle: string): SelecteurPalette {
@@ -261,26 +218,29 @@ export class VueAffichage {
     this.badgeGare.hidden = true;
     this.dernierEnvoi = null;
     this.positionsRelues = null;
-    this.construireGrille();
+    this.construireSelecteurs();
     this.traduire();
-    this.disposer();
     this.apercu.dessiner();
   }
 
-  /** Palettes redessinées (taille du texte, langue, palettes obsolètes). */
-  redessinerSelecteurs(): void {
-    for (const s of this.selecteurs.values()) s.dessiner();
+  /** Textes des sélecteurs (langue, palettes obsolètes). */
+  rafraichirSelecteurs(): void {
+    for (const s of this.selecteurs.values()) s.rafraichir();
+  }
+
+  /** Les trois tableaux, à la taille de leur place. */
+  redessiner(): void {
+    for (const x of [this.apercu, this.relu, this.compo]) x.dessiner();
   }
 
   /** Textes fixes (au démarrage et au changement de langue). */
   traduire(): void {
     for (const { el, cle } of this.libellesTextes) el.textContent = t(cle);
-    for (const { el, texte } of this.libellesModules) el.textContent = texte();
     this.nommerTableau();
     this.majBlocage();
     this.badgeGare.textContent = t("apercu.comme_gare");
-    this.btMaintenant.setAttribute("aria-label", t("affichage.maintenant"));
-    this.redessinerSelecteurs();
+    this.compo.nommer(t("affichage.composer"));
+    this.rafraichirSelecteurs();
     this.suivi.traduire();
     this.montrerDetails(!this.trames.hidden);
     this.majEtatRelu();
@@ -290,7 +250,8 @@ export class VueAffichage {
   /** Tableau introuvable : rien d'un autre tableau n'est montré à sa place. */
   private majBlocage(): void {
     const m = panneau().vue.bloque;
-    this.zone.hidden = this.grille.hidden = this.suivi.element.hidden = m !== null;
+    for (const x of [this.apercu.element, this.compo.element, this.btMaintenant, this.suivi.element, this.suivi.bouton]) x.hidden = m !== null;
+    this.panneauRelu.hidden = m !== null || !this.relecture;
     this.introuvable.hidden = m === null;
     this.introuvable.replaceChildren(
       ...(m
@@ -338,7 +299,6 @@ export class VueAffichage {
     this.btDetails.setAttribute("aria-expanded", String(ouverts));
     this.btDetails.replaceChildren(icone(ouverts ? "chevron_down" : "chevron_right", undefined, true), h("span", {}, t("apercu.details")));
     if (prevenir) this.a.detailsBascules(ouverts);
-    this.disposer();
   }
 
   /** Raison pour laquelle les actions sont grisées (V07) ; vide = aucune. */
@@ -346,7 +306,6 @@ export class VueAffichage {
     this.connecte = liaison === "tableau";
     this.suivi.definirAide(texte, liaison);
     this.majAuTableau();
-    this.majEtatRelu(); // bouton « Lire l'état » de l'attente : même état que celui des actions
   }
 
   /** Aperçu : la composition courante, ou le train suivi. */
@@ -385,7 +344,6 @@ export class VueAffichage {
   definirGare(e: EtatGare): void {
     this.suivi.definirGare(e);
     this.montrerComposition();
-    this.disposer();
   }
 
   /** « Au tableau : … » : seulement si ce n'est pas ce que montre l'aperçu. */
@@ -400,15 +358,13 @@ export class VueAffichage {
     this.suivi.definirEnvoi(texte);
   }
 
-  /** Liaison avec ou sans relecture : un ou deux boîtiers (V02). */
+  /** Liaison avec ou sans relecture : le tableau relu est montré ou non (V02). */
   definirRelecture(actif: boolean): void {
     this.relecture = actif;
-    this.figRelu.hidden = !actif;
     this.btEtat.hidden = !actif;
-    this.zone.classList.toggle("deux", actif);
     if (!actif) this.positionsRelues = null;
+    this.majBlocage();
     this.majEtatRelu();
-    this.disposer();
   }
 
   /** Positions relues par R2 (null : pas de réponse lisible). */
@@ -421,21 +377,24 @@ export class VueAffichage {
   private decrireApercus(): void {
     // le train suivi part tout seul : il n'est pas « à envoyer »
     const nom = t(this.badgeGare.hidden ? "apercu.a_envoyer" : "apercu.comme_gare");
-    this.legendeApercu.textContent = nom;
     this.apercu.decrire(t("apercu.module", { module: nom, texte: decrire(this.apercu.positions) }));
     this.relu.decrire(t("apercu.module", { module: t("apercu.relu"), texte: decrire(this.positionsRelues) }));
   }
 
+  /** Tout ce qui parle de la relecture reste dans le panneau relu ; tant que
+   *  rien n'est relu, c'est écrit à la place du dessin, sans annonce. */
   private majEtatRelu(): void {
     const p = this.positionsRelues;
     const lisible = !!p && p.some((x) => x !== null);
+    this.sansRelecture.hidden = this.relecture;
     this.relu.element.hidden = !lisible;
     this.attente.hidden = lisible;
     if (lisible) this.relu.mettreAJour(p);
     const e = this.etatRelu;
     if (!this.relecture) {
       e.dataset.etat = "indisponible";
-      e.replaceChildren(
+      e.replaceChildren();
+      this.sansRelecture.replaceChildren(
         icone("info"),
         h("span", {}, t("relu.indisponible")),
         info(h("button", { type: "button", class: "bouton petit", onclick: this.a.activerRelecture }, t("relu.activer")), "info.activer_relecture"),
@@ -444,16 +403,14 @@ export class VueAffichage {
     }
     if (!p) {
       e.dataset.etat = "attente";
-      e.replaceChildren(icone("info"), h("span", {}, t("relu.pas_encore")));
-      const lire = info(h("button", { type: "button", class: "bouton", onclick: this.a.lireEtat }, icone("arrow_sync"), t("affichage.lire_etat")), () => this.btEtat.title);
-      lire.disabled = this.btEtat.disabled;
-      this.attente.replaceChildren(h("span", {}, t("relu.comment")), lire);
+      e.replaceChildren();
+      this.attente.replaceChildren(h("span", {}, t("relu.pas_encore")));
       return;
     }
     if (!lisible) {
       e.dataset.etat = "ecart";
       e.replaceChildren(icone("warning"), h("span", {}, t("relu.illisible")));
-      this.attente.replaceChildren(h("span", {}, t("relu.illisible")));
+      this.attente.replaceChildren(h("span", {}, t("relu.comment")));
       return;
     }
     const reference = this.dernierEnvoi?.positions ?? this.positions();
@@ -466,52 +423,5 @@ export class VueAffichage {
       e.dataset.etat = "ecart";
       e.replaceChildren(icone("warning"), h("span", {}, t("relu.ecarts", { n: liste.length, liste: liste.join(" ; ") })));
     }
-  }
-
-  /**
-   * Taille des boîtiers selon la place : la zone prend la hauteur que lui laisse
-   * le reste de la vue (calculée sans dépendre d'elle-même : pas de boucle), et
-   * en relecture la disposition (empilée ou côte à côte) qui donne le plus grand
-   * boîtier. Aucun vide sous le boîtier (V01, V03).
-   */
-  disposer(): void {
-    const vue = this.element;
-    if (vue.hidden || vue.clientWidth < 2 || this.zone.hidden) return;
-    // composition trop large pour 4 colonnes : une seule colonne de sélecteurs
-    this.grille.classList.remove("etroite");
-    if (this.grille.scrollWidth > this.grille.clientWidth + 1) this.grille.classList.add("etroite");
-
-    const st = getComputedStyle(vue);
-    const pad = Number.parseFloat(st.paddingTop) + Number.parseFloat(st.paddingBottom);
-    // ce qui dépasse dans la ligne du suivi descend : l'aperçu garde sa taille,
-    // et les boutons principaux leur place
-    const autres = this.suivi.auRepos(() => this.contenu.offsetHeight) - this.zone.offsetHeight;
-    const forme = rapport(); // largeur / hauteur du boîtier du tableau courant
-    const dispo = Math.max(MINI, vue.clientHeight - pad - autres - 1);
-    const ecart = Number.parseFloat(getComputedStyle(this.zone).rowGap) || 12;
-    // légendes « À envoyer » / « Relu » seulement quand il y a deux boîtiers
-    const legende = this.relecture ? (this.zone.querySelector("figcaption")?.offsetHeight ?? 16) + 4 : 0;
-    const w = (this.zone.parentElement?.clientWidth ?? this.zone.clientWidth) - 1;
-    let hb: number; // hauteur d'un boîtier
-    let coteACote = false;
-    if (!this.relecture) {
-      hb = Math.min(w / forme, dispo - legende);
-    } else {
-      const empile = Math.min(w / forme, (dispo - ecart) / 2 - legende);
-      const cote = Math.min((w - ecart) / 2 / forme, dispo - legende);
-      // côte à côte sauf si l'empilement agrandit nettement le boîtier (≥ 15 %)
-      coteACote = empile < cote * 1.15;
-      hb = coteACote ? cote : empile;
-    }
-    hb = Math.max(MINI, Math.floor(hb));
-    const wb = Math.floor(hb * forme);
-    const hauteur = coteACote || !this.relecture ? hb + legende : 2 * (hb + legende) + ecart;
-    const largeur = coteACote ? 2 * wb + ecart : wb;
-    this.zone.classList.toggle("cote-a-cote", coteACote);
-    // zone à la taille exacte des boîtiers, alignée à gauche sur le titre
-    const hpx = `${hauteur}px`;
-    const wpx = `${Math.min(largeur, w)}px`;
-    if (this.zone.style.height !== hpx) this.zone.style.height = hpx;
-    if (this.zone.style.width !== wpx) this.zone.style.width = wpx;
   }
 }

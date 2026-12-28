@@ -222,7 +222,10 @@ export class App {
     this.adresse = champNombre({ mini: 0, maxi: 255, defaut: K.adresse_defaut, id: "adresse", chiffres: 3, auChangement: () => this.adresseChangee() });
     this.delai = champNombre({
       mini: K.delai_verif_min_s, maxi: K.delai_verif_max_s, defaut: K.delai_verif_s, id: "delai",
-      auChangement: () => this.planifierSauvegarde(),
+      auChangement: () => {
+        this.pousserParametres();
+        this.planifierSauvegarde();
+      },
     });
     this.journal = new Journal((actif) => this.prefs.set("journal.detail_octets", actif));
     this.affichage = new VueAffichage(this.mesureur, this.liste, {
@@ -281,7 +284,7 @@ export class App {
       if (cle === "journal.lignes_max") this.journal.definirMax(this.prefs.get<number>(cle));
       if (cle === PREF_OBSOLETES) {
         this.liste.mode = this.prefs.get<ModeObsoletes>(cle);
-        this.affichage.redessinerSelecteurs();
+        this.affichage.rafraichirSelecteurs();
       }
       if (cle === PREF_BINI_TERMINUS) this.biniTerminusChange();
       if (cle === PREF_DUREE || cle === PREF_VEILLE) {
@@ -625,7 +628,10 @@ export class App {
     this.btPorts.addEventListener("click", () => void this.rafraichirPorts());
     for (const s of [this.baud, this.format]) s.addEventListener("change", () => this.majResume());
     for (const r of Object.values(this.liaisons)) r.addEventListener("change", () => this.changerLiaison());
-    this.verifier.addEventListener("change", () => this.majBoutons());
+    this.verifier.addEventListener("change", () => {
+      this.pousserParametres();
+      this.majBoutons();
+    });
     this.maintenir.addEventListener("change", () => {
       this.pousserParametres();
       this.majVeille();
@@ -995,6 +1001,7 @@ export class App {
         this.adresseChangee();
       }
       this.delai.definir(K.delai_verif_s);
+      this.pousserParametres();
       this.planifierSauvegarde();
     }
     this.majResume();
@@ -1291,12 +1298,8 @@ export class App {
     this.modules.element.hidden = v !== "modules";
     if (!this.etat.connecte) this.appliquerProfil();
     this.majBoutons();
-    // l'aperçu caché n'a pas de taille : disposé et redessiné quand il réapparaît
-    if (v === "affichage") requestAnimationFrame(() => {
-      this.affichage.disposer();
-      this.affichage.apercu.dessiner();
-      this.affichage.relu.dessiner();
-    });
+    // un tableau caché n'a pas de taille : redessiné quand il réapparaît
+    if (v === "affichage") requestAnimationFrame(() => this.affichage.redessiner());
   }
 
   /** Cible de la vue affichée ; pour les modules, la liaison de l'étape 00. */
@@ -1343,6 +1346,7 @@ export class App {
       adresse: this.adresse.valeur(),
       duree_min: this.prefs.get<number>(PREF_DUREE),
       veille: this.prefs.get<Veille>(PREF_VEILLE),
+      verification: this.verifier.checked ? this.delai.valeur() : null,
     });
     this.majResume();
   }
@@ -1607,7 +1611,7 @@ export class App {
     const tous = Object.entries(this.prefs.get<Record<string, unknown>>(PREF_OBSOLETES_PERSO)).filter(([id]) => id !== vue.id);
     const perso = vue.obsoletes_perso;
     this.retenir(PREF_OBSOLETES_PERSO, Object.fromEntries(Object.keys(perso).length ? [...tous.slice(1 - TABLEAUX_RETENUS), [vue.id, perso]] : tous));
-    this.affichage.redessinerSelecteurs();
+    this.affichage.rafraichirSelecteurs();
     this.majObsoletes();
     this.majBoutons(); // BINI n'emploie jamais une palette obsolète
   }
@@ -1936,15 +1940,9 @@ export class App {
     }
     const contrasteWindows = window.matchMedia("(forced-colors: active)").matches;
     const calcul = calculer(a, mode, this.accentSysteme, contrasteWindows);
-    const echelleAvant = document.documentElement.style.getPropertyValue("--echelle");
     appliquer(calcul, a, !!this.d.capture);
     this.calculCourant = calcul;
     void api.appliquerFenetre(calcul.couleurs.fond ?? "", calcul.barre).catch(() => undefined);
-    // taille du texte changée : palettes des sélecteurs et aperçu redessinés
-    if (this.affichage && echelleAvant !== document.documentElement.style.getPropertyValue("--echelle")) {
-      this.affichage.redessinerSelecteurs();
-      requestAnimationFrame(() => this.affichage.disposer());
-    }
     this.pageApparence?.rafraichir();
     return calcul;
   }

@@ -46,7 +46,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 if (-not $Exe) { $Exe = Join-Path $PSScriptRoot "..\app\target\release\FlapFlap.exe" }
-$TousLesScenarios = @("affichage", "journal", "relecture", "relecture-ecart", "occupe", "erreur", "deconnexion", "liaison-perdue",
+$TousLesScenarios = @("affichage", "journal", "relecture", "relecture-attente", "relecture-journal", "relecture-ecart", "bini-relu", "occupe", "erreur", "deconnexion", "liaison-perdue",
     "alerte", "liste", "liste-fermee", "parametres", "aide", "focus", "modules-00", "modules-01", "modules-03",
     "modules-04", "modules-05", "apparence", "apparence-editeur", "journal-langue", "modules-langue",
     "parametres-ecart", "parametres-accessibilite", "parametres-recherche", "parametres-confirmation", "parametres-langue",

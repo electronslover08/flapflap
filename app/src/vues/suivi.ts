@@ -1,4 +1,4 @@
-// Ligne sous les actions principales de la vue Affichage : ce que montre le
+// Bandeau au-dessus des actions de la vue Affichage : ce que montre le
 // tableau (« Au tableau : … »), pourquoi on ne peut pas envoyer, et « Comme en
 // gare » (suivi du prochain train de la voie). Pendant le suivi, elle devient
 // son bandeau : train, retard, dernière mise à jour, horloge du PC fausse,
@@ -8,8 +8,9 @@
 // Elle dit aussi pourquoi un bouton est grisé pour de bon (BINI, « Comme en
 // gare », heure actuelle) : la description au survol ne se lit qu'à la souris.
 //
-// Elle est APRÈS les boutons principaux et sa hauteur est réservée : rien de ce
-// qui apparaît ici ne déplace « Envoyer » sous la souris.
+// Vide, elle ne prend aucune place. Quand elle grandit, les tableaux au-dessus
+// rapetissent : les actions, en bas de la vue, ne bougent jamais sous la souris.
+// « Comme en gare » et la case BINI sont dans la rangée des actions.
 
 import { griser, info, type SourceInfo } from "../composants/infobulle";
 import { h, icone, unClic, type Icone } from "../dom";
@@ -92,7 +93,7 @@ export class LigneSuivi {
     this.caseBini.addEventListener("change", () => a.reglerBini(this.caseBini.checked));
     this.etiquetteBini = h("label", { class: "case", for: "bini-terminus", hidden: true }, this.caseBini, this.libelleBini);
     info(this.etiquetteBini, () => (this.raisonBini ? rendre(this.raisonBini) : t("reglage.gare.bini_terminus.aide")));
-    this.element = h("div", { class: "ligne-suivi", role: "group" }, h("div", { class: "principal" }, this.ligneVeille, this.principal, this.derniere), this.horloge, this.details, this.etiquetteBini, this.bouton);
+    this.element = h("div", { class: "ligne-suivi", role: "group" }, h("div", { class: "principal" }, this.ligneVeille, this.principal, this.derniere), this.horloge, this.details);
     this.rendre();
   }
 
@@ -153,16 +154,12 @@ export class LigneSuivi {
     this.rendre();
   }
 
-  /** Mesure faite comme si la ligne était au repos (une hauteur de bouton) : ce
-   *  qui s'y ajoute descend, sans changer l'aperçu ni bouger les boutons. */
-  auRepos(mesurer: () => number): number {
-    this.element.classList.add("au-repos");
-    const v = mesurer();
-    this.element.classList.remove("au-repos");
-    return v;
+  private rendre(): void {
+    this.ecrire();
+    this.element.toggleAttribute("data-vide", !this.element.textContent);
   }
 
-  private rendre(): void {
+  private ecrire(): void {
     const actif = this.etat.actif;
     this.element.toggleAttribute("data-actif", actif);
     this.bouton.replaceChildren(actif ? h("span", { class: "carre-arret", "aria-hidden": "true" }) : icone("vehicle_subway"), h("span", {}, t(actif ? "gare.arreter" : "gare.bouton")));

@@ -29,7 +29,7 @@ const basculer = vi.fn((cle: string, pos: number) => {
 function ouvrir(mode: ModeObsoletes, cle = "destination"): { liste: ListePalettes; sel: SelecteurPalette } {
   const liste = new ListePalettes(factice, basculer);
   liste.mode = mode;
-  const sel = new SelecteurPalette(cle, factice, liste, auChangement);
+  const sel = new SelecteurPalette(cle, liste, auChangement);
   document.body.append(sel.bouton);
   liste.ouvrir(sel, "");
   return { liste, sel };

@@ -305,11 +305,47 @@ describe("éléments liés à une option", () => {
     expect([...app.langue.options].map((o) => o.value)).toContain("pseudo");
   });
 
+  it("composer : un bouton par module dans le tableau, l'heure réelle dessous, puis le reste", async () => {
+    const app = await lancer();
+    const a = app.affichage;
+    const cles = [...a.compo.element.querySelectorAll("button")].map((b) => b.id.replace("selecteur-", ""));
+    expect(cles).toEqual(["heure", "minute", "retard", "categorie", "via1", "remarque", "via2", "destination"]);
+    // rien à part les cases du tableau n'ouvre une liste de palettes
+    expect(document.querySelectorAll("#vue-affichage [aria-haspopup=listbox]")).toHaveLength(cles.length);
+    const section = a.compo.element.parentElement as HTMLElement;
+    const rang = (x: Element) => [...section.children].findIndex((y) => y.contains(x));
+    expect(rang(a.btMaintenant)).toBe(rang(a.compo.element) + 1);
+    for (const x of [a.suivi.element, a.suivi.bouton, a.btEffacer, a.btBini, a.btAfficher]) expect(rang(x)).toBeGreaterThan(rang(a.btMaintenant));
+    expect(a.btMaintenant.textContent).toBe("Choisir l'heure réelle");
+    a.selecteur("destination").bouton.click();
+    expect(app.liste.ouvert()).toBe(true);
+    app.liste.taper("laus");
+    app.liste.touche({ key: "Enter", preventDefault: () => undefined });
+    await calme();
+    // les deux tableaux montrent le choix ; rien n'est parti
+    expect(a.compo.positions).toEqual(a.positions());
+    expect(a.apercu.positions).toEqual(a.positions());
+    expect(a.selecteur("destination").bouton.hasAttribute("data-vide")).toBe(false);
+    expect(a.selecteur("via1").bouton.hasAttribute("data-vide")).toBe(true);
+    expect(tauri.recues("afficher")).toEqual([]);
+  });
+
+  it("« Vérifier après » vaut aussi pour BINI, le bleu et le suivi : le service reçoit le délai, ou rien si c'est décoché", async () => {
+    const app = await lancer();
+    const dernier = () => (tauri.appels.filter((a) => a.cmd === "parametres").at(-1)?.args["parametres"] as { verification: number | null }).verification;
+    app.pousserParametres();
+    expect(dernier()).toBe(app.delai.valeur());
+    app.verifier.click();
+    expect(dernier()).toBeNull();
+    app.verifier.click();
+    expect(dernier()).toBe(app.delai.valeur());
+  });
+
   it("l'apparition du suivi ne change ni l'ordre ni la place des trois actions", async () => {
     const app = await lancer();
-    const actions = () => [...document.querySelectorAll(".composition .entete-section .actions button")].map((b) => b.textContent?.trim());
+    const actions = () => [...document.querySelectorAll(".composition > .actions .actions-envoi button")].map((b) => b.textContent?.trim());
     const avant = actions();
-    expect(avant).toEqual(["Mettre au BLEU", "Mettre à BINI", "Envoyer au tableau"]);
+    expect(avant).toEqual(["Mettre sur bleu", "Mettre un BINI", "Envoyer au tableau"]);
     app.affichage.suivi.bouton.click();
     await calme();
     expect(actions()).toEqual(avant);
@@ -357,7 +393,7 @@ describe("tableau choisi", () => {
     const app = await lancer({}, (f) => {
       f.vue = { ...vueSierre(), bloque: { cle: "panneau.introuvable", params: { id: "valbourg-9" } } };
     });
-    expect(visible(app.affichage.grille)).toBe(false);
+    expect(visible(app.affichage.compo.element)).toBe(false);
     expect(document.title).toBe("FLAPFLAP — aucun tableau choisi");
     expect(document.querySelector(".tableau-introuvable")?.textContent).toContain("valbourg-9");
     tauri.changerEtat({ connecte: true, cible: "tableau", port: "COM3" });
@@ -587,7 +623,11 @@ describe("« Relu » ne parle que du dernier envoi", () => {
     for (const [positions, genre, parSuivi] of [[BLEU(), "bleu", false], [AUTRE(), "affichage", false], [BLEU(), "bini", false], [AUTRE(), "affichage", true]] as const) {
       envoyer([...positions], genre, parSuivi);
       expect(etat()?.dataset["etat"], genre).toBe("attente");
-      expect(etat()?.textContent).toContain("Pas encore relu");
+      // écrit une seule fois, à la place du dessin relu, et jamais annoncé
+      const dits = [...document.querySelectorAll("body *")].filter((x) => !x.children.length && x.textContent?.includes("Pas encore relu"));
+      expect(dits).toHaveLength(1);
+      expect(dits[0]?.closest(".attente")?.closest("section")).toBe(app.affichage.relu.element.closest("section"));
+      expect(dits[0]?.closest("[role=status], [role=alert]")).toBeNull();
       expect(app.affichage.relu.element.hidden).toBe(true);
     }
     tauri.emettre("relu", BLEU());
@@ -780,17 +820,15 @@ describe("bandeau du suivi : horloge, heure et annonces", () => {
 
   it("pendant le suivi, l'aperçu ne s'appelle plus « À envoyer »", async () => {
     const app = await lancer();
-    const legende = () => app.affichage.apercu.element.closest("figure")?.querySelector("figcaption")?.textContent;
     const lu = () => app.affichage.apercu.canvas.getAttribute("aria-label") ?? "";
-    expect([legende(), lu().startsWith("À envoyer")]).toEqual(["À envoyer", true]);
+    expect(lu()).toMatch(/^À envoyer/);
     tauri.emettre("gare", suivi());
-    expect(legende()).toBe("Comme en gare");
     expect(lu()).toMatch(/^Comme en gare/);
     app.prefs.set("general.langue", "de");
     await calme();
-    expect(legende()).toBe("Wie im Bahnhof");
+    expect(lu()).toMatch(/^Wie im Bahnhof/);
     tauri.emettre("gare", { actif: false, phase: "arret" });
-    expect(legende()).toBe("Zu senden");
+    expect(lu()).toMatch(/^Zu senden/);
   });
 });
 
@@ -814,7 +852,7 @@ describe("la raison d'un bouton grisé se lit aussi à l'écran", () => {
     const app = await lancer({}, (f) => {
       f.vue = vueSansTextes("P3v(2)");
     });
-    const phrase = "Textes des palettes inconnus pour ce tableau : ni BINI, ni « Comme en gare », ni heure actuelle.";
+    const phrase = "Textes des palettes inconnus pour ce tableau : ni BINI, ni « Comme en gare », ni heure réelle.";
     expect(texte(app)).toContain(phrase);
     expect(texte(app).split("Textes des palettes inconnus")).toHaveLength(2);
     app.prefs.set("general.langue", "it");

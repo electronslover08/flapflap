@@ -7,6 +7,8 @@
 À lancer depuis une console où Rust compile (« x64 Native Tools » de Visual
 Studio, si cargo ne trouve pas link.exe), sur un dépôt sans modification.
 
+Les tests de l'interface et du cœur passent d'abord : un échec arrête tout.
+
 1. Installateur signé : `npm run tauri build` avec la clé privée des mises à
    jour (par défaut %USERPROFILE%\\.tauri\\flapflap.key, ou --cle). Cette clé
    n'est jamais dans le dépôt. PERDUE, elle ne se remplace pas : les FlapFlap
@@ -89,6 +91,8 @@ def main():
     with open(a.cle, encoding="ascii") as f:
         env = {**os.environ, "TAURI_SIGNING_PRIVATE_KEY": f.read().strip(), "TAURI_SIGNING_PRIVATE_KEY_PASSWORD": ""}
     npm = shutil.which("npm") or "npm"
+    lancer([npm, "test"], cwd=APP)
+    lancer(["cargo", "test", "--workspace"], cwd=APP)
     lancer([npm, "run", "tauri", "build", "--", "--config", '{"bundle":{"createUpdaterArtifacts":true}}'], cwd=APP, env=env)
     cible = os.path.join(os.environ.get("CARGO_TARGET_DIR", os.path.join(APP, "target")), "release", "bundle", "nsis")
     os.makedirs(SORTIE, exist_ok=True)

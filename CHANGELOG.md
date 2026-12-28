@@ -11,7 +11,7 @@ Quatre rubriques : **Ajouts**, **Modifications**, **Corrections**, **Retraits**
 0.8.0, la section d'une version est aussi le texte de sa page GitHub
 (`outils/publier.py`).
 
-## [0.8.0] — à paraître
+## [0.8.0] — 28.12.2026 (choix de la gare et « Comme en gare »)
 
 > **Ta gare, ta voie, ton tableau.** FlapFlap ne connaît plus seulement Sierre : 113 gares suisses, un suivi des vrais trains, BINI en un clic, et un mode d'emploi complet en quatre langues.
 

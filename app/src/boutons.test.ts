@@ -561,6 +561,11 @@ describe("« Comme en gare » suit l'événement du Rust", () => {
     expect(texte(app)).toContain("pas de temps réel");
     tauri.emettre("gare", suivi({ train: { ...TRAIN, retard: 0 } }));
     expect(texte(app)).toContain("à l'heure");
+    tauri.emettre("gare", suivi({ train: { ...TRAIN, retard: 2 } }));
+    expect(texte(app)).toContain("retard 2 min (affiché dès 3 min)");
+    tauri.emettre("gare", suivi({ train: { ...TRAIN, retard: 3 } }));
+    expect(texte(app)).toContain("retard 3 min");
+    expect(texte(app)).not.toContain("affiché dès");
     tauri.emettre("gare", suivi({ train: { ...TRAIN, retard: null, supprime: true, voie: "2", voie_prevue: "3" } }));
     expect(texte(app)).toContain("supprimé");
     expect(texte(app)).toContain("voie 2 au lieu de 3");

@@ -1074,6 +1074,7 @@
   "gare.arrete_manuel": "Following stopped: a manual command takes over.",
   "gare.train": "{ligne}, {heure}, {destination}",
   "gare.retard": "{minutes} min late",
+  "gare.retard_court": "{minutes} min late (shown from {seuil} min)",
   "gare.supprime": "canceled",
   "gare.terminus": "{ligne}, arrival {heure}: terminates here, BINI.",
   "gare.reconstitue": "Rebuilt from the official timetable: not a copy of the board at the station.",

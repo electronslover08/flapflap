@@ -36,6 +36,8 @@ textes changés : `aide.affichage.texte`, `affichage.maintenant`, `affichage.eff
 `reglage.disposition.details_techniques.aide`, `panneau.ordre.message_nombre`, `gare.apercu`, `info.envoyer`,
 `info.panneau.choisir`.
 
+**Ajoutée en 0.8.2, traduite par Claude, jamais relue** : `gare.retard_court`.
+
 **À relire en premier** : la consigne « ne coupe pas le courant » (`reparer.confirmer.message`,
 `programmer.confirmer.message`), refaite en allemand, en italien et en anglais le 28.12.2026. En allemand, 25 autres textes
 ont changé ce jour-là : tutoiement, « Anzeiger » pour le tableau, « Blatt » dans les phrases, « Einrichtungsassistent ».

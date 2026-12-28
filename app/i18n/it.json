@@ -1074,6 +1074,7 @@
   "gare.arrete_manuel": "Seguito interrotto: un comando manuale ha la precedenza.",
   "gare.train": "{ligne}, {heure}, {destination}",
   "gare.retard": "ritardo {minutes} min",
+  "gare.retard_court": "ritardo {minutes} min (mostrato da {seuil} min)",
   "gare.supprime": "soppresso",
   "gare.terminus": "{ligne}, arrivo {heure}: capolinea qui, BINI.",
   "gare.reconstitue": "Ricostruito secondo l'orario ufficiale: non è una copia del tabellone della stazione.",

@@ -48,12 +48,16 @@ export function texteVeille(v: EtatVeille | null, maintenant = new Date()): stri
   return t(demain ? "veille.compte_demain" : "veille.compte", { heure: HEURE_LOCALE.format(v.fin), ensuite: t(`reglage.affichage.veille.${v.ensuite}`) });
 }
 
+/** En dessous, le tableau ne montre pas le retard (`RETARD_MONTRE` de horaire.rs). */
+const RETARD_MONTRE = 3;
+
 /** « retard 3 min », « à l'heure », « pas de temps réel », « supprimé »…
  *  Sans temps réel, le retard est inconnu : ce n'est pas « à l'heure ». */
 export function etatTrain(x: TrainGare): { texte: string; genre: string }[] {
   const sortie: { texte: string; genre: string }[] = [];
   if (x.supprime) sortie.push({ texte: t("gare.supprime"), genre: "erreur" });
   else if (x.retard === null || x.retard === undefined) sortie.push({ texte: t("gare.pas_temps_reel"), genre: "inconnu" });
+  else if (x.retard > 0 && x.retard < RETARD_MONTRE) sortie.push({ texte: t("gare.retard_court", { minutes: x.retard, seuil: RETARD_MONTRE }), genre: "inconnu" });
   else if (x.retard > 0) sortie.push({ texte: t("gare.retard", { minutes: x.retard }), genre: "alerte" });
   else sortie.push({ texte: t("gare.a_l_heure"), genre: "ok" });
   if (x.voie_prevue) sortie.push({ texte: t("gare.voie_changee", { voie: x.voie, prevue: x.voie_prevue }), genre: "alerte" });

@@ -1078,6 +1078,10 @@ fn minutes_imprimees(texte: &str) -> Option<i64> {
     (suite.starts_with("min") && !suite.contains(|c: char| c.is_ascii_digit())).then(|| n.parse().ok()).flatten()
 }
 
+/// Comme en gare, un retard plus court (en minutes) n'est pas montré : module au
+/// bleu. Le bandeau de l'interface le dit (`RETARD_MONTRE` de vues/suivi.ts).
+const RETARD_MONTRE: i64 = 3;
+
 /// La palette la plus proche du retard, la plus petite à égalité ; au-delà du
 /// maximum, la plus grande.
 fn position_retard(m: &ModulePanneau, minutes: i64) -> Option<usize> {
@@ -1235,7 +1239,7 @@ pub fn composer(panneau: &Panneau, train: &Train, voie: &str, destination_passee
             }
             None => c.manques.push(sans_place(retard, msg!("gare.supprime"))),
         }
-    } else if let Some(minutes) = train.retard.filter(|&r| r > 0) {
+    } else if let Some(minutes) = train.retard.filter(|&r| r >= RETARD_MONTRE) {
         match retard.and_then(|m| Some((m, position_retard(m, minutes)?))) {
             Some((m, p)) => poser(&mut c, m, p),
             None => c.manques.push(sans_place(retard, msg!("gare.retard", minutes = minutes))),

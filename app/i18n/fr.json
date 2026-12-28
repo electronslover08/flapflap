@@ -1078,6 +1078,7 @@
   "gare.arrete_manuel": "Suivi arrêté : une commande manuelle l'emporte.",
   "gare.train": "{ligne}, {heure}, {destination}",
   "gare.retard": "retard {minutes} min",
+  "gare.retard_court": "retard {minutes} min (affiché dès {seuil} min)",
   "gare.supprime": "supprimé",
   "gare.terminus": "{ligne}, arrivée {heure} : terminus ici, BINI.",
   "gare.reconstitue": "Reconstitué d'après l'horaire officiel : ce n'est pas une copie du tableau de la gare.",

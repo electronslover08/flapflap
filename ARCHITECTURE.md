@@ -125,7 +125,8 @@ et au plus près du port.
 **Comme en gare.** Clic → `gare_demarrer` → fil de `gare.rs` : requête, puis
 `horaire` choisit le train et ses positions → `Service::executer_suivi` avec un
 jeton. Toute commande manuelle change le jeton : l'envoi du suivi est alors refusé
-et le suivi s'arrête. La trame ne part que si elle change.
+et le suivi s'arrête. La trame ne part que si elle change. Un retard de moins de
+3 minutes (`RETARD_MONTRE`) laisse le module au bleu ; seul le bandeau le dit.
 
 **Maintien.** Entre deux opérations, le fil série attend l'échéance : renvoi
 de la dernière trame toutes les 3 min (envoi seul) ou S0 chaque minute et

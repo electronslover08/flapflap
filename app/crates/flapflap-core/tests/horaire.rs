@@ -201,8 +201,8 @@ fn palette_de_retard_la_plus_proche() {
         t.retard = Some(minutes);
         composer(sierre, &t, "3", false).positions[2]
     };
-    // imprimées : 1 à 20, 25 à 60 de 5 en 5, 90
-    let attendus = [(-2, 39), (0, 39), (1, 1), (20, 20), (22, 20), (23, 21), (57, 27), (58, 28), (60, 28), (75, 28), (76, 29), (90, 29), (240, 29)];
+    // imprimées : 1 à 20, 25 à 60 de 5 en 5, 90 ; montrées à partir de 3
+    let attendus = [(-2, 39), (0, 39), (1, 39), (2, 39), (3, 3), (4, 4), (20, 20), (22, 20), (23, 21), (57, 27), (58, 28), (60, 28), (75, 28), (76, 29), (90, 29), (240, 29)];
     for (minutes, palette) in attendus {
         assert_eq!(position(minutes), palette, "{minutes} min");
     }
@@ -1151,8 +1151,12 @@ fn retard_et_suppression_sans_palette() {
     t.retard = Some(4);
     let p = lire(&valbourg()); // pas de module de retard
     assert_eq!(manques(&composer(&p, &t, "1", false)), ["« retard 4 min » : aucun module de ce tableau ne peut le montrer."]);
+    // trop court pour être montré : rien ne manque
+    let court = Train { retard: Some(2), ..t.clone() };
+    assert_eq!(manques(&composer(&p, &court, "1", false)), Vec::<String>::new());
     let mut v = hautepierre();
     imprimer(&mut v, 5, &[(1, "Hautepierre")]);
+    assert_eq!(composer(&lire(&v), &court, "1", false).positions[2], 39);
     assert_eq!(composer(&lire(&v), &t, "1", false).positions[2], 1, "« env. 5 min plus tard » est la plus proche");
     v["modules"][2]["palettes"] = json!({});
     let c = composer(&lire(&v), &t, "1", false);

@@ -1074,6 +1074,7 @@
   "gare.arrete_manuel": "Folgen beendet: Ein manueller Befehl hat Vorrang.",
   "gare.train": "{ligne}, {heure}, {destination}",
   "gare.retard": "{minutes} min Verspätung",
+  "gare.retard_court": "{minutes} min Verspätung (angezeigt ab {seuil} min)",
   "gare.supprime": "Ausfall",
   "gare.terminus": "{ligne}, Ankunft {heure}: endet hier, BINI.",
   "gare.reconstitue": "Nach dem offiziellen Fahrplan nachgebildet: keine Kopie des Anzeigers im Bahnhof.",

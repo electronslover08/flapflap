@@ -1409,14 +1409,17 @@ export class App {
     const vue = panneau().vue;
     const introuvable: SourceInfo | null = vue.bloque ? () => (vue.bloque ? rendre(vue.bloque) : "") : null;
     const envoi: CleTexte | null = !e.connecte ? "affichage.aide_connecter" : modules ? "affichage.aide_modules" : !libre ? "etat.occupe" : null;
-    for (const b of [a.btAfficher, a.btEffacer, a.btEtat, this.btReinit]) griser(b, introuvable ?? envoi);
+    for (const b of [a.btEffacer, a.btEtat, this.btReinit]) griser(b, introuvable ?? envoi);
+    // le tableau montre le train suivi, pas la composition : rien à envoyer
+    const suivi: CleTexte | null = a.enSuivi ? "affichage.suivi_en_cours" : null;
+    griser(a.btAfficher, introuvable ?? suivi ?? envoi);
     // sans palette BINI valable, la raison du tableau passe avant la liaison
     const bini = vue.raison_bini;
     griser(a.btBini, introuvable ?? (bini ? () => rendre(bini) : envoi));
     const p = panneau();
     const [heure, minute] = [p.premier("heure"), p.premier("minute")];
     const maintenant = !!heure && !!minute && p.positionNombre(heure.cle, 0) !== null && p.positionNombre(minute.cle, 0) !== null;
-    griser(a.btMaintenant, maintenant ? null : "info.maintenant_impossible");
+    griser(a.btMaintenant, maintenant ? suivi : "info.maintenant_impossible");
     a.suivi.definirRaison(this.raisonGare());
     a.suivi.definirRaisons(this.raisonsDuTableau(maintenant));
     a.suivi.definirBini(this.prefs.get<boolean>(PREF_BINI_TERMINUS), bini);
@@ -1511,7 +1514,7 @@ export class App {
     if (!this.prefs.set(cle, valeur)) this.log(m("preferences.refusee", { cle }), "alerte");
   }
 
-  /** Aperçu, listes, relecture et composition passent à ce tableau. */
+  /** Listes, relecture et composition passent à ce tableau. */
   private appliquerPanneau(vue: PanneauVue): void {
     fermerCalque();
     changerPanneau(vue);
@@ -1679,7 +1682,16 @@ export class App {
 
   /** `e` peut être incomplet : tout champ absent vaut « arrêté ». */
   definirGare(e: Partial<EtatGare>): void {
-    this.affichage.definirGare({ ...GARE_ARRETEE, ...e });
+    const a = this.affichage;
+    const [enSuivi, montrees] = [a.enSuivi, JSON.stringify(a.montrees())];
+    a.definirGare({ ...GARE_ARRETEE, ...e });
+    if (a.enSuivi !== enSuivi) {
+      // liste ouverte juste avant le début du suivi : sa case ne s'ouvre plus
+      if (a.enSuivi && this.liste.ouvert()) fermerCalque();
+      this.majBoutons();
+    }
+    // la trame des détails techniques est celle de ce que montre le tableau
+    if (JSON.stringify(a.montrees()) !== montrees) void this.composer();
     redecrire(this.btConnecter);
     redecrire(this.btAction);
   }
@@ -1738,9 +1750,9 @@ export class App {
     return true;
   }
 
-  /** Met à jour l'aperçu et la trame ; renvoie false si la composition est invalide. */
+  /** Met à jour le tableau et sa trame ; renvoie false si la composition est invalide. */
   async composer(): Promise<boolean> {
-    const positions = this.affichage.positions();
+    const positions = this.affichage.montrees();
     try {
       const tr = await api.composer(positions, this.adresse.valeur());
       this.affichage.definirErreur("");
@@ -1767,7 +1779,7 @@ export class App {
   }
 
   /** Les palettes BINI du tableau, le reste au bleu ; la composition ne change
-   *  pas. Tenu jusqu'à « Mettre au BLEU », un autre envoi ou la déconnexion. */
+   *  pas. Tenu jusqu'à « Mettre sur bleu », un autre envoi ou la déconnexion. */
   async bini(): Promise<void> {
     if (await this.ordreAccepte()) await this.operation(api.bini());
   }

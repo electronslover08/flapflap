@@ -1,6 +1,7 @@
-// Tableau à composer de la vue Affichage : le même dessin que l'aperçu, où
-// chaque module est un bouton qui ouvre la liste de ses palettes. Les boutons
-// sont transparents, posés exactement sur les modules dessinés (geometrie).
+// Tableau à composer de la vue Affichage : chaque module est un bouton qui ouvre
+// la liste de ses palettes. Les boutons sont transparents, posés exactement sur
+// les modules dessinés (geometrie). Pendant « Comme en gare », il montre le
+// train suivi : plus de boutons, c'est une image.
 
 import { h } from "../dom";
 import type { Mesureur } from "../palettes/ajuster";
@@ -17,13 +18,19 @@ export class TableauCompo extends ApercuTableau {
 
   constructor(mesureur: Mesureur) {
     super(mesureur, true);
-    // chaque bouton dit son module et sa palette : le dessin n'est pas relu
-    this.canvas.removeAttribute("role");
-    this.canvas.setAttribute("aria-hidden", "true");
+    this.verrouiller(false);
     this.element.classList.add("a-composer");
     this.element.append(this.zones);
     this.zones.style.setProperty("--palette-texte", tables.couleurs.blanc);
     this.zones.style.setProperty("--palette-bord", tables.couleurs.noir);
+  }
+
+  /** Les cases ne s'ouvrent plus (train suivi), ou s'ouvrent de nouveau. */
+  verrouiller(oui: boolean): void {
+    this.zones.hidden = oui;
+    // chaque bouton dit son module et sa palette : le dessin ne se lit qu'à leur place
+    if (oui) this.canvas.removeAttribute("aria-hidden");
+    else this.canvas.setAttribute("aria-hidden", "true");
   }
 
   /** Nom du groupe de boutons. */

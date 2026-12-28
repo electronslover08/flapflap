@@ -312,8 +312,10 @@ describe("éléments liés à une option", () => {
     expect(cles).toEqual(["heure", "minute", "retard", "categorie", "via1", "remarque", "via2", "destination"]);
     // rien à part les cases du tableau n'ouvre une liste de palettes
     expect(document.querySelectorAll("#vue-affichage [aria-haspopup=listbox]")).toHaveLength(cles.length);
-    const section = a.compo.element.parentElement as HTMLElement;
-    const rang = (x: Element) => [...section.children].findIndex((y) => y.contains(x));
+    // un seul tableau en envoi seul ; tous les blocs à la suite, dans l'ordre de la page
+    expect([...document.querySelectorAll<HTMLElement>("#vue-affichage .toile")].filter(visible)).toHaveLength(1);
+    const lignes = [...document.querySelectorAll(".affichage > .bloc > *")];
+    const rang = (x: Element) => lignes.findIndex((y) => y.contains(x));
     expect(rang(a.btMaintenant)).toBe(rang(a.compo.element) + 1);
     for (const x of [a.suivi.element, a.suivi.bouton, a.btEffacer, a.btBini, a.btAfficher]) expect(rang(x)).toBeGreaterThan(rang(a.btMaintenant));
     expect(a.btMaintenant.textContent).toBe("Choisir l'heure réelle");
@@ -322,9 +324,8 @@ describe("éléments liés à une option", () => {
     app.liste.taper("laus");
     app.liste.touche({ key: "Enter", preventDefault: () => undefined });
     await calme();
-    // les deux tableaux montrent le choix ; rien n'est parti
+    // le tableau montre le choix ; rien n'est parti
     expect(a.compo.positions).toEqual(a.positions());
-    expect(a.apercu.positions).toEqual(a.positions());
     expect(a.selecteur("destination").bouton.hasAttribute("data-vide")).toBe(false);
     expect(a.selecteur("via1").bouton.hasAttribute("data-vide")).toBe(true);
     expect(tauri.recues("afficher")).toEqual([]);
@@ -343,7 +344,7 @@ describe("éléments liés à une option", () => {
 
   it("l'apparition du suivi ne change ni l'ordre ni la place des trois actions", async () => {
     const app = await lancer();
-    const actions = () => [...document.querySelectorAll(".composition > .actions .actions-envoi button")].map((b) => b.textContent?.trim());
+    const actions = () => [...document.querySelectorAll(".commandes > .actions .actions-envoi button")].map((b) => b.textContent?.trim());
     const avant = actions();
     expect(avant).toEqual(["Mettre sur bleu", "Mettre un BINI", "Envoyer au tableau"]);
     app.affichage.suivi.bouton.click();
@@ -533,7 +534,7 @@ describe("« Comme en gare » suit l'événement du Rust", () => {
   it("connecter pendant le suivi ne l'arrête pas", async () => {
     const app = await lancer();
     tauri.emettre("gare", suivi({ envoye: false }));
-    expect(texte(app)).toContain("Tableau non connecté : aperçu seulement.");
+    expect(texte(app)).toContain("Tableau non connecté : le train n'est montré qu'à l'écran.");
     tauri.changerEtat({ connecte: true, cible: "tableau", port: "COM3" });
     expect(tauri.recues("gare_arreter")).toEqual([]);
     expect(app.affichage.suivi.bouton.textContent).toContain("Arrêter le suivi");
@@ -586,7 +587,7 @@ describe("« Comme en gare » suit l'événement du Rust", () => {
   it("positions d'un autre tableau : jamais dessinées", async () => {
     const app = await lancer();
     tauri.emettre("gare", suivi({ positions: [1, 2, 3] }));
-    expect(app.affichage.apercu.positions).toEqual(app.affichage.positions());
+    expect(app.affichage.compo.positions).toEqual(app.affichage.positions());
   });
 });
 
@@ -658,7 +659,7 @@ describe("textes vrais pendant « Comme en gare »", () => {
     tauri.emettre("gare", suivi({ envoye: false }));
     expect(btConnecter.title).toContain(TRAIN_PART);
     expect(btConnecter.title).not.toContain(PORT_SEUL);
-    expect(texte(app)).toContain("Le train partira à la connexion.");
+    expect(texte(app)).toContain("Il partira à la connexion.");
     app.montrerVue("modules");
     expect(btConnecter.title).toContain(PORT_SEUL);
     app.montrerVue("affichage");
@@ -723,7 +724,7 @@ describe("changer de tableau pendant l'aperçu « Comme en gare »", () => {
     expect(app.journal.contenu().replace(/\s/g, " ").match(/Tableau choisi : Montclair, voie 1\./g)).toHaveLength(1);
     // un dernier événement de l'ancien suivi n'interrompt rien non plus
     expect(() => tauri.emettre("gare", ancien)).not.toThrow();
-    expect(app.affichage.apercu.positions).toEqual(app.affichage.positions());
+    expect(app.affichage.compo.positions).toEqual(app.affichage.positions());
   });
 
   it("après un échec d'affichage, un autre choix reste possible ; une panne du suivi ne l'interrompt pas", async () => {
@@ -818,17 +819,53 @@ describe("bandeau du suivi : horloge, heure et annonces", () => {
     expect(vus).toHaveLength(0);
   });
 
-  it("pendant le suivi, l'aperçu ne s'appelle plus « À envoyer »", async () => {
-    const app = await lancer();
-    const lu = () => app.affichage.apercu.canvas.getAttribute("aria-label") ?? "";
-    expect(lu()).toMatch(/^À envoyer/);
-    tauri.emettre("gare", suivi());
-    expect(lu()).toMatch(/^Comme en gare/);
+  it("pendant le suivi, le tableau montre le train et se ferme ; la composition revient à l'arrêt", async () => {
+    const app = await lancer({ simulateur: true });
+    const a = app.affichage;
+    const { canvas, element } = a.compo;
+    const cases = element.querySelector<HTMLElement>(".modules-compo") as HTMLElement;
+    a.selecteur("destination").choisir(12);
+    await calme();
+    const composee = a.positions();
+    tauri.changerEtat({ connecte: true, cible: "tableau", port: "COM3" });
+    expect(canvas.getAttribute("aria-hidden")).toBe("true");
+    a.selecteur("via1").bouton.click();
+    expect(app.liste.ouvert()).toBe(true);
+    const train = suivi().positions?.map((_, i) => i + 1) ?? [];
+    tauri.emettre("gare", suivi({ positions: train }));
+    await calme();
+    // liste ouverte juste avant : refermée ; le dessin se lit à la place des cases
+    expect(app.liste.ouvert()).toBe(false);
+    expect(visible(cases)).toBe(false);
+    expect(canvas.hasAttribute("aria-hidden")).toBe(false);
+    expect(canvas.getAttribute("aria-label")).toMatch(/^Comme en gare/);
+    expect(a.compo.positions).toEqual(train);
+    // la trame des détails techniques est celle du train
+    expect(tauri.appels.filter((x) => x.cmd === "composer").at(-1)?.args["positions"]).toEqual(train);
+    // ni envoi ni heure ; le bleu et BINI restent possibles
+    for (const b of [a.btAfficher, a.btMaintenant]) {
+      expect(b.disabled).toBe(true);
+      expect(b.title).toContain("Arrête le suivi");
+    }
+    for (const b of [a.btEffacer, a.btBini]) expect(b.disabled).toBe(false);
+    app.executer("envoyer");
+    await calme();
+    expect(tauri.recues("afficher")).toEqual([]);
+    // la composition n'a pas bougé, ni à l'écran ni dans ce qui s'enregistre
+    expect(a.positions()).toEqual(composee);
+    expect(app.reglagesActuels().composition["destination"]).toBe(12);
+    // train pas encore connu : le tableau est au bleu, il ne montre pas la composition
+    tauri.emettre("gare", suivi({ phase: "chargement", train: null, positions: null }));
+    expect(a.compo.positions).toEqual(vueSierre().modules.map((x) => x.neutre));
     app.prefs.set("general.langue", "de");
     await calme();
-    expect(lu()).toMatch(/^Wie im Bahnhof/);
+    expect(canvas.getAttribute("aria-label")).toMatch(/^Wie im Bahnhof/);
     tauri.emettre("gare", { actif: false, phase: "arret" });
-    expect(lu()).toMatch(/^Zu senden/);
+    await calme();
+    expect(a.compo.positions).toEqual(composee);
+    expect(visible(cases)).toBe(true);
+    expect(canvas.getAttribute("aria-hidden")).toBe("true");
+    for (const b of [a.btAfficher, a.btMaintenant]) expect(b.disabled).toBe(false);
   });
 });
 

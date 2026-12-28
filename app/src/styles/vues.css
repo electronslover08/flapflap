@@ -1,4 +1,4 @@
-/* Disposition de la fenêtre et des vues (décision C2 : piste 2, aperçu en bandeau). */
+/* Disposition de la fenêtre et des vues. */
 
 /* Colonne bornée à la fenêtre : sans elle, la largeur minimale d'un statut long
    (nowrap) élargissait toute la grille (texte 125 % : 1118 > 1098 px). */
@@ -283,14 +283,24 @@
   align-self: center;
 }
 
-/* Les actions, en bas de la vue : rien de ce qui apparaît au-dessus ne les
-   déplace, ce sont les tableaux qui laissent la place. */
-.composition > .actions {
+/* Deux tableaux : les actions sont en bas de la vue. Rien de ce qui apparaît
+   au-dessus ne les déplace, ce sont les tableaux qui laissent la place. */
+.commandes > .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--e-2) var(--e-4);
   justify-content: space-between;
   margin-top: auto;
+}
+
+/* Un seul tableau : elles sont juste dessous, et le bandeau après elles. */
+[data-seul] .commandes > .actions {
+  margin-top: var(--e-2);
+}
+
+[data-seul] .commandes > .ligne-suivi {
+  order: 1;
+  margin-top: var(--e-1);
 }
 
 .actions-gare,

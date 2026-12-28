@@ -1,12 +1,11 @@
-// Vue « Affichage » : jusqu'à trois tableaux l'un sous l'autre, chacun sur toute
-// la largeur. L'aperçu, le tableau relu (R2, en liaison « avec relecture ») et
-// le tableau à composer, où un clic sur un module ouvre la liste de ses
-// palettes. Ils se partagent la hauteur libre (vues.css) : rien ne défile.
-// Trame et hexa sont dans « Détails techniques » repliables.
+// Vue « Affichage » : le tableau à composer, où un clic sur un module ouvre la
+// liste de ses palettes, l'heure réelle dessous, puis le tableau relu (R2, en
+// liaison « avec relecture »). Chacun prend toute la largeur ; ils se partagent
+// la hauteur libre (vues.css) : rien ne défile. Ensuite, le bandeau (suivi.ts) et
+// les actions. Trame et hexa sont dans « Détails techniques » repliables.
 //
-// En bas, dans l'ordre : l'heure réelle, le bandeau (suivi.ts), les actions.
-// Pendant « Comme en gare », l'aperçu montre le train suivi ; la composition ne
-// change pas.
+// Pendant « Comme en gare », le tableau à composer montre le train suivi et ses
+// cases ne s'ouvrent plus ; la composition est gardée, elle revient à l'arrêt.
 
 import { h, icone, unClic } from "../dom";
 import { ApercuTableau } from "../composants/apercu";
@@ -67,7 +66,6 @@ export class VueAffichage {
   selecteurs = new Map<string, SelecteurPalette>();
   /** Tableau dont ce sont les sélecteurs. */
   private tableau = "";
-  readonly apercu: ApercuTableau;
   readonly relu: ApercuTableau;
   readonly trame: HTMLInputElement;
   readonly hexa: HTMLInputElement;
@@ -104,7 +102,7 @@ export class VueAffichage {
   private readonly libellesTextes: { el: HTMLElement; cle: Parameters<typeof t>[0] }[] = [];
   /** « Sierre/Siders, voie 3 · P5v(3) » (retraduit dans traduire()). */
   private readonly voie = h("span", { class: "secondaire" });
-  /** L'aperçu montre le train suivi, pas la composition. */
+  /** Le tableau montre le train suivi, pas la composition. */
   private readonly badgeGare = h("span", { class: "badge", hidden: true });
 
   constructor(m: Mesureur, private readonly liste: ListePalettes, private readonly a: ActionsAffichage, simulateur = false) {
@@ -114,8 +112,8 @@ export class VueAffichage {
       return el;
     };
 
-    // ------------------------------------------------------------ aperçu
-    this.apercu = new ApercuTableau(m, true);
+    // ------------------------------------------------------------ tableaux
+    this.compo = new TableauCompo(m);
     this.relu = new ApercuTableau(m, true);
     this.trame = h("input", { class: "champ selectionnable", readOnly: true, id: "trame", spellcheck: false });
     this.hexa = h("input", { class: "champ selectionnable", readOnly: true, id: "hexa", spellcheck: false });
@@ -135,18 +133,20 @@ export class VueAffichage {
       "aria-controls": "trames",
       onclick: () => this.montrerDetails(this.trames.hidden, true),
     });
-    const apercus = h(
+    this.btMaintenant = h("button", { type: "button", class: "bouton heure-reelle", onclick: a.maintenant }, icone("clock"), fixe("span", "affichage.maintenant"));
+    const composition = h(
       "section",
-      { class: "bloc", "aria-labelledby": "titre-apercu" },
+      { class: "bloc composition", "aria-labelledby": "titre-composition" },
       h(
         "div",
         { class: "entete-section" },
-        fixe("h2", "apercu.titre", { id: "titre-apercu" }),
+        fixe("h2", "affichage.composer", { id: "titre-composition" }),
         this.voie,
         this.badgeGare,
         h("span", { class: "fin-entete" }, this.sansRelecture, this.btDetails),
       ),
-      this.apercu.element,
+      this.compo.element,
+      this.btMaintenant,
       this.introuvable,
       this.trames,
     );
@@ -158,23 +158,18 @@ export class VueAffichage {
       this.attente,
     );
 
-    // ------------------------------------------------------------ composition
+    // ------------------------------------------------------------ commandes
     // carré du vrai bleu des palettes (couleur des tables, jamais thémée)
     const bleu = h("span", { class: "carre-palette", "aria-hidden": "true" });
     bleu.style.setProperty("--palette", tables.couleurs.bleu_cff);
     this.btEffacer = h("button", { type: "button", class: "bouton", onclick: unClic(a.effacer) }, bleu, fixe("span", "affichage.effacer"));
     this.btBini = h("button", { type: "button", class: "bouton", onclick: unClic(a.bini) }, icone("prohibited"), fixe("span", "affichage.bini"));
     this.btAfficher = h("button", { type: "button", class: "bouton accent", onclick: unClic(a.afficher) }, icone("send"), fixe("span", "affichage.envoyer"));
-    this.btMaintenant = h("button", { type: "button", class: "bouton heure-reelle", onclick: a.maintenant }, icone("clock"), fixe("span", "affichage.maintenant"));
     this.suivi = new LigneSuivi(a, simulateur);
     this.erreur = h("p", { class: "erreur", role: "alert", hidden: true });
-    this.compo = new TableauCompo(m);
-    const composition = h(
-      "section",
-      { class: "bloc composition", "aria-labelledby": "titre-composition" },
-      h("div", { class: "entete-section" }, fixe("h2", "affichage.composer", { id: "titre-composition" }), fixe("span", "affichage.composer_info", { class: "secondaire" })),
-      this.compo.element,
-      this.btMaintenant,
+    const commandes = h(
+      "div",
+      { class: "bloc commandes" },
       this.erreur,
       this.suivi.element,
       h(
@@ -185,7 +180,7 @@ export class VueAffichage {
       ),
     );
 
-    this.element = h("div", { class: "vue", id: "vue-affichage" }, h("div", { class: "affichage" }, apercus, this.panneauRelu, composition));
+    this.element = h("div", { class: "vue", id: "vue-affichage" }, h("div", { class: "affichage" }, composition, this.panneauRelu, commandes));
     this.construireSelecteurs();
     this.traduire();
   }
@@ -202,7 +197,21 @@ export class VueAffichage {
   }
 
   private dessinerCompo(): void {
-    this.compo.mettreAJour([...this.selecteurs.values()].map((s) => s.position));
+    this.compo.mettreAJour(this.montrees());
+  }
+
+  /** Le tableau montre le train suivi : ni composition, ni envoi à la main.
+   *  Tableau changé entre-temps : les positions d'un autre ne comptent pas. */
+  get enSuivi(): boolean {
+    const e = this.suivi?.etat;
+    return !!e?.actif && (!e.positions || e.positions.length === this.selecteurs.size);
+  }
+
+  /** Ce que montre le tableau : la composition ou, pendant le suivi, le train
+   *  (au bleu tant qu'il n'est pas connu). */
+  montrees(): number[] {
+    if (!this.enSuivi) return [...this.selecteurs.values()].map((s) => s.position);
+    return this.suivi.etat.positions ?? panneau().modules.map((x) => x.neutre);
   }
 
   selecteur(cle: string): SelecteurPalette {
@@ -215,12 +224,11 @@ export class VueAffichage {
   changerPanneau(): void {
     // le train de l'ancien tableau ne se compose pas sur celui-ci
     this.suivi.etat = GARE_ARRETEE;
-    this.badgeGare.hidden = true;
     this.dernierEnvoi = null;
     this.positionsRelues = null;
     this.construireSelecteurs();
+    this.majSuivi();
     this.traduire();
-    this.apercu.dessiner();
   }
 
   /** Textes des sélecteurs (langue, palettes obsolètes). */
@@ -228,9 +236,9 @@ export class VueAffichage {
     for (const s of this.selecteurs.values()) s.rafraichir();
   }
 
-  /** Les trois tableaux, à la taille de leur place. */
+  /** Les tableaux, à la taille de leur place. */
   redessiner(): void {
-    for (const x of [this.apercu, this.relu, this.compo]) x.dessiner();
+    for (const x of [this.compo, this.relu]) x.dessiner();
   }
 
   /** Textes fixes (au démarrage et au changement de langue). */
@@ -250,8 +258,10 @@ export class VueAffichage {
   /** Tableau introuvable : rien d'un autre tableau n'est montré à sa place. */
   private majBlocage(): void {
     const m = panneau().vue.bloque;
-    for (const x of [this.apercu.element, this.compo.element, this.btMaintenant, this.suivi.element, this.suivi.bouton]) x.hidden = m !== null;
+    for (const x of [this.compo.element, this.btMaintenant, this.suivi.element, this.suivi.bouton]) x.hidden = m !== null;
     this.panneauRelu.hidden = m !== null || !this.relecture;
+    // un seul tableau : les actions remontent dessous (vues.css)
+    this.element.toggleAttribute("data-seul", this.panneauRelu.hidden);
     this.introuvable.hidden = m === null;
     this.introuvable.replaceChildren(
       ...(m
@@ -308,14 +318,17 @@ export class VueAffichage {
     this.majAuTableau();
   }
 
-  /** Aperçu : la composition courante, ou le train suivi. */
-  montrerComposition(): void {
-    const e = this.suivi.etat;
-    // tableau changé entre-temps : les positions d'un autre ne se dessinent pas
-    const suivi = e.actif && e.positions?.length === this.selecteurs.size;
-    this.apercu.mettreAJour(suivi ? e.positions : this.positions());
-    this.badgeGare.hidden = !suivi;
+  /** Pendant le suivi : l'étiquette, et les cases fermées. */
+  private majSuivi(): void {
+    this.badgeGare.hidden = !this.enSuivi;
+    this.compo.verrouiller(this.enSuivi);
     this.nommerTableau();
+  }
+
+  /** Le tableau : la composition courante, ou le train suivi. */
+  montrerComposition(): void {
+    this.majSuivi();
+    this.dessinerCompo();
     this.majAuTableau();
     this.decrireApercus();
     this.majEtatRelu();
@@ -346,12 +359,12 @@ export class VueAffichage {
     this.montrerComposition();
   }
 
-  /** « Au tableau : … » : seulement si ce n'est pas ce que montre l'aperçu. */
+  /** « Au tableau : … » : seulement si ce n'est pas ce que montre le tableau. */
   private majAuTableau(): void {
     const e = this.dernierEnvoi;
     const p = panneau();
     let texte = "";
-    if (this.connecte && e && JSON.stringify(e.positions) !== JSON.stringify(this.apercu.positions)) {
+    if (this.connecte && e && JSON.stringify(e.positions) !== JSON.stringify(this.montrees())) {
       const resume = p.resume(e.positions);
       texte = resume ? t("affichage.au_tableau", { texte: resume }) : t("affichage.au_tableau_bleu");
     }
@@ -375,9 +388,8 @@ export class VueAffichage {
   }
 
   private decrireApercus(): void {
-    // le train suivi part tout seul : il n'est pas « à envoyer »
-    const nom = t(this.badgeGare.hidden ? "apercu.a_envoyer" : "apercu.comme_gare");
-    this.apercu.decrire(t("apercu.module", { module: nom, texte: decrire(this.apercu.positions) }));
+    // lu pendant le suivi seulement ; sinon, chaque case dit sa palette
+    this.compo.decrire(t("apercu.module", { module: t("apercu.comme_gare"), texte: decrire(this.montrees()) }));
     this.relu.decrire(t("apercu.module", { module: t("apercu.relu"), texte: decrire(this.positionsRelues) }));
   }
 

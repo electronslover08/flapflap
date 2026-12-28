@@ -1,4 +1,4 @@
-// Bandeau au-dessus des actions de la vue Affichage : ce que montre le
+// Bandeau de la vue Affichage, à côté des actions : ce que montre le
 // tableau (« Au tableau : … »), pourquoi on ne peut pas envoyer, et « Comme en
 // gare » (suivi du prochain train de la voie). Pendant le suivi, elle devient
 // son bandeau : train, retard, dernière mise à jour, horloge du PC fausse,
@@ -8,8 +8,9 @@
 // Elle dit aussi pourquoi un bouton est grisé pour de bon (BINI, « Comme en
 // gare », heure actuelle) : la description au survol ne se lit qu'à la souris.
 //
-// Vide, elle ne prend aucune place. Quand elle grandit, les tableaux au-dessus
-// rapetissent : les actions, en bas de la vue, ne bougent jamais sous la souris.
+// Vide, elle ne prend aucune place. Avec un seul tableau, elle est sous les
+// actions ; avec le tableau relu, elle est au-dessus, et quand elle grandit ce
+// sont les tableaux qui rapetissent : les actions restent sous la souris.
 // « Comme en gare » et la case BINI sont dans la rangée des actions.
 
 import { griser, info, type SourceInfo } from "../composants/infobulle";
@@ -211,7 +212,7 @@ export class LigneSuivi {
     if (texte !== this.horloge.textContent) this.horloge.replaceChildren(...(texte ? [this.note("warning", texte, "alerte")] : []));
   }
 
-  /** Le tableau ne montre pas (encore) l'aperçu : pourquoi. Un refus est déjà
+  /** Le vrai tableau ne montre pas (encore) ce train : pourquoi. Un refus est déjà
    *  dit par le message du suivi ; avant le premier train, rien à dire. */
   private pasEnvoye(e: EtatGare): string {
     if (e.envoye || !e.positions) return "";
@@ -234,7 +235,7 @@ export class LigneSuivi {
       dit = message !== "";
       principal = [h("span", { class: "fort" }, message || (e.phase === "aucun_train" ? t("gare.aucun_train", { voie: e.voie ?? "" }) : t("gare.chargement")))];
     }
-    // la gare et la voie sont dans l'en-tête de l'aperçu, avec le badge
+    // la gare et la voie sont dans l'en-tête du tableau, avec l'étiquette
     const faits = [t("gare.reconstitue")];
     if (this.simulateur) faits.push(t("gare.simulateur"));
     const attente = this.pasEnvoye(e);

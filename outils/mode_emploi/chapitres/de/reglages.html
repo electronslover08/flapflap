@@ -1,0 +1,59 @@
+<chapitre sous="Jede Seite, jede Einstellung, ihr Standardwert.">
+<idx t="Einstellungen"/>
+<p>Öffnen Sie sie mit der Schaltfläche oben links oder mit {{touches:raccourci.parametres}}. Eine Änderung gilt sofort: Es gibt keine Schaltfläche «Speichern». Das Feld <b>{{ui:parametres.rechercher}}</b> sucht auf allen Seiten.</p>
+<h2 id="retour">Änderungen rückgängig machen</h2>
+<idx t="Standardwerte"/>
+<table class="cle"><thead><tr><th style="width:56mm">Schaltfläche</th><th>Was sie zurücksetzt</th></tr></thead>
+<tr><td>Der Pfeil neben «{{ui:parametres.modifie}}»</td><td>Nur diese Einstellung. Er erscheint nur, wenn Sie sie geändert haben.</td></tr>
+<tr><td>{{ui:parametres.reinitialiser_section}}</td><td>Die Einstellungen der Seite. Unter {{ui:parametres.panneau}} nur «{{ui:reglage.gare.bini_terminus}}»: Der gewählte Anzeiger ändert sich nicht.</td></tr>
+<tr><td>{{ui:parametres.annuler}}</td><td>Sprache, Darstellung, Barrierefreiheit, Anordnung, Protokoll, Aktualisierungen, Entwicklermodus, «{{ui:reglage.gare.bini_terminus}}», Anzeigedauer und Ruheanzeige, wie beim Öffnen der Einstellungen. Die Verbindung, der Anzeiger und die veralteten Blätter werden nicht zurückgesetzt.</td></tr>
+<tr><td>{{ui:parametres.tout_reinitialiser}}</td><td>Alles, auch Anzeigedauer und Ruheanzeige. Es bleiben: Bahnhof und Anzeiger, die Verbindung, Ihre Zusammenstellung, Ihre Farbschemas und die Blätter, die Sie als veraltet oder gültig bezeichnet haben.</td></tr></table>
+
+<h2 id="general">{{ui:parametres.general}}, {{ui:parametres.panneau}}</h2>
+<table class="cle"><thead><tr><th style="width:56mm">Einstellung</th><th>Wirkung</th><th style="width:34mm">Standard</th></tr></thead>
+<tr><td>{{ui:reglage.general.langue}}</td><td>Französisch, Deutsch, Italienisch, Englisch oder jene von Windows. Der Text der Blätter wird nie übersetzt.</td><td>jene von Windows</td></tr>
+<tr><td>{{ui:assistant.relancer}}</td><td>Öffnet die fünf Schritte wieder ([[premier]]).</td><td>–</td></tr>
+<tr><td>Bahnhof, Gleis, Typ, Import</td><td>Der Anzeiger, den Sie steuern ([[panneau]]).</td><td>Siders, Gleis 3</td></tr>
+<tr><td>{{ui:reglage.gare.bini_terminus}}</td><td>BINI, wenn beim Folgen ein Zug hier endet ([[bleu-bini.terminus]]).</td><td>ausgewählt</td></tr></table>
+
+<h2 id="connexion">{{ui:parametres.connexion}}</h2>
+<idx t="Geschwindigkeit, Format"/><idx t="BREAK"/><idx t="RTS, CTS"/>
+<table class="cle"><thead><tr><th style="width:56mm">Einstellung</th><th>Wirkung und Rat</th><th style="width:34mm">Standard</th></tr></thead>
+<tr><td>{{ui:parametres.port}}</td><td>Der Port des Adapters ([[connecter.port]]).</td><td>keiner</td></tr>
+<tr><td>{{ui:parametres.vitesse}}, {{ui:parametres.format}}</td><td>Ändern Sie diese Werte nicht. Mit einem anderen Wert versteht der Anzeiger nichts mehr.</td><td>9600, 7E1</td></tr>
+<tr><td>{{ui:parametres.liaison}}</td><td>Wählen Sie <b>{{ui:liaison.relecture}}</b> ([[connecter.liaisons]]).</td><td>nur senden</td></tr>
+<tr><td>{{ui:parametres.adresse}}</td><td>Jene der Steuerung, nicht jene eines Moduls.</td><td>020</td></tr>
+<tr><td>{{ui:parametres.rts}}</td><td>Lassen Sie dieses Kästchen abgewählt. War es ausgewählt, zeigte der Anzeiger in Siders nichts an. <span class="vrai">{{t:essaye}}</span></td><td>abgewählt</td></tr>
+<tr><td>{{ui:parametres.verifier}}</td><td>Liest den Anzeiger nach jedem Senden zurück, nach 12 bis 60 Sekunden. Vor 12 Sekunden drehen die Blätter noch. Fehlt bei «nur senden».</td><td>ausgewählt, 13 s</td></tr>
+<tr><td>{{ui:parametres.maintenir}}</td><td>Verhindert, dass der Anzeiger nach 8 Minuten auf Blau geht ([[apres.maintien]]).</td><td>ausgewählt</td></tr>
+<tr><td>{{ui:reglage.affichage.duree_min}}</td><td>Von 1 bis 1440 Minuten, wenn das Halten ausgewählt ist ([[apres.veille]]). <span class="sim">{{t:simule}}</span></td><td>{{ui:reglage.affichage.duree_min.0}}</td></tr>
+<tr><td>{{ui:reglage.affichage.veille}}</td><td>Was der Anzeiger nach dieser Dauer zeigt: Blau oder BINI. <span class="sim">{{t:simule}}</span></td><td>{{ui:reglage.affichage.veille.bleu}}</td></tr>
+<tr><td>{{ui:parametres.chercher}}</td><td>Probiert die 256 Adressen in etwa 45 Sekunden durch und behält jene, die antwortet. Fehlt bei «nur senden».</td><td>–</td></tr>
+<tr><td>{{ui:parametres.reinitialiser}}</td><td>Fordert die Steuerung auf, neu zu starten. In Siders war keine Wirkung zu sehen: Schalten Sie besser das 30-V-Netzteil für eine Minute aus.</td><td>–</td></tr></table>
+
+<h2 id="apparence">{{ui:apparence.titre}}, {{ui:parametres.accessibilite}}, {{ui:parametres.disposition}}</h2>
+<idx t="Farben"/><idx t="dunkler Modus"/><idx t="Textgrösse"/>
+<table class="cle"><thead><tr><th style="width:56mm">Einstellung</th><th>Wirkung</th><th style="width:34mm">Standard</th></tr></thead>
+<tr><td>{{ui:apparence.mode}}</td><td>Hell, dunkel oder wie Windows.</td><td>wie Windows</td></tr>
+<tr><td>Farbschemas</td><td>{{ui:jeu.windows-clair}}, {{ui:jeu.windows-sombre}}, {{ui:jeu.contraste-eleve}}, {{ui:jeu.dracula}}, eines für jeden Modus. Sie können eigene erstellen, importieren und exportieren. FlapFlap meldet zu schwache Kontraste.</td><td>jene von Windows</td></tr>
+<tr><td>{{ui:apparence.section.accent}}</td><td>Jene des Schemas, jene von Windows oder Ihre eigene.</td><td>jene des Schemas</td></tr>
+<tr><td>{{ui:apparence.barre_titre}}</td><td>Der obere Rand des Fensters nimmt diese Farbe an.</td><td>abgewählt</td></tr>
+<tr><td>{{ui:reglage.apparence.taille_texte}}</td><td>90, 100, 110 oder 125 %.</td><td>100 %</td></tr>
+<tr><td>{{ui:reglage.apparence.animations}}</td><td>Immer ausgeschaltet, wenn Windows weniger Animationen verlangt.</td><td>ausgewählt</td></tr>
+<tr><td>{{ui:reglage.apparence.contraste_bordures}}</td><td>Überall besser sichtbare Rahmen.</td><td>abgewählt</td></tr>
+<tr><td>{{ui:reglage.apparence.densite}}</td><td>Normal, oder kompakt, um mehr auf einmal zu sehen.</td><td>normal</td></tr>
+<tr><td>{{ui:reglage.disposition.details_techniques}}</td><td>Zeigt unter der Vorschau immer das gesendete Telegramm.</td><td>abgewählt</td></tr>
+<tr><td>{{ui:reglage.disposition.palettes_obsoletes}}</td><td>Anzeigen, kennzeichnen oder ausblenden ([[obsoletes]]).</td><td>kennzeichnen</td></tr></table>
+<vue src="apparence" x="215" y="145" w="875" h="491" larg="72" alt="Die Seite Darstellung der Einstellungen">Die Seite {{ui:apparence.titre}}: Die Vorschau rechts folgt jeder Einstellung.</vue>
+
+<h2 id="reste">Die anderen Seiten</h2>
+<table class="cle"><thead><tr><th style="width:56mm">Einstellung</th><th>Wirkung</th><th style="width:34mm">Standard</th></tr></thead>
+<tr><td>{{ui:reglage.journal.ouvert}}</td><td>Das Protokoll bleibt unten im Fenster offen.</td><td>abgewählt</td></tr>
+<tr><td>{{ui:reglage.journal.detail_octets}}</td><td>Fügt jedes genaue Telegramm hinzu. Nützlich bei einer Störung.</td><td>abgewählt</td></tr>
+<tr><td>{{ui:reglage.journal.lignes_max}}</td><td>Von 1000 bis 20 000. Die ältesten fallen zuerst weg.</td><td>20 000</td></tr>
+<tr><td>{{ui:reglage.mises_a_jour.au_demarrage}}</td><td>Siehe [[installer.maj]].</td><td>je nach Ihrer Antwort beim ersten Start</td></tr>
+<tr><td>{{ui:parametres.confidentialite}}</td><td>Sagt, was wo gespeichert wird und was über das Internet geht. <b>{{ui:confidentialite.ouvrir}}</b> zeigt die Dateien.</td><td>–</td></tr>
+<tr><td>{{ui:reglage.avance.mode_developpeur}}</td><td>Nur zum Prüfen der Übersetzungen.</td><td>abgewählt</td></tr>
+<tr><td>{{ui:parametres.transfert}}</td><td>Eine Datei für einen anderen PC, oder eine Sicherung. Beim Import ändern sich Port, Bahnhof und Ihre Zusammenstellung nicht. Die Adresse, der Modus, die Wartezeit vor der Prüfung, «{{ui:parametres.maintenir}}», die Anzeigedauer und die Ruheanzeige werden ersetzt. Ist ein einziger Wert falsch, wird die ganze Datei abgelehnt.</td><td>–</td></tr>
+<tr><td>{{ui:simulateur.relancer.titre}}</td><td>Startet mit einem simulierten Anzeiger neu ([[premier.simulateur]]).</td><td>–</td></tr>
+<tr><td>{{ui:parametres.apropos}}</td><td>Die Version, die Lizenzen und <b>{{ui:diagnostic.exporter}}</b>, um Hilfe zu holen ([[fichiers.aide]]).</td><td>–</td></tr></table>

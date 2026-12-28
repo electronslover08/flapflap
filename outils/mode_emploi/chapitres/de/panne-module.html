@@ -1,0 +1,37 @@
+<chapitre sous="Der ganze Anzeiger funktioniert, ausser einem Modul.">
+<idx t="falsches Blatt"/>
+<h2 id="arbre">Die Ursache finden</h2>
+<p>Notieren Sie zuerst, was das Modul zeigt und was es zeigen sollte. Tun Sie das für drei gesendete Anzeigen: Ist die Abweichung immer gleich?</p>
+<schema src="arbre-palette" principe="non" alt="Vier Fragen: Das Modul dreht endlos, Vertauschung mit einem anderen, Typ, gleichbleibende Abweichung">Entscheidungsbaum für ein einzelnes Modul.</schema>
+<table class="cle"><thead><tr><th style="width:86mm">Ihre Antwort</th><th>Wie weiter</th></tr></thead>
+<tr><td>Adressen vertauscht oder Typ falsch</td><td>[[reparer]]</td></tr>
+<tr><td>Abweichung immer gleich</td><td>[[calibrer]]</td></tr>
+<tr><td>Zufällige Abweichung, oder der Motor blockiert</td><td>[[panne-module.mecanique]]</td></tr></table>
+
+<h2 id="immobile">Ein Modul bewegt sich nie</h2>
+<idx t="Modul bewegt sich nicht"/>
+<ol class="etapes"><li>Schauen Sie sein Feld in der Zusammenstellung an. Steht dort «{{ui:cotapi.module_absent}}», wählen Sie ein Blatt und senden Sie noch einmal.</li>
+<li>Öffnen Sie die Ansicht {{ui:vue.modules}} und starten Sie eine Suche ([[lire-modules.lister]]).</li>
+<li>Es ist in der Liste: Klicken Sie auf <b>STEP</b> und schauen Sie, ob es um ein Blatt weiterrückt. Ausser bei Siders ist STEP grau: Verwenden Sie <b>{{ui:palinc.aller}}</b>.</li>
+<li>Es fehlt in der Liste: Machen Sie den Anzeiger <b>spannungsfrei</b>, mit den drei Kontrollen aus der [[fig:hors-tension]], und prüfen Sie den 4-poligen Stecker des Moduls.</li></ol>
+<voir><p>Nach dem Wiedereinschalten antwortet das Modul auf die Suche und folgt STEP.</p></voir>
+<sinon><p>Schliessen Sie das Modul allein an und wiederholen Sie die Suche ([[reparer.isoler]]). Antwortet es immer noch nicht, ist seine Karte wahrscheinlich defekt ([[reparer.carte]]).</p></sinon>
+
+<h2 id="recherche">Die Suche ergibt etwas Seltsames</h2>
+<idx t="Suche der Module"/>
+<table class="panne"><thead><tr><th>Was Sie sehen</th><th>Warum</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>Es fehlen Module</td><td>Stecker ausgezogen, Karte defekt oder zwei Module mit derselben Adresse.</td><td>Lassen Sie die Suche zu Ende laufen. Schliessen Sie dann das verdächtige Modul allein an.</td></tr>
+<tr><td>Ein unmöglicher Typ, zum Beispiel 03</td><td>Zwei Module mit derselben Adresse antworten gleichzeitig.</td><td>Schreiben Sie nichts. Stecken Sie spannungsfrei eines der beiden aus und wiederholen Sie dann die Suche.</td></tr>
+<tr><td>Es fehlen Werte</td><td>Die Steuerung ist wahrscheinlich nach einer Anzeige noch beschäftigt. Das ist eine Vermutung.</td><td>Trennen Sie die Verbindung, stellen Sie das 30-V-Netzteil auf 0 und dann auf 1, und suchen Sie, bevor Sie etwas anzeigen.</td></tr>
+<tr><td>Überall Position 255</td><td>Normal nach dem Einschalten.</td><td>Senden Sie eine Anzeige oder klicken Sie auf <b>{{ui:palinc.aller}}</b>, und lesen Sie dann noch einmal.</td></tr></table>
+
+<h2 id="mecanique">Ein Modul dreht, vibriert oder hält zufällig an</h2>
+<idx t="blockierender Motor"/>
+<p>Es findet seinen Nullpunkt nicht, den Ausgangspunkt seiner Walze. In Siders liess eine auf 40 Positionen eingestellte Karte eine Walze mit 62 vibrieren; mit dem richtigen Typ lief sie wieder.</p>
+<ol class="etapes"><li>Stellen Sie sein Feld auf «{{ui:cotapi.module_absent}}» und senden Sie: Es hält an.</li>
+<li>Lesen Sie seinen Typ in der Ansicht {{ui:vue.modules}} und vergleichen Sie mit der [[fig:adresses]].</li>
+<li>Der Typ ist falsch: [[reparer]]. Der Typ stimmt: Machen Sie weiter.</li>
+<li>Machen Sie den Anzeiger <b>spannungsfrei</b>, mit den drei Kontrollen aus der [[fig:hors-tension]].</li>
+<li>Suchen Sie ein geknicktes, gebrochenes oder verklemmtes Blatt.</li></ol>
+<voir><p>Nach dem Wiedereinschalten läuft das Modul gleichmässig und hält auf dem richtigen Blatt.</p></voir>
+<sinon><p>Das Modul bleibt laut oder hält wieder an: Es liegt am Sensor, am Motor oder an der Karte. FlapFlap kann nicht sagen, woran genau.</p></sinon>

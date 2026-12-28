@@ -1,0 +1,36 @@
+<chapitre annexe="1" id="limites" sous="Damit Sie wissen, worauf Sie sich verlassen können.">
+<idx t="Geprüftes"/><idx t="Grenzen"/>
+<h2 id="essaye">Am echten Anzeiger erprobt</h2>
+<p>In Siders, Gleis 3, mit der Version 0.7.0. Hier steht die Marke <span class="vrai">{{t:essaye}}</span>.</p>
+<ul><li>Mehrere Anzeigen nacheinander senden, ohne etwas auszuschalten.</li>
+<li>Den Anzeiger auf Blau stellen.</li>
+<li>Die Steuerung befragen und ihre Antworten lesen.</li>
+<li>Die acht Module auflisten und bewegen.</li>
+<li>Typ und Adresse eines Moduls schreiben.</li>
+<li>Drei Module kalibrieren: {{ui:module.minute}}, {{ui:module.via2}}, {{ui:module.destination}}.</li>
+<li>Diese Einstellungen nach einer Minute ohne Strom wiederfinden.</li></ul>
+
+<h2 id="simule">Nur mit dem Simulator erprobt</h2>
+<p>Der Simulator antwortet wie der Anzeiger von Siders, ist es aber nicht. Hier steht die Marke <span class="sim">{{t:simule}}</span>.</p>
+<ul><li>{{ui:affichage.bini}}, BINI an der Endstation, {{ui:gare.bouton}}.</li>
+<li>Die Anzeigedauer und die Ruheanzeige.</li>
+<li>Die Vorschau «{{ui:apercu.relu}}». Der Simulator nutzt echte Antworten des Anzeigers.</li>
+<li>Eine Kalibrierung wiederherstellen, eine berechnete Tabelle oder eine Seriennummer schreiben.</li>
+<li>Der Jumper «Jumper Test» und die direkte Verbindung am Modulbus.</li></ul>
+
+<h2 id="inconnu">Noch nicht geprüft</h2>
+<ul><li><b>Jeder Anzeiger ausser jenem von Siders.</b> Ohne Textdatei ist die Anzahl Blätter angenommen, oft auch die Reihenfolge der Module. Nicht belegt ist auch, dass die Steuerung dieselbe Adresse hat.</li>
+<li>Alle Blätter von Siders, eines nach dem anderen.</li>
+<li>{{ui:module.retard}} Nr. 6: In der Textliste steht zweimal «5», FlapFlap sagt «{{palette:retard:6}}».</li>
+<li>{{ui:module.categorie}} Nr. 23: Die Farbe in der Vorschau ist mit dem echten Blatt zu vergleichen.</li></ul>
+<remarque titre="Haben Sie es ausprobiert?"><p>Sagen Sie es in einem Ticket ([[fichiers.aide]]), mit einem Foto: Diese Anleitung wird dann korrigiert.</p></remarque>
+
+<h2 id="limites">Was FlapFlap nicht tut</h2>
+<ul><li>Es zeigt nur eine Abfahrt auf einmal, auf einer einzigen Seite.</li>
+<li>«{{ui:gare.bouton}}» kann einen sehr stark verspäteten Zug verpassen ([[gare.panne]]).</li>
+<li>Es steuert nur die Anzeigertypen aus [[pareil]].</li>
+<li>In die Module schreibt es nur bei Siders.</li>
+<li>Geschlossen oder getrennt hält es nichts am Anzeiger: Die Steuerung stellt nach 8 Minuten alles auf Blau.</li>
+<li>Es lässt sich nicht aus der Ferne bedienen.</li>
+<li>Es ersetzt nicht die offizielle Reisendeninformation.</li>
+<li>Seine Texte auf Deutsch, Italienisch und Englisch hat keine Person dieser Sprachen geprüft.</li></ul>

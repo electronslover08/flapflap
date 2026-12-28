@@ -1,0 +1,60 @@
+<chapitre sous="La stazione e il binario decidono il disegno, i moduli e gli elenchi di palette.">
+<idx t="stazione e binario"/><idx t="scelta del tabellone"/>
+<avant><ul><li>FlapFlap <b>disconnesso</b> dal tabellone: durante una connessione la scelta viene rifiutata.</li><li>Il numero del binario, letto sulla targa del tabellone.</li></ul></avant>
+
+<h2 id="choisir">Scegliere il tabellone</h2>
+<schema src="choisir-panneau" principe="non" alt="Stazione, binario, tipo se ce ne sono due, anteprima da confrontare, poi pulsante Scegli questo tabellone">Le quattro scelte e che cosa cambiano.</schema>
+<ol class="etapes"><li>Apri {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}.</li>
+<li>Scrivi qualche lettera in <b>{{ui:panneau.rechercher}}</b>, poi clicca sulla stazione.</li>
+<li>Scegli il <b>{{ui:panneau.voie}}</b>.</li>
+<li>Se vengono proposti due tipi, prendi quello il cui disegno somiglia al tabellone che hai davanti.</li>
+<li>Confronta l'anteprima con il tabellone vero: numero di moduli, posto, larghezza.</li>
+<li>Clicca su <b>{{ui:panneau.choisir}}</b>. Un clic su una stazione non la sceglie ancora. Se lasci la pagina o ti connetti prima, FlapFlap chiede che cosa fare: prendere questo tabellone o tenere quello attuale.</li></ol>
+<vue src="panneau-choix" x="215" y="145" w="740" h="480" larg="78" alt="Pagina Stazione e tabellone: elenco delle stazioni, binario, tipo e anteprima">{{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}. Sotto l'anteprima: il numero di moduli e lo stato del tabellone.</vue>
+<voir><p>«{{ui:service.panneau_choisi|panneau=Sierre/Siders, binario 3}}» in basso nella finestra. La stazione e il binario sono nel titolo. Al tabellone non è stato inviato nulla.</p></voir>
+<sinon><p>«{{ui:panneau.deconnecter_dabord}}»: clicca su <b>{{ui:liaison.deconnecter}}</b> e ricomincia.</p></sinon>
+<attention titre="L'indirizzo non segue la stazione"><p>L'indirizzo del controllore resta quello delle impostazioni, 020 come valore predefinito. Non dipende dal binario. Controllalo in {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}.</p></attention>
+
+<h2 id="cas">Se manca il tuo binario o il tuo tipo</h2>
+<table class="cle"><thead><tr><th style="width:58mm">Che cosa vedi</th><th>Che cosa fare</th></tr></thead>
+<tr><td>Il tuo binario non è nell'elenco</td><td>Prendi <b>{{ui:panneau.autre_voie}}</b> e scrivi il numero letto sulla targa. Puoi anche lasciare vuoto.</td></tr>
+<tr><td>«{{ui:panneau.deux_types}}»</td><td>Conta i moduli e guarda la loro larghezza. Un tipo sbagliato mette i testi nel posto sbagliato.</td></tr>
+<tr><td>«{{ui:panneau.non_pris_en_charge|raison=…}}»</td><td>FlapFlap non può comandare questo tabellone. Il motivo è scritto, e il pulsante <b>{{ui:panneau.choisir}}</b> resta grigio.</td></tr>
+<tr><td>«{{ui:panneau.aucune_gare}}»</td><td>Cancella la ricerca e scrivi meno lettere. Una stazione assente dall'elenco non ha un tabellone conosciuto da FlapFlap.</td></tr></table>
+
+<h2 id="ordre">La domanda prima del primo invio</h2>
+<idx t="ordine dei moduli"/>
+<p>Il telegramma, cioè il messaggio inviato al tabellone, indica una paletta per modulo, in un certo ordine. A Sierre tutto è provato. Altrove l'ordine dei moduli, o il loro numero di palette, è supposto. FlapFlap ti chiede quindi il consenso una volta, prima del primo invio: «{{ui:panneau.ordre.titre}}» oppure «{{ui:panneau.ordre.titre_nombre}}».</p>
+<div class="deux g"><div><ol class="etapes"><li>Leggi la domanda. Un modulo può mostrare una paletta diversa dall'anteprima: dà fastidio, ma non è pericoloso.</li>
+<li>Clicca su <b>{{ui:panneau.ordre.confirmer}}</b>.</li>
+<li>Guarda il tabellone e confronta ogni modulo con l'anteprima.</li>
+<li>Annota le differenze nella [[palettes.autre]].</li></ol></div>
+<vue src="valbourg-ordre" x="300" y="226" w="500" h="280" alt="Domanda: ordine dei moduli non provato, inviare comunque o annullare">La domanda, qui per una stazione inventata.</vue></div>
+<p>Per un tabellone senza testi la domanda appare sempre. Torna se importi un file che cambia i moduli. <b>{{ui:affichage.effacer}}</b> non la fa: la paletta blu è la stessa ovunque.</p>
+<p>Avvii <b>{{ui:gare.bouton}}</b> senza essere connesso? Il pulsante si chiama allora <b>{{ui:panneau.ordre.accepter}}</b>. Nulla parte subito: il tuo consenso vale per gli invii futuri.</p>
+<remarque titre="Stazione sbagliata?"><p>Con la rilettura, il tabellone annuncia la sua configurazione. Se non corrisponde, FlapFlap scrive un avviso che finisce con «stazione sbagliata, o tipo sbagliato?». Non inviare più nulla e rifai la scelta.</p></remarque>
+
+<h2 id="sans-textes">Un tabellone di cui non si conoscono i testi</h2>
+<idx t="testi delle palette sconosciuti"/>
+<p>FlapFlap è fornito solo con i testi di Sierre. Per le altre stazioni gli elenchi mostrano numeri: «{{ui:palette.numero|n=20}}».</p>
+<ul><li>Puoi comporre e inviare per numero.</li>
+<li><b>{{ui:affichage.bini}}</b> e <b>{{ui:gare.bouton}}</b> sono grigi: FlapFlap non sa che cosa è stampato.</li>
+<li>Prova una paletta alla volta e annota il suo testo: c'è una tabella apposta nella [[palettes.autre]].</li></ul>
+
+<h2 id="importer">Importare i testi di un tabellone</h2>
+<idx t="importare un tabellone"/><idx t="catalogo"/>
+<avant><ul><li>I file di questi testi: un file <code>.json</code> per tabellone, oppure una cartella intera. FlapFlap è fornito senza. Se non li hai, componi per numero ([[panneau.sans-textes]]).</li></ul></avant>
+<ol class="etapes"><li>Apri {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}} e scendi sotto l'elenco.</li>
+<li>Clicca su <b>{{ui:panneau.importer}}</b> per una cartella, o su <b>{{ui:panneau.importer_fichiers}}</b></li>
+<li>Leggi il risultato: ogni file rifiutato è indicato con il motivo ([[messages.tableaux]]).</li>
+<li>Scegli la stazione, anche se era già la tua: fino a questa nuova scelta vale il vecchio file. Ora la stazione porta la scritta «{{ui:panneau.textes_connus}}».</li></ol>
+<p>I file accettati sono copiati in <code>%APPDATA%\FlapFlap\panneaux</code>. L'originale non viene toccato. Solo il tabellone di Sierre fornito con FlapFlap può avere lo stato «{{ui:panneau.etat.essaye}}».</p>
+<vue src="panneau-importe" x="215" y="145" w="740" h="495" larg="78" alt="Stazione importata: binario, tipo, anteprima e stato controllato sui documenti">Una stazione inventata, importata: i suoi testi sono noti, l'ordine dei suoi moduli resta supposto.</vue>
+
+<h2 id="introuvable">Nessun tabellone, o tabellone non trovato</h2>
+<idx t="invii bloccati"/>
+<p>Il file del tabellone scelto è scomparso o non è più valido, oppure FlapFlap non riesce più a leggere le proprie impostazioni: blocca tutti gli invii. Non prende mai da solo un altro tabellone, nemmeno quello di Sierre. Il titolo della finestra dice «nessun tabellone scelto».</p>
+<vue src="panneau-aucun" x="0" y="80" w="1100" h="335" alt="Schermata principale senza tabellone: messaggio e pulsante Scegli un tabellone">Senza un tabellone valido serve un solo pulsante: <b>{{ui:action.panneau}}</b>.</vue>
+<ol class="etapes"><li>Clicca su <b>{{ui:action.panneau}}</b>.</li>
+<li>Rifai la scelta. Se si tratta di un tabellone importato, importa prima di nuovo il suo file.</li></ol>
+<attention titre="Ritorno alla versione 0.7.0"><p>Questa versione cancella la scelta del tabellone. Dopo un nuovo aggiornamento, FlapFlap crede di essere a Sierre: rifai la scelta prima di qualsiasi invio.</p></attention>

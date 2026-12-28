@@ -1,0 +1,50 @@
+<chapitre annexe="1" id="fichiers" sous="Where everything is kept, what leaves the PC, and the useful keys.">
+<h2 id="dossier">The FlapFlap files</h2>
+<idx t="files"/><idx t="backup"/>
+<p>They are all in <code>%APPDATA%\FlapFlap</code>. To get there: {{ui:entete.parametres}} &gt; {{ui:parametres.confidentialite}}, <b>{{ui:confidentialite.ouvrir}}</b>.</p>
+<table class="cle"><thead><tr><th style="width:62mm">File</th><th>Contents</th></tr></thead>
+<tr><td><code>reglages.json</code></td><td>Port, mode, address, hold, and the last composition.</td></tr>
+<tr><td><code>preferences.json</code></td><td>Language, station and board, colors, layout, display time and idle display, flaps you have changed.</td></tr>
+<tr><td><code>preferences.json.verrou</code></td><td>Empty. Stops two FlapFlap windows from saving at the same time.</td></tr>
+<tr><td><code>panneaux\….json</code></td><td>The imported boards, with the texts of their flaps.</td></tr>
+<tr><td><code>modules-lus.txt</code></td><td>Everything that has been read from and written to the modules, with the date. <b>Keep it.</b></td></tr>
+<tr><td><code>sauvegarde-module-….txt</code></td><td>The settings of a module just before writing. Never overwritten. <b>Keep them.</b></td></tr>
+<tr><td><code>Palinc.log</code></td><td>The lines from the {{ui:palinc.nom05}} step ([[calibrer.noter]]).</td></tr>
+<tr><td><code>crash.txt</code></td><td>Only after a crash.</td></tr>
+<tr><td><code>…simulateur…</code></td><td>Settings, values read and backups of the simulated board. <code>preferences.json</code> and <code>panneaux</code> are used by both.</td></tr></table>
+<p>Copy this folder somewhere else from time to time: it is the memory of your board.</p>
+
+<h2 id="donnees">What leaves the PC</h2>
+<idx t="privacy"/><idx t="Internet"/>
+<table class="cle"><thead><tr><th style="width:36mm">When</th><th style="width:46mm">To</th><th>What</th></tr></thead>
+<tr><td>Check for updates</td><td>GitHub</td><td>The Internet (IP) address of the PC. You can say no ([[installer.maj]]).</td></tr>
+<tr><td>{{ui:gare.bouton}}, only after your click</td><td><code>transport.opendata.ch</code></td><td>The station and time requested, sometimes a train, the IP address, and the name “FlapFlap” with its version. The service keeps them for 30 days.</td></tr></table>
+<p>Nothing else leaves the PC: no statistics, no settings, no log.</p>
+
+<h2 id="touches">The keys</h2>
+<idx t="keyboard shortcuts"/><idx t="keyboard"/>
+<div class="deux"><table class="cle"><thead><tr><th style="width:32mm">Everywhere</th><th>Action</th></tr></thead>
+<tr><td>{{touches:raccourci.envoyer}}</td><td>{{ui:affichage.envoyer}}</td></tr>
+<tr><td>{{touches:raccourci.lire}}</td><td>{{ui:affichage.lire_etat}}</td></tr>
+<tr><td>{{touches:raccourci.journal}}</td><td>Log</td></tr>
+<tr><td>{{touches:raccourci.parametres}}</td><td>Settings</td></tr>
+<tr><td>{{touches:raccourci.vue_affichage}}</td><td>{{ui:vue.affichage}} view</td></tr>
+<tr><td>{{touches:raccourci.vue_modules}}</td><td>{{ui:vue.modules}} view</td></tr>
+<tr><td>{{touches:raccourci.aide}}</td><td>Help</td></tr></table>
+<table class="cle"><thead><tr><th style="width:39mm">In a list</th><th>Action</th></tr></thead>
+<tr><td><kbd>Enter</kbd> <kbd>↓</kbd> <kbd>F4</kbd></td><td>Open</td></tr>
+<tr><td>a letter</td><td>Open and search</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Choose</td></tr>
+<tr><td>{{touches:raccourci.obsolete}}</td><td>Make obsolete or valid</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Confirm</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Cancel</td></tr></table></div>
+
+<h2 id="aide">Asking for help</h2>
+<idx t="help"/><idx t="diagnostics"/>
+<ol class="etapes"><li>Repeat the action that causes the problem, with <b>{{ui:journal.detail}}</b> ticked in the log.</li>
+<li><b>Before you close FlapFlap</b>, open {{ui:entete.parametres}} &gt; {{ui:parametres.apropos}} and click <b>{{ui:diagnostic.exporter}}</b> The log disappears when you close.</li>
+<li>For a module, also take <code>modules-lus.txt</code> and the <code>sauvegarde-module-….txt</code> files.</li>
+<li>Take a photo or a video of the board at the same moment.</li>
+<li>Describe what you wanted, what you saw, and what you have already tried.</li>
+<li>Open a ticket at <b>github.com/electronslover08/flapflap/issues</b>.</li></ol>
+<attention titre="A ticket is public"><p>Read each file again before you attach it. Do not show any name, address or flap text of a board that is not yours.</p></attention>

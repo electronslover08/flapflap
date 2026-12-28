@@ -1,0 +1,31 @@
+<chapitre sous="Still in the board, but no longer valid.">
+<idx t="obsolete flaps"/>
+<h2 id="pourquoi">Why a flap is obsolete</h2>
+<p>The flaps stay in the modules for years. Meanwhile, trains change names and lines are closed. In Sierre, the list of flaps marks those that are no longer used. They still turn, and you can send them: FlapFlap only warns you.</p>
+
+<h2 id="choix">Showing, marking or hiding them</h2>
+<ol class="etapes"><li>Open {{ui:entete.parametres}} &gt; {{ui:parametres.disposition}}.</li>
+<li>Choose <b>{{ui:reglage.disposition.palettes_obsoletes.afficher}}</b>, <b>{{ui:reglage.disposition.palettes_obsoletes.signaler}}</b> or <b>{{ui:reglage.disposition.palettes_obsoletes.cacher}}</b>.</li></ol>
+<schema src="obsoletes" principe="non" alt="The same list with the three settings: show, mark, hide">The same list, with the three settings.</schema>
+<p>When they are hidden, the bottom of the list says how many there are. <b>{{ui:liste.montrer_cachees}}</b> brings them back until you close the list.</p>
+
+<h2 id="main">Changing the state of a flap</h2>
+<idx t="“obsolete” tick box"/>
+<p>The original list does not suit you? Decide for yourself, flap by flap.</p>
+<div class="deux g"><div><ol class="etapes"><li>Open the list of the module.</li>
+<li>Tick the box of the flap to make it obsolete, untick it to make it valid. With the keyboard: {{touches:raccourci.obsolete}} on the chosen line.</li>
+<li>Close the list with <kbd>Esc</kbd>.</li></ol>
+<p>Nothing is sent, except during “{{ui:gare.bouton}}”, if the train shown uses this flap. Your choice applies to this board only and is kept after you close.</p></div>
+<vue src="obsoletes-signaler" x="566" y="105" w="434" h="388" alt="List of flaps with a tick box and the obsolete mark">One tick box per flap, and the “{{ui:palette.obsolete}}” mark.</vue></div>
+<remarque titre="No tick box?"><p>The setting is on <b>{{ui:reglage.disposition.palettes_obsoletes.afficher}}</b>. The blue flap and “@” never have one.</p></remarque>
+
+<h2 id="retablir">Going back to the original list</h2>
+<ol class="etapes"><li>Open {{ui:entete.parametres}} &gt; {{ui:parametres.disposition}}.</li>
+<li>Under “{{ui:obsoletes.titre}}”, click <b>{{ui:obsoletes.retablir}}</b>.</li></ol>
+<sinon titre="No button"><p>You have not changed any flap of this board: there is nothing to restore.</p></sinon>
+
+<h2 id="effets">What it changes elsewhere</h2>
+<table class="cle"><thead><tr><th style="width:48mm">Function</th><th>With an obsolete flap</th></tr></thead>
+<tr><td>Your composition</td><td>The flap stays, even if it is hidden from the lists. Sending works.</td></tr>
+<tr><td>{{ui:gare.bouton}}</td><td>Used only if there is no valid flap with the same text. The strip says so.</td></tr>
+<tr><td>{{ui:affichage.bini}}</td><td>Forbidden: if one of the BINI flaps is obsolete, the button turns gray ([[bleu-bini.grise]]).</td></tr></table>

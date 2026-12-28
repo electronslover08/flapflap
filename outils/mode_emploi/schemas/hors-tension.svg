@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -1 700 247">
+<rect class="b doux" x="0.5" y="0.5" width="222" height="207"/><rect class="b doux" x="239" y="0.5" width="222" height="207"/><rect class="b doux" x="477.5" y="0.5" width="222" height="207"/>
+<!-- 1 : fiche retirée, ou disjoncteur coupé et bloqué -->
+<rect class="b" x="22" y="44" width="44" height="60" rx="5"/><circle cx="36" cy="66" r="3.4" class="encre"/><circle cx="52" cy="66" r="3.4" class="encre"/><circle cx="44" cy="80" r="3.4" class="encre"/>
+<path class="trait" d="M92 58h22a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10H92z" style="fill:#fff"/><path class="trait" d="M92 66H80M92 82H80M124 74c14 0 10 26 22 30" style="stroke-width:2.6"/><path class="fl r" d="M84 118h42"/>
+<texte cle="ou" x="142" y="62" l="26" h="22" c="fort c m gris"/>
+<rect class="b" x="170" y="42" width="36" height="66" rx="3"/><rect class="b gris" x="180" y="74" width="16" height="22"/><path class="trait" d="M183 52h10M188 47v10" style="stroke:none"/><circle cx="188" cy="54" r="4.2" class="trait"/><rect x="183" y="98" width="22" height="17" rx="2" class="jaune" style="stroke:#000"/><path class="trait" d="M188 98v-5a6 6 0 0 1 12 0v5"/>
+<texte cle="secteur" x="12" y="130" l="200" h="70" c="c"/>
+<!-- 2 : voyants éteints -->
+<rect class="b tableau" x="286" y="42" width="128" height="72"/><texte cle="controleur" x="290" y="48" l="120" h="18" c="clair fort c"/><circle cx="328" cy="90" r="7.5" style="fill:#3a3d48;stroke:#fff"/><circle cx="372" cy="90" r="7.5" style="fill:#3a3d48;stroke:#fff"/>
+<texte cle="voyants" x="250" y="130" l="200" h="70" c="c"/>
+<!-- 3 : mesure -->
+<rect class="b" x="500" y="42" width="72" height="74" rx="6"/><rect class="b" x="508" y="50" width="56" height="26" style="fill:#e4eadf"/><texte cle="mesure" x="506" y="50" l="60" h="26" c="fort c m"/><circle cx="536" cy="94" r="10" class="trait"/><path class="trait" d="M536 94l5-7"/>
+<rect class="b" x="628" y="50" width="26" height="62" rx="3"/><path d="M654 60h22" style="stroke:#c4161c;stroke-width:4"/><path d="M654 74h22" style="stroke:#2d327d;stroke-width:4"/><path class="fin-trait" d="M654 88h22M654 102h22" style="stroke-width:3"/>
+<texte cle="un" x="629" y="51" l="24" h="16" c="fort c m"/><texte cle="deux" x="629" y="66" l="24" h="16" c="fort c m"/>
+<path class="trait" d="M572 88c24 4 26-28 54-28M572 100c30 6 30-26 54-26" style="stroke:#000"/>
+<texte cle="tension" x="488" y="130" l="202" h="70" c="c"/>
+<rep n="1" x="20" y="20"/><rep n="2" x="259" y="20"/><rep n="3" x="497" y="20"/>
+<texte cle="t1" x="36" y="10" l="180" h="20" c="fort m"/><texte cle="t2" x="275" y="10" l="180" h="20" c="fort m"/><texte cle="t3" x="513" y="10" l="182" h="20" c="fort m"/>
+<!-- plusieurs arrivées de courant -->
+<rect class="b rouge" x="0.8" y="215" width="698.4" height="30" style="stroke-width:1.6"/><path d="M24 220l11 19H13z" class="jaune" style="stroke:#000;stroke-width:1.6;stroke-linejoin:round"/><path d="M25.200 224.500l-4 6.500h3l-1.400 5 4.400-7h-3l1.600-4.500z" class="encre"/>
+<texte cle="arrivees" x="46" y="217" l="646" h="26" c="fort m"/>
+</svg>

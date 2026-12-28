@@ -1,0 +1,48 @@
+<chapitre sous="Really switch the power off, gather the parts, then connect in the right order.">
+<danger titre="230 V, risk of death">
+<p>The board is connected to mains power. Never remove the metal cover at the back of the controller (COTAP-I). Electrical work is reserved for a qualified person. <b>{{t:arrivees}}</b></p>
+<p>Smell, smoke or unusual noise: switch the power off and stop there.</p></danger>
+
+<h2 id="hors-tension">“Power off”: three checks</h2>
+<idx t="power off"/><idx t="230 V"/>
+<p>Throughout this manual, <b>“power off”</b> means that these three points are true at the same time. If the board is hard-wired, with no plug, have a qualified person make these checks.</p>
+<schema src="hors-tension" alt="Three checks: mains cut, controller lights and board lighting off, less than 2 volts on the connector of a module">The three checks to make before touching the wiring.</schema>
+<avertissement titre="The 30 V supply stores energy"><p>A large capacitor stays charged after the power is cut: that is why the third check is made with a multimeter.</p></avertissement>
+
+<h2 id="pieces">What you need</h2>
+<table class="cle"><thead><tr><th style="width:42mm">Part</th><th>What is needed</th></tr></thead>
+<tr><td>1. PC</td><td>Windows 10 or 11, and a free USB port. The Internet is used to download FlapFlap, to update it and to follow the timetable ([[gare]]).</td></tr>
+<tr><td>2. Adapter <idx t="USB-serial adapter"/></td><td>USB to <b>RS232</b> serial, with a DB9 connector. The packaging must say “RS232”: “TTL” or “RS485” will not do.</td></tr>
+<tr><td>3. Cable <idx t="cable"/></td><td>Crossed, female DB9 to female DB25 ([[materiel.cable]]).</td></tr>
+<tr><td>4. Controller <idx t="COTAP-I"/></td><td>COTAP-I, with a connector marked “PC RS232”. Another controller will not work.</td></tr>
+<tr><td>5 and 6. Bus and 30 V supply</td><td>The bus is the set of wires to the modules; the 30 V supply powers them. Already wired: nothing to change there to show a display.</td></tr></table>
+<schema src="chaine" alt="From the PC to the eight modules: USB-serial adapter, crossed cable, COTAP-I controller, bus, 30 V supply">You only have to provide parts 1 to 3; the rest is already in the board.</schema>
+
+<h2 id="cable">The crossed cable</h2>
+<idx t="DB9, DB25"/><idx t="RTS, CTS"/>
+<p>The PC and the controller each talk on their own wire. The cable therefore links the output of one to the input of the other, and two control wires allow the answer. The pin numbers are molded, very small, in the plastic of the connectors.</p>
+<schema src="cable" alt="Pinout: 2 to 2, 3 to 3, 5 to 7, 7 to 5; bridges 1, 4, 6 and 6, 8, 20">The arrows show which way the messages go.</schema>
+<attention titre="A modem cable will not work"><p>It looks identical, but links 2 to 3 and 3 to 2. You need a crossed (“null modem”) cable wired as in the figure. If in doubt, check each link with a multimeter, with the cable unplugged at both ends.</p></attention>
+
+<h2 id="interrupteurs">The two switches</h2>
+<idx t="controller card switch"/><idx t="TEST mode"/><idx t="30 V supply"/>
+<p>They explain many faults: find them before you connect anything.</p>
+<schema src="interrupteurs" alt="Card switch down: normal, up: TEST mode. 30 volt supply on 1: normal, on 0: modules off">Normal position: card switch down, 30 V supply on 1.</schema>
+
+<h2 id="brancher">Connecting, in order</h2>
+<idx t="connecting"/>
+<avant><ul><li>Parts 1 to 3 in [[fig:chaine]].</li><li>The board with the power off, after the three checks in [[fig:hors-tension]].</li></ul></avant>
+<schema src="ordre-tension" principe="non" alt="Order: cable, adapter, card switch, power, then connection in FlapFlap">What is done with the power off, then with the power on.</schema>
+<ol class="etapes"><li>Plug the DB25 into the “PC RS232” connector of the COTAP-I and tighten the two screws by hand.</li>
+<li>Plug the DB9 into the adapter, then the adapter into a USB port of the PC, preferably without a USB hub.</li>
+<li>Check the switch on the controller card: <b>down</b>.</li>
+<li>Switch the mains back on, then set the 30 V supply to <b>1</b>.</li>
+<li>In FlapFlap, click <b>{{ui:liaison.connecter}}</b> ([[connecter]]). The first time, install it first ([[installer]]).</li></ol>
+<voir><p>The lights on the COTAP-I come on. Look at them without touching anything. The flaps may stay still: they are waiting for an order from the PC.</p></voir>
+<sinon><p>No light: check the mains plugs, the circuit breakers and the 1/0 switch. The lights are on but nothing moves after sending: [[panne-affichage]].</p></sinon>
+
+<h2 id="debrancher">Disconnecting</h2>
+<idx t="disconnecting"/>
+<ol class="etapes"><li>Click <b>{{ui:affichage.effacer}}</b>, then <b>{{ui:liaison.deconnecter}}</b>.</li>
+<li>Switch the power off ([[materiel.hors-tension]]).</li>
+<li>Unscrew the DB25 and remove the adapter from the PC. Never pull on the cable.</li></ol>

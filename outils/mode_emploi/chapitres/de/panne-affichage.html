@@ -1,0 +1,31 @@
+<chapitre sous="Die Anzeige ist gesendet, der Anzeiger bleibt stehen: sechs Fragen.">
+<h2 id="arbre">Die Ursache finden</h2>
+<idx t="Blätter bewegen sich nicht"/><idx t="Störung der Anzeige"/>
+<p>Beginnen Sie oben und ändern Sie <b>immer nur eine Sache</b>. Klicken Sie nach jeder Korrektur wieder auf <b>{{ui:affichage.envoyer}}</b> und schauen Sie auf den Anzeiger.</p>
+<schema src="arbre-rien-ne-bouge" principe="non" alt="Sechs Fragen der Reihe nach: Simulator, Lampen, 30-Volt-Netzteil, Schalter der Karte, anderes Blatt, Antwort des Anzeigers">Entscheidungsbaum. Die Nummern verweisen auf die Kontrollen in [[panne-affichage.controles]].</schema>
+
+<h2 id="controles">Die Kontrollen im Einzelnen</h2>
+<ol class="etapes"><li><b>Der echte Anzeiger, nicht der Simulator.</b> <idx t="Simulator"/>Steht oben im Fenster «{{ui:simulateur.badge}}», wird nichts an die echte Hardware gesendet. Oben rechts muss stehen: «{{ui:liaison.connecte|port=COM5}}», mit der Nummer Ihres Ports.</li>
+<li><b>Der Strom.</b> An der Steuerung leuchtet keine Lampe: Prüfen Sie die Netzstecker, die Schutzschalter und dann den Schalter 1/0 am 30-V-Netzteil.</li>
+<li><b>Das 30-V-Netzteil.</b> Auf 0 haben die Module keinen Strom: Kein Blatt kann drehen ([[fig:interrupteurs]]).</li>
+<li><b>Der Schalter der Steuerkarte.</b> <idx t="TEST-Modus"/>Steht er oben, ist die Steuerung im TEST-Modus: Sie empfängt den Text und ignoriert ihn. Machen Sie den Anzeiger spannungsfrei ([[materiel.hors-tension]]), bevor Sie ihn umstellen.</li>
+<li><b>Ein anderes Blatt.</b> Ein Modul, das schon auf dem richtigen Blatt steht, bewegt sich nicht. Wählen Sie zum Beispiel eine andere Kategorie und senden Sie dann.</li>
+<li><b>Die Antwort des Anzeigers.</b> <idx t="Rücklesen"/>Bei «{{ui:liaison.envoi_seul}}» weiss der PC nicht, ob der Anzeiger verstanden hat. Wählen Sie in den Einstellungen «{{ui:liaison.relecture}}», verbinden Sie neu und klicken Sie dann auf <b>{{ui:affichage.lire_etat}}</b>.</li></ol>
+<avertissement titre="Schmelzsicherung des 30-V-Netzteils"><p>Prüfen Sie sie nur spannungsfrei ([[materiel.hors-tension]]) und ersetzen Sie sie nur durch eine Schmelzsicherung mit gleichem Nennwert. Brennt sie wieder durch, versuchen Sie es nicht weiter: Lassen Sie das Netzteil von einer Fachperson prüfen.</p></avertissement>
+
+<h2 id="messages">Was FlapFlap meldet</h2>
+<p>Die letzte Meldung steht unten im Fenster; die früheren stehen im Protokoll <idx t="Protokoll"/>(<b>{{ui:journal.ouvrir}}</b>).</p>
+<table><thead><tr><th style="width:58mm">Meldung</th><th style="width:48mm">Was sie bedeutet</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:affichage.aide_connecter}}</td><td>Der Port ist nicht offen.</td><td>Klicken Sie auf <b>{{ui:liaison.connecter}}</b>. Klappt es nicht, folgen Sie [[panne-liaison]].</td></tr>
+<tr><td>{{ui:panneau.ordre_a_confirmer}}</td><td>Dieser Anzeiger ist nicht jener von Siders: Die Reihenfolge seiner Module ist angenommen.</td><td>Prüfen Sie den gewählten Bahnhof und das Gleis und bestätigen Sie dann ([[panneau.ordre]]).</td></tr>
+<tr><td>{{ui:service.texte_ignore}}</td><td>Der Anzeiger ist im TEST-Modus.</td><td>Kontrolle 4.</td></tr>
+<tr><td>{{ui:service.pas_de_reponse|adresse=020}}</td><td>Der Anzeiger hat nicht geantwortet. Vielleicht wurde die Anzeige trotzdem gesendet.</td><td>Schauen Sie auf die Blätter und folgen Sie dann [[panne-liaison]].</td></tr>
+<tr><td>{{ui:service.palette_mal_placee}}</td><td>Die Blätter haben sich bewegt, aber ein Modul ist nicht angekommen.</td><td>Folgen Sie [[panne-module]].</td></tr></table>
+
+<h2 id="autres">Es hat sich bewegt, aber…</h2>
+<table class="cle"><thead><tr><th style="width:58mm">Was Sie sehen</th><th>Warum, und was zu tun ist</th></tr></thead>
+<tr><td>Der Anzeiger geht von selbst auf Blau</td><td>Die gewählte Dauer ist abgelaufen ([[apres.veille]]), oder der PC hat 8 Minuten lang geschwiegen: Folgen Sie [[apres.maintien]].<idx t="Auf Blau stellen"/></td></tr>
+<tr><td>Der Anzeiger geht von selbst auf BINI</td><td>Das ist die Ruheanzeige nach der gewählten Dauer ([[apres.veille]]), oder ein Zug, der hier endet ([[bleu-bini.terminus]]).</td></tr>
+<tr><td>Ein Modul zeigt einen anderen Text</td><td>Folgen Sie [[panne-module]].</td></tr>
+<tr><td>Ein Modul zeigt gar keinen Text</td><td>Schauen Sie sein Feld in der Zusammenstellung an: «{{ui:cotapi.neutre}}» stellt es auf Blau, «{{ui:cotapi.module_absent}}» lässt es stehen.</td></tr></table>
+<sinon titre="Immer noch nichts?"><p>Lassen Sie das Protokoll offen und bitten Sie um Hilfe: [[fichiers.aide]].</p></sinon>

@@ -1,0 +1,21 @@
+<chapitre sous="The name of each area, used throughout the manual.">
+<idx t="main screen"/>
+<vue src="journal" alt="The main screen of FlapFlap after a display sent and read back, with twelve numbered markers">The main screen, after a display has been sent and read back. The numbers are explained below.</vue>
+<reperes vue="journal"><li cle="vues" cote="gauche"><b>The two views</b>: {{ui:vue.affichage}} and {{ui:vue.modules}}. To their left, the settings.</li>
+<li cle="etat-connexion" cote="bas"><b>The state of the connection</b> and the port. A green dot: the port is open.</li>
+<li cle="connecter" cote="bas"><b>{{ui:liaison.connecter}}</b> or <b>{{ui:liaison.deconnecter}}</b>.</li>
+<li cle="apercu" cote="gauche"><b>The preview</b> “{{ui:apercu.a_envoyer}}”: your composition. On the right, what the board says it is showing. Above, the result of the comparison.</li>
+<li cle="lire-etat" cote="bas"><b>{{ui:affichage.lire_etat}}</b>: asks the board what it is showing. Nothing moves.</li>
+<li cle="bleu" cote="gauche"><b>{{ui:affichage.effacer}}</b>: the whole board without text ([[bleu-bini]]).</li>
+<li cle="bini" cote="bas"><b>{{ui:affichage.bini}}</b>: “do not board”, at once.</li>
+<li cle="envoyer" cote="droite"><b>{{ui:affichage.envoyer}}</b>: the flaps turn.</li>
+<li cle="comme-en-gare" cote="gauche"><b>{{ui:gare.bouton}}</b>: follows the next train ([[gare]]).</li>
+<li cle="champs" cote="haut"><b>The fields</b>: one per module. The small clock puts in the time of the PC. Above, a line says why you cannot send, what is on the board when it is not the preview, or how long the display stays ([[apres.veille]]).</li>
+<li cle="journal" cote="gauche"><b>The log</b>: everything that has happened, with the time ([[apres.journal]]).</li>
+<li cle="barre-etat" cote="bas"><b>The status bar</b>: the last message, the connection settings, and the help ({{touches:raccourci.aide}}).</li></reperes>
+<p>The title of the window shows the station and the track. If it says “no board chosen”, all sending is blocked: [[panneau.introuvable]].</p>
+
+<h2 id="gris">A gray button, a missing button</h2>
+<idx t="gray button"/>
+<ul><li><b>Gray</b>: the action is not possible for now. Rest the pointer on it: FlapFlap says why.</li>
+<li><b>Missing</b>: it depends on an option that is turned off. Example: <b>{{ui:affichage.lire_etat}}</b> does not exist in send only mode.</li></ul>

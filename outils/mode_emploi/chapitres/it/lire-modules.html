@@ -1,0 +1,57 @@
+<chapitre sous="Guardare che cosa risponde ogni modulo. Non viene scritto nulla, non c'è nulla da smontare.">
+<idx t="vista Moduli"/>
+<remarque titre="Quando ti serve?"><p>Solo se un modulo mostra un testo sbagliato, non si muove, o dopo il cambio di una scheda. Per visualizzare partenze, mai.</p></remarque>
+<avant><ul><li>Lo stesso cavo che per la visualizzazione, il tabellone sotto tensione ([[materiel.brancher]]).</li><li>La vista {{ui:vue.affichage}} disconnessa: le due viste non possono usare la porta nello stesso momento.</li></ul></avant>
+
+<h2 id="lister">Elencare i moduli</h2>
+<idx t="ricerca dei moduli"/>
+<ol class="etapes"><li>Clicca su <b>{{ui:liaison.deconnecter}}</b>, poi apri la vista <b>{{ui:vue.modules}}</b> ({{touches:raccourci.vue_modules}}).</li>
+<li>Lascia <b>{{ui:palinc.p00.par_cotapi}}</b> e clicca su <b>{{ui:palinc.demarrer}}</b>.</li>
+<li>Clicca su <b>{{ui:palinc.rechercher}}</b> e lascia finire. Ci vogliono circa 30 secondi se tutti i moduli rispondono, altrimenti 8 minuti.</li>
+<li>Clicca su una riga della tabella per scegliere quel modulo.</li></ol>
+<voir><p>A Sierre: otto righe, indirizzi da 000 a 007. <span class="vrai">{{t:essaye}}</span></p></voir>
+<sinon><ul><li>Il controllore non risponde: [[panne-liaison]].</li><li>Manca un modulo: [[panne-module]].</li></ul></sinon>
+<p>Per tornare alla visualizzazione: <b>{{ui:liaison.deconnecter}}</b>, vista <b>{{ui:vue.affichage}}</b>, poi <b>{{ui:liaison.connecter}}</b>.</p>
+
+<h2 id="vue">La vista {{ui:vue.modules}}</h2>
+<vue src="modules-choisi" alt="La vista Moduli, un modulo scelto e letto, con otto riferimenti numerati">La ricerca è finita e il modulo 007 è scelto.</vue>
+<reperes vue="modules-choisi"><li cle="chercher" cote="droite"><b>{{ui:palinc.rechercher}}</b>, e prima <b>{{ui:palinc.lire}}</b> e <b>STEP</b>, che agiscono sull'indirizzo della casella 2.</li>
+<li cle="tableau-modules" cote="droite"><b>I moduli trovati</b>: indirizzo, tipo e posizione.</li>
+<li cle="ligne-choisie" cote="gauche"><b>Il modulo scelto.</b> I pulsanti agiscono su di lui.</li>
+<li cle="valeurs-lues" cote="gauche"><b>I suoi valori</b>, con il numero di serie.</li>
+<li cle="reparer" cote="gauche"><b>{{ui:palinc.reparer}}</b>: rimette a posto il tipo e l'indirizzo ([[reparer]]).</li>
+<li cle="essais" cote="gauche"><b>{{ui:palinc.essai}}</b>: un numero, poi <b>{{ui:palinc.aller}}</b>.</li>
+<li cle="calibrer" cote="bas"><b>{{ui:palinc.suivant}}</b> porta alla calibrazione, passi 3 e 4 ([[calibrer]]).</li>
+<li cle="chemin" cote="haut"><b>Il percorso</b>: qui «{{ui:resume.cotapi}}».</li></reperes>
+
+<h2 id="valeurs">Leggere i valori</h2>
+<idx t="tipo di un modulo"/><idx t="numero di serie"/>
+<table class="cle"><thead><tr><th style="width:36mm">Valore</th><th>Come capirlo</th></tr></thead>
+<tr><td>{{ui:palinc.table.adresse}}</td><td>A Sierre, da 000 a 007 ([[fig:adresses]]). 255: un modulo nuovo, mai regolato.</td></tr>
+<tr><td>{{ui:palinc.table.type}}</td><td><b>01</b>: 40 posizioni. <b>02</b>: 62 posizioni. <b>41</b> e <b>42</b>: gli stessi, con palette di oltre 180 mm.</td></tr>
+<tr><td>{{ui:palinc.table.position}}</td><td>La paletta su cui il modulo crede di essere. <b>255</b> è normale dopo aver dato corrente, finché non è arrivato nessun ordine.</td></tr>
+<tr><td>{{ui:palinc.protocole.serie}}</td><td>L'identità della scheda. Annotalo nell'[[fiche]].</td></tr></table>
+<p>Tutto quello che viene letto si aggiunge al file <code>modules-lus.txt</code>. <span class="vrai">{{t:essaye}}</span></p>
+
+<h2 id="bouger">Far muovere un modulo</h2>
+<idx t="STEP"/>
+<table class="cle"><thead><tr><th style="width:44mm">Pulsante</th><th>Effetto</th></tr></thead>
+<tr><td>STEP</td><td>Avanza di una paletta. È il modo migliore per sapere quale modulo ha un certo indirizzo: guarda quale si muove. Grigio fuori da Sierre.</td></tr>
+<tr><td>{{ui:palinc.aller}}</td><td>Va al numero scelto. Scegli prima il suo posto in <b>{{ui:palinc.module_sierre}}</b>: FlapFlap mostra il testo atteso, da confrontare con la paletta.</td></tr>
+<tr><td>{{ui:palinc.zero}}</td><td>Va alla posizione 0. A Sierre è una paletta vuota, tranne per l'ora e i minuti. Grigio fuori da Sierre.</td></tr>
+<tr><td>{{ui:palinc.tester}}</td><td>In <b>{{ui:palinc.autres}}</b>. Passa per tutte le palette, un secondo ciascuna. <b>{{ui:commun.arreter}}</b> lo interrompe. <span class="vrai">provato su Ora e Minuti, in parte</span></td></tr></table>
+<remarque titre="Tutto il tabellone diventa blu?"><p>Dopo 8 minuti senza visualizzazione, il controllore mette tutti i moduli sul blu. È normale.</p></remarque>
+
+<h2 id="autres">{{ui:palinc.autres}}</h2>
+<idx t="salvataggio di un modulo"/>
+<vue src="modules-autres" x="12" y="490" w="640" h="158" alt="Il riquadro Altre funzioni della vista Moduli" larg="78">Il riquadro si apre sotto i passi.</vue>
+<table class="cle"><thead><tr><th style="width:54mm">Funzione</th><th>Da sapere</th></tr></thead>
+<tr><td>{{ui:palinc.sauvegarder}}</td><td>Scrive le sue regolazioni in un file <code>sauvegarde-module-….txt</code>. Sulle schede di Sierre la tabella di calibrazione <b>non si può leggere</b>: vengono conservati solo l'indirizzo, il tipo e il numero di serie. <span class="vrai">{{t:essaye}}</span></td></tr>
+<tr><td>{{ui:palinc.restaurer}}</td><td>Richiede un salvataggio completo. Su queste schede FlapFlap probabilmente rifiuterà. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.table_calculee}}</td><td>Da evitare: preferisci la calibrazione guidata. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.lecture}}</td><td>Fa una sola domanda al modulo. Non cambia nulla.</td></tr></table>
+
+<h2 id="ailleurs">Su un tabellone diverso da quello di Sierre</h2>
+<idx t="scrittura bloccata"/>
+<p>Puoi cercare i moduli, leggerli, salvarli e farli muovere con <b>{{ui:palinc.aller}}</b> o <b>{{ui:palinc.tester}}</b>. Gli altri pulsanti di movimento e di scrittura sono grigi: «{{ui:panneau.ecriture_bloquee}}»</p>
+<remarque titre="{{ui:palinc.aller}} rifiuta?"><p>FlapFlap rilegge il tipo del modulo prima di ogni prova. Rifiuta una posizione che questo modulo non ha. Senza risposta dal modulo: «{{ui:panneau.module_non_lu}}»</p></remarque>

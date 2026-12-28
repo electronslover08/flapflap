@@ -1,0 +1,31 @@
+<chapitre sous="Encore dans le tableau, mais plus valables.">
+<idx t="palettes obsolètes"/>
+<h2 id="pourquoi">Pourquoi une palette est obsolète</h2>
+<p>Les palettes restent dans les modules pendant des années. Entre-temps, des trains changent de nom et des lignes s'arrêtent. À Sierre, la liste des palettes marque celles qui ne servent plus. Elles tournent encore, et tu peux les envoyer : FlapFlap te prévient seulement.</p>
+
+<h2 id="choix">Les afficher, les signaler, les cacher</h2>
+<ol class="etapes"><li>Ouvre {{ui:entete.parametres}} &gt; {{ui:parametres.disposition}}.</li>
+<li>Choisis <b>{{ui:reglage.disposition.palettes_obsoletes.afficher}}</b>, <b>{{ui:reglage.disposition.palettes_obsoletes.signaler}}</b> ou <b>{{ui:reglage.disposition.palettes_obsoletes.cacher}}</b>.</li></ol>
+<schema src="obsoletes" principe="non" alt="La même liste avec les trois réglages : afficher, signaler, cacher">La même liste, avec les trois réglages.</schema>
+<p>Quand elles sont cachées, le bas de la liste dit combien il y en a. <b>{{ui:liste.montrer_cachees}}</b> les fait revenir jusqu'à la fermeture de la liste.</p>
+
+<h2 id="main">Changer l'état d'une palette</h2>
+<idx t="case « obsolète »"/>
+<p>La liste d'origine ne correspond pas à ton idée ? Décide toi-même, palette par palette.</p>
+<div class="deux g"><div><ol class="etapes"><li>Ouvre la liste du module.</li>
+<li>Coche la case de la palette pour la rendre obsolète, décoche-la pour la rendre valable. Au clavier : {{touches:raccourci.obsolete}} sur la ligne choisie.</li>
+<li>Ferme la liste avec <kbd>Échap</kbd>.</li></ol>
+<p>Rien n'est envoyé, sauf pendant « {{ui:gare.bouton}} », si le train affiché emploie cette palette. Ton choix vaut pour ce tableau seulement et reste après la fermeture.</p></div>
+<vue src="obsoletes-signaler" x="552" y="105" w="434" h="388" alt="Liste de palettes avec une case à cocher et la marque obsolète">Une case par palette, et la marque « {{ui:palette.obsolete}} ».</vue></div>
+<remarque titre="Pas de case à cocher ?"><p>Le réglage est sur <b>{{ui:reglage.disposition.palettes_obsoletes.afficher}}</b>. La palette bleue et « @ » n'en ont jamais.</p></remarque>
+
+<h2 id="retablir">Revenir à la liste d'origine</h2>
+<ol class="etapes"><li>Ouvre {{ui:entete.parametres}} &gt; {{ui:parametres.disposition}}.</li>
+<li>Sous « {{ui:obsoletes.titre}} », clique sur <b>{{ui:obsoletes.retablir}}</b>.</li></ol>
+<sinon titre="Pas de bouton"><p>Tu n'as changé aucune palette de ce tableau : il n'y a rien à rétablir.</p></sinon>
+
+<h2 id="effets">Ce que ça change ailleurs</h2>
+<table class="cle"><thead><tr><th style="width:48mm">Fonction</th><th>Avec une palette obsolète</th></tr></thead>
+<tr><td>Ta composition</td><td>Elle reste, même cachée des listes. L'envoi marche.</td></tr>
+<tr><td>{{ui:gare.bouton}}</td><td>Employée seulement s'il n'existe pas de palette valable avec le même texte. Le bandeau le dit.</td></tr>
+<tr><td>{{ui:affichage.bini}}</td><td>Interdite : si une des palettes de BINI est obsolète, le bouton devient gris ([[bleu-bini.grise]]).</td></tr></table>

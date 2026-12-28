@@ -1,0 +1,30 @@
+<chapitre sous="Two buttons that act at once, without touching your composition.">
+<avant><ul><li>FlapFlap connected to the board. If not, both buttons are gray.</li></ul></avant>
+<h2 id="bleu">Setting everything to blue</h2>
+<idx t="BLUE"/><idx t="setting to blue"/>
+<p>Each module has a blue flap with no text. The <b>{{ui:affichage.effacer}}</b> button brings them all into place.</p>
+<ol class="etapes"><li>Click <b>{{ui:affichage.effacer}}</b>.</li></ol>
+<voir><p>The board is blue, with no text at all. Your composition is still on the screen: <b>{{ui:affichage.envoyer}}</b> puts it back. <span class="vrai">{{t:essaye}}</span></p></voir>
+<p>Do this before you unplug: the board is then not left showing an old departure.</p>
+
+<h2 id="bini">Saying “do not board”</h2>
+<idx t="BINI"/>
+<p>BINI comes from the German “Bitte nicht einsteigen” (please do not board). It is shown when a train at the platform takes no passengers. <span class="sim">{{t:simule}}</span></p>
+<ol class="etapes"><li>Click <b>{{ui:affichage.bini}}</b>. It is sent at once.</li>
+<li>To remove it, click <b>{{ui:affichage.effacer}}</b>, or send another display.</li></ol>
+<schema src="bini" alt="The board shows Ne montez pas and svpl.; BINI stays until blue or another send">BINI in Sierre: “{{palette:via2:3}}” (do not board) and “{{palette:destination:1}}” (please), everything else on blue.</schema>
+<voir><p>The board shows the two flaps. FlapFlap holds them, even if <b>{{ui:parametres.maintenir}}</b> is unticked.</p></voir>
+<attention titre="Leave the PC on"><p>After 8 minutes without a connection, the board goes blue. BINI then disappears, even if the train is still there.</p></attention>
+<p>The display time does not apply to this button. BINI can also come by itself at the end of that time: this is the idle display ([[apres.veille]]).</p>
+
+<h2 id="terminus">BINI by itself, when a train ends here</h2>
+<idx t="terminus"/>
+<p>During <b>{{ui:gare.bouton}}</b>, FlapFlap can show BINI for a train that ends its journey at your station. The option <b>{{ui:reglage.gare.bini_terminus}}</b> is ticked by default. You will find it in {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}, and next to the button while following. <span class="sim">{{t:simule}}</span></p>
+<schema src="bini-terminus" alt="Three cases: the next train leaves 30 minutes later, 8 minutes later, or there is none">When BINI makes way for the next train.</schema>
+
+<h2 id="grise">Why the BINI button is gray</h2>
+<table class="cle"><thead><tr><th style="width:82mm">Reason shown</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:affichage.aide_connecter}}</td><td>Connect ([[connecter.ouvrir]]).</td></tr>
+<tr><td>{{ui:affichage.bini_absent}}</td><td>Nothing: this board does not have this text. Use blue.</td></tr>
+<tr><td>{{ui:affichage.bini_sans_textes}}</td><td>Import the texts of your board ([[panneau.importer]]).</td></tr>
+<tr><td>{{ui:affichage.bini_obsolete|textes=…}}</td><td>Open the list of this module and untick the flap ([[obsoletes.main]]).</td></tr></table>

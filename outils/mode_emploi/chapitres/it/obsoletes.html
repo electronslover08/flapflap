@@ -1,0 +1,31 @@
+<chapitre sous="Ancora nel tabellone, ma non più valide.">
+<idx t="palette obsolete"/>
+<h2 id="pourquoi">Perché una paletta è obsoleta</h2>
+<p>Le palette restano nei moduli per anni. Nel frattempo dei treni cambiano nome e delle linee vengono soppresse. A Sierre, l'elenco delle palette segna quelle che non servono più. Girano ancora, e puoi inviarle: FlapFlap ti avverte soltanto.</p>
+
+<h2 id="choix">Mostrarle, segnalarle, nasconderle</h2>
+<ol class="etapes"><li>Apri {{ui:entete.parametres}} &gt; {{ui:parametres.disposition}}.</li>
+<li>Scegli <b>{{ui:reglage.disposition.palettes_obsoletes.afficher}}</b>, <b>{{ui:reglage.disposition.palettes_obsoletes.signaler}}</b> o <b>{{ui:reglage.disposition.palettes_obsoletes.cacher}}</b>.</li></ol>
+<schema src="obsoletes" principe="non" alt="Lo stesso elenco con le tre impostazioni: mostra, segnala, nascondi">Lo stesso elenco, con le tre impostazioni.</schema>
+<p>Quando sono nascoste, in fondo all'elenco è scritto quante sono. <b>{{ui:liste.montrer_cachees}}</b> le fa tornare fino alla chiusura dell'elenco.</p>
+
+<h2 id="main">Cambiare lo stato di una paletta</h2>
+<idx t="casella «obsoleta»"/>
+<p>L'elenco d'origine non corrisponde alla tua idea? Decidi tu, paletta per paletta.</p>
+<div class="deux g"><div><ol class="etapes"><li>Apri l'elenco del modulo.</li>
+<li>Spunta la casella della paletta per renderla obsoleta, togli la spunta per renderla valida. Con la tastiera: {{touches:raccourci.obsolete}} sulla riga scelta.</li>
+<li>Chiudi l'elenco con <kbd>Esc</kbd>.</li></ol>
+<p>Non viene inviato nulla, tranne durante «{{ui:gare.bouton}}», se il treno visualizzato usa questa paletta. La tua scelta vale solo per questo tabellone e resta dopo la chiusura.</p></div>
+<vue src="obsoletes-signaler" x="578" y="105" w="434" h="388" alt="Elenco di palette con una casella e il segno obsoleta">Una casella per paletta, e il segno «{{ui:palette.obsolete}}».</vue></div>
+<remarque titre="Nessuna casella?"><p>L'impostazione è su <b>{{ui:reglage.disposition.palettes_obsoletes.afficher}}</b>. La paletta blu e «@» non ne hanno mai.</p></remarque>
+
+<h2 id="retablir">Tornare all'elenco d'origine</h2>
+<ol class="etapes"><li>Apri {{ui:entete.parametres}} &gt; {{ui:parametres.disposition}}.</li>
+<li>Sotto «{{ui:obsoletes.titre}}», clicca su <b>{{ui:obsoletes.retablir}}</b>.</li></ol>
+<sinon titre="Nessun pulsante"><p>Non hai modificato nessuna paletta di questo tabellone: non c'è nulla da ripristinare.</p></sinon>
+
+<h2 id="effets">Che cosa cambia altrove</h2>
+<table class="cle"><thead><tr><th style="width:48mm">Funzione</th><th>Con una paletta obsoleta</th></tr></thead>
+<tr><td>La tua composizione</td><td>La paletta resta, anche se è nascosta negli elenchi. L'invio funziona.</td></tr>
+<tr><td>{{ui:gare.bouton}}</td><td>Usata solo se non esiste una paletta valida con lo stesso testo. Il riquadro lo dice.</td></tr>
+<tr><td>{{ui:affichage.bini}}</td><td>Vietata: se una delle palette di BINI è obsoleta, il pulsante diventa grigio ([[bleu-bini.grise]]).</td></tr></table>

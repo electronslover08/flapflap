@@ -1,0 +1,41 @@
+<chapitre sous="À vérifier avant d'acheter un câble, et avant d'envoyer quoi que ce soit.">
+<idx t="tableau pris en charge"/>
+<avertissement titre="Un seul tableau a été essayé pour de vrai"><p>C'est celui de la voie 3 de Sierre. Pour les autres, FlapFlap connaît la place des modules, mais personne n'a encore regardé un vrai tableau obéir. Lis bien l'état affiché pour le tien ([[pareil.etats]]).</p></avertissement>
+
+<h2 id="face">Regarde le tableau de face</h2>
+<idx t="P5v(3)"/><idx t="module"/>
+<p>Un tableau est fait de modules. Chaque module montre une palette à la fois. Compte-les, et compare avec cette figure.</p>
+<schema src="face" alt="Face du tableau de Sierre, voie 3 : numéro de voie, heure, minute, retard, catégorie, via 1, remarque, via 2 et destination">Le tableau de Sierre, voie 3 : type P5v(3), huit modules. Le grand chiffre est une plaque fixe.</schema>
+<p>La disposition change d'un tableau à l'autre. L'aperçu de FlapFlap dessine celle de la gare et de la voie que tu choisis ([[panneau]]).</p>
+
+<h2 id="controle">Trois questions pour savoir</h2>
+<p>Le contrôleur est la carte qui commande les modules. S'il faut ouvrir le tableau pour la voir, coupe d'abord le courant ([[materiel.hors-tension]]).</p>
+<ol class="etapes"><li><b>Le contrôleur est-il un COTAP-I ?</b> Son nom est écrit sur sa face avant. Un autre ne marchera pas.</li>
+<li><b>A-t-il une prise à 25 broches marquée « PC RS232 » ?</b> C'est là que le câble se branche ([[materiel.brancher]]).</li>
+<li><b>FlapFlap propose-t-il ta gare et ta voie ?</b> Installe FlapFlap ([[installer]]), sans rien brancher, et ouvre {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}. L'aperçu doit ressembler au tableau devant toi.</li></ol>
+<voir><p>Trois fois oui : tu peux continuer. Le deuxième point décide aussi du câble à acheter.</p></voir>
+<sinon><p>Ta gare affiche « Non pris en charge » : la raison est écrite à côté. Il s'agit d'un tableau d'un autre modèle : seule l'heure est à palettes, une ligne s'écrit lettre par lettre, ou sa disposition n'est pas connue.</p></sinon>
+
+<h2 id="etats">Les trois états d'un tableau</h2>
+<idx t="état d'un tableau"/><idx t="écriture bloquée"/>
+<p>FlapFlap écrit l'état à côté de l'aperçu. Il dit ce qui est sûr et ce qui est permis.</p>
+<schema src="etats-panneau" principe="non" alt="Tableau : ce que permettent les états essayé, contrôlé sur document et non contrôlé">Ce que permet chaque état.</schema>
+
+<h2 id="comparer">Comparer avec le tableau de référence</h2>
+<idx t="adresse d'un module"/>
+<p>Le tableau de référence est celui de Sierre, voie 3. Si le tien est identique, tout ce manuel s'applique.</p>
+<schema src="adresses" alt="Place, adresse, nombre de positions et type des huit modules">Les huit modules du tableau de référence : adresse, nombre de positions, type.</schema>
+<table class="cle"><thead><tr><th style="width:30mm">Élément</th><th>Tableau de référence</th><th style="width:74mm">Comment vérifier</th></tr></thead>
+<tr><td>Palettes</td><td>Heure et retard : 40 positions. Les autres : 62.</td><td>Compare les textes imprimés avec l'[[palettes]].</td></tr>
+<tr><td>Liaison</td><td>Adresse 020, 9600 bauds, 7E1</td><td>Une fois connecté, <b>{{ui:affichage.lire_etat}}</b> reçoit une réponse.</td></tr>
+<tr><td>Configuration</td><td><code>46466666</code></td><td>Ligne R4 du journal, après « {{ui:affichage.lire_etat}} » ([[reponses]]).</td></tr>
+<tr><td>Modules</td><td>Adresses 000 à 007</td><td>Vue Modules, bouton <b>{{ui:palinc.rechercher}}</b> ([[lire-modules]]).</td></tr></table>
+
+<h2 id="different">Si quelque chose est différent</h2>
+<table class="cle"><thead><tr><th style="width:58mm">Différence</th><th>Ce que tu peux faire</th></tr></thead>
+<tr><td>L'adresse du tableau</td><td>Change-la dans {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. Le reste ne bouge pas.</td></tr>
+<tr><td>La gare, la voie ou le type</td><td>Choisis ton tableau ([[panneau]]). L'affichage marche ; l'écriture dans les modules reste bloquée.</td></tr>
+<tr><td>Les textes imprimés</td><td>FlapFlap annoncerait un texte et le tableau en montrerait un autre. Si tu as un fichier de ses textes, importe-le ([[panneau.importer]]). Sinon, choisis les palettes par leur numéro ([[panneau.sans-textes]]).</td></tr>
+<tr><td>Un tableau à deux faces</td><td>FlapFlap n'envoie que la première face. Jamais essayé.</td></tr>
+<tr><td>Un autre contrôleur</td><td>FlapFlap ne marchera pas.</td></tr></table>
+<attention titre="Outils Python du dépôt"><p>Les programmes <code>.py</code> livrés avec le code ne connaissent que Sierre et ne bloquent rien. Ne les emploie pas sur un autre tableau.</p></attention>

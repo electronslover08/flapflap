@@ -1,0 +1,60 @@
+<chapitre sous="Checking what the board shows, and keeping it there.">
+<avant><ul><li>A display that has been sent ([[composer]]).</li><li>The “{{ui:liaison.relecture}}” mode for the check.</li></ul></avant>
+<h2 id="relecture">Reading the result</h2>
+<idx t="readback"/><idx t="difference"/>
+<p>13 seconds after sending, FlapFlap questions the board and compares its answer with what it sent. The result is written above the preview.</p>
+<vue src="relecture-ecart" x="12" y="92" w="1076" h="200" alt="Readback with a difference on Via 2">A difference: the {{ui:module.via2}} module says it is showing something else.</vue>
+<table class="cle"><thead><tr><th style="width:66mm">Message</th><th>Meaning, and what next</th></tr></thead>
+<tr><td>{{ui:relu.identique_envoi}}</td><td>Each module says it is in the right position.</td></tr>
+<tr><td>{{ui:relu.identique_composition}}</td><td>Same as above. Nothing has been sent since you connected: FlapFlap compares with your composition.</td></tr>
+<tr><td>{{ui:relu.ecarts|n=1|liste=…}}</td><td>One module did not get there. Wait a few seconds, click <b>{{ui:affichage.lire_etat}}</b>, then send again. If it is still wrong: [[panne-module]].</td></tr>
+<tr><td>{{ui:relu.pas_encore}}</td><td>Nothing has been read since you connected or last sent. FlapFlap does not read back by itself after blue, BINI or a followed train: click <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
+<tr><td>{{ui:relu.indisponible}}</td><td>Click <b>{{ui:relu.activer}}</b>.</td></tr>
+<tr><td>{{ui:relu.illisible}}</td><td>Click <b>{{ui:affichage.lire_etat}}</b> again. If it goes on: [[panne-liaison]].</td></tr></table>
+<p>Do you change a field after sending? A line above the fields reminds you what was sent last: “{{ui:affichage.au_tableau|texte=…}}”</p>
+<avertissement titre="The board does not see its flaps"><p>A module reports the position it <b>thinks</b> it is in. If its zero has shifted, FlapFlap writes “same as sent” while your eye sees another text. Your eye is right: [[calibrer]].</p></avertissement>
+
+<h2 id="maintien">Keeping the display</h2>
+<idx t="hold"/><idx t="setting to blue"/>
+<p>After <b>8 minutes</b> without dialog with the PC, the controller sets the board to blue by itself. This delay is in the board, FlapFlap cannot change it. To keep your display, the PC must talk to it.</p>
+<schema src="maintien" alt="Four timelines: hold unticked, hold with send only, hold with readback, chosen time and then idle display">What happens to the display after sending.</schema>
+<ol class="etapes"><li>Open {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. The <b>{{ui:parametres.maintenir}}</b> box is ticked by default: leave it that way.</li>
+<li>Leave FlapFlap open and connected.</li>
+<li>Stop the PC from going to sleep: in the Windows settings, search for “sleep”, then choose “Never”.</li></ol>
+<voir><p>After 10 minutes, the board still shows your display.</p></voir>
+<sinon><p>It is blue: the PC went to sleep, or the connection was lost. Look at the time of the last message in the log.</p></sinon>
+
+<h2 id="veille">Choosing the display time and the idle display</h2>
+<idx t="display time"/><idx t="idle display"/>
+<p>By default, your display stays with no limit. You can choose a time. After that, FlapFlap makes the board <b>idle</b>: all on blue, or BINI. <span class="sim">{{t:simule}}</span></p>
+<div class="deux g"><div><ol class="etapes"><li>In {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}, leave <b>{{ui:parametres.maintenir}}</b> ticked.</li>
+<li><b>{{ui:reglage.affichage.duree_min}}</b>: choose <b>{{ui:reglage.affichage.duree_min.limitee}}</b>, then a number of minutes, from 1 to 1440 (one day).</li>
+<li><b>{{ui:reglage.affichage.veille}}</b>: choose <b>{{ui:reglage.affichage.veille.bleu}}</b> or <b>{{ui:reglage.affichage.veille.bini}}</b>.</li>
+<li>Send your display. The time starts when sending is finished.</li></ol></div>
+<vue src="parametres-veille" x="225" y="380" w="720" h="286" alt="The Display time and Idle display settings">Here, 30 minutes, then BINI.</vue></div>
+<voir><p>Above the fields: “{{ui:veille.compte|heure=14:45|ensuite=BINI}}”. At that time, the board changes and the line becomes “{{ui:veille.en_veille|montre=BINI}}”.</p></voir>
+<sinon titre="BINI is not possible"><p>The reason is written there, and FlapFlap uses blue ([[bleu-bini.grise]]).</p></sinon>
+<attention titre="Leave FlapFlap open and connected"><p>FlapFlap does the counting and sends the idle display. If it is closed or disconnected, the board goes blue after 8 minutes, whatever your setting.</p></attention>
+<table class="cle"><thead><tr><th style="width:66mm">What you do</th><th>What happens to the display time</th></tr></thead>
+<tr><td>You send another display</td><td>It starts again from zero.</td></tr>
+<tr><td>You change the display time</td><td>It starts again from now. Changing the idle display does not move the end time.</td></tr>
+<tr><td>You untick {{ui:parametres.maintenir}}, then tick it again</td><td>It starts again from now. After more than 8 minutes without dialog, the board may have gone blue: FlapFlap stops counting and sends nothing. Send your display again.</td></tr>
+<tr><td>{{ui:affichage.effacer}}, {{ui:affichage.bini}}</td><td>It is canceled. Blue and BINI set by hand stay with no limit.</td></tr>
+<tr><td>{{ui:gare.bouton}}</td><td>It continues until following sends for the first time, then it is canceled: the followed train decides. It starts when you stop following, if a train is still displayed.</td></tr>
+<tr><td>You disconnect, or the cable comes loose</td><td>It is canceled. Reconnecting sends nothing, and the board goes blue after 8 minutes: send your display again.</td></tr>
+<tr><td>The PC is asleep at the end time</td><td>When it wakes up, if the connection holds, the idle display is sent within 15 seconds. The old display is not sent again.</td></tr></table>
+
+<h2 id="absent">Taking a module out of use</h2>
+<idx t="missing module"/>
+<p>Is a module turning endlessly or making noise? You can leave it out until it is repaired.</p>
+<ol class="etapes"><li>Open the list of its field and choose “@”, <b>{{ui:cotapi.module_absent}}</b>.</li>
+<li>Click <b>{{ui:affichage.envoyer}}</b>.</li></ol>
+<voir><p>The controller no longer drives this module. The others work as before.</p></voir>
+
+<h2 id="journal">The log</h2>
+<idx t="log"/>
+<p>{{touches:raccourci.journal}} opens it at the bottom of the window. It gives the time of each action, each answer and each alert.</p>
+<vue src="etat-journal" x="0" y="534" w="1100" h="165" alt="The log after Read status">The log, after <b>{{ui:affichage.lire_etat}}</b>. The lines S0 to R4 are explained in [[reponses]].</vue>
+<ul><li>The <b>{{ui:journal.detail}}</b> box adds the exact messages, in hexadecimal.</li>
+<li>To copy: select with the mouse, then <kbd>Ctrl</kbd> <kbd>C</kbd>.</li>
+<li>It disappears when you close FlapFlap. To keep it, export a diagnostic ([[fichiers.aide]]).</li></ul>

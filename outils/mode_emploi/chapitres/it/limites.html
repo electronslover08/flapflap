@@ -1,0 +1,36 @@
+<chapitre annexe="1" id="limites" sous="Per sapere di che cosa ti puoi fidare.">
+<idx t="ciò che è verificato"/><idx t="limiti"/>
+<h2 id="essaye">Provato sul tabellone vero</h2>
+<p>A Sierre, binario 3, con la versione 0.7.0. Queste funzioni portano il segno <span class="vrai">{{t:essaye}}</span>.</p>
+<ul><li>Inviare più visualizzazioni di seguito, senza spegnere nulla.</li>
+<li>Mettere il tabellone sul blu.</li>
+<li>Interrogare il controllore e leggere le sue risposte.</li>
+<li>Elencare gli otto moduli e farli muovere.</li>
+<li>Scrivere il tipo e l'indirizzo di un modulo.</li>
+<li>Calibrare tre moduli: {{ui:module.minute}}, {{ui:module.via2}}, {{ui:module.destination}}.</li>
+<li>Ritrovare queste regolazioni dopo un minuto senza corrente.</li></ul>
+
+<h2 id="simule">Provato solo con il simulatore</h2>
+<p>Il simulatore risponde come il tabellone di Sierre, ma non è lui. Queste funzioni portano il segno <span class="sim">{{t:simule}}</span>.</p>
+<ul><li>{{ui:affichage.bini}}, BINI al capolinea, {{ui:gare.bouton}}.</li>
+<li>La durata della visualizzazione e la visualizzazione a riposo.</li>
+<li>L'anteprima «{{ui:apercu.relu}}». Il simulatore usa le risposte vere del tabellone.</li>
+<li>Ripristinare una calibrazione, scrivere una tabella calcolata o un numero di serie.</li>
+<li>Il ponticello «Jumper Test» e la connessione diretta al bus dei moduli.</li></ul>
+
+<h2 id="inconnu">Non ancora verificato</h2>
+<ul><li><b>Ogni tabellone tranne quello di Sierre.</b> Senza file di testi, il numero di palette è supposto; spesso lo è anche l'ordine dei moduli. Nulla prova che il controllore abbia lo stesso indirizzo.</li>
+<li>Tutte le palette di Sierre, una per una.</li>
+<li>{{ui:module.retard}} n. 6: sul foglio dei testi c'è due volte «5», FlapFlap dice «{{palette:retard:6}}».</li>
+<li>{{ui:module.categorie}} n. 23: il suo colore nell'anteprima è da confrontare con la paletta vera.</li></ul>
+<remarque titre="Hai provato?"><p>Dillo in un ticket ([[fichiers.aide]]), con una foto: questo manuale sarà corretto.</p></remarque>
+
+<h2 id="limites">Che cosa FlapFlap non fa</h2>
+<ul><li>Mostra una sola partenza alla volta, su una sola faccia.</li>
+<li>«{{ui:gare.bouton}}» può perdere un treno con un ritardo molto grande ([[gare.panne]]).</li>
+<li>Comanda solo i tipi di tabellone del [[pareil]].</li>
+<li>Scrive nei moduli solo per Sierre.</li>
+<li>Chiuso o disconnesso, non mantiene nulla sul tabellone: il controllore mette tutto sul blu dopo 8 minuti.</li>
+<li>Non si comanda a distanza.</li>
+<li>Non sostituisce l'informazione ufficiale ai viaggiatori.</li>
+<li>I suoi testi in tedesco, in italiano e in inglese non sono stati riletti da persone di queste lingue.</li></ul>

@@ -1,0 +1,20 @@
+<chapitre annexe="1" id="reponses" sous="Ce que « Lire l'état » écrit dans le journal, et ce qui passe sur le câble.">
+<idx t="réponses du contrôleur"/>
+<h2 id="codes">Les questions et les réponses</h2>
+<p>FlapFlap pose des questions courtes, S0 à R4, et traduit chaque réponse.</p>
+<table class="cle"><thead><tr><th style="width:14mm">Code</th><th style="width:48mm">Question</th><th>Réponses</th></tr></thead>
+<tr><td>S0</td><td>Comment vas-tu ?</td><td><b>OK</b> ; <b>AD</b> une palette n'est pas en place, toujours présent si le contrôleur est réglé pour deux faces et que le tableau n'en a qu'une ; <b>LC</b> mode TEST ; <b>ET</b> erreur de transmission, voir S1 ; <b>PF</b> redémarrage ; <b>TO</b> 8 minutes sans dialogue.</td></tr>
+<tr><td>S1</td><td>Quelle erreur de transmission ?</td><td><b>PE</b> parité ; <b>FE</b> trame, donc vitesse ou format ; <b>OE</b> débordement.</td></tr>
+<tr><td>S2</td><td>Quelles sorties sont allumées ?</td><td>Un relais et deux sorties. Sans effet sur l'affichage.</td></tr>
+<tr><td>S3</td><td>Quelles entrées sont actives ?</td><td>Interrupteur TEST, bouton AVANCE, commande de position bleue.</td></tr>
+<tr><td>S4</td><td>Dans quel mode es-tu ?</td><td>« {{ui:cotapi.s4.balayage}} » : tout va bien.</td></tr>
+<tr><td>R1</td><td>Chaque palette est-elle en place ?</td><td><b>0</b> oui, <b>1</b> non, <b>2</b> pas encore contrôlée. À Sierre, la face 1 est toute à 0 et la face 2 toute à 1 : c'est normal, la face 2 n'existe pas.</td></tr>
+<tr><td>R2</td><td>Que montres-tu ?</td><td>Un signe par module, traduit en texte juste dessous. C'est la source de « {{ui:apercu.relu}} ».</td></tr>
+<tr><td>R3</td><td>Qu'as-tu reçu du PC ?</td><td>S'il diffère de R2, un module n'a pas suivi.</td></tr>
+<tr><td>R4</td><td>Quels modules as-tu ?</td><td>4 pour 40 positions, 6 pour 62. À Sierre : <code>46466666</code>, sur les deux faces. FlapFlap compare avec le tableau choisi et t'avertit s'il diffère.</td></tr></table>
+
+<h2 id="trame">Le message d'affichage</h2>
+<idx t="trame"/><idx t="hexadécimal"/>
+<p>Il tient en 16 signes. Tu le vois dans <b>{{ui:apercu.details}}</b> et dans le journal. L'exemple est celui de la [[fig:face]].</p>
+<schema src="trame" principe="non" alt="Les seize signes du message : début, adresse 020, effacement, huit signes pour les modules, fin">Un départ complet, signe par signe.</schema>
+<p>Chaque signe désigne une palette. Les modules à 40 et à 62 positions n'ont pas la même table : c'est pourquoi FlapFlap doit connaître le bon type de tableau.</p>

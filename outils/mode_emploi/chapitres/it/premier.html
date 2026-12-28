@@ -1,0 +1,44 @@
+<chapitre sous="La procedura guidata in cinque passi, poi il simulatore per esercitarsi.">
+<idx t="procedura guidata iniziale"/>
+<avant><ul><li>FlapFlap installato ([[installer]]).</li><li>Il tabellone collegato ([[materiel]]). Senza tabellone, scegli il simulatore ([[premier.simulateur]]).</li></ul></avant>
+<p>La procedura guidata si apre da sola finché non è scelta una porta. <b>{{ui:assistant.suivant}}</b> va avanti, <b>{{ui:assistant.precedent}}</b> torna indietro, <b>{{ui:assistant.passer}}</b> la chiude.</p>
+
+<h2 id="accueil">Passo 1: {{ui:assistant.accueil.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Scegli la lingua.</li>
+<li>Scegli la modalità: chiaro, scuro, oppure «Sistema» per seguire Windows.</li>
+<li>Spunta la ricerca degli aggiornamenti o togli la spunta ([[installer.maj]]).</li>
+<li>Clicca su <b>{{ui:assistant.suivant}}</b>.</li></ol></div>
+<vue src="assistant-accueil" x="231" y="131" w="638" h="469" alt="Primo passo della procedura guidata: lingua, modalità e aggiornamenti">Passo 1: lingua e modalità.</vue></div>
+
+<h2 id="tableau">Passo 2: {{ui:assistant.panneau.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Scrivi l'inizio del nome della stazione, poi clicca sul nome.</li>
+<li>Scegli il binario, letto sulla targa del tabellone.</li>
+<li>Confronta il disegno con il tabellone, poi clicca su <b>{{ui:panneau.choisir}}</b>.</li></ol>
+<p>Hai il tabellone di Sierre, binario 3: è già scelto. Per un tabellone sconosciuto, un catalogo da importare o un dubbio sul tipo: [[panneau]].</p></div>
+<vue src="assistant-panneau" x="231" y="48" w="638" h="634" alt="Secondo passo della procedura guidata: stazione, binario e anteprima">Passo 2: stazione, binario e anteprima del tabellone.</vue></div>
+
+<h2 id="securite">Passo 3: {{ui:assistant.securite.titre}}</h2>
+<p>Un promemoria sul pericolo dei 230 V e sul collegamento. Leggilo. Se il tabellone non è ancora collegato, fai prima il [[materiel]].</p>
+
+<h2 id="liaison">Passo 4: {{ui:assistant.connexion.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Scegli la <b>{{ui:parametres.port}}</b> dell'adattatore. Non sai quale: [[connecter.port]].</li>
+<li>Scegli <b>{{ui:liaison.relecture}}</b>: è la scelta consigliata.</li>
+<li>Clicca su <b>{{ui:assistant.tester}}</b>. Durante questa prova non si muove nessuna paletta.</li></ol></div>
+<vue src="assistant-connexion" x="231" y="131" w="638" h="469" alt="Quarto passo della procedura guidata: porta, modalità e prova">Passo 4: porta, modalità e prova.</vue></div>
+<table class="cle"><thead><tr><th style="width:84mm">Risultato della prova</th><th>Che cosa fare</th></tr></thead>
+<tr><td>«{{ui:assistant.test.repond|port=COM5|adresse=020}}»</td><td>Tutto bene: <b>{{ui:assistant.suivant}}</b>.</td></tr>
+<tr><td>«{{ui:assistant.test.alerte|port=COM5|alerte=…}}»</td><td>La connessione funziona. Leggi l'avviso nella [[messages.alertes]].</td></tr>
+<tr><td>«{{ui:assistant.test.ouvert|port=COM5}}»</td><td>È normale in solo invio. Verifica inviando una visualizzazione.</td></tr>
+<tr><td>Nessuna risposta</td><td>Vai al [[panne-liaison]].</td></tr></table>
+
+<h2 id="fin">Passo 5: {{ui:assistant.fin.titre}}</h2>
+<p>Clicca su <b>{{ui:assistant.terminer}}</b>. Puoi riaprire la procedura guidata quando vuoi: {{ui:entete.parametres}} &gt; {{ui:parametres.general}}, <b>{{ui:assistant.relancer}}</b>.</p>
+<voir><p>Si apre la schermata principale ([[fenetre]]). In alto a destra, il punto è verde se il tabellone ha risposto alla prova.</p></voir>
+
+<h2 id="simulateur">Esercitarsi senza tabellone</h2>
+<idx t="simulatore"/>
+<p>Il simulatore imita un tabellone completo. Sul cavo non esce nulla. Porta, modalità, indirizzo e tabellone scelto restano separati da quelli veri; lingua, colori, durata e visualizzazione a riposo sono comuni.</p>
+<ol class="etapes"><li>Nella procedura guidata, clicca su <b>{{ui:assistant.simulateur.bouton}}</b>. Più tardi: {{ui:entete.parametres}} &gt; {{ui:parametres.avance}}, <b>{{ui:simulateur.relancer.vers_simulateur}}</b>.</li>
+<li>FlapFlap si riavvia. In alto nella finestra appare «{{ui:simulateur.badge}}».</li>
+<li>Per tornare indietro: nello stesso posto, <b>{{ui:simulateur.relancer.vers_materiel}}</b>.</li></ol>
+<remarque titre="Una sola differenza"><p>«{{ui:gare.bouton}}» legge il vero orario su Internet, anche con il simulatore ([[gare]]).</p></remarque>

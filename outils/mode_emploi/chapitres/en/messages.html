@@ -1,0 +1,127 @@
+<chapitre sous="What FlapFlap writes, what it means, and what to do.">
+<idx t="messages"/>
+<p>The latest message is at the bottom of the window, the others are in the log. Those about the connection are in [[panne-liaison]].</p>
+
+<h2 id="alertes">Alerts from the board</h2>
+<idx t="alert"/><idx t="TEST mode"/><idx t="parity"/>
+<table class="panne"><thead><tr><th>Message</th><th>What it means</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:cotapi.alerte.test}}</td><td>The controller receives the text and ignores it.</td><td>Set the switch on the card down, then send again.</td></tr>
+<tr><td>{{ui:cotapi.alerte.bleu}}</td><td>An input of the controller forces the whole board to blue.</td><td>With the power off, check that nothing is connected to these inputs.</td></tr>
+<tr><td>{{ui:cotapi.alerte.parite}}</td><td>The format does not match.</td><td>{{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}, <b>{{ui:verifie.revenir}}</b>.</td></tr>
+<tr><td>{{ui:cotapi.alerte.trame}}</td><td>The speed does not match.</td><td>Same as above. With an RS232 cable, wires A and B do not exist: ignore this point.</td></tr>
+<tr><td>{{ui:cotapi.alerte.transmission}}</td><td>A message arrived damaged.</td><td>Same as above. If the alert comes back from time to time, check the cable.</td></tr>
+<tr><td>{{ui:cotapi.s0.ad}}</td><td>In Sierre, the controller looks for a second face that does not exist.</td><td>Look at R1 in the log. Face 1 all at 0: nothing to do. A 1 on face 1: [[panne-module]].</td></tr>
+<tr><td>{{ui:cotapi.s0.to}}</td><td>The PC was silent for too long.</td><td>Send the display again, and keep it ([[apres.maintien]]).</td></tr></table>
+
+<h2 id="affichage">Sending and readback</h2>
+<table class="panne"><thead><tr><th>Message</th><th>What it means</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:service.palettes_en_place}}</td><td>Everything has arrived.</td><td>Nothing.</td></tr>
+<tr><td>{{ui:service.palette_mal_placee}}</td><td>A module has not arrived.</td><td>Read back, send again, then [[panne-module]].</td></tr>
+<tr><td>{{ui:service.pas_de_reponse|adresse=020}}</td><td>The board did not answer. The display may have been sent anyway.</td><td>[[panne-liaison.arbre]].</td></tr>
+<tr><td>{{ui:service.envoi_seul}}</td><td>You asked for a reading in send only mode.</td><td>Choose “{{ui:liaison.relecture}}”.</td></tr>
+<tr><td>{{ui:service.maintien_renvoi}}</td><td>Hold is doing its job.</td><td>Nothing.</td></tr>
+<tr><td>{{ui:service.veille|duree=30}}</td><td>The time you chose is over.</td><td>Send again, or change the time ([[apres.veille]]).</td></tr>
+<tr><td>{{ui:service.veille_sans_bini|raison=…}}</td><td>The reason is written at the end.</td><td>[[bleu-bini.grise]].</td></tr>
+<tr><td>{{ui:service.affichage_oublie}}</td><td>You ticked {{ui:parametres.maintenir}} again too late.</td><td>Send your display again.</td></tr>
+<tr><td>{{ui:service.attendre_fin}}</td><td>One action at a time.</td><td>Wait, or stop the search.</td></tr>
+<tr><td>{{ui:affichage.aide_modules}}</td><td>You are connected from the {{ui:vue.modules}} view.</td><td>Disconnect, then connect from the {{ui:vue.affichage}} view.</td></tr></table>
+
+<h2 id="tableaux">Station, board, catalog</h2>
+<idx t="catalog"/><idx t="import refused"/>
+<table class="panne"><thead><tr><th>Message</th><th>What it means</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:panneau.aucun_choisi}}</td><td>FlapFlap does not know which board it is talking to.</td><td>[[panneau.introuvable]].</td></tr>
+<tr><td>{{ui:panneau.reimporte}}</td><td>The old file is still in use.</td><td>[[panneau.importer]], step 4.</td></tr>
+<tr><td>{{ui:panneau.introuvable|id=…}}</td><td>The file of this board has disappeared or can no longer be read.</td><td>Import the catalog again if the file is missing, then choose the station once more.</td></tr>
+<tr><td>{{ui:panneau.ordre_a_confirmer}}</td><td>The order of the modules or their number of flaps is assumed.</td><td>Confirm, then compare each module ([[panneau.ordre]]).</td></tr>
+<tr><td>{{ui:panneau.r4_different|lue=…|attendue=…}}</td><td>The board does not report the same modules.</td><td>Choose the right station, the right track or the right type.</td></tr>
+<tr><td>{{ui:panneau.r4_longueur|lus=7|attendus=8}}</td><td>The number of modules differs.</td><td>Choose the right station, the right track or the right type.</td></tr>
+<tr><td>{{ui:panneau.deconnecter_dabord}}</td><td>You cannot change boards while connected.</td><td><b>{{ui:liaison.deconnecter}}</b>, then choose.</td></tr>
+<tr><td>{{ui:panneau.sans_textes}}</td><td>You can send numbers, not choose a text.</td><td>[[panneau.sans-textes]].</td></tr>
+<tr><td>{{ui:panneau.obsolete_inconnue|gare=…|position=…|module=…}}</td><td>The catalog has changed since your choice.</td><td>Nothing: this choice is forgotten.</td></tr></table>
+<h3>A catalog file is refused</h3>
+<p>FlapFlap names the file and the reason. The other files are imported anyway.</p>
+<table class="cle"><thead><tr><th style="width:84mm">Reason</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:panneau.erreur.contenu}}, {{ui:panneau.erreur.champ|champ=…}}, {{ui:panneau.erreur.taille|octets=…|max=…}}</td><td>The file is incomplete, or it does not describe a board. Ask the person who gave it to you for it again.</td></tr>
+<tr><td>{{ui:panneau.erreur.schema|recu=2|connu=1}}</td><td>The file is newer than FlapFlap: install the latest version.</td></tr>
+<tr><td>{{ui:panneau.erreur.nom_fichier|attendu=…}}</td><td>Rename the file to the name shown.</td></tr>
+<tr><td>{{ui:panneau.erreur.double|id=…}}, {{ui:panneau.erreur.reserve|id=…}}</td><td>This name is already taken, or not allowed. Keep only one file, or ask for one with another identifier.</td></tr>
+<tr><td>{{ui:panneau.erreur.type|type_panneau=…}}</td><td>FlapFlap cannot drive this type ([[pareil]]).</td></tr>
+<tr><td>{{ui:panneau.erreur.aucun_fichier}}</td><td>Choose the folder that contains the files, not the one above it.</td></tr>
+<tr><td>A number of modules, a position or a flap that FlapFlap refuses</td><td>The content contradicts itself. Do not correct it by guesswork: a mistake would send wrong texts.</td></tr></table>
+
+<h2 id="gare">As at the station</h2>
+<idx t="timetable unreachable"/>
+<table class="panne"><thead><tr><th>Message</th><th>What it means</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:gare.apercu}}</td><td>Following works, but nothing is sent.</td><td>Connect: the display is then sent.</td></tr>
+<tr><td>{{ui:gare.en_attente}}</td><td>The flaps are still turning.</td><td>Wait a few seconds.</td></tr>
+<tr><td>{{ui:gare.aucun_train_avant|voie=3|heure=23:59}}</td><td>The timetable has nothing on this track.</td><td>Check the track. At night, this is normal.</td></tr>
+<tr><td>{{ui:gare.pas_temps_reel}}</td><td>The delay is not published.</td><td>Nothing.</td></tr>
+<tr><td>{{ui:gare.sans_palette|module=…|texte=…}}</td><td>This text is not printed on any flap.</td><td>Nothing: the module stays on blue.</td></tr>
+<tr><td>{{ui:gare.destination_passee|texte=…}}</td><td>The timetable contradicts itself.</td><td>Nothing: FlapFlap prefers blue to a mistake.</td></tr>
+<tr><td>{{ui:gare.obsoletes|liste=…}}</td><td>No valid flap has this text.</td><td>Nothing ([[obsoletes.effets]]).</td></tr>
+<tr><td>{{ui:affichage.bini_absent}}</td><td>BINI is not possible.</td><td>Nothing: the board stays without BINI.</td></tr>
+<tr><td>{{ui:gare.horloge|minutes=5}}</td><td>The difference from the time of the service is more than one minute. Following continues, but at the wrong times.</td><td>[[gare.horloge]].</td></tr>
+<tr><td>{{ui:gare.hors_ligne}}</td><td>The PC can no longer reach the service.</td><td>Check the Internet connection. Following resumes by itself.</td></tr>
+<tr><td>{{ui:gare.erreur.reseau|erreur=…}}</td><td>When starting, the PC cannot reach the service.</td><td>Check the Internet connection and the firewall.</td></tr>
+<tr><td>{{ui:gare.erreur.sans_reponse}}</td><td>The service has been silent for 30 seconds.</td><td>Nothing: FlapFlap tries again by itself.</td></tr>
+<tr><td>{{ui:gare.erreur.http|code=503}}</td><td>The service is down or refuses the request.</td><td>Wait a few minutes.</td></tr>
+<tr><td>{{ui:gare.erreur.reponse|detail=…}}</td><td>The service answered with something other than a timetable.</td><td>Wait a few minutes. If it goes on, report it ([[fichiers.aide]]).</td></tr>
+<tr><td>{{ui:gare.arrete_manuel}}</td><td>You sent something else while following.</td><td>Start it again if you wish.</td></tr></table>
+
+<h2 id="modules">Modules</h2>
+<idx t="writing refused"/>
+<table class="panne"><thead><tr><th>Message</th><th>What it means</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:modcot.controleur_muet|adresse=020}}</td><td>It is the connection, not the modules.</td><td>[[panne-liaison]].</td></tr>
+<tr><td>{{ui:modcot.controleur_illisible|adresse=020|octets=…}}</td><td>The answer arrives damaged.</td><td>Check the cable, then the settings: <b>{{ui:verifie.revenir}}</b>.</td></tr>
+<tr><td>{{ui:modcot.accuse_seul|adresse=004}}</td><td>The controller answers, the module does not.</td><td>[[panne-module.immobile]].</td></tr>
+<tr><td>{{ui:panneau.ecriture_bloquee}}</td><td>FlapFlap protection.</td><td>Nothing: writing is for Sierre only.</td></tr>
+<tr><td>{{ui:panneau.module_non_lu}}</td><td>Except for Sierre, FlapFlap reads the module again before moving it. The module did not answer.</td><td>Repeat <b>{{ui:palinc.lire}}</b>, then <b>{{ui:palinc.aller}}</b>.</td></tr>
+<tr><td>{{ui:reparer.recherche_dabord}}</td><td>The search is missing, or you stopped it.</td><td><b>{{ui:palinc.rechercher}}</b>, right to the end.</td></tr>
+<tr><td>{{ui:reparer.adresse_plus_haute|autre=007|adresse=004}}</td><td>The other module could be affected.</td><td>Leave the module on its own ([[reparer.isoler]]).</td></tr>
+<tr><td>{{ui:reparer.place_occupee|adresse=004}}</td><td>The place is taken.</td><td>Find out which one it is with STEP, and change its address first, connected on its own.</td></tr>
+<tr><td>{{ui:reparer.rien_a_faire|adresse=004|code=42}}</td><td>The type and the address are right.</td><td>Calibrate, or look for a mechanical cause.</td></tr>
+<tr><td>{{ui:reparer.illisible|adresse=004}}</td><td>The module did not answer all the questions.</td><td>Repeat <b>{{ui:palinc.lire}}</b>. If it goes on, leave it on its own.</td></tr>
+<tr><td>{{ui:reparer.adresse_incoherente|adresse=004|lue=…}}</td><td>Two modules may be answering together.</td><td>Leave the module on its own ([[reparer.isoler]]).</td></tr>
+<tr><td>{{ui:reparer.table_douteuse|module=…|lu=…|attendu=42}}</td><td>This board is not like the one in Sierre.</td><td>Do not write anything. Compare the types with [[fig:adresses]].</td></tr>
+<tr><td>{{ui:reparer.change|adresse=004}}</td><td>The module changed between reading and writing.</td><td>Run a search again, then start over.</td></tr>
+<tr><td>{{ui:assistant.type_different|adresse=004|annonce=42|nb=40|attendu=41}}</td><td>Box 4 does not match the module.</td><td>Correct the box. If it is the module that is wrong, repair it ([[reparer]]).</td></tr>
+<tr><td>{{ui:assistant.adresse_occupee|adresse=004}}</td><td>The place is taken, during calibration.</td><td>Put the address of the module back in box 6, or free the place.</td></tr>
+<tr><td>{{ui:reparer.type_refuse|adresse=004|lu=…|attendu=42}}</td><td>FlapFlap read back another value and stopped.</td><td>Do not start again right away. Keep the log, then run a search again.</td></tr>
+<tr><td>{{ui:reparer.adresse_refusee|adresse=004}}</td><td>FlapFlap did not find the module at its address, and stopped.</td><td>Do not start again right away. Keep the log, then run a search again.</td></tr>
+<tr><td>{{ui:reparer.autre_change|avant=…|apres=…}}</td><td>The write may have affected another module.</td><td>Do not write anything more. Run a search again and compare with your backups.</td></tr>
+<tr><td>{{ui:programmer.table_refusee|element=…|lu=…|attendu=…}}</td><td>The calibration table may be incomplete.</td><td>Do the guided calibration again ([[calibrer]]).</td></tr>
+<tr><td>{{ui:programmer.table_incomplete|adresse=004}}</td><td>This circuit board does not let its table be read. This is the case in Sierre.</td><td>Nothing: use the guided calibration.</td></tr>
+<tr><td>{{ui:reparer.sauvegarde_impossible|chemin=…|erreur=…}}</td><td>No backup, so no writing.</td><td>Check the space on the disk and the access to the folder.</td></tr></table>
+
+<h2 id="maj">Updates</h2>
+<idx t="update"/>
+<table class="panne"><thead><tr><th>Message</th><th>What it means</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:maj.erreur.reseau|erreur=…}}</td><td>No Internet, or GitHub is blocked.</td><td>Check the Internet connection and the firewall. FlapFlap works without it.</td></tr>
+<tr><td>{{ui:maj.erreur.annonce|erreur=…}}</td><td>The new version was not published correctly.</td><td>Try again later.</td></tr>
+<tr><td>{{ui:maj.erreur.signature|erreur=…}}</td><td>The file received is not the right one.</td><td>Do not install it by hand. Report it ([[fichiers.aide]]).</td></tr>
+<tr><td>{{ui:maj.attendre_fin}}</td><td>FlapFlap does not cut an operation short.</td><td>Wait until it ends.</td></tr>
+<tr><td>{{ui:maj.modules_connectes}}</td><td>Same as above, in the {{ui:vue.modules}} view.</td><td>Finish, then disconnect.</td></tr>
+<tr><td>{{ui:maj.erreur.simulateur}}</td><td>You are using the simulator.</td><td>Go back to the real hardware.</td></tr></table>
+
+<h2 id="reglages">Settings and files</h2>
+<idx t="lost settings"/>
+<table class="panne"><thead><tr><th>Message</th><th>What it means</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:preferences.illisible|detail=…|sauvegarde=…}}</td><td>The file is damaged. FlapFlap starts again from the default values, but does not guess your board: sending is blocked.</td><td>Choose your board ([[panneau.introuvable]]), then redo your settings, or import an export. The old file is kept next to it.</td></tr>
+<tr><td>{{ui:reglages.illisible|erreur=…}}</td><td>Same as above, for the port and the composition.</td><td>Choose the port and compose again.</td></tr>
+<tr><td>{{ui:preferences.invalide|cle=…|valeur=…|defaut=…}}</td><td>A single setting in the file is wrong.</td><td>Redo this setting if the default value does not suit you.</td></tr>
+<tr><td>{{ui:preferences.futur|detail=…|sauvegarde=…}}</td><td>A newer version wrote it. Sending is blocked.</td><td>Install the latest version, or choose your board again.</td></tr>
+<tr><td>{{ui:preferences.non_enregistrees|chemin=…|erreur=…}}</td><td>Your choices will be lost when you close FlapFlap.</td><td>Check the space on the disk and the access to the folder.</td></tr>
+<tr><td>{{ui:panneau.choix_non_enregistre|raison=…}}</td><td>Another program is using the preferences file, or the disk is full. Nothing has changed.</td><td>Wait a moment, then click <b>{{ui:panneau.choisir}}</b> again. If it still fails: check the space on the disk and the access to the folder.</td></tr>
+<tr><td>{{ui:preferences.sans_verrou|chemin=…|erreur=…}}</td><td>Your choices are saved. But two open FlapFlap windows could erase each other's choices.</td><td>Open only one FlapFlap. To fix it: close all FlapFlap windows, then delete this empty file. It will be created again.</td></tr>
+<tr><td>{{ui:preferences.refusee|cle=…}}</td><td>This one choice is not kept.</td><td>Make it again. If it is still refused: [[fichiers.aide]].</td></tr>
+<tr><td>{{ui:commande.reglages_non_enregistres|chemin=…|erreur=…}}</td><td>The port and the composition will be lost when you close FlapFlap.</td><td>Check the space on the disk and the access to the folder.</td></tr>
+<tr><td>{{ui:export.erreur.format|attendu=…}}</td><td>This is not a FlapFlap export.</td><td>Choose another file.</td></tr>
+<tr><td>{{ui:export.erreur.version_future|version=2}}</td><td>The other PC has a newer FlapFlap.</td><td>Update this one.</td></tr></table>
+
+<h2 id="logiciel">No message, but strange</h2>
+<table class="panne"><thead><tr><th>What you see</th><th>Why</th><th>What to do</th></tr></thead>
+<tr><td>“{{ui:simulateur.badge}}” at the top of the window</td><td>FlapFlap is talking to a simulated board.</td><td>{{ui:entete.parametres}} &gt; {{ui:parametres.avance}}, <b>{{ui:simulateur.relancer.vers_materiel}}</b>.</td></tr>
+<tr><td>A second click does not open a second window</td><td>With the real hardware, FlapFlap opens only once, to protect the port.</td><td>Go back to the window that is already open.</td></tr>
+<tr><td>“{{ui:liaison.connecter}}” stays gray</td><td>An operation is in progress, or no board is chosen.</td><td>Wait until it ends, or <b>{{ui:commun.arreter}}</b> if it is a search. Otherwise, choose your board ([[panneau]]).</td></tr>
+<tr><td>The language is not the right one</td><td>It follows the Windows language.</td><td>Settings, first page, first setting.</td></tr>
+<tr><td>FlapFlap closes by itself</td><td>This is a crash.</td><td>Start it again. Attach <code>crash.txt</code> to your request for help.</td></tr></table>

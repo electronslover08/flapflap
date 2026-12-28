@@ -1,0 +1,1702 @@
+{
+ "_commun": {
+  "un": "1",
+  "deux": "2",
+  "zero": "0",
+  "flapflap": "FlapFlap",
+  "rs232": "RS232",
+  "usb": "USB",
+  "cotapi": "COTAP-I",
+  "oui": {
+   "fr": "oui",
+   "de": "ja",
+   "it": "sì",
+   "en": "yes"
+  },
+  "non": {
+   "fr": "non",
+   "de": "nein",
+   "it": "no",
+   "en": "no"
+  },
+  "pc": {
+   "fr": "PC Windows",
+   "de": "Windows-PC",
+   "it": "PC Windows",
+   "en": "Windows PC"
+  },
+  "tableau": {
+   "fr": "Tableau",
+   "de": "Anzeiger",
+   "it": "Tabellone",
+   "en": "Board"
+  },
+  "controleur": {
+   "fr": "Contrôleur COTAP-I",
+   "de": "Steuerung COTAP-I",
+   "it": "Controllore COTAP-I",
+   "en": "COTAP-I controller"
+  },
+  "voie": "3",
+  "m_heure": "{{ui:module.heure}}",
+  "m_minute": "{{ui:module.minute}}",
+  "m_retard": "{{ui:module.retard}}",
+  "m_categorie": "{{ui:module.categorie}}",
+  "m_via1": "{{ui:module.via1}}",
+  "m_remarque": "{{ui:module.remarque}}",
+  "m_via2": "{{ui:module.via2}}",
+  "m_destination": "{{ui:module.destination}}"
+ },
+ "exemple": {
+  "voie": "3",
+  "heure": "{{palette:heure:14}}",
+  "minute": "{{palette:minute:1}}",
+  "cat": "{{palette:categorie:4}}",
+  "via1": "{{palette:via1:15}}",
+  "rem": "{{palette:remarque:14}}",
+  "via2": "{{palette:via2:8}}",
+  "dest": "{{palette:destination:12}}"
+ },
+ "chaine": {
+  "tableau": {
+   "fr": "Dans le tableau",
+   "de": "Im Anzeiger",
+   "it": "Nel tabellone",
+   "en": "Inside the board"
+  },
+  "adaptateur": {
+   "fr": "Adaptateur USB-série",
+   "de": "USB-Seriell-Adapter",
+   "it": "Adattatore USB-seriale",
+   "en": "USB-serial adapter"
+  },
+  "cable": {
+   "fr": "câble croisé DB9 vers DB25",
+   "de": "gekreuztes Kabel DB9 auf DB25",
+   "it": "cavo incrociato da DB9 a DB25",
+   "en": "crossed cable, DB9 to DB25"
+  },
+  "adresse": {
+   "fr": "adresse 020",
+   "de": "Adresse 020",
+   "it": "indirizzo 020",
+   "en": "address 020"
+  },
+  "prise": {
+   "fr": "prise DB25<br>« PC RS232 »",
+   "de": "DB25-Anschluss<br>«PC RS232»",
+   "it": "presa DB25<br>«PC RS232»",
+   "en": "DB25 connector<br>“PC RS232”"
+  },
+  "bus": {
+   "fr": "bus",
+   "de": "Bus",
+   "it": "bus",
+   "en": "bus"
+  },
+  "bloc": {
+   "fr": "Bloc 30 V",
+   "de": "30-V-Netzteil",
+   "it": "Alimentatore 30 V",
+   "en": "30 V supply"
+  },
+  "modules": {
+   "fr": "8 modules<br>000 à 007",
+   "de": "8 Module<br>000 bis 007",
+   "it": "8 moduli<br>da 000 a 007",
+   "en": "8 modules<br>000 to 007"
+  },
+  "secteur": {
+   "fr": "Secteur 230 V",
+   "de": "Stromnetz 230 V",
+   "it": "Rete 230 V",
+   "en": "Mains 230 V"
+  }
+ },
+ "hors-tension": {
+  "ou": {
+   "fr": "ou",
+   "de": "oder",
+   "it": "o",
+   "en": "or"
+  },
+  "t1": {
+   "fr": "Secteur coupé",
+   "de": "Netz getrennt",
+   "it": "Rete staccata",
+   "en": "Mains cut off"
+  },
+  "t2": {
+   "fr": "Tout est éteint",
+   "de": "Alles ist dunkel",
+   "it": "Tutto è spento",
+   "en": "All lights are off"
+  },
+  "t3": {
+   "fr": "Moins de 2 V",
+   "de": "Weniger als 2 V",
+   "it": "Meno di 2 V",
+   "en": "Less than 2 V"
+  },
+  "secteur": {
+   "fr": "Les fiches du tableau sont retirées, ou tous ses disjoncteurs sont coupés et bloqués. L'interrupteur 1/0 ne suffit pas.",
+   "de": "Die Netzstecker sind gezogen, oder alle Schutzschalter sind aus und gesichert. Der Schalter 1/0 genügt nicht.",
+   "it": "Le spine del tabellone sono staccate, oppure tutti gli interruttori automatici sono disinseriti e bloccati. L'interruttore 1/0 non basta.",
+   "en": "The plugs are pulled out, or all the circuit breakers are off and locked. The 1/0 switch is not enough."
+  },
+  "voyants": {
+   "fr": "Aucun voyant du contrôleur n'est allumé ni ne clignote. L'éclairage du tableau est éteint aussi.",
+   "de": "An der Steuerung leuchtet oder blinkt keine Lampe. Auch die Beleuchtung des Anzeigers ist aus.",
+   "it": "Nessuna spia del controllore è accesa o lampeggia. Anche l'illuminazione del tabellone è spenta.",
+   "en": "No light on the controller is on or blinking. The lighting of the board is off too."
+  },
+  "mesure": "&lt; 2 V",
+  "tension": {
+   "fr": "En courant continu, entre les fils 1 (rouge) et 2 (bleu) de la prise à 4 fils d'un module.",
+   "de": "Gleichspannung zwischen den Drähten 1 (rot) und 2 (blau) am 4-poligen Stecker eines Moduls.",
+   "it": "In corrente continua, tra i fili 1 (rosso) e 2 (blu) della presa a 4 fili di un modulo.",
+   "en": "DC voltage between wires 1 (red) and 2 (blue) of a module's 4-wire connector."
+  },
+  "arrivees": {
+   "fr": "{{t:arrivees}}",
+   "de": "{{t:arrivees}}",
+   "it": "{{t:arrivees}}",
+   "en": "{{t:arrivees}}"
+  }
+ },
+ "cable": {
+  "db9": {
+   "fr": "DB9 femelle, côté PC",
+   "de": "DB9-Buchse, PC-Seite",
+   "it": "DB9 femmina, lato PC",
+   "en": "DB9 female, PC side"
+  },
+  "db25": {
+   "fr": "DB25 femelle, côté COTAP-I",
+   "de": "DB25-Buchse, COTAP-I-Seite",
+   "it": "DB25 femmina, lato COTAP-I",
+   "en": "DB25 female, COTAP-I side"
+  },
+  "g2": "2",
+  "g3": "3",
+  "g5": "5",
+  "g7": "7 RTS",
+  "d2": "2",
+  "d3": "3",
+  "d7": "7",
+  "d5": "5 CTS",
+  "p1": "1",
+  "p4": "4",
+  "p6": "6",
+  "p8": "8",
+  "p20": "20",
+  "reponses": {
+   "fr": "Réponses du tableau",
+   "de": "Antworten des Anzeigers",
+   "it": "Risposte del tabellone",
+   "en": "Answers from the board"
+  },
+  "messages": {
+   "fr": "Messages du PC",
+   "de": "Telegramme des PC",
+   "it": "Telegrammi del PC",
+   "en": "Messages from the PC"
+  },
+  "masse": {
+   "fr": "Masse",
+   "de": "Masse",
+   "it": "Massa",
+   "en": "Ground"
+  },
+  "rts": {
+   "fr": "Autorisation de répondre",
+   "de": "Freigabe zum Antworten",
+   "it": "Autorizzazione a rispondere",
+   "en": "Permission to answer"
+  },
+  "pontages": {
+   "fr": "Pontages dans chaque prise :<br>1, 4 et 6 reliées d'un côté ; 6, 8 et 20 de l'autre",
+   "de": "Brücken in jedem Stecker:<br>links 1, 4 und 6; rechts 6, 8 und 20",
+   "it": "Ponticelli in ogni connettore:<br>1, 4 e 6 collegati da un lato; 6, 8 e 20 dall'altro",
+   "en": "Bridges inside each connector:<br>1, 4 and 6 joined on one side; 6, 8 and 20 on the other"
+  }
+ },
+ "interrupteurs": {
+  "carte": {
+   "fr": "Interrupteur de la carte du contrôleur",
+   "de": "Schalter auf der Steuerkarte",
+   "it": "Interruttore della scheda del controllore",
+   "en": "Switch on the controller card"
+  },
+  "bloc": {
+   "fr": "Interrupteur 1/0 du bloc 30 V",
+   "de": "Schalter 1/0 am 30-V-Netzteil",
+   "it": "Interruttore 1/0 dell'alimentatore 30 V",
+   "en": "1/0 switch on the 30 V supply"
+  },
+  "bas": {
+   "fr": "<b>En bas</b> : le contrôleur obéit au PC.",
+   "de": "<b>Unten</b>: Die Steuerung folgt dem PC.",
+   "it": "<b>In basso</b>: il controllore obbedisce al PC.",
+   "en": "<b>Down</b>: the controller obeys the PC."
+  },
+  "haut": {
+   "fr": "<b>En haut</b> : il ignore le texte du PC.",
+   "de": "<b>Oben</b>: Sie ignoriert den Text des PC.",
+   "it": "<b>In alto</b>: ignora il testo del PC.",
+   "en": "<b>Up</b>: it ignores the text from the PC."
+  },
+  "alimentes": {
+   "fr": "Les modules sont alimentés.",
+   "de": "Die Module haben Strom.",
+   "it": "I moduli sono alimentati.",
+   "en": "The modules have power."
+  },
+  "immobiles": {
+   "fr": "Les palettes ne bougent pas.",
+   "de": "Die Blätter bewegen sich nicht.",
+   "it": "Le palette non si muovono.",
+   "en": "The flaps do not move."
+  },
+  "service": {
+   "fr": "Position normale",
+   "de": "Normalstellung",
+   "it": "Posizione normale",
+   "en": "Normal position"
+  },
+  "test": {
+   "fr": "Mode TEST",
+   "de": "TEST-Modus",
+   "it": "Modalità TEST",
+   "en": "TEST mode"
+  },
+  "rien": {
+   "fr": "Modules coupés",
+   "de": "Module aus",
+   "it": "Moduli spenti",
+   "en": "Modules off"
+  }
+ },
+ "ordre-tension": {
+  "hors": {
+   "fr": "Tableau hors tension",
+   "de": "Anzeiger spannungsfrei",
+   "it": "Tabellone fuori tensione",
+   "en": "Board powered off"
+  },
+  "sous": {
+   "fr": "Tableau sous tension",
+   "de": "Anzeiger unter Spannung",
+   "it": "Tabellone sotto tensione",
+   "en": "Board powered on"
+  },
+  "connecter": "{{ui:liaison.connecter}}",
+  "e1": {
+   "fr": "Visse la DB25 sur « PC RS232 »",
+   "de": "DB25 an «PC RS232» festschrauben",
+   "it": "Avvita la DB25 su «PC RS232»",
+   "en": "Screw the DB25 onto “PC RS232”"
+  },
+  "e2": {
+   "fr": "Adaptateur sur le câble, puis dans le PC",
+   "de": "Adapter ans Kabel, dann in den PC",
+   "it": "Adattatore sul cavo, poi nel PC",
+   "en": "Adapter onto the cable, then into the PC"
+  },
+  "e3": {
+   "fr": "Interrupteur de la carte en bas",
+   "de": "Schalter der Steuerkarte nach unten",
+   "it": "Interruttore della scheda in basso",
+   "en": "Card switch down"
+  },
+  "e4": {
+   "fr": "Secteur, puis bloc 30 V sur 1",
+   "de": "Netz ein, dann 30-V-Netzteil auf 1",
+   "it": "Rete, poi alimentatore 30 V su 1",
+   "en": "Mains on, then 30 V supply to 1"
+  },
+  "e5": {
+   "fr": "Connexion dans FlapFlap",
+   "de": "Verbindung in FlapFlap",
+   "it": "Connessione in FlapFlap",
+   "en": "Connect in FlapFlap"
+  }
+ },
+ "face": {
+  "heure": "{{palette:heure:14}}",
+  "minute": "{{palette:minute:1}}",
+  "categorie": "{{palette:categorie:4}}",
+  "via1": "{{palette:via1:15}}",
+  "remarque": "{{palette:remarque:14}}",
+  "via2": "{{palette:via2:8}}",
+  "destination": "{{palette:destination:12}}"
+ },
+ "adresses": {
+  "a_heure": "000",
+  "d_heure": "40 · 01",
+  "a_minute": "001",
+  "d_minute": "62 · 02",
+  "a_retard": "002",
+  "d_retard": {
+   "fr": "40 pos. · 01",
+   "de": "40 Pos. · 01",
+   "it": "40 pos. · 01",
+   "en": "40 pos. · 01"
+  },
+  "a_categorie": "003",
+  "d_categorie": {
+   "fr": "62 positions · type 42",
+   "de": "62 Positionen · Typ 42",
+   "it": "62 posizioni · tipo 42",
+   "en": "62 positions · type 42"
+  },
+  "a_via1": "004",
+  "d_via1": {
+   "fr": "62 positions · type 42",
+   "de": "62 Positionen · Typ 42",
+   "it": "62 posizioni · tipo 42",
+   "en": "62 positions · type 42"
+  },
+  "a_remarque": "005",
+  "d_remarque": {
+   "fr": "62 positions · type 42",
+   "de": "62 Positionen · Typ 42",
+   "it": "62 posizioni · tipo 42",
+   "en": "62 positions · type 42"
+  },
+  "a_via2": "006",
+  "d_via2": {
+   "fr": "62 positions · type 42",
+   "de": "62 Positionen · Typ 42",
+   "it": "62 posizioni · tipo 42",
+   "en": "62 positions · type 42"
+  },
+  "a_destination": "007",
+  "d_destination": {
+   "fr": "62 positions · type 42",
+   "de": "62 Positionen · Typ 42",
+   "it": "62 posizioni · tipo 42",
+   "en": "62 positions · type 42"
+  }
+ },
+ "module": {
+  "cote": {
+   "fr": "Vu de côté",
+   "de": "Seitenansicht",
+   "it": "Visto di lato",
+   "en": "Side view"
+  },
+  "face": {
+   "fr": "Vu de face : le module avance d'une palette",
+   "de": "Vorderansicht: Das Modul rückt ein Blatt vor",
+   "it": "Visto di fronte: il modulo avanza di una paletta",
+   "en": "Front view: the module moves on by one flap"
+  },
+  "regard": {
+   "fr": "ce que tu vois",
+   "de": "was Sie sehen",
+   "it": "quello che vedi",
+   "en": "what you see"
+  },
+  "p13": "{{palette:destination:13}}",
+  "p14": "{{palette:destination:14}}",
+  "n13": {
+   "fr": "position 13",
+   "de": "Position 13",
+   "it": "posizione 13",
+   "en": "position 13"
+  },
+  "n14": {
+   "fr": "position 14",
+   "de": "Position 14",
+   "it": "posizione 14",
+   "en": "position 14"
+  },
+  "avance": {
+   "fr": "Une demi-palette tombe : le haut et le bas montrent alors le texte suivant. Le rouleau tourne toujours dans le même sens.",
+   "de": "Ein halbes Blatt fällt: Oben und unten steht dann der nächste Text. Die Walze dreht immer in dieselbe Richtung.",
+   "it": "Una mezza paletta cade: sopra e sotto appare allora il testo successivo. Il rullo gira sempre nello stesso senso.",
+   "en": "Half a flap drops: top and bottom then show the next text. The drum always turns the same way."
+  },
+  "moteur": {
+   "fr": "Moteur",
+   "de": "Motor",
+   "it": "Motore",
+   "en": "Motor"
+  },
+  "carte": {
+   "fr": "Carte électronique",
+   "de": "Elektronikkarte",
+   "it": "Scheda elettronica",
+   "en": "Circuit board"
+  }
+ },
+ "port-com": {
+  "avant": {
+   "fr": "Adaptateur débranché",
+   "de": "Adapter ausgesteckt",
+   "it": "Adattatore staccato",
+   "en": "Adapter unplugged"
+  },
+  "apres": {
+   "fr": "Adaptateur branché, liste actualisée",
+   "de": "Adapter eingesteckt, Liste aktualisiert",
+   "it": "Adattatore collegato, elenco aggiornato",
+   "en": "Adapter plugged in, list refreshed"
+  },
+  "liste": "{{ui:parametres.port}}",
+  "com1": "COM1",
+  "com5": "COM5",
+  "branche": {
+   "fr": "branche, attends 10 s, actualise",
+   "de": "einstecken, 10 s warten, aktualisieren",
+   "it": "collega, aspetta 10 s, aggiorna",
+   "en": "plug in, wait 10 s, refresh"
+  },
+  "bon": {
+   "fr": "Le nouveau est le bon.",
+   "de": "Der neue ist der richtige.",
+   "it": "Quello nuovo è quello giusto.",
+   "en": "The new one is the right one."
+  }
+ },
+ "choisir-panneau": {
+  "gare": "{{ui:panneau.gare}}",
+  "exgare": "sier",
+  "agare": {
+   "fr": "tape quelques lettres",
+   "de": "einige Buchstaben eingeben",
+   "it": "scrivi qualche lettera",
+   "en": "type a few letters"
+  },
+  "lavoie": "{{ui:panneau.voie}}",
+  "avoie": {
+   "fr": "lue sur la plaque du tableau",
+   "de": "von der Tafel am Anzeiger",
+   "it": "letta sulla targa del tabellone",
+   "en": "read on the plate of the board"
+  },
+  "type": {
+   "fr": "Type",
+   "de": "Typ",
+   "it": "Tipo",
+   "en": "Type"
+  },
+  "p5v": "P5v(3)",
+  "atype": {
+   "fr": "seulement s'il y en a deux sur la voie",
+   "de": "nur bei zwei Typen am Gleis",
+   "it": "solo se il binario ne ha due",
+   "en": "only if the track has two"
+  },
+  "apercu": {
+   "fr": "Aperçu",
+   "de": "Vorschau",
+   "it": "Anteprima",
+   "en": "Preview"
+  },
+  "aapercu": {
+   "fr": "compare avec le tableau devant toi",
+   "de": "mit dem Anzeiger vor Ihnen vergleichen",
+   "it": "confronta con il tabellone davanti a te",
+   "en": "compare with the board in front of you"
+  },
+  "choisir": "{{ui:panneau.choisir}}",
+  "r1": {
+   "fr": "<b>Changent</b> : aperçu, modules, listes de palettes",
+   "de": "<b>Ändert sich</b>: Vorschau, Module, Blattlisten",
+   "it": "<b>Cambiano</b>: anteprima, moduli, elenchi di palette",
+   "en": "<b>Change</b>: preview, modules, flap lists"
+  },
+  "r2": {
+   "fr": "<b>Ne change pas</b> : l'adresse du contrôleur, à vérifier dans les paramètres",
+   "de": "<b>Bleibt gleich</b>: die Adresse der Steuerung, in den Einstellungen prüfen",
+   "it": "<b>Non cambia</b>: l'indirizzo del controllore, da verificare nelle impostazioni",
+   "en": "<b>Stays the same</b>: the controller address, check it in the settings"
+  },
+  "r3": {
+   "fr": "<b>Rien n'est envoyé</b> au tableau à ce moment",
+   "de": "In diesem Moment wird <b>nichts gesendet</b>",
+   "it": "In questo momento <b>non viene inviato nulla</b>",
+   "en": "<b>Nothing is sent</b> to the board at this point"
+  }
+ },
+ "etats-panneau": {
+  "e1": "{{ui:panneau.etat.essaye}}",
+  "e2": "{{ui:panneau.etat.controle}}",
+  "e3": "{{ui:panneau.etat.non_controle}}",
+  "l_sens": {
+   "fr": "Ce que ça veut dire",
+   "de": "Was das heisst",
+   "it": "Che cosa significa",
+   "en": "What it means"
+  },
+  "sens1": {
+   "fr": "Vu fonctionner. Seulement Sierre, voie 3.",
+   "de": "Im Betrieb gesehen. Nur Siders, Gleis 3.",
+   "it": "Visto funzionare. Solo Sierre, binario 3.",
+   "en": "Seen working. Only Sierre, track 3."
+  },
+  "sens2": {
+   "fr": "Comparé au document de la gare, jamais essayé.",
+   "de": "Mit der Unterlage des Bahnhofs verglichen, nie erprobt.",
+   "it": "Confrontato con il documento della stazione, mai provato.",
+   "en": "Compared with the station's document, never tried."
+  },
+  "sens3": {
+   "fr": "Ni comparé, ni essayé.",
+   "de": "Weder verglichen noch erprobt.",
+   "it": "Né confrontato, né provato.",
+   "en": "Neither compared nor tried."
+  },
+  "l_apercu": {
+   "fr": "Aperçu et choix des palettes",
+   "de": "Vorschau und Wahl der Blätter",
+   "it": "Anteprima e scelta delle palette",
+   "en": "Preview and choice of flaps"
+  },
+  "apercu1": {
+   "fr": "oui",
+   "de": "ja",
+   "it": "sì",
+   "en": "yes"
+  },
+  "apercu2": {
+   "fr": "oui",
+   "de": "ja",
+   "it": "sì",
+   "en": "yes"
+  },
+  "apercu3": {
+   "fr": "oui",
+   "de": "ja",
+   "it": "sì",
+   "en": "yes"
+  },
+  "l_envoi": {
+   "fr": "Envoyer au tableau",
+   "de": "An den Anzeiger senden",
+   "it": "Inviare al tabellone",
+   "en": "Sending to the board"
+  },
+  "envoi1": {
+   "fr": "oui",
+   "de": "ja",
+   "it": "sì",
+   "en": "yes"
+  },
+  "envoi2": {
+   "fr": "oui, après confirmation si l'ordre ou le nombre de palettes est supposé",
+   "de": "ja, nach Bestätigung, wenn Reihenfolge oder Anzahl Blätter nur angenommen ist",
+   "it": "sì, dopo conferma se l'ordine o il numero di palette è supposto",
+   "en": "yes, after confirmation if the order or the number of flaps is assumed"
+  },
+  "envoi3": {
+   "fr": "oui, après confirmation si l'ordre ou le nombre de palettes est supposé",
+   "de": "ja, nach Bestätigung, wenn Reihenfolge oder Anzahl Blätter nur angenommen ist",
+   "it": "sì, dopo conferma se l'ordine o il numero di palette è supposto",
+   "en": "yes, after confirmation if the order or the number of flaps is assumed"
+  },
+  "l_auto": {
+   "fr": "BINI, « {{ui:gare.bouton}} »",
+   "de": "BINI, «{{ui:gare.bouton}}»",
+   "it": "BINI, «{{ui:gare.bouton}}»",
+   "en": "BINI, “{{ui:gare.bouton}}”"
+  },
+  "auto1": {
+   "fr": "oui",
+   "de": "ja",
+   "it": "sì",
+   "en": "yes"
+  },
+  "auto2": {
+   "fr": "si les textes des palettes sont connus",
+   "de": "wenn die Texte der Blätter bekannt sind",
+   "it": "se i testi delle palette sono noti",
+   "en": "if the flap texts are known"
+  },
+  "auto3": {
+   "fr": "si les textes des palettes sont connus",
+   "de": "wenn die Texte der Blätter bekannt sind",
+   "it": "se i testi delle palette sono noti",
+   "en": "if the flap texts are known"
+  },
+  "l_ecrire": {
+   "fr": "Régler les modules",
+   "de": "Module einstellen",
+   "it": "Regolare i moduli",
+   "en": "Setting up the modules"
+  },
+  "ecrire1": {
+   "fr": "oui",
+   "de": "ja",
+   "it": "sì",
+   "en": "yes"
+  },
+  "ecrire2": {
+   "fr": "bloqué",
+   "de": "gesperrt",
+   "it": "bloccato",
+   "en": "blocked"
+  },
+  "ecrire3": {
+   "fr": "bloqué",
+   "de": "gesperrt",
+   "it": "bloccato",
+   "en": "blocked"
+  }
+ },
+ "obsoletes": {
+  "titre1": "{{ui:reglage.disposition.palettes_obsoletes.afficher}}",
+  "titre2": "{{ui:reglage.disposition.palettes_obsoletes.signaler}}",
+  "titre3": "{{ui:reglage.disposition.palettes_obsoletes.cacher}}",
+  "mot": "{{ui:palette.obsolete}}",
+  "p19": "{{palette:categorie:19}}",
+  "p20": "{{palette:categorie:20}}",
+  "p33": "{{palette:categorie:33}}",
+  "cachee": {
+   "fr": "1 palette obsolète cachée",
+   "de": "1 veraltetes Blatt ausgeblendet",
+   "it": "1 paletta obsoleta nascosta",
+   "en": "1 obsolete flap hidden"
+  },
+  "d1": {
+   "fr": "Comme les autres : aucune marque, aucune case à cocher.",
+   "de": "Wie die anderen: keine Kennzeichnung, kein Kästchen.",
+   "it": "Come le altre: nessun segno, nessuna casella.",
+   "en": "Like the others: no mark, no tick box."
+  },
+  "d2": {
+   "fr": "Marque jaune à côté de la palette. Réglage d'origine.",
+   "de": "Gelbe Kennzeichnung neben dem Blatt. Grundeinstellung.",
+   "it": "Segno giallo accanto alla paletta. Impostazione iniziale.",
+   "en": "Yellow mark next to the flap. Default setting."
+  },
+  "d3": {
+   "fr": "Absente des listes, mais jamais retirée d'une composition où elle est déjà.",
+   "de": "Nicht in den Listen, aber nie aus einer bestehenden Zusammenstellung entfernt.",
+   "it": "Assente dagli elenchi, ma mai tolta da una composizione in cui c'è già.",
+   "en": "Not in the lists, but never removed from a composition that already uses it."
+  }
+ },
+ "trame": {
+  "s0": "SOH",
+  "o0": "01",
+  "s1": "DC2",
+  "o1": "12",
+  "s2": "0",
+  "o2": "30",
+  "s3": "2",
+  "o3": "32",
+  "s4": "0",
+  "o4": "30",
+  "s5": "STX",
+  "o5": "02",
+  "s6": "ERP",
+  "o6": "0C",
+  "s7": "{{signe:heure:14}}",
+  "o7": "{{octet:heure:14}}",
+  "s8": "{{signe:minute:1}}",
+  "o8": "{{octet:minute:1}}",
+  "s9": "{{signe:retard:39}}",
+  "o9": "{{octet:retard:39}}",
+  "s10": "{{signe:categorie:4}}",
+  "o10": "{{octet:categorie:4}}",
+  "s11": "{{signe:via1:15}}",
+  "o11": "{{octet:via1:15}}",
+  "s12": "{{signe:remarque:14}}",
+  "o12": "{{octet:remarque:14}}",
+  "s13": "{{signe:via2:8}}",
+  "o13": "{{octet:via2:8}}",
+  "s14": "{{signe:destination:12}}",
+  "o14": "{{octet:destination:12}}",
+  "s15": "EOT",
+  "o15": "04",
+  "m0": "{{ui:module.heure}}",
+  "m1": "{{ui:module.minute}}",
+  "m2": "{{ui:module.retard}}",
+  "m3": "{{ui:module.categorie}}",
+  "m4": "{{ui:module.via1}}",
+  "m5": "{{ui:module.remarque}}",
+  "m6": "{{ui:module.via2}}",
+  "m7": "{{ui:module.destination}}",
+  "lu": {
+   "fr": "En haut : le signe. En bas : sa valeur en hexadécimal.",
+   "de": "Oben: das Zeichen. Unten: sein Wert, hexadezimal.",
+   "it": "In alto: il segno. In basso: il suo valore esadecimale.",
+   "en": "Top: the sign. Bottom: its value in hexadecimal."
+  },
+  "debut": {
+   "fr": "début du message",
+   "de": "Anfang des Telegramms",
+   "it": "inizio del telegramma",
+   "en": "start of the message"
+  },
+  "adr": {
+   "fr": "adresse du tableau",
+   "de": "Adresse des Anzeigers",
+   "it": "indirizzo del tabellone",
+   "en": "board address"
+  },
+  "erp": {
+   "fr": "efface la mémoire et revient au début",
+   "de": "löscht den Speicher und geht an den Anfang",
+   "it": "cancella la memoria e torna all'inizio",
+   "en": "clears the memory and goes back to the start"
+  },
+  "codes": {
+   "fr": "un signe par module, dans l'ordre des adresses 000 à 007",
+   "de": "ein Zeichen pro Modul, in der Reihenfolge der Adressen 000 bis 007",
+   "it": "un segno per modulo, nell'ordine degli indirizzi da 000 a 007",
+   "en": "one sign per module, in the order of addresses 000 to 007"
+  },
+  "fin": {
+   "fr": "fin : les palettes partent",
+   "de": "Ende: Die Blätter drehen",
+   "it": "fine: le palette partono",
+   "en": "end: the flaps start"
+  }
+ },
+ "envoi": {
+  "modules": {
+   "fr": "8 modules",
+   "de": "8 Module",
+   "it": "8 moduli",
+   "en": "8 modules"
+  },
+  "z1": {
+   "fr": "seulement avec relecture",
+   "de": "nur mit Rücklesen",
+   "it": "solo con rilettura",
+   "en": "only with readback"
+  },
+  "z3": {
+   "fr": "seulement avec relecture",
+   "de": "nur mit Rücklesen",
+   "it": "solo con rilettura",
+   "en": "only with readback"
+  },
+  "q1": {
+   "fr": "« Es-tu prêt ? »",
+   "de": "«Bereit?»",
+   "it": "«Sei pronto?»",
+   "en": "“Are you ready?”"
+  },
+  "r1": {
+   "fr": "« Oui » ou « Mode TEST »",
+   "de": "«Ja» oder «TEST-Modus»",
+   "it": "«Sì» o «Modalità TEST»",
+   "en": "“Yes” or “TEST mode”"
+  },
+  "m2": {
+   "fr": "un message de 16 octets",
+   "de": "ein Telegramm von 16 Byte",
+   "it": "un telegramma di 16 byte",
+   "en": "one 16-byte message"
+  },
+  "m3": {
+   "fr": "une position par module",
+   "de": "eine Position pro Modul",
+   "it": "una posizione per modulo",
+   "en": "one position per module"
+  },
+  "t4": {
+   "fr": "les palettes tournent",
+   "de": "die Blätter drehen",
+   "it": "le palette girano",
+   "en": "the flaps turn"
+  },
+  "attente": {
+   "fr": "FlapFlap attend 13 s (réglable de 12 à 60 s).",
+   "de": "FlapFlap wartet 13 s (einstellbar von 12 bis 60 s).",
+   "it": "FlapFlap aspetta 13 s (regolabile da 12 a 60 s).",
+   "en": "FlapFlap waits 13 s (can be set from 12 to 60 s)."
+  },
+  "q5": {
+   "fr": "« Que montres-tu ? »",
+   "de": "«Was wird angezeigt?»",
+   "it": "«Che cosa mostri?»",
+   "en": "“What are you showing?”"
+  },
+  "r5": {
+   "fr": "les palettes vraiment affichées",
+   "de": "die tatsächlich angezeigten Blätter",
+   "it": "le palette davvero mostrate",
+   "en": "the flaps really on show"
+  },
+  "f5": {
+   "fr": "« {{ui:relu.identique_envoi}} »",
+   "de": "«{{ui:relu.identique_envoi}}»",
+   "it": "«{{ui:relu.identique_envoi}}»",
+   "en": "“{{ui:relu.identique_envoi}}”"
+  }
+ },
+ "maintien": {
+  "t0": "0",
+  "t3": "3 min",
+  "t6": "6 min",
+  "t8": "8 min",
+  "t10": "10 min",
+  "t12": "12 min",
+  "axe": {
+   "fr": "Temps depuis l'envoi",
+   "de": "Zeit seit dem Senden",
+   "it": "Tempo dall'invio",
+   "en": "Time since sending"
+  },
+  "l1": {
+   "fr": "<b>Maintien décoché</b><br>le PC se tait",
+   "de": "<b>Halten ausgeschaltet</b><br>der PC schweigt",
+   "it": "<b>Mantenimento disattivato</b><br>il PC tace",
+   "en": "<b>Hold unticked</b><br>the PC is silent"
+  },
+  "l2": {
+   "fr": "<b>Maintien, envoi seul</b><br>renvoi toutes les 3 min",
+   "de": "<b>Halten, nur senden</b><br>alle 3 min erneut gesendet",
+   "it": "<b>Mantenimento, solo invio</b><br>rinvio ogni 3 min",
+   "en": "<b>Hold, send only</b><br>sent again every 3 min"
+  },
+  "l3": {
+   "fr": "<b>Maintien, avec relecture</b><br>une question par minute",
+   "de": "<b>Halten, mit Rücklesen</b><br>eine Frage pro Minute",
+   "it": "<b>Mantenimento, con rilettura</b><br>una domanda al minuto",
+   "en": "<b>Hold, with readback</b><br>one question a minute"
+  },
+  "l4": {
+   "fr": "<b>Maintien, durée choisie</b><br>ici 10 min, puis bleu ou BINI",
+   "de": "<b>Halten, gewählte Dauer</b><br>hier 10 min, dann Blau oder BINI",
+   "it": "<b>Mantenimento, durata scelta</b><br>qui 10 min, poi blu o BINI",
+   "en": "<b>Hold, chosen duration</b><br>here 10 min, then blue or BINI"
+  },
+  "visible": {
+   "fr": "ton affichage reste visible",
+   "de": "Ihre Anzeige bleibt sichtbar",
+   "it": "la tua visualizzazione resta visibile",
+   "en": "your display stays visible"
+  },
+  "bleu": {
+   "fr": "tableau au bleu",
+   "de": "Anzeiger auf Blau",
+   "it": "tabellone sul blu",
+   "en": "board on blue"
+  },
+  "veille": {
+   "fr": "veille",
+   "de": "Ruheanzeige",
+   "it": "a riposo",
+   "en": "idle display"
+  },
+  "k1": {
+   "fr": "affichage envoyé",
+   "de": "Anzeige gesendet",
+   "it": "visualizzazione inviata",
+   "en": "display sent"
+  },
+  "k2": {
+   "fr": "question ; nouvel envoi seulement si le tableau a redémarré ou s'est mis au bleu",
+   "de": "Frage; erneut gesendet wird nur, wenn der Anzeiger neu gestartet oder auf Blau gegangen ist",
+   "it": "domanda; nuovo invio solo se il tabellone si è riavviato o è passato sul blu",
+   "en": "question; sent again only if the board has restarted or gone blue"
+  }
+ },
+ "bini": {
+  "via2": "{{palette:via2:3}}",
+  "destination": "{{palette:destination:1}}",
+  "t": {
+   "fr": "Ce que montre le tableau",
+   "de": "Was der Anzeiger zeigt",
+   "it": "Che cosa mostra il tabellone",
+   "en": "What the board shows"
+  },
+  "d": {
+   "fr": "« Ne montez pas » sur Via 2, « svpl. » sur Destination, tout le reste au bleu. Voyageurs sur le quai : ce train ne prend personne.",
+   "de": "«Ne montez pas» auf Via 2, «svpl.» auf dem Ziel, alles andere auf Blau. Für die Reisenden heisst das: Nicht einsteigen.",
+   "it": "«Ne montez pas» su Via 2, «svpl.» sulla destinazione, tutto il resto sul blu. Per i viaggiatori significa: non salire.",
+   "en": "“Ne montez pas” on Via 2, “svpl.” on Destination, everything else on blue. It tells passengers not to board."
+  },
+  "avant": {
+   "fr": "affichage d'avant",
+   "de": "Anzeige davor",
+   "it": "schermata di prima",
+   "en": "previous display"
+  },
+  "tenu": {
+   "fr": "BINI maintenu, même si le maintien est décoché",
+   "de": "BINI gehalten, auch wenn das Halten ausgeschaltet ist",
+   "it": "BINI mantenuto, anche se il mantenimento è disattivato",
+   "en": "BINI held, even if hold is unticked"
+  },
+  "clic": {
+   "fr": "Clic sur<br><b>« {{ui:affichage.bini}} »</b>",
+   "de": "Klick auf<br><b>«{{ui:affichage.bini}}»</b>",
+   "it": "Clic su<br><b>«{{ui:affichage.bini}}»</b>",
+   "en": "Click<br><b>“{{ui:affichage.bini}}”</b>"
+  },
+  "fin": {
+   "fr": "<b>Fin</b> : « {{ui:affichage.effacer}} » ou un autre envoi. Après « {{ui:liaison.deconnecter}} », le tableau passe seul au bleu en 8 min.",
+   "de": "<b>Ende</b>: «{{ui:affichage.effacer}}» oder ein anderes Senden. Nach «{{ui:liaison.deconnecter}}» geht der Anzeiger in 8 min selbst auf Blau.",
+   "it": "<b>Fine</b>: «{{ui:affichage.effacer}}» o un altro invio. Dopo «{{ui:liaison.deconnecter}}» il tabellone passa da solo sul blu in 8 min.",
+   "en": "<b>End</b>: “{{ui:affichage.effacer}}” or another send. After “{{ui:liaison.deconnecter}}”, the board goes blue by itself in 8 min."
+  },
+  "apres": {
+   "fr": "bleu ou nouvel envoi",
+   "de": "Blau oder neue Anzeige",
+   "it": "blu o nuovo invio",
+   "en": "blue or new display"
+  }
+ },
+ "bini-terminus": {
+  "axe": {
+   "fr": "Temps à partir de l'arrivée au terminus",
+   "de": "Zeit ab der Ankunft an der Endstation",
+   "it": "Tempo dall'arrivo al capolinea",
+   "en": "Time from the arrival at the terminus"
+  },
+  "arr": {
+   "fr": "le train arrive",
+   "de": "der Zug kommt an",
+   "it": "il treno arriva",
+   "en": "the train arrives"
+  },
+  "c1": {
+   "fr": "Le suivant part <b>30 min</b> après",
+   "de": "Der nächste fährt <b>30 min</b> später",
+   "it": "Il successivo parte <b>30 min</b> dopo",
+   "en": "The next one leaves <b>30 min</b> later"
+  },
+  "c2": {
+   "fr": "Le suivant part <b>8 min</b> après",
+   "de": "Der nächste fährt <b>8 min</b> später",
+   "it": "Il successivo parte <b>8 min</b> dopo",
+   "en": "The next one leaves <b>8 min</b> later"
+  },
+  "c3": {
+   "fr": "<b>Aucun</b> train suivant",
+   "de": "<b>Kein</b> weiterer Zug",
+   "it": "<b>Nessun</b> treno successivo",
+   "en": "<b>No</b> next train"
+  },
+  "b": "BINI",
+  "suivant": {
+   "fr": "train suivant",
+   "de": "nächster Zug",
+   "it": "treno successivo",
+   "en": "next train"
+  },
+  "suivant2": {
+   "fr": "suivant",
+   "de": "nächster",
+   "it": "successivo",
+   "en": "next"
+  },
+  "reste": {
+   "fr": "BINI reste affiché",
+   "de": "BINI bleibt stehen",
+   "it": "BINI resta visibile",
+   "en": "BINI stays on"
+  },
+  "m10": {
+   "fr": "départ − 10 min",
+   "de": "Abfahrt − 10 min",
+   "it": "partenza − 10 min",
+   "en": "departure − 10 min"
+  },
+  "dep": {
+   "fr": "départ",
+   "de": "Abfahrt",
+   "it": "partenza",
+   "en": "departure"
+  },
+  "dep2": {
+   "fr": "départ",
+   "de": "Abfahrt",
+   "it": "partenza",
+   "en": "departure"
+  },
+  "p2": "+ 2 min",
+  "debut": {
+   "fr": "BINI apparaît dès que le train précédent est parti. Il reste au moins 2 min après l'arrivée ; le train suivant prend sa place 10 min avant son départ, jamais plus tôt.",
+   "de": "BINI erscheint, sobald der vorherige Zug abgefahren ist. Es bleibt mindestens 2 min nach der Ankunft; der nächste Zug übernimmt 10 min vor seiner Abfahrt, nie früher.",
+   "it": "BINI appare appena il treno precedente è partito. Resta almeno 2 min dopo l'arrivo; il treno successivo prende il suo posto 10 min prima della partenza, mai prima.",
+   "en": "BINI appears as soon as the previous train has left. It stays at least 2 min after the arrival; the next train takes over 10 min before its departure, never earlier."
+  }
+ },
+ "comme-gare": {
+  "tonpc": {
+   "fr": "Ton PC",
+   "de": "Ihr PC",
+   "it": "Il tuo PC",
+   "en": "Your PC"
+  },
+  "service": {
+   "fr": "<b>Service d'horaires</b><br>transport.<br>opendata.ch",
+   "de": "<b>Fahrplandienst</b><br>transport.<br>opendata.ch",
+   "it": "<b>Servizio orari</b><br>transport.<br>opendata.ch",
+   "en": "<b>Timetable service</b><br>transport.<br>opendata.ch"
+  },
+  "internet": "Internet",
+  "cable": "RS232",
+  "h1": {
+   "fr": "Ce qui sort du PC",
+   "de": "Was den PC verlässt",
+   "it": "Che cosa esce dal PC",
+   "en": "What leaves the PC"
+  },
+  "h2": {
+   "fr": "Ce qui entre",
+   "de": "Was hereinkommt",
+   "it": "Che cosa entra",
+   "en": "What comes in"
+  },
+  "h3": {
+   "fr": "Ce qui reste sur le PC",
+   "de": "Was auf dem PC bleibt",
+   "it": "Che cosa resta sul PC",
+   "en": "What stays on the PC"
+  },
+  "b1": {
+   "fr": "<p>– la gare suivie</p><p>– la date et l'heure demandées</p><p>– parfois un train, pour vérifier son parcours</p><p>– ton adresse IP, le nom « FlapFlap » et sa version</p>",
+   "de": "<p>– der gewählte Bahnhof</p><p>– Datum und Uhrzeit der Anfrage</p><p>– manchmal ein Zug, um seinen Weg zu prüfen</p><p>– Ihre IP-Adresse, der Name «FlapFlap» und seine Version</p>",
+   "it": "<p>– la stazione seguita</p><p>– la data e l'ora richieste</p><p>– a volte un treno, per verificarne il percorso</p><p>– il tuo indirizzo IP, il nome «FlapFlap» e la sua versione</p>",
+   "en": "<p>– the station you follow</p><p>– the date and time requested</p><p>– sometimes one train, to check its route</p><p>– your IP address, the name “FlapFlap” and its version</p>"
+  },
+  "b2": {
+   "fr": "<p>– les trains, leur heure et leur voie</p><p>– le retard, quand il est connu</p><p>– la destination et les arrêts</p><p>– les trains supprimés</p>",
+   "de": "<p>– die Züge mit Zeit und Gleis</p><p>– die Verspätung, wenn bekannt</p><p>– Ziel und Halte</p><p>– ausgefallene Züge</p>",
+   "it": "<p>– i treni, con ora e binario</p><p>– il ritardo, quando è noto</p><p>– la destinazione e le fermate</p><p>– i treni soppressi</p>",
+   "en": "<p>– the trains, their time and track</p><p>– the delay, when known</p><p>– the destination and stops</p><p>– canceled trains</p>"
+  },
+  "b3": {
+   "fr": "<p>– tes compositions</p><p>– tes réglages, la voie choisie</p><p>– le journal</p><p>– les sauvegardes des modules</p>",
+   "de": "<p>– Ihre Zusammenstellungen</p><p>– Ihre Einstellungen, das gewählte Gleis</p><p>– das Protokoll</p><p>– die Sicherungen der Module</p>",
+   "it": "<p>– le tue composizioni</p><p>– le tue impostazioni, il binario scelto</p><p>– il registro</p><p>– i salvataggi dei moduli</p>",
+   "en": "<p>– your compositions</p><p>– your settings, the chosen track</p><p>– the log</p><p>– the module backups</p>"
+  }
+ },
+ "retard-panne": {
+  "p0": "{{palette:retard:4}}",
+  "lu0": {
+   "fr": "retard réel : 4 min",
+   "de": "Verspätung: 4 min",
+   "it": "ritardo reale: 4 min",
+   "en": "actual delay: 4 min"
+  },
+  "p1": "{{palette:retard:21}}",
+  "lu1": {
+   "fr": "retard réel : 23 min",
+   "de": "Verspätung: 23 min",
+   "it": "ritardo reale: 23 min",
+   "en": "actual delay: 23 min"
+  },
+  "p2": "{{palette:retard:28}}",
+  "lu2": {
+   "fr": "retard réel : 75 min",
+   "de": "Verspätung: 75 min",
+   "it": "ritardo reale: 75 min",
+   "en": "actual delay: 75 min"
+  },
+  "lu3": {
+   "fr": "retard inconnu",
+   "de": "Verspätung unbekannt",
+   "it": "ritardo sconosciuto",
+   "en": "delay unknown"
+  },
+  "t1": {
+   "fr": "Le tableau montre la palette de retard la plus proche",
+   "de": "Der Anzeiger zeigt das nächstliegende Verspätungsblatt",
+   "it": "Il tabellone mostra la paletta di ritardo più vicina",
+   "en": "The board shows the nearest delay flap"
+  },
+  "t2": {
+   "fr": "Si Internet est coupé pendant « {{ui:gare.bouton}} »",
+   "de": "Wenn das Internet während «{{ui:gare.bouton}}» ausfällt",
+   "it": "Se Internet si interrompe durante «{{ui:gare.bouton}}»",
+   "en": "If the Internet connection fails during “{{ui:gare.bouton}}”"
+  },
+  "suivi": {
+   "fr": "suivi normal",
+   "de": "normaler Betrieb",
+   "it": "funzionamento normale",
+   "en": "normal"
+  },
+  "garde": {
+   "fr": "le même train reste affiché",
+   "de": "derselbe Zug bleibt stehen",
+   "it": "resta lo stesso treno",
+   "en": "the same train stays on"
+  },
+  "bleu": {
+   "fr": "tableau au bleu",
+   "de": "Anzeiger auf Blau",
+   "it": "tabellone sul blu",
+   "en": "board on blue"
+  },
+  "reprise": {
+   "fr": "suivi repris",
+   "de": "läuft wieder",
+   "it": "ripreso",
+   "en": "resumed"
+  },
+  "coupe": {
+   "fr": "horaire injoignable",
+   "de": "Fahrplan nicht erreichbar",
+   "it": "orario non raggiungibile",
+   "en": "timetable unreachable"
+  },
+  "part": {
+   "fr": "ce train est parti",
+   "de": "dieser Zug ist abgefahren",
+   "it": "questo treno è partito",
+   "en": "this train has left"
+  },
+  "revient": {
+   "fr": "horaire de nouveau joignable",
+   "de": "Fahrplan wieder erreichbar",
+   "it": "orario di nuovo raggiungibile",
+   "en": "timetable reachable again"
+  },
+  "essais": {
+   "fr": "FlapFlap réessaie seul après 1, 2, 4, puis toutes les 5 min. Si BINI est affiché au moment de la coupure, il reste affiché.",
+   "de": "FlapFlap versucht es selbst wieder: nach 1, 2, 4 und dann alle 5 min. Steht beim Ausfall BINI auf dem Anzeiger, bleibt es stehen.",
+   "it": "FlapFlap riprova da solo dopo 1, 2, 4 e poi ogni 5 min. Se al momento dell'interruzione è visibile BINI, resta visibile.",
+   "en": "FlapFlap tries again by itself after 1, 2, 4, then every 5 min. If BINI is on the board when it fails, it stays on."
+  }
+ },
+ "isoler": {
+  "n0": "000",
+  "n1": "001",
+  "n2": "002",
+  "n3": "003",
+  "n4": "004",
+  "n5": "005",
+  "n6": "006",
+  "n7": "007",
+  "avant": {
+   "fr": "Tableau complet",
+   "de": "Anzeiger komplett",
+   "it": "Tabellone completo",
+   "en": "Complete board"
+  },
+  "apres": {
+   "fr": "Module 004 isolé",
+   "de": "Modul 004 allein",
+   "it": "Modulo 004 isolato",
+   "en": "Module 004 on its own"
+  },
+  "d1": {
+   "fr": "Seul le 007, la plus haute adresse, peut être réglé sans rien débrancher.",
+   "de": "Nur 007, die höchste Adresse, lässt sich einstellen, ohne etwas auszustecken.",
+   "it": "Solo il 007, l'indirizzo più alto, si può regolare senza staccare nulla.",
+   "en": "Only 007, the highest address, can be set up without unplugging anything."
+  },
+  "d2": {
+   "fr": "Hors tension, débranche la prise à 4 fils des sept autres modules.",
+   "de": "Spannungsfrei: bei den sieben anderen Modulen den 4-poligen Stecker ausziehen.",
+   "it": "Fuori tensione, stacca la presa a 4 fili degli altri sette moduli.",
+   "en": "With the power off, unplug the 4-wire connector of the other seven modules."
+  }
+ },
+ "calibration": {
+  "step": "STEP",
+  "pulse": "PULSE",
+  "pal": "{{palette:destination:14}}",
+  "pal2": "{{palette:destination:14}}",
+  "num": "14",
+  "h1": {
+   "fr": "Un tour",
+   "de": "Eine Umdrehung",
+   "it": "Un giro",
+   "en": "One full turn"
+  },
+  "h2": {
+   "fr": "Palette imprimée",
+   "de": "Bedrucktes Blatt",
+   "it": "Paletta stampata",
+   "en": "Printed flap"
+  },
+  "h3": {
+   "fr": "Chute",
+   "de": "Blatt fällt",
+   "it": "Caduta",
+   "en": "Drop"
+  },
+  "h4": {
+   "fr": "Son numéro",
+   "de": "Seine Nummer",
+   "it": "Il suo numero",
+   "en": "Its number"
+  },
+  "h5": {
+   "fr": "Vérifier",
+   "de": "Prüfen",
+   "it": "Verificare",
+   "en": "Check"
+  },
+  "b1": {
+   "fr": "Le module tourne tout seul une fois. Il doit tourner rond.",
+   "de": "Das Modul dreht einmal von selbst. Es muss gleichmässig laufen.",
+   "it": "Il modulo fa un giro da solo. Deve girare regolare.",
+   "en": "The module turns once by itself. It must run smoothly."
+  },
+  "b2": {
+   "fr": "Clique jusqu'à voir une palette avec un texte.",
+   "de": "Klicken, bis ein Blatt mit Text sichtbar ist.",
+   "it": "Clicca finché vedi una paletta con un testo.",
+   "en": "Click until you see a flap with text on it."
+  },
+  "b3": {
+   "fr": "Un clic à la fois, jusqu'à ce qu'une palette tombe.",
+   "de": "Einzeln klicken, bis ein Blatt fällt.",
+   "it": "Un clic alla volta, finché una paletta cade.",
+   "en": "One click at a time, until a flap drops."
+  },
+  "b4": {
+   "fr": "Tape le numéro de la palette visible <b>après</b> la chute.",
+   "de": "Die Nummer des Blatts eingeben, das <b>nach</b> dem Fallen sichtbar ist.",
+   "it": "Scrivi il numero della paletta visibile <b>dopo</b> la caduta.",
+   "en": "Type the number of the flap you see <b>after</b> the drop."
+  },
+  "b5": {
+   "fr": "Compte les clics jusqu'à la chute suivante.<br>62 positions : 7 à 11<br>40 positions : 8 à 12",
+   "de": "Die Klicks bis zum nächsten Fallen zählen.<br>62 Positionen: 7 bis 11<br>40 Positionen: 8 bis 12",
+   "it": "Conta i clic fino alla caduta successiva.<br>62 posizioni: da 7 a 11<br>40 posizioni: da 8 a 12",
+   "en": "Count the clicks to the next drop.<br>62 positions: 7 to 11<br>40 positions: 8 to 12"
+  },
+  "compte": {
+   "fr": "9 clics",
+   "de": "9 Klicks",
+   "it": "9 clic",
+   "en": "9 clicks"
+  }
+ },
+ "arbre-rien-ne-bouge": {
+  "depart": {
+   "fr": "L'affichage est envoyé, aucune palette ne bouge",
+   "de": "Anzeige gesendet, kein Blatt bewegt sich",
+   "it": "Visualizzazione inviata, nessuna paletta si muove",
+   "en": "Display sent, no flap moves"
+  },
+  "oui": {
+   "fr": "oui",
+   "de": "ja",
+   "it": "sì",
+   "en": "yes"
+  },
+  "non": {
+   "fr": "non",
+   "de": "nein",
+   "it": "no",
+   "en": "no"
+  },
+  "q1": {
+   "fr": "Lis-tu « {{ui:simulateur.badge}} » en haut de la fenêtre ?",
+   "de": "Steht oben im Fenster «{{ui:simulateur.badge}}»?",
+   "it": "In alto nella finestra leggi «{{ui:simulateur.badge}}»?",
+   "en": "Does the top of the window say “{{ui:simulateur.badge}}”?"
+  },
+  "a1": {
+   "fr": "Tu parles à un tableau simulé : « {{ui:entete.parametres}} », « {{ui:parametres.avance}} », « {{ui:simulateur.relancer.vers_materiel}} ».",
+   "de": "Sie steuern einen simulierten Anzeiger: «{{ui:entete.parametres}}», «{{ui:parametres.avance}}», «{{ui:simulateur.relancer.vers_materiel}}».",
+   "it": "Parli con un tabellone simulato: «{{ui:entete.parametres}}», «{{ui:parametres.avance}}», «{{ui:simulateur.relancer.vers_materiel}}».",
+   "en": "You are driving a simulated board: “{{ui:entete.parametres}}”, “{{ui:parametres.avance}}”, “{{ui:simulateur.relancer.vers_materiel}}”."
+  },
+  "q2": {
+   "fr": "Un voyant du contrôleur COTAP-I s'allume-t-il, ou clignote-t-il ?",
+   "de": "Leuchtet oder blinkt eine Lampe an der Steuerung COTAP-I?",
+   "it": "Una spia del controllore COTAP-I è accesa o lampeggia?",
+   "en": "Is any light on the COTAP-I controller on or blinking?"
+  },
+  "a2": {
+   "fr": "Pas de courant : contrôle les fiches, les disjoncteurs, puis l'interrupteur 1/0.",
+   "de": "Kein Strom: Netzstecker, Schutzschalter, dann Schalter 1/0 prüfen.",
+   "it": "Manca la corrente: controlla le spine, gli interruttori automatici, poi l'interruttore 1/0.",
+   "en": "No power: check the mains plugs, the circuit breakers, then the 1/0 switch."
+  },
+  "q3": {
+   "fr": "L'interrupteur 1/0 du bloc 30 V est-il sur 1 ?",
+   "de": "Steht der Schalter 1/0 am 30-V-Netzteil auf 1?",
+   "it": "L'interruttore 1/0 dell'alimentatore 30 V è su 1?",
+   "en": "Is the 1/0 switch on the 30 V supply set to 1?"
+  },
+  "a3": {
+   "fr": "Mets-le sur 1, puis renvoie l'affichage.",
+   "de": "Auf 1 stellen, dann die Anzeige erneut senden.",
+   "it": "Mettilo su 1, poi invia di nuovo.",
+   "en": "Set it to 1, then send the display again."
+  },
+  "q4": {
+   "fr": "L'interrupteur de la carte du contrôleur est-il en bas ?",
+   "de": "Ist der Schalter auf der Steuerkarte unten?",
+   "it": "L'interruttore della scheda del controllore è in basso?",
+   "en": "Is the switch on the controller card down?"
+  },
+  "a4": {
+   "fr": "En haut, il ignore le PC. Mets-le en bas, puis renvoie l'affichage.",
+   "de": "Oben ignoriert sie den PC. Nach unten stellen, dann erneut senden.",
+   "it": "In alto ignora il PC. Mettilo in basso, poi invia di nuovo.",
+   "en": "Up means it ignores the PC. Set it down, then send the display again."
+  },
+  "q5": {
+   "fr": "Change une seule palette et renvoie. Bouge-t-elle ?",
+   "de": "Nur ein Blatt ändern und erneut senden. Bewegt es sich?",
+   "it": "Cambia una sola paletta e invia di nuovo. Si muove?",
+   "en": "Change a single flap and send again. Does it move?"
+  },
+  "a5": {
+   "fr": "Tout va bien : le tableau montrait déjà ce que tu demandais.",
+   "de": "Alles in Ordnung: Der Anzeiger zeigte schon, was Sie wollten.",
+   "it": "Tutto bene: il tabellone mostrava già quello che chiedevi.",
+   "en": "All is well: the board was already showing what you asked for."
+  },
+  "q6": {
+   "fr": "Passe en relecture et clique sur « {{ui:affichage.lire_etat}} ». Le tableau répond-il ?",
+   "de": "Auf Rücklesen umstellen und «{{ui:affichage.lire_etat}}» anklicken. Antwortet der Anzeiger?",
+   "it": "Passa alla rilettura e clicca su «{{ui:affichage.lire_etat}}». Il tabellone risponde?",
+   "en": "Switch to readback and click “{{ui:affichage.lire_etat}}”. Does the board answer?"
+  },
+  "a6": {
+   "fr": "La liaison marche. Lis l'alerte dans le journal, ou coupe le bloc 30 V une minute et recommence.",
+   "de": "Die Verbindung steht. Warnung im Protokoll lesen, oder das 30-V-Netzteil 1 min ausschalten und neu versuchen.",
+   "it": "La connessione funziona. Leggi l'avviso nel registro, o spegni l'alimentatore 30 V per 1 min e riprova.",
+   "en": "The connection works. Read the alert in the log, or switch the 30 V supply off for 1 min and try again."
+  },
+  "fin": {
+   "fr": "C'est la liaison : [[panne-liaison]].",
+   "de": "Es ist die Verbindung: [[panne-liaison]].",
+   "it": "È la connessione: [[panne-liaison]].",
+   "en": "It is the connection: [[panne-liaison]]."
+  }
+ },
+ "arbre-liaison": {
+  "depart": {
+   "fr": "Le tableau ne répond pas",
+   "de": "Der Anzeiger antwortet nicht",
+   "it": "Il tabellone non risponde",
+   "en": "The board does not answer"
+  },
+  "oui": {
+   "fr": "oui",
+   "de": "ja",
+   "it": "sì",
+   "en": "yes"
+  },
+  "non": {
+   "fr": "non",
+   "de": "nein",
+   "it": "no",
+   "en": "no"
+  },
+  "q1": {
+   "fr": "Le port choisi est-il celui qui apparaît quand tu branches l'adaptateur ?",
+   "de": "Ist der gewählte Port der, der beim Einstecken des Adapters erscheint?",
+   "it": "La porta scelta è quella che appare quando colleghi l'adattatore?",
+   "en": "Is the chosen port the one that appears when you plug the adapter in?"
+  },
+  "a1": {
+   "fr": "Choisis-le : « {{ui:entete.parametres}} », « {{ui:parametres.connexion}} ».",
+   "de": "Diesen wählen: «{{ui:entete.parametres}}», «{{ui:parametres.connexion}}».",
+   "it": "Sceglila: «{{ui:entete.parametres}}», «{{ui:parametres.connexion}}».",
+   "en": "Choose that one: “{{ui:entete.parametres}}”, “{{ui:parametres.connexion}}”."
+  },
+  "q2": {
+   "fr": "Dans les paramètres, lis-tu « {{ui:verifie.conforme}} » ?",
+   "de": "Steht in den Einstellungen «{{ui:verifie.conforme}}»?",
+   "it": "Nelle impostazioni leggi «{{ui:verifie.conforme}}»?",
+   "en": "Do the settings say “{{ui:verifie.conforme}}”?"
+  },
+  "a2": {
+   "fr": "Clique sur « {{ui:verifie.revenir}} ».",
+   "de": "«{{ui:verifie.revenir}}» anklicken.",
+   "it": "Clicca su «{{ui:verifie.revenir}}».",
+   "en": "Click “{{ui:verifie.revenir}}”."
+  },
+  "q3": {
+   "fr": "La DB25 est-elle vissée sur la prise « PC RS232 » ?",
+   "de": "Ist die DB25 am Anschluss «PC RS232» festgeschraubt?",
+   "it": "La DB25 è avvitata sulla presa «PC RS232»?",
+   "en": "Is the DB25 screwed onto the “PC RS232” connector?"
+  },
+  "a3": {
+   "fr": "Mets hors tension, puis déplace le câble.",
+   "de": "Spannungsfrei machen, dann das Kabel umstecken.",
+   "it": "Togli tensione, poi sposta il cavo.",
+   "en": "Switch the power off, then move the cable."
+  },
+  "regarde": {
+   "fr": "Clique sur « {{ui:affichage.lire_etat}} » et regarde les deux voyants du bas de la carte du contrôleur",
+   "de": "«{{ui:affichage.lire_etat}}» anklicken und die zwei untersten Lampen der Steuerkarte beobachten",
+   "it": "Clicca su «{{ui:affichage.lire_etat}}» e guarda le due spie in basso sulla scheda del controllore",
+   "en": "Click “{{ui:affichage.lire_etat}}” and watch the two bottom lights on the controller card"
+  },
+  "v1": {
+   "fr": "Les deux clignotent",
+   "de": "Beide blinken",
+   "it": "Lampeggiano entrambe",
+   "en": "Both blink"
+  },
+  "v2": {
+   "fr": "Seul celui de droite clignote",
+   "de": "Nur die rechte blinkt",
+   "it": "Lampeggia solo quella di destra",
+   "en": "Only the right one blinks"
+  },
+  "v3": {
+   "fr": "Aucun ne bouge",
+   "de": "Keine reagiert",
+   "it": "Nessuna reagisce",
+   "en": "Neither reacts"
+  },
+  "r1": {
+   "fr": "La réponse se perd en route : fil de retour du câble (broche 2) ou adaptateur.",
+   "de": "Die Antwort geht unterwegs verloren: Rückleitung des Kabels (Pin 2) oder Adapter.",
+   "it": "La risposta si perde: filo di ritorno del cavo (piedino 2) o adattatore.",
+   "en": "The answer is lost on the way: return wire of the cable (pin 2) or adapter."
+  },
+  "r2": {
+   "fr": "Il reçoit mais ne répond pas : fils de commande du câble (RTS, CTS) ou réglages de la carte.",
+   "de": "Sie empfängt, antwortet aber nicht: Steuerleitungen des Kabels (RTS, CTS) oder Einstellungen der Karte.",
+   "it": "Riceve ma non risponde: fili di comando del cavo (RTS, CTS) o impostazioni della scheda.",
+   "en": "It receives but does not answer: control wires of the cable (RTS, CTS) or card settings."
+  },
+  "r3": {
+   "fr": "Rien n'arrive : mauvais port, mauvaise prise, ou câble coupé.",
+   "de": "Es kommt nichts an: falscher Port, falscher Anschluss oder Kabelbruch.",
+   "it": "Non arriva nulla: porta sbagliata, presa sbagliata o cavo interrotto.",
+   "en": "Nothing arrives: wrong port, wrong connector or broken cable."
+  }
+ },
+ "arbre-palette": {
+  "depart": {
+   "fr": "Un module montre autre chose que prévu",
+   "de": "Ein Modul zeigt etwas anderes als erwartet",
+   "it": "Un modulo mostra altro rispetto al previsto",
+   "en": "One module shows something else"
+  },
+  "oui": {
+   "fr": "oui",
+   "de": "ja",
+   "it": "sì",
+   "en": "yes"
+  },
+  "non": {
+   "fr": "non",
+   "de": "nein",
+   "it": "no",
+   "en": "no"
+  },
+  "q1": {
+   "fr": "Tourne-t-il ou vibre-t-il sans fin ?",
+   "de": "Dreht oder vibriert es endlos?",
+   "it": "Gira o vibra senza fine?",
+   "en": "Does it turn or vibrate endlessly?"
+  },
+  "a1": {
+   "fr": "Mets son champ sur « {{ui:cotapi.module_absent}} » et envoie. Puis passe à la question 3.",
+   "de": "Sein Feld auf «{{ui:cotapi.module_absent}}» stellen und senden. Dann weiter bei Frage 3.",
+   "it": "Metti il suo campo su «{{ui:cotapi.module_absent}}» e invia. Poi vai alla domanda 3.",
+   "en": "Set its field to “{{ui:cotapi.module_absent}}” and send. Then go to question 3."
+  },
+  "q2": {
+   "fr": "Un autre module montre-t-il son texte à sa place ?",
+   "de": "Zeigt ein anderes Modul seinen Text?",
+   "it": "Un altro modulo mostra il suo testo al suo posto?",
+   "en": "Is another module showing its text instead?"
+  },
+  "a2": {
+   "fr": "Adresses échangées. Confirme avec STEP sur chacun, puis répare-les un par un.",
+   "de": "Adressen vertauscht. Mit STEP an jedem prüfen, dann einzeln reparieren.",
+   "it": "Indirizzi scambiati. Conferma con STEP su ciascuno, poi riparali uno alla volta.",
+   "en": "Addresses swapped. Confirm with STEP on each one, then repair them one at a time."
+  },
+  "q3": {
+   "fr": "Vue « {{ui:vue.modules}} » : son type est-il celui du tableau des adresses ?",
+   "de": "Ansicht «{{ui:vue.modules}}»: Stimmt sein Typ mit der Adresstabelle überein?",
+   "it": "Vista «{{ui:vue.modules}}»: il suo tipo è quello della tabella degli indirizzi?",
+   "en": "“{{ui:vue.modules}}” view: does its type match the address table?"
+  },
+  "a3": {
+   "fr": "Répare d'abord le type. Ne calibre jamais un module au type faux.",
+   "de": "Zuerst den Typ reparieren. Nie ein Modul mit falschem Typ kalibrieren.",
+   "it": "Ripara prima il tipo. Non calibrare mai un modulo con il tipo sbagliato.",
+   "en": "Repair the type first. Never calibrate a module with the wrong type."
+  },
+  "q4": {
+   "fr": "L'écart est-il toujours le même ?",
+   "de": "Ist die Abweichung immer gleich?",
+   "it": "Lo scarto è sempre lo stesso?",
+   "en": "Is it always off by the same amount?"
+  },
+  "a4": {
+   "fr": "Son zéro est décalé : calibre-le.",
+   "de": "Sein Nullpunkt ist verschoben: kalibrieren.",
+   "it": "Il suo zero è spostato: calibralo.",
+   "en": "Its zero has shifted: calibrate it."
+  },
+  "fin": {
+   "fr": "Écart au hasard : hors tension, cherche une palette coincée.",
+   "de": "Zufällige Abweichung: spannungsfrei machen und ein verklemmtes Blatt suchen.",
+   "it": "Scarto casuale: togli tensione e cerca una paletta incastrata.",
+   "en": "Random error: switch the power off and look for a jammed flap."
+  }
+ },
+ "arbre-depart": {
+  "depart": {
+   "fr": "Que vois-tu ?",
+   "de": "Was sehen Sie?",
+   "it": "Che cosa vedi?",
+   "en": "What do you see?"
+  },
+  "v1": {
+   "fr": "Fumée, odeur, disjoncteur qui saute",
+   "de": "Rauch, Geruch, Schutzschalter löst aus",
+   "it": "Fumo, odore, interruttore che scatta",
+   "en": "Smoke, smell, breaker tripping"
+  },
+  "s1": {
+   "fr": "Coupe tous les disjoncteurs. Ne remets pas le courant.",
+   "de": "Alle Schutzschalter ausschalten. Nicht wieder einschalten.",
+   "it": "Disinserisci tutti gli interruttori automatici. Non ridare corrente.",
+   "en": "Switch off all the circuit breakers. Do not switch back on."
+  },
+  "v2": {
+   "fr": "Aucune palette ne bouge",
+   "de": "Kein Blatt bewegt sich",
+   "it": "Nessuna paletta si muove",
+   "en": "No flap moves"
+  },
+  "s2": {
+   "fr": "[[panne-affichage]]",
+   "de": "[[panne-affichage]]",
+   "it": "[[panne-affichage|page]]",
+   "en": "[[panne-affichage]]"
+  },
+  "v3": {
+   "fr": "Pas de connexion ou pas de réponse",
+   "de": "Keine Verbindung oder keine Antwort",
+   "it": "Nessuna connessione o risposta",
+   "en": "No connection or no answer"
+  },
+  "s3": {
+   "fr": "[[panne-liaison]]",
+   "de": "[[panne-liaison]]",
+   "it": "[[panne-liaison|page]]",
+   "en": "[[panne-liaison]]"
+  },
+  "v4": {
+   "fr": "Un seul module est faux",
+   "de": "Nur ein Modul ist falsch",
+   "it": "Un solo modulo è sbagliato",
+   "en": "A single module is wrong"
+  },
+  "s4": {
+   "fr": "[[panne-module]]",
+   "de": "[[panne-module]]",
+   "it": "[[panne-module|page]]",
+   "en": "[[panne-module]]"
+  },
+  "v5": {
+   "fr": "FlapFlap montre un message",
+   "de": "FlapFlap zeigt eine Meldung",
+   "it": "FlapFlap mostra un messaggio",
+   "en": "FlapFlap shows a message"
+  },
+  "s5": {
+   "fr": "[[messages]]",
+   "de": "[[messages]]",
+   "it": "[[messages|page]]",
+   "en": "[[messages]]"
+  }
+ },
+ "bref-1": {
+  "v": "< 2 V",
+  "a": {
+   "fr": "secteur",
+   "de": "Netz",
+   "it": "rete",
+   "en": "mains"
+  },
+  "b": {
+   "fr": "tout est éteint",
+   "de": "alles dunkel",
+   "it": "tutto spento",
+   "en": "all lights off"
+  },
+  "c": {
+   "fr": "mesure",
+   "de": "Messung",
+   "it": "misura",
+   "en": "meter"
+  }
+ },
+ "bref-2": {
+  "a": {
+   "fr": "adaptateur, câble croisé",
+   "de": "Adapter, gekreuztes Kabel",
+   "it": "adattatore, cavo incrociato",
+   "en": "adapter, crossed cable"
+  },
+  "b": {
+   "fr": "prise DB25<br>« PC RS232 »",
+   "de": "DB25-Anschluss<br>«PC RS232»",
+   "it": "presa DB25<br>«PC RS232»",
+   "en": "DB25 connector<br>“PC RS232”"
+  }
+ },
+ "bref-3": {
+  "a": {
+   "fr": "interrupteur de la carte : en bas",
+   "de": "Schalter der Karte: unten",
+   "it": "interruttore della scheda: in basso",
+   "en": "card switch: down"
+  },
+  "b": {
+   "fr": "puis le secteur",
+   "de": "dann das Netz",
+   "it": "poi la rete",
+   "en": "then the mains"
+  },
+  "c": {
+   "fr": "bloc 30 V sur 1",
+   "de": "30-V-Netzteil auf 1",
+   "it": "alimentatore 30 V su 1",
+   "en": "30 V supply to 1"
+  }
+ },
+ "bref-4": {
+  "f": "F",
+  "a": "FLAPFLAP_{{VERSION}}<br>_x64-setup.exe",
+  "b": {
+   "fr": "double-clic",
+   "de": "Doppelklick",
+   "it": "doppio clic",
+   "en": "double-click"
+  },
+  "c": "FLAPFLAP"
+ },
+ "bref-5": {
+  "t": "{{ui:assistant.titre}}",
+  "gare": "{{ui:panneau.gare}}",
+  "vg": {
+   "fr": "Sierre",
+   "de": "Siders",
+   "it": "Sierre",
+   "en": "Sierre"
+  },
+  "voie": "{{ui:panneau.voie}}",
+  "vv": "3",
+  "port": "{{ui:parametres.port}}",
+  "vp": "COM5"
+ },
+ "bref-6": {
+  "p1": "14:32",
+  "p2": "{{palette:via1:15}}",
+  "p3": "{{palette:destination:12}}",
+  "env": "{{ui:affichage.envoyer}}",
+  "d": {
+   "fr": "les palettes tournent quelques secondes",
+   "de": "die Blätter drehen einige Sekunden",
+   "it": "le palette girano per qualche secondo",
+   "en": "the flaps turn for a few seconds"
+  }
+ }
+}

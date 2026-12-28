@@ -1,0 +1,60 @@
+<chapitre sous="Prüfen, was der Anzeiger zeigt, und es dort stehen lassen.">
+<avant><ul><li>Eine gesendete Anzeige ([[composer]]).</li><li>Der Modus «{{ui:liaison.relecture}}» für die Kontrolle.</li></ul></avant>
+<h2 id="relecture">Das Ergebnis lesen</h2>
+<idx t="Rücklesen"/><idx t="Abweichung"/>
+<p>13 Sekunden nach dem Senden fragt FlapFlap den Anzeiger ab und vergleicht seine Antwort mit dem, was es gesendet hat. Das Ergebnis steht über der Vorschau.</p>
+<vue src="relecture-ecart" x="12" y="92" w="1076" h="222" alt="Rücklesen mit einer Abweichung bei Via 2">Eine Abweichung: Das Modul {{ui:module.via2}} zeigt nach eigener Angabe etwas anderes als vorgesehen.</vue>
+<table class="cle"><thead><tr><th style="width:66mm">Meldung</th><th>Bedeutung, und wie weiter</th></tr></thead>
+<tr><td>{{ui:relu.identique_envoi}}</td><td>Jedes Modul meldet die richtige Position.</td></tr>
+<tr><td>{{ui:relu.identique_composition}}</td><td>Ebenso. Seit dem Verbinden wurde nichts gesendet: FlapFlap vergleicht mit Ihrer Zusammenstellung.</td></tr>
+<tr><td>{{ui:relu.ecarts|n=1|liste=…}}</td><td>Ein Modul ist nicht angekommen. Warten Sie einige Sekunden, klicken Sie auf <b>{{ui:affichage.lire_etat}}</b> und senden Sie dann noch einmal. Bleibt es falsch: [[panne-module]].</td></tr>
+<tr><td>{{ui:relu.pas_encore}}</td><td>Seit dem Verbinden oder dem letzten Senden wurde nichts gelesen. Nach Blau, nach BINI oder bei einem verfolgten Zug liest FlapFlap nicht von selbst zurück: Klicken Sie auf <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
+<tr><td>{{ui:relu.indisponible}}</td><td>Klicken Sie auf <b>{{ui:relu.activer}}</b>.</td></tr>
+<tr><td>{{ui:relu.illisible}}</td><td>Wiederholen Sie <b>{{ui:affichage.lire_etat}}</b>. Bleibt es so: [[panne-liaison]].</td></tr></table>
+<p>Sie ändern nach dem Senden ein Feld? Eine Zeile über den Feldern erinnert daran, was zuletzt gesendet wurde: «{{ui:affichage.au_tableau|texte=…}}»</p>
+<avertissement titre="Der Anzeiger sieht seine Blätter nicht"><p>Ein Modul meldet die Position, auf der es zu stehen <b>glaubt</b>. Ist sein Nullpunkt verschoben, schreibt FlapFlap «wie gesendet», während Ihr Auge einen anderen Text sieht. Ihr Auge hat recht: [[calibrer]].</p></avertissement>
+
+<h2 id="maintien">Die Anzeige halten</h2>
+<idx t="Halten"/><idx t="Auf Blau stellen"/>
+<p>Ohne Dialog mit dem PC stellt die Steuerung den Anzeiger nach <b>8 Minuten</b> von selbst auf Blau. Diese Frist steckt im Anzeiger, FlapFlap kann sie nicht ändern. Damit Ihre Anzeige bleibt, muss der PC mit ihm sprechen.</p>
+<schema src="maintien" alt="Vier Zeitachsen: Halten ausgeschaltet, Halten bei nur senden, Halten mit Rücklesen, gewählte Dauer und dann Ruheanzeige">Was nach dem Senden mit der Anzeige geschieht.</schema>
+<ol class="etapes"><li>Öffnen Sie {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. Das Kästchen <b>{{ui:parametres.maintenir}}</b> ist als Standard ausgewählt: Lassen Sie es so.</li>
+<li>Lassen Sie FlapFlap offen und verbunden.</li>
+<li>Verhindern Sie, dass der PC einschläft: Suchen Sie in den Einstellungen von Windows nach dem Energiesparmodus und stellen Sie ein, dass er nie eintritt.</li></ol>
+<voir><p>Nach 10 Minuten zeigt der Anzeiger immer noch Ihre Anzeige.</p></voir>
+<sinon><p>Er ist blau: Der PC ist eingeschlafen, oder die Verbindung ist abgebrochen. Schauen Sie im Protokoll nach der Uhrzeit der letzten Meldung.</p></sinon>
+
+<h2 id="veille">Die Anzeigedauer und die Ruheanzeige wählen</h2>
+<idx t="Anzeigedauer"/><idx t="Ruheanzeige"/>
+<p>Als Standard bleibt Ihre Anzeige unbegrenzt stehen. Sie können eine Dauer wählen. Danach versetzt FlapFlap den Anzeiger in <b>Ruhe</b>: alles auf Blau, oder BINI. <span class="sim">{{t:simule}}</span></p>
+<div class="deux g"><div><ol class="etapes"><li>Lassen Sie unter {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}} das Kästchen <b>{{ui:parametres.maintenir}}</b> ausgewählt.</li>
+<li><b>{{ui:reglage.affichage.duree_min}}</b>: Wählen Sie <b>{{ui:reglage.affichage.duree_min.limitee}}</b> und dann eine Anzahl Minuten, von 1 bis 1440 (ein Tag).</li>
+<li><b>{{ui:reglage.affichage.veille}}</b>: Wählen Sie <b>{{ui:reglage.affichage.veille.bleu}}</b> oder <b>{{ui:reglage.affichage.veille.bini}}</b>.</li>
+<li>Senden Sie Ihre Anzeige. Die Dauer beginnt, wenn das Senden beendet ist.</li></ol></div>
+<vue src="parametres-veille" x="225" y="380" w="720" h="286" alt="Die Einstellungen Anzeigedauer und Ruheanzeige">Hier 30 Minuten, dann BINI.</vue></div>
+<voir><p>Über den Feldern: «{{ui:veille.compte|heure=14:45|ensuite=BINI}}». Zu dieser Zeit wechselt der Anzeiger, und die Zeile lautet «{{ui:veille.en_veille|montre=BINI}}».</p></voir>
+<sinon titre="BINI unmöglich"><p>Der Grund steht da, und FlapFlap nimmt Blau ([[bleu-bini.grise]]).</p></sinon>
+<attention titre="Lassen Sie FlapFlap offen und verbunden"><p>FlapFlap zählt die Zeit und sendet die Ruheanzeige. Ist es geschlossen oder getrennt, geht der Anzeiger nach 8 Minuten auf Blau, was immer Sie eingestellt haben.</p></attention>
+<table class="cle"><thead><tr><th style="width:66mm">Was Sie tun</th><th>Was mit der Dauer geschieht</th></tr></thead>
+<tr><td>Sie senden eine andere Anzeige</td><td>Sie beginnt wieder bei null.</td></tr>
+<tr><td>Sie ändern die Dauer</td><td>Sie beginnt jetzt neu. Wenn Sie die Ruheanzeige ändern, verschiebt sich das Ende nicht.</td></tr>
+<tr><td>Sie wählen {{ui:parametres.maintenir}} ab und dann wieder aus</td><td>Sie beginnt jetzt neu. Nach mehr als 8 Minuten ohne Dialog kann der Anzeiger auf Blau gegangen sein: FlapFlap zählt nicht mehr und sendet nichts. Senden Sie Ihre Anzeige noch einmal.</td></tr>
+<tr><td>{{ui:affichage.effacer}}, {{ui:affichage.bini}}</td><td>Sie entfällt. Von Hand gewähltes Blau und BINI bleiben unbegrenzt.</td></tr>
+<tr><td>{{ui:gare.bouton}}</td><td>Sie läuft weiter, bis das Folgen zum ersten Mal sendet, und entfällt dann: Das Folgen entscheidet. Sie beginnt, wenn Sie es beenden und noch ein Zug angezeigt ist.</td></tr>
+<tr><td>Sie trennen die Verbindung, oder das Kabel löst sich</td><td>Sie entfällt. Neu verbinden sendet nichts, und der Anzeiger geht nach 8 Minuten auf Blau: Senden Sie Ihre Anzeige noch einmal.</td></tr>
+<tr><td>Der PC schläft, wenn die Dauer endet</td><td>Wacht er auf und steht die Verbindung noch, wird die Ruheanzeige innert 15 Sekunden gesendet. Die alte Anzeige wird nicht noch einmal gesendet.</td></tr></table>
+
+<h2 id="absent">Ein Modul ausser Betrieb setzen</h2>
+<idx t="fehlendes Modul"/>
+<p>Ein Modul dreht endlos oder macht Lärm? Sie können es bis zur Reparatur ausschliessen.</p>
+<ol class="etapes"><li>Öffnen Sie die Liste seines Felds und wählen Sie «@», <b>{{ui:cotapi.module_absent}}</b>.</li>
+<li>Klicken Sie auf <b>{{ui:affichage.envoyer}}</b>.</li></ol>
+<voir><p>Die Steuerung gibt diesem Modul keine Befehle mehr. Die anderen funktionieren wie vorher.</p></voir>
+
+<h2 id="journal">Das Protokoll</h2>
+<idx t="Protokoll"/>
+<p>{{touches:raccourci.journal}} öffnet es unten im Fenster. Es nennt die Uhrzeit jeder Aktion, jede Antwort und jede Warnung.</p>
+<vue src="etat-journal" x="0" y="534" w="1100" h="165" alt="Das Protokoll nach Zustand lesen">Das Protokoll nach <b>{{ui:affichage.lire_etat}}</b>. Die Zeilen S0 bis R4 sind in [[reponses]] erklärt.</vue>
+<ul><li>Das Kästchen <b>{{ui:journal.detail}}</b> fügt die genauen Telegramme hinzu, hexadezimal.</li>
+<li>Zum Kopieren: mit der Maus auswählen, dann <kbd>Strg</kbd> <kbd>C</kbd>.</li>
+<li>Es verschwindet, wenn Sie FlapFlap schliessen. Um es zu behalten, exportieren Sie eine Diagnose ([[fichiers.aide]]).</li></ul>

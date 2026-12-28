@@ -1,0 +1,31 @@
+<chapitre sous="Noch im Anzeiger, aber nicht mehr gültig.">
+<idx t="veraltete Blätter"/>
+<h2 id="pourquoi">Warum ein Blatt veraltet ist</h2>
+<p>Die Blätter bleiben jahrelang in den Modulen. In dieser Zeit erhalten Züge neue Namen und Linien werden eingestellt. In Siders sind auf der Liste der Blätter jene gekennzeichnet, die nicht mehr gebraucht werden. Sie drehen noch, und Sie können sie senden: FlapFlap weist Sie nur darauf hin.</p>
+
+<h2 id="choix">Anzeigen, kennzeichnen oder ausblenden</h2>
+<ol class="etapes"><li>Öffnen Sie {{ui:entete.parametres}} &gt; {{ui:parametres.disposition}}.</li>
+<li>Wählen Sie <b>{{ui:reglage.disposition.palettes_obsoletes.afficher}}</b>, <b>{{ui:reglage.disposition.palettes_obsoletes.signaler}}</b> oder <b>{{ui:reglage.disposition.palettes_obsoletes.cacher}}</b>.</li></ol>
+<schema src="obsoletes" principe="non" alt="Dieselbe Liste mit den drei Einstellungen: anzeigen, kennzeichnen, ausblenden">Dieselbe Liste mit den drei Einstellungen.</schema>
+<p>Sind sie ausgeblendet, steht unten in der Liste, wie viele es sind. <b>{{ui:liste.montrer_cachees}}</b> holt sie zurück, bis Sie die Liste schliessen.</p>
+
+<h2 id="main">Den Zustand eines Blatts ändern</h2>
+<idx t="Kästchen «veraltet»"/>
+<p>Die ursprüngliche Liste passt Ihnen nicht? Entscheiden Sie selbst, Blatt für Blatt.</p>
+<div class="deux g"><div><ol class="etapes"><li>Öffnen Sie die Liste des Moduls.</li>
+<li>Wählen Sie das Kästchen des Blatts aus, um es als veraltet zu markieren. Wählen Sie es ab, um das Blatt gültig zu machen. Mit der Tastatur: {{touches:raccourci.obsolete}} auf der gewählten Zeile.</li>
+<li>Schliessen Sie die Liste mit <kbd>Esc</kbd>.</li></ol>
+<p>Es wird nichts gesendet, ausser während «{{ui:gare.bouton}}», wenn der angezeigte Zug dieses Blatt verwendet. Ihre Wahl gilt nur für diesen Anzeiger und bleibt nach dem Schliessen erhalten.</p></div>
+<vue src="obsoletes-signaler" x="585" y="105" w="434" h="388" alt="Liste der Blätter mit einem Kästchen und der Kennzeichnung veraltet">Ein Kästchen pro Blatt und die Kennzeichnung «{{ui:palette.obsolete}}».</vue></div>
+<remarque titre="Kein Kästchen da?"><p>Die Einstellung steht auf <b>{{ui:reglage.disposition.palettes_obsoletes.afficher}}</b>. Das blaue Blatt und «@» haben nie eines.</p></remarque>
+
+<h2 id="retablir">Zurück zur ursprünglichen Liste</h2>
+<ol class="etapes"><li>Öffnen Sie {{ui:entete.parametres}} &gt; {{ui:parametres.disposition}}.</li>
+<li>Klicken Sie unter «{{ui:obsoletes.titre}}» auf <b>{{ui:obsoletes.retablir}}</b>.</li></ol>
+<sinon titre="Keine Schaltfläche"><p>Sie haben bei diesem Anzeiger kein Blatt geändert: Es gibt nichts wiederherzustellen.</p></sinon>
+
+<h2 id="effets">Was sich sonst noch ändert</h2>
+<table class="cle"><thead><tr><th style="width:48mm">Funktion</th><th>Mit einem veralteten Blatt</th></tr></thead>
+<tr><td>Ihre Zusammenstellung</td><td>Es bleibt darin, auch wenn es in den Listen ausgeblendet ist. Das Senden funktioniert.</td></tr>
+<tr><td>{{ui:gare.bouton}}</td><td>Wird nur verwendet, wenn es kein gültiges Blatt mit demselben Text gibt. Die Leiste sagt es.</td></tr>
+<tr><td>{{ui:affichage.bini}}</td><td>Verboten: Ist eines der BINI-Blätter veraltet, wird die Schaltfläche grau ([[bleu-bini.grise]]).</td></tr></table>

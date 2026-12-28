@@ -1,0 +1,57 @@
+<chapitre sous="Regarder ce que chaque module répond. Rien n'est écrit, rien n'est à démonter.">
+<idx t="vue Modules"/>
+<remarque titre="Quand en as-tu besoin ?"><p>Seulement si un module montre un mauvais texte, ne bouge pas, ou après un changement de carte. Pour afficher des départs, jamais.</p></remarque>
+<avant><ul><li>Le même câble que pour l'affichage, le tableau sous tension ([[materiel.brancher]]).</li><li>La vue {{ui:vue.affichage}} déconnectée : les deux vues ne peuvent pas employer le port en même temps.</li></ul></avant>
+
+<h2 id="lister">Lister les modules</h2>
+<idx t="recherche des modules"/>
+<ol class="etapes"><li>Clique sur <b>{{ui:liaison.deconnecter}}</b>, puis ouvre la vue <b>{{ui:vue.modules}}</b> ({{touches:raccourci.vue_modules}}).</li>
+<li>Garde <b>{{ui:palinc.p00.par_cotapi}}</b> et clique sur <b>{{ui:palinc.demarrer}}</b>.</li>
+<li>Clique sur <b>{{ui:palinc.rechercher}}</b> et laisse finir. Il faut environ 30 secondes si tous les modules répondent, 8 minutes sinon.</li>
+<li>Clique sur une ligne du tableau pour choisir ce module.</li></ol>
+<voir><p>À Sierre : huit lignes, adresses 000 à 007. <span class="vrai">{{t:essaye}}</span></p></voir>
+<sinon><ul><li>Le contrôleur ne répond pas : [[panne-liaison]].</li><li>Il manque un module : [[panne-module]].</li></ul></sinon>
+<p>Pour revenir à l'affichage : <b>{{ui:liaison.deconnecter}}</b>, vue <b>{{ui:vue.affichage}}</b>, puis <b>{{ui:liaison.connecter}}</b>.</p>
+
+<h2 id="vue">La vue {{ui:vue.modules}}</h2>
+<vue src="modules-choisi" alt="La vue Modules, un module choisi et lu, avec huit repères numérotés">La recherche est finie et le module 007 est choisi.</vue>
+<reperes vue="modules-choisi"><li cle="chercher" cote="droite"><b>{{ui:palinc.rechercher}}</b>, et avant lui <b>{{ui:palinc.lire}}</b> et <b>STEP</b>, qui agissent sur l'adresse de la case 2.</li>
+<li cle="tableau-modules" cote="droite"><b>Les modules trouvés</b> : adresse, type et position.</li>
+<li cle="ligne-choisie" cote="gauche"><b>Le module choisi.</b> Les boutons agissent sur lui.</li>
+<li cle="valeurs-lues" cote="gauche"><b>Ses valeurs</b>, avec son numéro de série.</li>
+<li cle="reparer" cote="gauche"><b>{{ui:palinc.reparer}}</b> : remet le type et l'adresse ([[reparer]]).</li>
+<li cle="essais" cote="gauche"><b>{{ui:palinc.essai}}</b> : un numéro, puis <b>{{ui:palinc.aller}}</b>.</li>
+<li cle="calibrer" cote="bas"><b>{{ui:palinc.suivant}}</b> mène à la calibration, étapes 3 et 4 ([[calibrer]]).</li>
+<li cle="chemin" cote="haut"><b>Le chemin</b> : ici « {{ui:resume.cotapi}} ».</li></reperes>
+
+<h2 id="valeurs">Lire les valeurs</h2>
+<idx t="type d'un module"/><idx t="numéro de série"/>
+<table class="cle"><thead><tr><th style="width:36mm">Valeur</th><th>Comment la comprendre</th></tr></thead>
+<tr><td>{{ui:palinc.table.adresse}}</td><td>À Sierre, de 000 à 007 ([[fig:adresses]]). 255 : un module neuf, jamais réglé.</td></tr>
+<tr><td>{{ui:palinc.table.type}}</td><td><b>01</b> : 40 positions. <b>02</b> : 62 positions. <b>41</b> et <b>42</b> : les mêmes, avec des palettes de plus de 180 mm.</td></tr>
+<tr><td>{{ui:palinc.table.position}}</td><td>La palette où le module croit être. <b>255</b> est normal après une mise sous tension, tant qu'aucun ordre n'est venu.</td></tr>
+<tr><td>{{ui:palinc.protocole.serie}}</td><td>L'identité de la carte. Note-le dans l'[[fiche]].</td></tr></table>
+<p>Tout ce qui est lu s'ajoute au fichier <code>modules-lus.txt</code>. <span class="vrai">{{t:essaye}}</span></p>
+
+<h2 id="bouger">Faire bouger un module</h2>
+<idx t="STEP"/>
+<table class="cle"><thead><tr><th style="width:44mm">Bouton</th><th>Effet</th></tr></thead>
+<tr><td>STEP</td><td>Avance d'une palette. C'est le meilleur moyen de savoir quel module porte une adresse : regarde lequel bouge. Gris hors de Sierre.</td></tr>
+<tr><td>{{ui:palinc.aller}}</td><td>Va au numéro choisi. Choisis d'abord sa place dans <b>{{ui:palinc.module_sierre}}</b> : FlapFlap montre le texte attendu, à comparer avec la palette.</td></tr>
+<tr><td>{{ui:palinc.zero}}</td><td>Va à la position 0. À Sierre, c'est une palette vide, sauf pour l'heure et la minute. Gris hors de Sierre.</td></tr>
+<tr><td>{{ui:palinc.tester}}</td><td>Dans <b>{{ui:palinc.autres}}</b>. Passe par toutes les palettes, une seconde chacune. <b>{{ui:commun.arreter}}</b> l'interrompt. <span class="vrai">essayé sur Heure et Minute, en partie</span></td></tr></table>
+<remarque titre="Tout le tableau devient bleu ?"><p>Après 8 minutes sans affichage, le contrôleur met tous les modules au bleu. C'est normal.</p></remarque>
+
+<h2 id="autres">{{ui:palinc.autres}}</h2>
+<idx t="sauvegarde d'un module"/>
+<vue src="modules-autres" x="12" y="490" w="640" h="158" alt="Le volet Autres fonctions de la vue Modules" larg="78">Le volet s'ouvre sous les étapes.</vue>
+<table class="cle"><thead><tr><th style="width:54mm">Fonction</th><th>À savoir</th></tr></thead>
+<tr><td>{{ui:palinc.sauvegarder}}</td><td>Écrit ses réglages dans un fichier <code>sauvegarde-module-….txt</code>. Sur les cartes de Sierre, la table de calibration <b>ne se lit pas</b> : seuls l'adresse, le type et le numéro de série sont gardés. <span class="vrai">{{t:essaye}}</span></td></tr>
+<tr><td>{{ui:palinc.restaurer}}</td><td>Demande une sauvegarde entière. FlapFlap refusera sans doute sur ces cartes. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.table_calculee}}</td><td>À éviter : préfère la calibration guidée. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.lecture}}</td><td>Pose une seule question au module. Ne change rien.</td></tr></table>
+
+<h2 id="ailleurs">Sur un autre tableau que Sierre</h2>
+<idx t="écriture bloquée"/>
+<p>Tu peux chercher les modules, les lire, les sauvegarder, et les faire bouger avec <b>{{ui:palinc.aller}}</b> ou <b>{{ui:palinc.tester}}</b>. Les autres boutons de mouvement et d'écriture sont gris : « {{ui:panneau.ecriture_bloquee}} »</p>
+<remarque titre="{{ui:palinc.aller}} refuse ?"><p>FlapFlap relit le type du module avant chaque essai. Il refuse une position que ce module n'a pas. Sans réponse du module : « {{ui:panneau.module_non_lu}} »</p></remarque>

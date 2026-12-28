@@ -1,0 +1,59 @@
+<chapitre sous="Every page, every setting, its default value.">
+<idx t="settings"/>
+<p>Open them with the button at the top left, or {{touches:raccourci.parametres}}. A change applies at once: there is no “Save” button. The <b>{{ui:parametres.rechercher}}</b> field searches all the pages.</p>
+<h2 id="retour">Going back</h2>
+<idx t="default values"/>
+<table class="cle"><thead><tr><th style="width:56mm">Button</th><th>What it puts back</th></tr></thead>
+<tr><td>The arrow, next to “{{ui:parametres.modifie}}”</td><td>This setting only. It appears only if you have changed it.</td></tr>
+<tr><td>{{ui:parametres.reinitialiser_section}}</td><td>The settings on the page. In {{ui:parametres.panneau}}, only “{{ui:reglage.gare.bini_terminus}}”: the chosen board does not change.</td></tr>
+<tr><td>{{ui:parametres.annuler}}</td><td>The language, appearance, accessibility, layout, log, updates, developer mode, “{{ui:reglage.gare.bini_terminus}}”, the display time and the idle display, as they were when you opened the settings. The connection, the board and the obsolete flaps do not go back.</td></tr>
+<tr><td>{{ui:parametres.tout_reinitialiser}}</td><td>Everything, including the display time and the idle display. What stays: the station and the board, the connection, your composition, your color schemes and the flaps you have made obsolete or valid.</td></tr></table>
+
+<h2 id="general">{{ui:parametres.general}}, {{ui:parametres.panneau}}</h2>
+<table class="cle"><thead><tr><th style="width:56mm">Setting</th><th>Effect</th><th style="width:34mm">Default</th></tr></thead>
+<tr><td>{{ui:reglage.general.langue}}</td><td>French, German, Italian, English, or the Windows language. The text of the flaps is never translated.</td><td>the Windows language</td></tr>
+<tr><td>{{ui:assistant.relancer}}</td><td>Opens the five steps again ([[premier]]).</td><td>–</td></tr>
+<tr><td>Station, track, type, import</td><td>The board to drive ([[panneau]]).</td><td>Sierre, track 3</td></tr>
+<tr><td>{{ui:reglage.gare.bini_terminus}}</td><td>BINI when a train ends here, while following ([[bleu-bini.terminus]]).</td><td>ticked</td></tr></table>
+
+<h2 id="connexion">{{ui:parametres.connexion}}</h2>
+<idx t="speed, format"/><idx t="BREAK"/><idx t="RTS, CTS"/>
+<table class="cle"><thead><tr><th style="width:56mm">Setting</th><th>Effect and advice</th><th style="width:34mm">Default</th></tr></thead>
+<tr><td>{{ui:parametres.port}}</td><td>The port of the adapter ([[connecter.port]]).</td><td>none</td></tr>
+<tr><td>{{ui:parametres.vitesse}}, {{ui:parametres.format}}</td><td>Do not change them. With any other value, the board no longer understands.</td><td>9600, 7E1</td></tr>
+<tr><td>{{ui:parametres.liaison}}</td><td>Choose <b>{{ui:liaison.relecture}}</b> ([[connecter.liaisons]]).</td><td>send only</td></tr>
+<tr><td>{{ui:parametres.adresse}}</td><td>The address of the controller, not of a module.</td><td>020</td></tr>
+<tr><td>{{ui:parametres.rts}}</td><td>Leave it unticked. When ticked, nothing was displayed in Sierre. <span class="vrai">{{t:essaye}}</span></td><td>unticked</td></tr>
+<tr><td>{{ui:parametres.verifier}}</td><td>Reads the board back after each send, 12 to 60 seconds later. Before 12 seconds, the flaps are still turning. Absent in send only mode.</td><td>ticked, 13 s</td></tr>
+<tr><td>{{ui:parametres.maintenir}}</td><td>Stops the board from going blue after 8 minutes ([[apres.maintien]]).</td><td>ticked</td></tr>
+<tr><td>{{ui:reglage.affichage.duree_min}}</td><td>From 1 to 1440 minutes, if hold is ticked ([[apres.veille]]). <span class="sim">{{t:simule}}</span></td><td>{{ui:reglage.affichage.duree_min.0}}</td></tr>
+<tr><td>{{ui:reglage.affichage.veille}}</td><td>What the board shows after that time: blue or BINI. <span class="sim">{{t:simule}}</span></td><td>{{ui:reglage.affichage.veille.bleu}}</td></tr>
+<tr><td>{{ui:parametres.chercher}}</td><td>Tries the 256 addresses, in about 45 seconds, and keeps the one that answers. Absent in send only mode.</td><td>–</td></tr>
+<tr><td>{{ui:parametres.reinitialiser}}</td><td>Asks the controller to restart. No effect seen in Sierre: switch the 30 V supply off for one minute instead.</td><td>–</td></tr></table>
+
+<h2 id="apparence">{{ui:apparence.titre}}, {{ui:parametres.accessibilite}}, {{ui:parametres.disposition}}</h2>
+<idx t="colors"/><idx t="dark mode"/><idx t="text size"/>
+<table class="cle"><thead><tr><th style="width:56mm">Setting</th><th>Effect</th><th style="width:34mm">Default</th></tr></thead>
+<tr><td>{{ui:apparence.mode}}</td><td>Light, dark, or the same as Windows.</td><td>same as Windows</td></tr>
+<tr><td>Color schemes</td><td>{{ui:jeu.windows-clair}}, {{ui:jeu.windows-sombre}}, {{ui:jeu.contraste-eleve}}, {{ui:jeu.dracula}}, one for each mode. You can create, import and export your own. FlapFlap points out contrasts that are too low.</td><td>the Windows ones</td></tr>
+<tr><td>{{ui:apparence.section.accent}}</td><td>The scheme's, the Windows one, or your own.</td><td>the scheme's</td></tr>
+<tr><td>{{ui:apparence.barre_titre}}</td><td>The top of the window takes this color.</td><td>unticked</td></tr>
+<tr><td>{{ui:reglage.apparence.taille_texte}}</td><td>90, 100, 110 or 125%.</td><td>100%</td></tr>
+<tr><td>{{ui:reglage.apparence.animations}}</td><td>Always off if Windows asks for fewer animations.</td><td>ticked</td></tr>
+<tr><td>{{ui:reglage.apparence.contraste_bordures}}</td><td>Borders that are easier to see everywhere.</td><td>unticked</td></tr>
+<tr><td>{{ui:reglage.apparence.densite}}</td><td>Normal, or compact to see more at once.</td><td>normal</td></tr>
+<tr><td>{{ui:reglage.disposition.details_techniques}}</td><td>Always shows the message sent, under the preview.</td><td>unticked</td></tr>
+<tr><td>{{ui:reglage.disposition.palettes_obsoletes}}</td><td>Show them, mark them or hide them ([[obsoletes]]).</td><td>mark</td></tr></table>
+<vue src="apparence" x="215" y="145" w="875" h="491" larg="72" alt="The Appearance page of the settings">The {{ui:apparence.titre}} page: the preview on the right follows every setting.</vue>
+
+<h2 id="reste">The other pages</h2>
+<table class="cle"><thead><tr><th style="width:56mm">Setting</th><th>Effect</th><th style="width:34mm">Default</th></tr></thead>
+<tr><td>{{ui:reglage.journal.ouvert}}</td><td>The log stays open at the bottom of the window.</td><td>unticked</td></tr>
+<tr><td>{{ui:reglage.journal.detail_octets}}</td><td>Adds each exact message. Useful during a failure.</td><td>unticked</td></tr>
+<tr><td>{{ui:reglage.journal.lignes_max}}</td><td>From 1000 to 20,000. The oldest go first.</td><td>20,000</td></tr>
+<tr><td>{{ui:reglage.mises_a_jour.au_demarrage}}</td><td>See [[installer.maj]].</td><td>depends on your answer at the first start</td></tr>
+<tr><td>{{ui:parametres.confidentialite}}</td><td>Says what is saved, where, and what goes over the Internet. <b>{{ui:confidentialite.ouvrir}}</b> shows the files.</td><td>–</td></tr>
+<tr><td>{{ui:reglage.avance.mode_developpeur}}</td><td>For checking the translations only.</td><td>unticked</td></tr>
+<tr><td>{{ui:parametres.transfert}}</td><td>A file for another PC, or a backup. On import, the port, the station and your composition do not change. The address, the mode, the delay before the check, “{{ui:parametres.maintenir}}”, the display time and the idle display are replaced. A single wrong value, and the whole file is refused.</td><td>–</td></tr>
+<tr><td>{{ui:simulateur.relancer.titre}}</td><td>Restarts with a simulated board ([[premier.simulateur]]).</td><td>–</td></tr>
+<tr><td>{{ui:parametres.apropos}}</td><td>The version, the licenses, and <b>{{ui:diagnostic.exporter}}</b> to ask for help ([[fichiers.aide]]).</td><td>–</td></tr></table>

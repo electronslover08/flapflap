@@ -1,0 +1,32 @@
+<chapitre sous="Der Port öffnet sich nicht, oder der Anzeiger antwortet FlapFlap nicht.">
+<idx t="Störung der Verbindung"/>
+<h2 id="port">Der Port öffnet sich nicht</h2>
+<idx t="COM-Port"/><idx t="USB-Seriell-Adapter"/>
+<table class="panne"><thead><tr><th>Was Sie sehen</th><th>Warum</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:ports.aucun_detecte}}</td><td>Windows erkennt den Adapter nicht.</td><td>Versuchen Sie einen anderen USB-Anschluss, dann <b>{{ui:ports.actualiser}}</b>. Immer noch nichts: Schauen Sie im Geräte-Manager von Windows unter «Anschlüsse (COM &amp; LPT)» nach.</td></tr>
+<tr><td>{{ui:ports.absent|port=COM5}}</td><td>Der Adapter ist ausgesteckt, oder Windows hat ihm eine andere Nummer gegeben.</td><td>Stecken Sie ihn wieder ein, warten Sie 10 Sekunden, aktualisieren Sie die Liste und wählen Sie den neuen Port ([[connecter.port]]).</td></tr>
+<tr><td>{{ui:service.ouverture_impossible|port=COM5|erreur=Zugriff verweigert}}</td><td>Ein anderes Programm belegt den Port.</td><td>Schliessen Sie es und verbinden Sie dann neu.</td></tr>
+<tr><td>Dieselbe Meldung mit «Ein… Gerät funktioniert nicht»</td><td>Der Adapter lässt sich nicht noch einmal öffnen. Bei einem CH340-Chip beobachtet.</td><td>Ziehen Sie ihn für 5 Sekunden aus, stecken Sie ihn wieder ein und warten Sie 10 Sekunden. Kommt das oft vor, versuchen Sie einen Adapter mit einem anderen Chip, zum Beispiel FTDI (ein Rat, nicht erprobt).</td></tr>
+<tr><td>{{ui:service.liaison_perdue}}</td><td>Der Adapter wurde ausgesteckt oder ist eingeschlafen.</td><td>Stecken Sie ihn wieder ein, dann <b>{{ui:action.reconnecter}}</b>. Vermeiden Sie USB-Verteiler ohne eigenes Netzteil.</td></tr></table>
+
+<h2 id="arbre">Der Port ist offen, aber der Anzeiger antwortet nicht</h2>
+<idx t="Lampen der Steuerung"/>
+<p>Wählen Sie zuerst «{{ui:liaison.relecture}}»: Bei «nur senden» stellt FlapFlap keine Frage.</p>
+<schema src="arbre-liaison" principe="non" alt="Drei Fragen zu Port, Einstellungen und Anschluss; dann drei Fälle je nach den zwei Lampen der Steuerung">Vom Einfachsten zum Schwierigsten. Die zwei untersten Lampen der Karte zeigen, wo das Telegramm verloren geht.</schema>
+<remarque titre="Die Blätter bewegen sich, aber es kommt keine Antwort?"><p>Das ist möglich: Zum Anzeigen braucht es nur die Leitung zum Anzeiger. Es fehlt die Rückleitung, Pin 2 der DB9 ([[fig:cable]]). In der Zwischenzeit können Sie bei «nur senden» bleiben.</p></remarque>
+
+<h2 id="fils">Kabel oder Adapter?</h2>
+<idx t="Kabel"/>
+<ol class="etapes"><li>Versuchen Sie einen anderen USB-Adapter, ohne sonst etwas zu ändern.</li>
+<li>Ändert sich nichts, machen Sie den Anzeiger <b>spannungsfrei</b> und stecken Sie das Kabel auf beiden Seiten aus.</li>
+<li>Prüfen Sie jede Leitung mit dem Multimeter, von einem Stecker zum anderen ([[fig:cable]]).</li></ol>
+<voir><p>Die vier Leitungen und die Brücken haben Durchgang, sonst nichts.</p></voir>
+<sinon><p>Eine Leitung ist unterbrochen oder zwei Leitungen berühren sich: Machen Sie dieses Kabel neu.</p></sinon>
+<p>Haben Sie den Quellcode von FlapFlap? <code>py outils/tester_cable.py --port COM5</code> prüft den Adapter und das Kabel. Das Kabel ist dabei von der COTAP-I ausgesteckt, und an seinem Ende sind die Pins 2 und 3 verbunden. <span class="sim">noch nicht mit einem echten Kabel erprobt</span></p>
+
+<h2 id="adresse">Der Anzeiger hat eine andere Adresse</h2>
+<idx t="Adresse des Anzeigers"/>
+<p>In Siders hat die Steuerung die Adresse 020. Eine andere kann anders eingestellt sein.</p>
+<ol class="etapes"><li>Verbinden Sie sich mit Rücklesen.</li><li>Klicken Sie unter {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}} auf <b>{{ui:parametres.chercher}}</b>. Lassen Sie die Suche zu Ende laufen: etwa 45 Sekunden.</li></ol>
+<voir><p>Im Protokoll steht «Anzeiger auf Adresse… gefunden», und FlapFlap behält diese Adresse. Klicken Sie danach nicht mehr auf <b>{{ui:verifie.revenir}}</b>: Diese Schaltfläche würde wieder 020 einstellen.</p></voir>
+<sinon><p>«{{ui:service.aucun_tableau}}» Stellen Sie die geprüften Werte wieder ein und gehen Sie noch einmal durch [[fig:arbre-liaison]].</p></sinon>

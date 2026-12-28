@@ -1,0 +1,127 @@
+<chapitre sous="Was FlapFlap schreibt, was es bedeutet und was zu tun ist.">
+<idx t="Meldungen"/>
+<p>Die letzte Meldung steht unten im Fenster, die anderen im Protokoll. Jene zur Verbindung finden Sie in [[panne-liaison]].</p>
+
+<h2 id="alertes">Warnungen des Anzeigers</h2>
+<idx t="Warnung"/><idx t="TEST-Modus"/><idx t="Parität"/>
+<table class="panne"><thead><tr><th>Meldung</th><th>Was sie bedeutet</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:cotapi.alerte.test}}</td><td>Die Steuerung empfängt den Text und ignoriert ihn.</td><td>Stellen Sie den Schalter der Karte nach unten und senden Sie noch einmal.</td></tr>
+<tr><td>{{ui:cotapi.alerte.bleu}}</td><td>Ein Eingang der Steuerung zwingt den ganzen Anzeiger auf Blau.</td><td>Prüfen Sie im spannungsfreien Zustand, dass an diesen Eingängen nichts angeschlossen ist.</td></tr>
+<tr><td>{{ui:cotapi.alerte.parite}}</td><td>Das Format stimmt nicht überein.</td><td>{{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}, <b>{{ui:verifie.revenir}}</b>.</td></tr>
+<tr><td>{{ui:cotapi.alerte.trame}}</td><td>Die Geschwindigkeit stimmt nicht überein.</td><td>Ebenso. Bei einem RS232-Kabel gibt es keine Drähte A und B: Ignorieren Sie diesen Punkt.</td></tr>
+<tr><td>{{ui:cotapi.alerte.transmission}}</td><td>Ein Telegramm ist beschädigt angekommen.</td><td>Ebenso. Kommt die Warnung von Zeit zu Zeit wieder, prüfen Sie das Kabel.</td></tr>
+<tr><td>{{ui:cotapi.s0.ad}}</td><td>In Siders sucht die Steuerung eine zweite Seite, die es nicht gibt.</td><td>Schauen Sie im Protokoll auf R1. Seite 1 ganz auf 0: Es ist nichts zu tun. Eine 1 auf Seite 1: [[panne-module]].</td></tr>
+<tr><td>{{ui:cotapi.s0.to}}</td><td>Der PC hat zu lange geschwiegen.</td><td>Senden Sie die Anzeige noch einmal und halten Sie sie ([[apres.maintien]]).</td></tr></table>
+
+<h2 id="affichage">Senden und Rücklesen</h2>
+<table class="panne"><thead><tr><th>Meldung</th><th>Was sie bedeutet</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:service.palettes_en_place}}</td><td>Alles ist angekommen.</td><td>Nichts.</td></tr>
+<tr><td>{{ui:service.palette_mal_placee}}</td><td>Ein Modul ist nicht angekommen.</td><td>Lesen Sie zurück, senden Sie noch einmal, dann [[panne-module]].</td></tr>
+<tr><td>{{ui:service.pas_de_reponse|adresse=020}}</td><td>Der Anzeiger hat nicht geantwortet. Die Anzeige wurde vielleicht trotzdem gesendet.</td><td>[[panne-liaison.arbre]].</td></tr>
+<tr><td>{{ui:service.envoi_seul}}</td><td>Sie haben im Modus «nur senden» etwas lesen wollen.</td><td>Wählen Sie «{{ui:liaison.relecture}}».</td></tr>
+<tr><td>{{ui:service.maintien_renvoi}}</td><td>Das Halten funktioniert wie vorgesehen.</td><td>Nichts.</td></tr>
+<tr><td>{{ui:service.veille|duree=30}}</td><td>Die von Ihnen gewählte Dauer ist zu Ende.</td><td>Senden Sie noch einmal, oder ändern Sie die Dauer ([[apres.veille]]).</td></tr>
+<tr><td>{{ui:service.veille_sans_bini|raison=…}}</td><td>Der Grund steht am Ende.</td><td>[[bleu-bini.grise]].</td></tr>
+<tr><td>{{ui:service.affichage_oublie}}</td><td>Sie haben {{ui:parametres.maintenir}} zu spät wieder ausgewählt.</td><td>Senden Sie Ihre Anzeige noch einmal.</td></tr>
+<tr><td>{{ui:service.attendre_fin}}</td><td>Nur eine Aktion auf einmal.</td><td>Warten Sie, oder halten Sie die Suche an.</td></tr>
+<tr><td>{{ui:affichage.aide_modules}}</td><td>Sie sind über die Ansicht {{ui:vue.modules}} verbunden.</td><td>Trennen Sie die Verbindung und verbinden Sie sich in der Ansicht {{ui:vue.affichage}} neu.</td></tr></table>
+
+<h2 id="tableaux">Bahnhof, Anzeiger, Katalog</h2>
+<idx t="Katalog"/><idx t="Import abgelehnt"/>
+<table class="panne"><thead><tr><th>Meldung</th><th>Was sie bedeutet</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:panneau.aucun_choisi}}</td><td>FlapFlap weiss nicht, mit welchem Anzeiger es spricht.</td><td>[[panneau.introuvable]].</td></tr>
+<tr><td>{{ui:panneau.reimporte}}</td><td>Die alte Datei gilt noch.</td><td>[[panneau.importer]], Schritt 4.</td></tr>
+<tr><td>{{ui:panneau.introuvable|id=…}}</td><td>Die Datei dieses Anzeigers ist verschwunden oder nicht mehr lesbar.</td><td>Importieren Sie den Katalog noch einmal, wenn die Datei fehlt, und wählen Sie dann den Bahnhof neu.</td></tr>
+<tr><td>{{ui:panneau.ordre_a_confirmer}}</td><td>Die Reihenfolge der Module oder die Anzahl ihrer Blätter ist angenommen.</td><td>Bestätigen Sie und vergleichen Sie dann jedes Modul ([[panneau.ordre]]).</td></tr>
+<tr><td>{{ui:panneau.r4_different|lue=…|attendue=…}}</td><td>Der Anzeiger meldet nicht dieselben Module.</td><td>Wählen Sie den richtigen Bahnhof, das richtige Gleis oder den richtigen Typ.</td></tr>
+<tr><td>{{ui:panneau.r4_longueur|lus=7|attendus=8}}</td><td>Die Anzahl der Module ist verschieden.</td><td>Wählen Sie den richtigen Bahnhof, das richtige Gleis oder den richtigen Typ.</td></tr>
+<tr><td>{{ui:panneau.deconnecter_dabord}}</td><td>Der Anzeiger lässt sich nicht wechseln, solange eine Verbindung besteht.</td><td><b>{{ui:liaison.deconnecter}}</b>, dann wählen Sie.</td></tr>
+<tr><td>{{ui:panneau.sans_textes}}</td><td>Sie können Nummern senden, aber keinen Text wählen.</td><td>[[panneau.sans-textes]].</td></tr>
+<tr><td>{{ui:panneau.obsolete_inconnue|gare=…|position=…|module=…}}</td><td>Der Katalog hat sich seit Ihrer Wahl geändert.</td><td>Nichts: Diese Wahl ist vergessen.</td></tr></table>
+<h3>Eine Datei des Katalogs wird abgelehnt</h3>
+<p>FlapFlap nennt die Datei und den Grund. Die anderen Dateien werden trotzdem importiert.</p>
+<table class="cle"><thead><tr><th style="width:84mm">Grund</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:panneau.erreur.contenu}}, {{ui:panneau.erreur.champ|champ=…}}, {{ui:panneau.erreur.taille|octets=…|max=…}}</td><td>Die Datei ist unvollständig, oder sie beschreibt keinen Anzeiger. Bitten Sie die Person, von der Sie sie haben, noch einmal darum.</td></tr>
+<tr><td>{{ui:panneau.erreur.schema|recu=2|connu=1}}</td><td>Die Datei ist neuer als FlapFlap: Installieren Sie die neueste Version.</td></tr>
+<tr><td>{{ui:panneau.erreur.nom_fichier|attendu=…}}</td><td>Geben Sie der Datei wieder den angegebenen Namen.</td></tr>
+<tr><td>{{ui:panneau.erreur.double|id=…}}, {{ui:panneau.erreur.reserve|id=…}}</td><td>Dieser Name ist schon vergeben oder nicht erlaubt. Behalten Sie nur eine Datei, oder verlangen Sie eine mit einer anderen Kennung.</td></tr>
+<tr><td>{{ui:panneau.erreur.type|type_panneau=…}}</td><td>FlapFlap kann diesen Typ nicht steuern ([[pareil]]).</td></tr>
+<tr><td>{{ui:panneau.erreur.aucun_fichier}}</td><td>Wählen Sie den Ordner, in dem die Dateien liegen, nicht den darüber.</td></tr>
+<tr><td>Eine Anzahl Module, eine Position oder ein Blatt, das FlapFlap ablehnt</td><td>Der Inhalt widerspricht sich. Korrigieren Sie nicht auf gut Glück: Bei einem Fehler würden falsche Texte gesendet.</td></tr></table>
+
+<h2 id="gare">Wie im Bahnhof</h2>
+<idx t="Fahrplan nicht erreichbar"/>
+<table class="panne"><thead><tr><th>Meldung</th><th>Was sie bedeutet</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:gare.apercu}}</td><td>Das Folgen läuft, aber es wird nichts gesendet.</td><td>Verbinden Sie sich: Dann wird gesendet.</td></tr>
+<tr><td>{{ui:gare.en_attente}}</td><td>Die Blätter drehen noch.</td><td>Warten Sie einige Sekunden.</td></tr>
+<tr><td>{{ui:gare.aucun_train_avant|voie=3|heure=23:59}}</td><td>Der Fahrplan hat nichts auf diesem Gleis.</td><td>Prüfen Sie das Gleis. In der Nacht ist das normal.</td></tr>
+<tr><td>{{ui:gare.pas_temps_reel}}</td><td>Die Verspätung wird nicht veröffentlicht.</td><td>Nichts.</td></tr>
+<tr><td>{{ui:gare.sans_palette|module=…|texte=…}}</td><td>Dieser Text ist auf keinem Blatt gedruckt.</td><td>Nichts: Das Modul bleibt auf Blau.</td></tr>
+<tr><td>{{ui:gare.destination_passee|texte=…}}</td><td>Der Fahrplan widerspricht sich.</td><td>Nichts: FlapFlap zeigt lieber Blau als etwas Falsches.</td></tr>
+<tr><td>{{ui:gare.obsoletes|liste=…}}</td><td>Kein gültiges Blatt trägt diesen Text.</td><td>Nichts ([[obsoletes.effets]]).</td></tr>
+<tr><td>{{ui:affichage.bini_absent}}</td><td>BINI ist nicht möglich.</td><td>Nichts: Der Anzeiger bleibt ohne BINI.</td></tr>
+<tr><td>{{ui:gare.horloge|minutes=5}}</td><td>Die Abweichung von der Zeit des Dienstes beträgt mehr als eine Minute. Das Folgen läuft weiter, aber zeitlich verschoben.</td><td>[[gare.horloge]].</td></tr>
+<tr><td>{{ui:gare.hors_ligne}}</td><td>Der PC erreicht den Dienst nicht mehr.</td><td>Prüfen Sie die Internetverbindung. Das Folgen läuft von selbst wieder an.</td></tr>
+<tr><td>{{ui:gare.erreur.reseau|erreur=…}}</td><td>Beim Start erreicht der PC den Dienst nicht.</td><td>Prüfen Sie die Internetverbindung und die Firewall.</td></tr>
+<tr><td>{{ui:gare.erreur.sans_reponse}}</td><td>Der Dienst schweigt seit 30 Sekunden.</td><td>Nichts: FlapFlap versucht es von selbst wieder.</td></tr>
+<tr><td>{{ui:gare.erreur.http|code=503}}</td><td>Der Dienst ist gestört oder lehnt die Anfrage ab.</td><td>Warten Sie einige Minuten.</td></tr>
+<tr><td>{{ui:gare.erreur.reponse|detail=…}}</td><td>Der Dienst hat etwas anderes als einen Fahrplan geschickt.</td><td>Warten Sie einige Minuten. Bleibt es so, melden Sie es ([[fichiers.aide]]).</td></tr>
+<tr><td>{{ui:gare.arrete_manuel}}</td><td>Sie haben während des Folgens etwas anderes gesendet.</td><td>Starten Sie es wieder, wenn Sie möchten.</td></tr></table>
+
+<h2 id="modules">Module</h2>
+<idx t="Schreiben abgelehnt"/>
+<table class="panne"><thead><tr><th>Meldung</th><th>Was sie bedeutet</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:modcot.controleur_muet|adresse=020}}</td><td>Es liegt an der Verbindung, nicht an den Modulen.</td><td>[[panne-liaison]].</td></tr>
+<tr><td>{{ui:modcot.controleur_illisible|adresse=020|octets=…}}</td><td>Die Antwort kommt beschädigt an.</td><td>Prüfen Sie das Kabel, dann die Einstellungen: <b>{{ui:verifie.revenir}}</b>.</td></tr>
+<tr><td>{{ui:modcot.accuse_seul|adresse=004}}</td><td>Die Steuerung antwortet, das Modul nicht.</td><td>[[panne-module.immobile]].</td></tr>
+<tr><td>{{ui:panneau.ecriture_bloquee}}</td><td>Schutz von FlapFlap.</td><td>Nichts: Geschrieben wird nur bei Siders.</td></tr>
+<tr><td>{{ui:panneau.module_non_lu}}</td><td>Ausser bei Siders liest FlapFlap das Modul, bevor es bewegt wird. Es hat nicht geantwortet.</td><td>Wiederholen Sie <b>{{ui:palinc.lire}}</b>, dann <b>{{ui:palinc.aller}}</b>.</td></tr>
+<tr><td>{{ui:reparer.recherche_dabord}}</td><td>Die Suche fehlt, oder Sie haben sie angehalten.</td><td><b>{{ui:palinc.rechercher}}</b>, bis zum Ende.</td></tr>
+<tr><td>{{ui:reparer.adresse_plus_haute|autre=007|adresse=004}}</td><td>Das andere Modul könnte betroffen sein.</td><td>Schliessen Sie das Modul allein an ([[reparer.isoler]]).</td></tr>
+<tr><td>{{ui:reparer.place_occupee|adresse=004}}</td><td>Der Platz ist besetzt.</td><td>Finden Sie mit STEP heraus, welches Modul es ist, und ändern Sie zuerst dessen Adresse, allein angeschlossen.</td></tr>
+<tr><td>{{ui:reparer.rien_a_faire|adresse=004|code=42}}</td><td>Typ und Adresse stimmen.</td><td>Kalibrieren Sie, oder suchen Sie eine mechanische Ursache.</td></tr>
+<tr><td>{{ui:reparer.illisible|adresse=004}}</td><td>Das Modul hat nicht auf alle Fragen geantwortet.</td><td>Wiederholen Sie <b>{{ui:palinc.lire}}</b>. Bleibt es so, schliessen Sie es allein an.</td></tr>
+<tr><td>{{ui:reparer.adresse_incoherente|adresse=004|lue=…}}</td><td>Vielleicht antworten zwei Module gleichzeitig.</td><td>Schliessen Sie das Modul allein an ([[reparer.isoler]]).</td></tr>
+<tr><td>{{ui:reparer.table_douteuse|module=…|lu=…|attendu=42}}</td><td>Dieser Anzeiger entspricht nicht dem von Siders.</td><td>Schreiben Sie nichts. Vergleichen Sie die Typen mit der [[fig:adresses]].</td></tr>
+<tr><td>{{ui:reparer.change|adresse=004}}</td><td>Das Modul hat sich zwischen dem Lesen und dem Schreiben geändert.</td><td>Suchen Sie noch einmal und beginnen Sie von vorn.</td></tr>
+<tr><td>{{ui:assistant.type_different|adresse=004|annonce=42|nb=40|attendu=41}}</td><td>Feld 4 passt nicht zum Modul.</td><td>Korrigieren Sie das Feld. Liegt der Fehler beim Modul, reparieren Sie es ([[reparer]]).</td></tr>
+<tr><td>{{ui:assistant.adresse_occupee|adresse=004}}</td><td>Der Platz ist besetzt, beim Kalibrieren.</td><td>Schreiben Sie wieder die Adresse des Moduls in Feld 6, oder machen Sie den Platz frei.</td></tr>
+<tr><td>{{ui:reparer.type_refuse|adresse=004|lu=…|attendu=42}}</td><td>FlapFlap hat einen anderen Wert zurückgelesen und aufgehört.</td><td>Beginnen Sie nicht sofort von vorn. Behalten Sie das Protokoll und suchen Sie dann noch einmal.</td></tr>
+<tr><td>{{ui:reparer.adresse_refusee|adresse=004}}</td><td>FlapFlap hat das Modul an seiner Adresse nicht gefunden und aufgehört.</td><td>Beginnen Sie nicht sofort von vorn. Behalten Sie das Protokoll und suchen Sie dann noch einmal.</td></tr>
+<tr><td>{{ui:reparer.autre_change|avant=…|apres=…}}</td><td>Das Schreiben hat vielleicht ein anderes Modul getroffen.</td><td>Schreiben Sie nichts mehr. Suchen Sie noch einmal und vergleichen Sie mit Ihren Sicherungen.</td></tr>
+<tr><td>{{ui:programmer.table_refusee|element=…|lu=…|attendu=…}}</td><td>Die Kalibrierungstabelle ist vielleicht unvollständig.</td><td>Wiederholen Sie die geführte Kalibrierung ([[calibrer]]).</td></tr>
+<tr><td>{{ui:programmer.table_incomplete|adresse=004}}</td><td>Diese Karte lässt ihre Tabelle nicht lesen. Das ist in Siders der Fall.</td><td>Nichts: Benutzen Sie die geführte Kalibrierung.</td></tr>
+<tr><td>{{ui:reparer.sauvegarde_impossible|chemin=…|erreur=…}}</td><td>Keine Sicherung, also wird nicht geschrieben.</td><td>Prüfen Sie den Platz auf dem Datenträger und den Zugriff auf den Ordner.</td></tr></table>
+
+<h2 id="maj">Aktualisierungen</h2>
+<idx t="Aktualisierung"/>
+<table class="panne"><thead><tr><th>Meldung</th><th>Was sie bedeutet</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:maj.erreur.reseau|erreur=…}}</td><td>Kein Internet, oder GitHub ist gesperrt.</td><td>Prüfen Sie die Internetverbindung und die Firewall. FlapFlap funktioniert auch ohne.</td></tr>
+<tr><td>{{ui:maj.erreur.annonce|erreur=…}}</td><td>Die neue Version ist fehlerhaft veröffentlicht.</td><td>Versuchen Sie es später wieder.</td></tr>
+<tr><td>{{ui:maj.erreur.signature|erreur=…}}</td><td>Die empfangene Datei ist nicht die richtige.</td><td>Installieren Sie sie nicht von Hand. Melden Sie es ([[fichiers.aide]]).</td></tr>
+<tr><td>{{ui:maj.attendre_fin}}</td><td>FlapFlap unterbricht keinen Vorgang.</td><td>Warten Sie das Ende ab.</td></tr>
+<tr><td>{{ui:maj.modules_connectes}}</td><td>Ebenso, in der Ansicht {{ui:vue.modules}}.</td><td>Schliessen Sie ab und trennen Sie dann die Verbindung.</td></tr>
+<tr><td>{{ui:maj.erreur.simulateur}}</td><td>Sie arbeiten mit dem Simulator.</td><td>Gehen Sie zur echten Hardware zurück.</td></tr></table>
+
+<h2 id="reglages">Einstellungen und Dateien</h2>
+<idx t="verlorene Einstellungen"/>
+<table class="panne"><thead><tr><th>Meldung</th><th>Was sie bedeutet</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:preferences.illisible|detail=…|sauvegarde=…}}</td><td>Die Datei ist beschädigt. FlapFlap beginnt wieder mit den Standardwerten, errät aber Ihren Anzeiger nicht: Das Senden ist gesperrt.</td><td>Wählen Sie Ihren Anzeiger ([[panneau.introuvable]]) und stellen Sie dann alles neu ein, oder importieren Sie einen Export. Die alte Datei bleibt daneben erhalten.</td></tr>
+<tr><td>{{ui:reglages.illisible|erreur=…}}</td><td>Ebenso, für den Port und die Zusammenstellung.</td><td>Wählen Sie den Port und stellen Sie neu zusammen.</td></tr>
+<tr><td>{{ui:preferences.invalide|cle=…|valeur=…|defaut=…}}</td><td>Nur eine Einstellung in der Datei ist falsch.</td><td>Stellen Sie sie neu ein, wenn Ihnen der Standardwert nicht passt.</td></tr>
+<tr><td>{{ui:preferences.futur|detail=…|sauvegarde=…}}</td><td>Eine neuere Version hat sie geschrieben. Das Senden ist gesperrt.</td><td>Installieren Sie die neueste Version, oder wählen Sie Ihren Anzeiger neu.</td></tr>
+<tr><td>{{ui:preferences.non_enregistrees|chemin=…|erreur=…}}</td><td>Ihre Wahl geht beim Schliessen verloren.</td><td>Prüfen Sie den Platz auf dem Datenträger und den Zugriff auf den Ordner.</td></tr>
+<tr><td>{{ui:panneau.choix_non_enregistre|raison=…}}</td><td>Ein anderes Programm belegt die Datei der Präferenzen, oder der Datenträger ist voll. Es hat sich nichts geändert.</td><td>Warten Sie einen Moment und klicken Sie dann noch einmal auf <b>{{ui:panneau.choisir}}</b>. Bleibt es dabei: Prüfen Sie den Platz auf dem Datenträger und den Zugriff auf den Ordner.</td></tr>
+<tr><td>{{ui:preferences.sans_verrou|chemin=…|erreur=…}}</td><td>Ihre Wahl ist gespeichert. Aber zwei offene FlapFlap-Fenster könnten einander die Wahl löschen.</td><td>Öffnen Sie nur ein FlapFlap. Zum Beheben: Schliessen Sie alle FlapFlap-Fenster und löschen Sie dann diese leere Datei. Sie wird neu angelegt.</td></tr>
+<tr><td>{{ui:preferences.refusee|cle=…}}</td><td>Nur diese eine Wahl wird nicht gespeichert.</td><td>Wählen Sie noch einmal. Wird die Wahl wieder abgelehnt: [[fichiers.aide]].</td></tr>
+<tr><td>{{ui:commande.reglages_non_enregistres|chemin=…|erreur=…}}</td><td>Port und Zusammenstellung gehen beim Schliessen verloren.</td><td>Prüfen Sie den Platz auf dem Datenträger und den Zugriff auf den Ordner.</td></tr>
+<tr><td>{{ui:export.erreur.format|attendu=…}}</td><td>Das ist kein Export von FlapFlap.</td><td>Wählen Sie eine andere Datei.</td></tr>
+<tr><td>{{ui:export.erreur.version_future|version=2}}</td><td>Der andere PC hat ein neueres FlapFlap.</td><td>Aktualisieren Sie dieses hier.</td></tr></table>
+
+<h2 id="logiciel">Ohne Meldung, aber seltsam</h2>
+<table class="panne"><thead><tr><th>Was Sie sehen</th><th>Warum</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>«{{ui:simulateur.badge}}» oben im Fenster</td><td>FlapFlap spricht mit einem simulierten Anzeiger.</td><td>{{ui:entete.parametres}} &gt; {{ui:parametres.avance}}, <b>{{ui:simulateur.relancer.vers_materiel}}</b>.</td></tr>
+<tr><td>Ein zweiter Klick öffnet kein zweites Fenster</td><td>Mit der echten Hardware öffnet sich FlapFlap nur einmal, um den Port zu schützen.</td><td>Benutzen Sie das Fenster, das schon offen ist.</td></tr>
+<tr><td>«{{ui:liaison.connecter}}» bleibt grau</td><td>Ein Vorgang läuft, oder es ist kein Anzeiger gewählt.</td><td>Warten Sie das Ende ab, oder <b>{{ui:commun.arreter}}</b>, wenn es eine Suche ist. Sonst wählen Sie Ihren Anzeiger ([[panneau]]).</td></tr>
+<tr><td>Die Sprache ist nicht die richtige</td><td>Sie folgt jener von Windows.</td><td>Einstellungen, erste Seite, erste Einstellung.</td></tr>
+<tr><td>FlapFlap schliesst sich von selbst</td><td>Das ist ein Absturz.</td><td>Starten Sie es wieder. Legen Sie <code>crash.txt</code> Ihrer Bitte um Hilfe bei.</td></tr></table>

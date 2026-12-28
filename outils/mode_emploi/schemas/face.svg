@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190">
+<rect class="nuit" width="700" height="190" rx="4"/><rect x="232" y="8" width="30" height="54" style="fill:#1b1d22"/>
+<rect class="blanc" x="22" y="57" width="70" height="76"/><texte cle="voie" x="22" y="57" l="70" h="76" c="plaque c m"/>
+<volet x="112" y="8" l="58" h="54"/><texte cle="heure" x="112" y="8" l="58" h="54" c="affiche c m"/>
+<volet x="172" y="8" l="58" h="54"/><texte cle="minute" x="172" y="8" l="58" h="54" c="affiche c m"/>
+<volet x="264" y="8" l="136" h="54"/><volet x="403" y="8" l="289" h="54" c="rouge"/><texte cle="categorie" x="415" y="8" l="275" h="54" c="affiche m penche"/>
+<volet x="112" y="68" l="288" h="54"/><texte cle="via1" x="124" y="68" l="274" h="54" c="affiche m"/>
+<volet x="403" y="68" l="289" h="54"/><texte cle="remarque" x="415" y="68" l="275" h="54" c="affiche m"/>
+<volet x="112" y="128" l="288" h="54"/><texte cle="via2" x="124" y="128" l="274" h="54" c="affiche m"/>
+<volet x="403" y="128" l="289" h="54"/><texte cle="destination" x="415" y="128" l="275" h="54" c="affiche m"/>
+<rep n="1" x="57" y="54"/><rep n="2" x="141" y="7"/><rep n="3" x="201" y="7"/><rep n="4" x="332" y="7"/><rep n="5" x="547" y="7"/><rep n="6" x="256" y="66"/><rep n="7" x="547" y="66"/><rep n="8" x="256" y="126"/><rep n="9" x="547" y="126"/>
+</svg>

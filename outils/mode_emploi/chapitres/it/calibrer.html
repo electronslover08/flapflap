@@ -1,0 +1,44 @@
+<chapitre sous="Dire al modulo quale paletta è davvero visibile.">
+<idx t="calibrare"/>
+<avant><ul><li>Il tipo e l'indirizzo del modulo sono giusti ([[reparer]]).</li><li>Il motore gira regolare, senza vibrare né bloccarsi.</li><li>Il modulo è isolato, tranne se è lo 007 ([[reparer.isoler]]).</li><li>Sei davanti al tabellone, con il PC.</li></ul></avant>
+<avertissement titre="Vai fino in fondo"><p>Appena accetti la prima scrittura, la vecchia calibrazione è persa. <span class="vrai">provato su tre moduli: Minuti, Via 2, Destinazione</span></p></avertissement>
+<schema src="calibration" alt="Cinque immagini: un giro, una paletta stampata con STEP, la caduta con PULSE, il numero, la verifica">La calibrazione in cinque gesti.</schema>
+
+<h2 id="identifier">Identificare il modulo</h2>
+<ol class="etapes"><li>Fai una ricerca, clicca sulla riga del modulo, poi scegli il suo posto in <b>{{ui:palinc.module_sierre}}</b>.</li>
+<li>Clicca su <b>{{ui:palinc.suivant}}</b>: FlapFlap legge il modulo e riempie le caselle.</li>
+<li>Verifica le caselle 3, 4 e 6. Per un modulo {{ui:module.retard}} di tipo 01, la casella 3 resta senza spunta. Non cambiare la casella 5: nessun numero di serie è mai stato scritto in un modulo vero.</li>
+<li>Clicca ancora su <b>{{ui:palinc.suivant}}</b>. Il modulo fa un giro completo.</li></ol>
+<sinon><p>Una finestra propone di scrivere qualcosa di diverso dal previsto: <b>{{ui:commun.annuler}}</b>, poi correggi le caselle.</p></sinon>
+<vue src="calibrer-tourner" x="12" y="80" w="640" h="262" larg="62" alt="Passo Far girare la paletta">Il modulo ha fatto un giro. Si continua con <b>{{ui:palinc.suivant}}</b>.</vue>
+
+<h2 id="regler">Regolare lo zero</h2>
+<idx t="PULSE"/><idx t="zero di un modulo"/>
+<ol class="etapes"><li>Clicca su <b>{{ui:palinc.suivant}}</b>, leggi la conferma e accetta. Il modulo gira, poi avanza di tre palette: 30 secondi al massimo.</li>
+<li>Clicca su <b>STEP</b> finché vedi una paletta <b>stampata</b>, poi su <b>{{ui:palinc.suivant}}</b>.</li>
+<li>Clicca su <b>PULSE</b>, un clic alla volta, finché una paletta <b>cade</b>.</li>
+<li>Scrivi il <b>numero della paletta visibile dopo la caduta</b> ([[palettes]]). Il testo scritto accanto deve essere quello che vedi.</li>
+<li>Clicca su <b>{{ui:palinc.suivant}}</b>, rileggi il numero, accetta. Il modulo torna in posizione 0.</li>
+<li>Clicca su <b>PULSE</b> fino alla caduta successiva, contando i clic.</li></ol>
+<voir><p>Da 7 a 11 clic per un modulo a 62 posizioni, da 8 a 12 per un modulo a 40.</p></voir>
+<sinon><p>Fuori da questi limiti: clicca su <b>{{ui:palinc.precedent}}</b> e ricomincia.</p></sinon>
+<div class="deux"><vue src="calibrer-palette" x="12" y="80" w="640" h="450" alt="Inserimento del numero della paletta visibile">Il numero della paletta visibile.</vue>
+<vue src="calibrer-fin" x="12" y="80" w="640" h="450" alt="Fine della calibrazione e numero di clic">Dopo la seconda caduta.</vue></div>
+<attention titre="Il numero non è sempre il testo"><ul><li><b>{{ui:module.minute}}</b>: la paletta 0 mostra «{{palette:minute:0}}». Per «{{palette:minute:6}}», scrivi 6; per «{{palette:minute:37}}», scrivi 37.</li>
+<li><b>{{ui:module.destination}}</b>: la paletta 0 è vuota, la 1 mostra «{{palette:destination:1}}», la 14 «{{palette:destination:14}}».</li></ul></attention>
+
+<h2 id="noter">Annotare il risultato</h2>
+<idx t="Palinc.log"/>
+<p>Il passo <b>{{ui:palinc.nom05}}</b> aggiunge una riga al file <code>Palinc.log</code>: data, numero di serie, tipo, indirizzo, numero di clic, correnti, osservazione. È facoltativo: <b>{{ui:palinc.ne_pas_protocoler}}</b> lo salta. Le correnti si misurano con l'amperometro sui 30 V; FlapFlap non le misura.</p>
+
+<h2 id="controler">Controllare</h2>
+<ol class="etapes"><li>Vai ad alcune posizioni lontane tra loro con <b>{{ui:palinc.aller}}</b> e confronta ogni paletta con il testo. Solo il tuo occhio può giudicare: il modulo si crede sempre giusto.</li>
+<li>Metti l'alimentatore 30 V su 0 per un minuto, poi su 1.</li>
+<li>Invia una visualizzazione.</li></ol>
+<voir><p>Le palette sono ancora giuste dopo l'interruzione. <span class="vrai">{{t:essaye}}</span></p></voir>
+
+<h2 id="cavalier">Due casi particolari</h2>
+<idx t="Jumper Test"/><idx t="bus dei moduli"/>
+<table class="cle"><thead><tr><th style="width:56mm">Casella o scelta</th><th>Da sapere</th></tr></thead>
+<tr><td>{{ui:palinc.cavalier}}</td><td>Spuntala solo se hai messo questo ponticello sulla scheda del modulo. Un passo in più ti chiede di toglierlo, con i 30 V spenti. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.p00.direct}}</td><td>Richiede un altro adattatore, e la scheda del controllore tolta. Inutile se il controllore funziona. Lì le scritture sono bloccate. <span class="sim">{{t:simule}}</span></td></tr></table>

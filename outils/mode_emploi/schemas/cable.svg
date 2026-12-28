@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 202">
+<!-- prises vues comme une liste de broches : pas une vue de face -->
+<path d="M46 22h84a10 10 0 0 1 10 10v158a10 10 0 0 1-10 10H46l-22-22V44z" class="b" style="fill:#f2f3f9;stroke:#1c1f2b;stroke-width:1.3"/>
+<path d="M654 22h-84a10 10 0 0 0-10 10v158a10 10 0 0 0 10 10h84l22-22V44z" class="b" style="fill:#f2f3f9;stroke:#1c1f2b;stroke-width:1.3"/>
+<texte cle="db9" x="0" y="0" l="300" h="18" c="fort"/><texte cle="db25" x="400" y="0" l="300" h="18" c="fort d"/>
+<path class="fl" d="M562 46H146"/><path class="fl" d="M140 78h414"/><path class="fil" d="M140 110h420"/><path class="fl" d="M140 142h414"/>
+<path class="fil" d="M54 171v13h72v-13M90 171v13" style="stroke:#1c1f2b;stroke-width:1.6"/><path class="fil" d="M574 171v13h72v-13M610 171v13" style="stroke:#1c1f2b;stroke-width:1.6"/>
+<texte cle="g2" x="50" y="36" l="84" h="20" c="gros fort d m"/><texte cle="g3" x="50" y="68" l="84" h="20" c="gros fort d m"/><texte cle="g5" x="50" y="100" l="84" h="20" c="gros fort d m"/><texte cle="g7" x="30" y="132" l="104" h="20" c="gros fort d m"/>
+<texte cle="d2" x="566" y="36" l="84" h="20" c="gros fort m"/><texte cle="d3" x="566" y="68" l="84" h="20" c="gros fort m"/><texte cle="d7" x="566" y="100" l="84" h="20" c="gros fort m"/><texte cle="d5" x="566" y="132" l="104" h="20" c="gros fort m"/>
+<texte cle="p1" x="42" y="155" l="24" h="16" c="fort c"/><texte cle="p4" x="78" y="155" l="24" h="16" c="fort c"/><texte cle="p6" x="114" y="155" l="24" h="16" c="fort c"/><texte cle="p6" x="562" y="155" l="24" h="16" c="fort c"/><texte cle="p8" x="598" y="155" l="24" h="16" c="fort c"/><texte cle="p20" x="634" y="155" l="24" h="16" c="fort c"/>
+<texte cle="reponses" x="180" y="27" l="340" h="18" c="c"/><texte cle="messages" x="180" y="59" l="340" h="18" c="c"/><texte cle="masse" x="180" y="91" l="340" h="18" c="c"/><texte cle="rts" x="180" y="123" l="340" h="18" c="c"/><texte cle="pontages" x="160" y="161" l="380" h="34" c="c m"/>
+<path class="fin-trait tirets" d="M146 178h34M520 178h34"/>
+</svg>

@@ -1,0 +1,37 @@
+<chapitre sous="Einmal pro PC, ohne Administratorrechte.">
+<avant><ul><li>Ein PC mit Windows 10 oder 11.</li><li>Internet, solange der Download dauert.</li></ul></avant>
+<h2 id="telecharger">Herunterladen</h2>
+<idx t="Installation"/>
+<ol class="etapes"><li>Öffnen Sie Ihren Browser (Edge, Chrome, Firefox).</li>
+<li>Gehen Sie zur Adresse <code>github.com/electronslover08/flapflap/releases/latest</code>.</li>
+<li>Klicken Sie unten auf der Seite, unter «Assets» (die Dateien), auf <code>FLAPFLAP_{{VERSION}}_x64-setup.exe</code>. Die Nummer kann neuer sein.</li></ol>
+<voir><p>Die Datei liegt im Ordner <b>Downloads</b> des PC.</p></voir>
+
+<h2 id="installation">Installieren</h2>
+<ol class="etapes"><li>Schliessen Sie FlapFlap, falls es schon offen ist.</li>
+<li>Drücken Sie <kbd>Windows</kbd> <kbd>E</kbd> und klicken Sie links auf <b>Downloads</b>.</li>
+<li>Doppelklicken Sie auf die heruntergeladene Datei.</li>
+<li>Wählen Sie die Sprache und gehen Sie dann weiter bis zum Schluss.</li></ol>
+<attention titre="Windows warnt vor dem Programm"><p>Windows zeigt vielleicht eine Warnung, weil das Programm keine bezahlte Signatur hat. Die Schaltfläche zum Fortfahren ist versteckt: Öffnen Sie zuerst die Einzelheiten der Warnung und verlangen Sie dann, das Programm trotzdem auszuführen. Tun Sie das nur bei einer Datei, die Sie von der Adresse oben geholt haben.</p></attention>
+<voir><p>Drücken Sie die Taste <kbd>Windows</kbd> und tippen Sie «flap»: <b>FLAPFLAP</b> erscheint. Öffnen Sie es: Der Einrichtungsassistent startet ([[premier]]).</p></voir>
+<sinon><p>Im Menü erscheint nichts: Starten Sie die heruntergeladene Datei noch einmal und lesen Sie ihre letzte Meldung.</p></sinon>
+
+<h2 id="maj">Aktualisieren</h2>
+<idx t="Aktualisierung"/>
+<p>Beim ersten Start fragt FlapFlap: «{{ui:maj.question}}»</p>
+<ul><li><b>{{ui:maj.accepter}}</b>: Es schaut bei jedem Start auf GitHub nach.</li>
+<li><b>{{ui:maj.refuser}}</b>: Es sucht nie von selbst. Die Schaltfläche <b>{{ui:maj.chercher}}</b> bleibt unter {{ui:entete.parametres}} &gt; {{ui:parametres.mises_a_jour}}.</li></ul>
+<p>Wird eine Version gefunden, öffnet sich oben im Fenster ein Banner.</p>
+<vue src="maj-disponible" y="80" h="92" alt="Banner mit einer neuen Version und den Schaltflächen Installieren und Später">Das Banner einer neuen Version. <b>{{ui:maj.nouveautes}}</b> zeigt, was sich ändert.</vue>
+<ol class="etapes"><li>Beenden Sie, was Sie am Anzeiger oder an den Modulen gerade tun.</li>
+<li>Klicken Sie auf <b>{{ui:maj.installer}}</b> oder auf <b>{{ui:maj.plus_tard}}</b>, um Ihre Version zu behalten.</li>
+<li>FlapFlap lädt die Datei herunter, schliesst sich, installiert sich und öffnet sich wieder. Berühren Sie nichts.</li>
+<li>Klicken Sie wieder auf <b>{{ui:liaison.connecter}}</b>.</li></ol>
+<voir><p>{{ui:entete.parametres}} &gt; {{ui:parametres.apropos}} zeigt die neue Version. Ihre Einstellungen bleiben erhalten.</p></voir>
+<sinon><p>FlapFlap erklärt den Grund unten im Fenster ([[messages.maj]]). Ohne Ihren Klick wird nichts installiert, und eine Datei ohne die Signatur von FlapFlap wird abgelehnt.</p></sinon>
+
+<h2 id="desinstaller">Deinstallieren</h2>
+<idx t="Deinstallation"/>
+<ol class="etapes"><li>Öffnen Sie die Einstellungen von Windows und dann <b>Apps</b>.</li>
+<li>Suchen Sie <b>FLAPFLAP</b> in der Liste und klicken Sie auf <b>Deinstallieren</b>.</li></ol>
+<p>Der Ordner <code>%APPDATA%\FlapFlap</code> bleibt auf dem PC: Er enthält Ihre Einstellungen, die importierten Anzeiger und die Sicherungen der Module ([[fichiers]]). Behalten Sie ihn, wenn Sie FlapFlap wieder installieren wollen. <span class="sim">im Installationsprogramm nachgelesen, nicht erprobt</span></p>

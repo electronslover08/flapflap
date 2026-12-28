@@ -1,0 +1,44 @@
+<chapitre sous="Dire au module quelle palette est vraiment visible.">
+<idx t="calibrer"/>
+<avant><ul><li>Le type et l'adresse du module sont justes ([[reparer]]).</li><li>Le moteur tourne rond, sans vibrer ni caler.</li><li>Le module est isolé, sauf si c'est le 007 ([[reparer.isoler]]).</li><li>Tu es devant le tableau, avec le PC.</li></ul></avant>
+<avertissement titre="Va jusqu'au bout"><p>Dès que tu acceptes la première écriture, l'ancienne calibration est perdue. <span class="vrai">essayé sur trois modules : Minute, Via 2, Destination</span></p></avertissement>
+<schema src="calibration" alt="Cinq images : un tour, une palette imprimée avec STEP, la chute avec PULSE, le numéro, la vérification">La calibration en cinq gestes.</schema>
+
+<h2 id="identifier">Identifier le module</h2>
+<ol class="etapes"><li>Fais une recherche, clique sur la ligne du module, puis choisis sa place dans <b>{{ui:palinc.module_sierre}}</b>.</li>
+<li>Clique sur <b>{{ui:palinc.suivant}}</b> : FlapFlap lit le module et remplit les cases.</li>
+<li>Vérifie les cases 3, 4 et 6. Pour un module {{ui:module.retard}} de type 01, la case 3 reste décochée. Ne change pas la case 5 : aucun numéro de série n'a jamais été écrit dans un vrai module.</li>
+<li>Clique encore sur <b>{{ui:palinc.suivant}}</b>. Le module fait un tour complet.</li></ol>
+<sinon><p>Une fenêtre propose d'écrire autre chose que prévu : <b>{{ui:commun.annuler}}</b>, puis corrige les cases.</p></sinon>
+<vue src="calibrer-tourner" x="12" y="80" w="640" h="262" larg="62" alt="Étape Faire tourner la palette">Le module a fait un tour. La suite commence avec <b>{{ui:palinc.suivant}}</b>.</vue>
+
+<h2 id="regler">Régler le zéro</h2>
+<idx t="PULSE"/><idx t="zéro d'un module"/>
+<ol class="etapes"><li>Clique sur <b>{{ui:palinc.suivant}}</b>, lis la confirmation et accepte. Le module tourne, puis avance de trois palettes : 30 secondes au plus.</li>
+<li>Clique sur <b>STEP</b> jusqu'à voir une palette <b>imprimée</b>, puis sur <b>{{ui:palinc.suivant}}</b>.</li>
+<li>Clique sur <b>PULSE</b>, un clic à la fois, jusqu'à ce qu'une palette <b>tombe</b>.</li>
+<li>Tape le <b>numéro de la palette visible après la chute</b> ([[palettes]]). Le texte écrit à côté doit être celui que tu vois.</li>
+<li>Clique sur <b>{{ui:palinc.suivant}}</b>, relis le numéro, accepte. Le module revient en position 0.</li>
+<li>Clique sur <b>PULSE</b> jusqu'à la chute suivante, en comptant les clics.</li></ol>
+<voir><p>De 7 à 11 clics pour un module à 62 positions, de 8 à 12 pour un module à 40.</p></voir>
+<sinon><p>Hors de ces limites : clique sur <b>{{ui:palinc.precedent}}</b> et recommence.</p></sinon>
+<div class="deux"><vue src="calibrer-palette" x="12" y="80" w="640" h="450" alt="Saisie du numéro de la palette visible">Le numéro de la palette visible.</vue>
+<vue src="calibrer-fin" x="12" y="80" w="640" h="450" alt="Fin de la calibration et nombre de clics">Après la deuxième chute.</vue></div>
+<attention titre="Le numéro n'est pas toujours le texte"><ul><li><b>{{ui:module.minute}}</b> : la palette 0 montre « {{palette:minute:0}} ». Pour « {{palette:minute:6}} », tape 6 ; pour « {{palette:minute:37}} », tape 37.</li>
+<li><b>{{ui:module.destination}}</b> : la palette 0 est vide, la 1 montre « {{palette:destination:1}} », la 14 « {{palette:destination:14}} ».</li></ul></attention>
+
+<h2 id="noter">Noter le résultat</h2>
+<idx t="Palinc.log"/>
+<p>L'étape <b>{{ui:palinc.nom05}}</b> ajoute une ligne au fichier <code>Palinc.log</code> : date, numéro de série, type, adresse, nombre de clics, courants, remarque. Elle est facultative : <b>{{ui:palinc.ne_pas_protocoler}}</b> la passe. Les courants se mesurent à l'ampèremètre sur le 30 V ; FlapFlap ne les mesure pas.</p>
+
+<h2 id="controler">Contrôler</h2>
+<ol class="etapes"><li>Va à quelques positions éloignées avec <b>{{ui:palinc.aller}}</b> et compare chaque palette avec le texte. Seul ton œil peut juger : le module se croit toujours juste.</li>
+<li>Mets le bloc 30 V sur 0 une minute, puis sur 1.</li>
+<li>Envoie un affichage.</li></ol>
+<voir><p>Les palettes sont toujours justes après la coupure. <span class="vrai">{{t:essaye}}</span></p></voir>
+
+<h2 id="cavalier">Deux cas particuliers</h2>
+<idx t="Jumper Test"/><idx t="bus des modules"/>
+<table class="cle"><thead><tr><th style="width:56mm">Case ou choix</th><th>À savoir</th></tr></thead>
+<tr><td>{{ui:palinc.cavalier}}</td><td>Coche-la seulement si tu as posé ce cavalier sur la carte du module. Une étape de plus te demande de l'enlever, 30 V coupé. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.p00.direct}}</td><td>Demande un autre adaptateur, et la carte du contrôleur retirée. Inutile si le contrôleur marche. Les écritures y sont bloquées. <span class="sim">{{t:simule}}</span></td></tr></table>

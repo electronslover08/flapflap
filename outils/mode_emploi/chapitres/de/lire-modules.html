@@ -1,0 +1,57 @@
+<chapitre sous="Schauen, was jedes Modul antwortet. Es wird nichts geschrieben, und nichts muss ausgebaut werden.">
+<idx t="Ansicht Module"/>
+<remarque titre="Wann brauchen Sie das?"><p>Nur wenn ein Modul einen falschen Text zeigt, sich nicht bewegt, oder nach dem Wechsel einer Karte. Um Abfahrten anzuzeigen, nie.</p></remarque>
+<avant><ul><li>Dasselbe Kabel wie für die Anzeige, der Anzeiger unter Spannung ([[materiel.brancher]]).</li><li>Die Ansicht {{ui:vue.affichage}} getrennt: Die zwei Ansichten können den Port nicht gleichzeitig verwenden.</li></ul></avant>
+
+<h2 id="lister">Die Module auflisten</h2>
+<idx t="Suche der Module"/>
+<ol class="etapes"><li>Klicken Sie auf <b>{{ui:liaison.deconnecter}}</b> und öffnen Sie dann die Ansicht <b>{{ui:vue.modules}}</b> ({{touches:raccourci.vue_modules}}).</li>
+<li>Lassen Sie <b>{{ui:palinc.p00.par_cotapi}}</b> stehen und klicken Sie auf <b>{{ui:palinc.demarrer}}</b>.</li>
+<li>Klicken Sie auf <b>{{ui:palinc.rechercher}}</b> und lassen Sie die Suche zu Ende laufen. Sie dauert etwa 30 Sekunden, wenn alle Module antworten, sonst 8 Minuten.</li>
+<li>Klicken Sie auf eine Zeile der Tabelle, um dieses Modul zu wählen.</li></ol>
+<voir><p>In Siders: acht Zeilen, Adressen 000 bis 007. <span class="vrai">{{t:essaye}}</span></p></voir>
+<sinon><ul><li>Die Steuerung antwortet nicht: [[panne-liaison]].</li><li>Ein Modul fehlt: [[panne-module]].</li></ul></sinon>
+<p>Zurück zur Anzeige: <b>{{ui:liaison.deconnecter}}</b>, Ansicht <b>{{ui:vue.affichage}}</b>, dann <b>{{ui:liaison.connecter}}</b>.</p>
+
+<h2 id="vue">Die Ansicht {{ui:vue.modules}}</h2>
+<vue src="modules-choisi" alt="Die Ansicht Module, ein Modul gewählt und gelesen, mit acht nummerierten Markierungen">Die Suche ist beendet, und das Modul 007 ist gewählt.</vue>
+<reperes vue="modules-choisi"><li cle="chercher" cote="droite"><b>{{ui:palinc.rechercher}}</b>, und davor <b>{{ui:palinc.lire}}</b> und <b>STEP</b>, die auf die Adresse in Feld 2 wirken.</li>
+<li cle="tableau-modules" cote="droite"><b>Die gefundenen Module</b>: Adresse, Typ und Position.</li>
+<li cle="ligne-choisie" cote="gauche"><b>Das gewählte Modul.</b> Die Schaltflächen wirken auf dieses Modul.</li>
+<li cle="valeurs-lues" cote="gauche"><b>Seine Werte</b>, mit der Seriennummer.</li>
+<li cle="reparer" cote="gauche"><b>{{ui:palinc.reparer}}</b>: stellt Typ und Adresse wieder her ([[reparer]]).</li>
+<li cle="essais" cote="gauche"><b>{{ui:palinc.essai}}</b>: eine Nummer, dann <b>{{ui:palinc.aller}}</b>.</li>
+<li cle="calibrer" cote="bas"><b>{{ui:palinc.suivant}}</b> führt zur Kalibrierung, Schritte 3 und 4 ([[calibrer]]).</li>
+<li cle="chemin" cote="haut"><b>Der Weg</b>: hier «{{ui:resume.cotapi}}».</li></reperes>
+
+<h2 id="valeurs">Die Werte lesen</h2>
+<idx t="Typ eines Moduls"/><idx t="Seriennummer"/>
+<table class="cle"><thead><tr><th style="width:36mm">Wert</th><th>Was er bedeutet</th></tr></thead>
+<tr><td>{{ui:palinc.table.adresse}}</td><td>In Siders 000 bis 007 ([[fig:adresses]]). 255: ein neues Modul, nie eingestellt.</td></tr>
+<tr><td>{{ui:palinc.table.type}}</td><td><b>01</b>: 40 Positionen. <b>02</b>: 62 Positionen. <b>41</b> und <b>42</b>: dieselben, mit Blättern von mehr als 180 mm.</td></tr>
+<tr><td>{{ui:palinc.table.position}}</td><td>Das Blatt, auf dem das Modul zu stehen glaubt. <b>255</b> ist nach dem Einschalten normal, solange noch kein Befehl gekommen ist.</td></tr>
+<tr><td>{{ui:palinc.protocole.serie}}</td><td>Die Kennnummer der Karte. Notieren Sie sie in [[fiche]].</td></tr></table>
+<p>Alles, was gelesen wird, kommt in die Datei <code>modules-lus.txt</code>. <span class="vrai">{{t:essaye}}</span></p>
+
+<h2 id="bouger">Ein Modul bewegen</h2>
+<idx t="STEP"/>
+<table class="cle"><thead><tr><th style="width:44mm">Schaltfläche</th><th>Wirkung</th></tr></thead>
+<tr><td>STEP</td><td>Rückt um ein Blatt weiter. So finden Sie am besten heraus, welches Modul eine Adresse hat: Schauen Sie, welches sich bewegt. Ausser bei Siders grau.</td></tr>
+<tr><td>{{ui:palinc.aller}}</td><td>Geht zur gewählten Nummer. Wählen Sie zuerst seinen Platz unter <b>{{ui:palinc.module_sierre}}</b>: FlapFlap zeigt den erwarteten Text, den Sie mit dem Blatt vergleichen.</td></tr>
+<tr><td>{{ui:palinc.zero}}</td><td>Geht zur Position 0. In Siders ist das ein leeres Blatt, ausser bei der Stunde und der Minute. Ausser bei Siders grau.</td></tr>
+<tr><td>{{ui:palinc.tester}}</td><td>Unter <b>{{ui:palinc.autres}}</b>. Geht alle Blätter durch, je eine Sekunde. <b>{{ui:commun.arreter}}</b> unterbricht. <span class="vrai">bei Stunde und Minute erprobt, teilweise</span></td></tr></table>
+<remarque titre="Der ganze Anzeiger wird blau?"><p>Nach 8 Minuten ohne Anzeige stellt die Steuerung alle Module auf Blau. Das ist normal.</p></remarque>
+
+<h2 id="autres">{{ui:palinc.autres}}</h2>
+<idx t="Sicherung eines Moduls"/>
+<vue src="modules-autres" x="12" y="490" w="640" h="158" alt="Der Bereich Weitere Funktionen der Ansicht Module" larg="78">Der Bereich öffnet sich unter den Schritten.</vue>
+<table class="cle"><thead><tr><th style="width:54mm">Funktion</th><th>Gut zu wissen</th></tr></thead>
+<tr><td>{{ui:palinc.sauvegarder}}</td><td>Schreibt seine Einstellungen in eine Datei <code>sauvegarde-module-….txt</code>. Bei den Karten von Siders lässt sich die Kalibrierungstabelle <b>nicht lesen</b>: Nur Adresse, Typ und Seriennummer werden aufbewahrt. <span class="vrai">{{t:essaye}}</span></td></tr>
+<tr><td>{{ui:palinc.restaurer}}</td><td>Verlangt eine vollständige Sicherung. Bei diesen Karten wird FlapFlap wohl ablehnen. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.table_calculee}}</td><td>Besser nicht: Nehmen Sie die geführte Kalibrierung. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.lecture}}</td><td>Stellt dem Modul eine einzige Frage. Ändert nichts.</td></tr></table>
+
+<h2 id="ailleurs">Bei einem anderen Anzeiger als jenem von Siders</h2>
+<idx t="Schreiben gesperrt"/>
+<p>Sie können die Module suchen, lesen, sichern und mit <b>{{ui:palinc.aller}}</b> oder <b>{{ui:palinc.tester}}</b> bewegen. Die anderen Schaltflächen zum Bewegen und Schreiben sind grau: «{{ui:panneau.ecriture_bloquee}}»</p>
+<remarque titre="{{ui:palinc.aller}} lehnt ab?"><p>Vor jedem Versuch liest FlapFlap den Typ des Moduls noch einmal. Es lehnt eine Position ab, die dieses Modul nicht hat. Antwortet das Modul nicht: «{{ui:panneau.module_non_lu}}»</p></remarque>

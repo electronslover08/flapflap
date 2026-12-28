@@ -1,0 +1,48 @@
+<chapitre sous="Strom sicher abschalten, Teile bereitlegen, richtig anschliessen.">
+<danger titre="230 V, Lebensgefahr">
+<p>Der Anzeiger ist am Stromnetz angeschlossen. Entfernen Sie nie die Metallabdeckung auf der Rückseite der Steuerung (COTAP-I). Elektroarbeiten sind Fachpersonen vorbehalten. <b>{{t:arrivees}}</b></p>
+<p>Geruch, Rauch oder ungewöhnliches Geräusch: Strom abschalten und nicht weitermachen.</p></danger>
+
+<h2 id="hors-tension">«Spannungsfrei»: drei Kontrollen</h2>
+<idx t="spannungsfrei"/><idx t="230 V"/>
+<p>In dieser Anleitung heisst <b>«spannungsfrei»</b>, dass diese drei Punkte gleichzeitig erfüllt sind. Ist der Anzeiger fest verdrahtet, ohne Stecker, lassen Sie diese Kontrollen von einer Fachperson machen.</p>
+<schema src="hors-tension" alt="Drei Kontrollen: Netz getrennt, Lampen und Beleuchtung aus, weniger als 2 Volt am Stecker eines Moduls">Diese drei Kontrollen machen Sie, bevor Sie die Verdrahtung berühren.</schema>
+<avertissement titre="Das 30-V-Netzteil speichert Energie"><p>Ein grosser Kondensator bleibt nach dem Abschalten geladen. Deshalb wird bei der dritten Kontrolle mit dem Multimeter gemessen.</p></avertissement>
+
+<h2 id="pieces">Was Sie brauchen</h2>
+<table class="cle"><thead><tr><th style="width:42mm">Teil</th><th>Was es braucht</th></tr></thead>
+<tr><td>1. PC</td><td>Windows 10 oder 11 und ein freier USB-Anschluss. Internet dient dazu, FlapFlap herunterzuladen, zu aktualisieren und dem Fahrplan zu folgen ([[gare]]).</td></tr>
+<tr><td>2. Adapter <idx t="USB-Seriell-Adapter"/></td><td>USB-Seriell <b>RS232</b> mit einem DB9-Stecker. «RS232» muss auf der Packung stehen: «TTL» oder «RS485» passen nicht.</td></tr>
+<tr><td>3. Kabel <idx t="Kabel"/></td><td>Gekreuzt, DB9-Buchse auf DB25-Buchse ([[materiel.cable]]).</td></tr>
+<tr><td>4. Steuerung <idx t="COTAP-I"/></td><td>COTAP-I mit einem Anschluss «PC RS232». Eine andere Steuerung funktioniert nicht.</td></tr>
+<tr><td>5 und 6. Bus und 30-V-Netzteil</td><td>Der Bus sind die Drähte zu den Modulen; das 30-V-Netzteil versorgt sie mit Strom. Beides ist schon verdrahtet: Zum Anzeigen ist daran nichts zu ändern.</td></tr></table>
+<schema src="chaine" alt="Vom PC zu den acht Modulen: USB-Seriell-Adapter, gekreuztes Kabel, Steuerung COTAP-I, Bus, 30-V-Netzteil">Nur die Teile 1 bis 3 müssen Sie beschaffen; der Rest ist schon im Anzeiger.</schema>
+
+<h2 id="cable">Das gekreuzte Kabel</h2>
+<idx t="DB9, DB25"/><idx t="RTS, CTS"/>
+<p>PC und Steuerung sprechen je auf einer eigenen Leitung. Das Kabel verbindet deshalb den Ausgang des einen mit dem Eingang des anderen, und zwei Steuerleitungen geben die Antwort frei. Die Nummern der Pins sind sehr klein in den Kunststoff der Stecker geprägt.</p>
+<schema src="cable" alt="Belegung: 2 mit 2, 3 mit 3, 5 mit 7, 7 mit 5; Brücken 1, 4, 6 und 6, 8, 20">Die Pfeile zeigen die Richtung der Telegramme.</schema>
+<attention titre="Ein Modemkabel passt nicht"><p>Es sieht gleich aus, verbindet aber 2 mit 3 und 3 mit 2. Es braucht ein gekreuztes Kabel («Nullmodem»), verdrahtet wie in der Abbildung. Prüfen Sie im Zweifel jede Verbindung mit dem Multimeter; das Kabel ist dabei auf beiden Seiten ausgesteckt.</p></attention>
+
+<h2 id="interrupteurs">Die zwei Schalter</h2>
+<idx t="Schalter der Steuerkarte"/><idx t="TEST-Modus"/><idx t="30-V-Netzteil"/>
+<p>Sie erklären viele Störungen: Suchen Sie sie, bevor Sie etwas anschliessen.</p>
+<schema src="interrupteurs" alt="Schalter der Steuerkarte unten: normal, oben: TEST-Modus. 30-Volt-Netzteil auf 1: normal, auf 0: Module aus">Normalstellung: Schalter der Karte unten, 30-V-Netzteil auf 1.</schema>
+
+<h2 id="brancher">Anschliessen, der Reihe nach</h2>
+<idx t="Anschliessen"/>
+<avant><ul><li>Die Teile 1 bis 3 aus der [[fig:chaine]].</li><li>Der Anzeiger ist spannungsfrei, mit den drei Kontrollen aus der [[fig:hors-tension]].</li></ul></avant>
+<schema src="ordre-tension" principe="non" alt="Reihenfolge: Kabel, Adapter, Schalter der Karte, Strom, dann Verbindung in FlapFlap">Was spannungsfrei und was unter Spannung gemacht wird.</schema>
+<ol class="etapes"><li>Stecken Sie die DB25 in den Anschluss «PC RS232» der COTAP-I und ziehen Sie die zwei Schrauben von Hand an.</li>
+<li>Stecken Sie die DB9 auf den Adapter und dann den Adapter in einen USB-Anschluss des PC, möglichst ohne USB-Verteiler.</li>
+<li>Prüfen Sie den Schalter der Steuerkarte: <b>unten</b>.</li>
+<li>Schalten Sie das Netz wieder ein und stellen Sie dann das 30-V-Netzteil auf <b>1</b>.</li>
+<li>Klicken Sie in FlapFlap auf <b>{{ui:liaison.connecter}}</b> ([[connecter]]). Beim ersten Mal installieren Sie es zuerst ([[installer]]).</li></ol>
+<voir><p>Die Lampen der COTAP-I leuchten. Schauen Sie nur hin, ohne etwas zu berühren. Die Blätter können stehen bleiben: Sie warten auf einen Befehl vom PC.</p></voir>
+<sinon><p>Keine Lampe leuchtet: Prüfen Sie die Netzstecker, die Schutzschalter und den Schalter 1/0. Die Lampen leuchten, aber nach dem Senden bewegt sich nichts: [[panne-affichage]].</p></sinon>
+
+<h2 id="debrancher">Ausstecken</h2>
+<idx t="Ausstecken"/>
+<ol class="etapes"><li>Klicken Sie auf <b>{{ui:affichage.effacer}}</b> und dann auf <b>{{ui:liaison.deconnecter}}</b>.</li>
+<li>Machen Sie den Anzeiger spannungsfrei ([[materiel.hors-tension]]).</li>
+<li>Schrauben Sie die DB25 los und ziehen Sie den Adapter aus dem PC. Ziehen Sie nie am Kabel.</li></ol>

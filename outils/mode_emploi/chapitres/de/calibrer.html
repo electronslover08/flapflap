@@ -1,0 +1,44 @@
+<chapitre sous="Dem Modul sagen, welches Blatt wirklich sichtbar ist.">
+<idx t="kalibrieren"/>
+<avant><ul><li>Typ und Adresse des Moduls stimmen ([[reparer]]).</li><li>Der Motor läuft gleichmässig, ohne zu vibrieren oder zu blockieren.</li><li>Das Modul ist allein angeschlossen, ausser wenn es das 007 ist ([[reparer.isoler]]).</li><li>Sie stehen mit dem PC vor dem Anzeiger.</li></ul></avant>
+<avertissement titre="Führen Sie es zu Ende"><p>Sobald Sie das erste Schreiben annehmen, ist die alte Kalibrierung verloren. <span class="vrai">an drei Modulen erprobt: Minute, Via 2, Ziel</span></p></avertissement>
+<schema src="calibration" alt="Fünf Bilder: eine Umdrehung, ein bedrucktes Blatt mit STEP, das Fallen mit PULSE, die Nummer, die Prüfung">Die Kalibrierung in fünf Handgriffen.</schema>
+
+<h2 id="identifier">Das Modul identifizieren</h2>
+<ol class="etapes"><li>Starten Sie eine Suche, klicken Sie auf die Zeile des Moduls und wählen Sie dann seinen Platz unter <b>{{ui:palinc.module_sierre}}</b>.</li>
+<li>Klicken Sie auf <b>{{ui:palinc.suivant}}</b>: FlapFlap liest das Modul und füllt die Felder aus.</li>
+<li>Prüfen Sie die Felder 3, 4 und 6. Bei einem Modul {{ui:module.retard}} vom Typ 01 bleibt das Kästchen 3 abgewählt. Ändern Sie Feld 5 nicht: In ein echtes Modul wurde noch nie eine Seriennummer geschrieben.</li>
+<li>Klicken Sie noch einmal auf <b>{{ui:palinc.suivant}}</b>. Das Modul macht eine ganze Umdrehung.</li></ol>
+<sinon><p>Ein Fenster will etwas anderes schreiben als vorgesehen: <b>{{ui:commun.annuler}}</b>, dann korrigieren Sie die Felder.</p></sinon>
+<vue src="calibrer-tourner" x="12" y="80" w="640" h="262" larg="62" alt="Schritt Fallblatt drehen">Das Modul hat eine Umdrehung gemacht. Weiter geht es mit <b>{{ui:palinc.suivant}}</b>.</vue>
+
+<h2 id="regler">Den Nullpunkt einstellen</h2>
+<idx t="PULSE"/><idx t="Nullpunkt eines Moduls"/>
+<ol class="etapes"><li>Klicken Sie auf <b>{{ui:palinc.suivant}}</b>, lesen Sie die Bestätigung und nehmen Sie an. Das Modul dreht und rückt dann um drei Blätter weiter: höchstens 30 Sekunden.</li>
+<li>Klicken Sie auf <b>STEP</b>, bis Sie ein <b>bedrucktes</b> Blatt sehen, dann auf <b>{{ui:palinc.suivant}}</b>.</li>
+<li>Klicken Sie auf <b>PULSE</b>, einen Klick nach dem anderen, bis ein Blatt <b>fällt</b>.</li>
+<li>Geben Sie die <b>Nummer des Blatts ein, das nach dem Fallen sichtbar ist</b> ([[palettes]]). Der Text daneben muss jener sein, den Sie sehen.</li>
+<li>Klicken Sie auf <b>{{ui:palinc.suivant}}</b>, lesen Sie die Nummer noch einmal und nehmen Sie an. Das Modul kehrt in Position 0 zurück.</li>
+<li>Klicken Sie auf <b>PULSE</b>, bis wieder ein Blatt fällt, und zählen Sie dabei die Klicks.</li></ol>
+<voir><p>7 bis 11 Klicks bei einem Modul mit 62 Positionen, 8 bis 12 bei einem Modul mit 40.</p></voir>
+<sinon><p>Ausserhalb dieser Grenzen: Klicken Sie auf <b>{{ui:palinc.precedent}}</b> und beginnen Sie von vorn.</p></sinon>
+<div class="deux"><vue src="calibrer-palette" x="12" y="80" w="640" h="450" alt="Eingabe der Nummer des sichtbaren Blatts">Die Nummer des sichtbaren Blatts.</vue>
+<vue src="calibrer-fin" x="12" y="80" w="640" h="450" alt="Ende der Kalibrierung und Anzahl Klicks">Nach dem zweiten Fallen.</vue></div>
+<attention titre="Die Nummer ist nicht immer der Text"><ul><li><b>{{ui:module.minute}}</b>: Blatt 0 zeigt «{{palette:minute:0}}». Für «{{palette:minute:6}}» geben Sie 6 ein, für «{{palette:minute:37}}» geben Sie 37 ein.</li>
+<li><b>{{ui:module.destination}}</b>: Blatt 0 ist leer, Blatt 1 zeigt «{{palette:destination:1}}», Blatt 14 «{{palette:destination:14}}».</li></ul></attention>
+
+<h2 id="noter">Das Ergebnis notieren</h2>
+<idx t="Palinc.log"/>
+<p>Der Schritt <b>{{ui:palinc.nom05}}</b> fügt der Datei <code>Palinc.log</code> eine Zeile hinzu: Datum, Seriennummer, Typ, Adresse, Anzahl Klicks, Ströme, Bemerkung. Er ist freiwillig: <b>{{ui:palinc.ne_pas_protocoler}}</b> überspringt ihn. Die Ströme misst man mit dem Amperemeter an den 30 V; FlapFlap misst sie nicht.</p>
+
+<h2 id="controler">Kontrollieren</h2>
+<ol class="etapes"><li>Gehen Sie mit <b>{{ui:palinc.aller}}</b> zu einigen weit auseinanderliegenden Positionen und vergleichen Sie jedes Blatt mit dem Text. Nur Ihr Auge kann das beurteilen: Das Modul glaubt immer, dass es richtig steht.</li>
+<li>Stellen Sie das 30-V-Netzteil eine Minute auf 0, dann auf 1.</li>
+<li>Senden Sie eine Anzeige.</li></ol>
+<voir><p>Die Blätter stimmen auch nach dem Unterbruch noch. <span class="vrai">{{t:essaye}}</span></p></voir>
+
+<h2 id="cavalier">Zwei Sonderfälle</h2>
+<idx t="Jumper Test"/><idx t="Modulbus"/>
+<table class="cle"><thead><tr><th style="width:56mm">Kästchen oder Wahl</th><th>Gut zu wissen</th></tr></thead>
+<tr><td>{{ui:palinc.cavalier}}</td><td>Wählen Sie es nur aus, wenn Sie diesen Jumper auf die Karte des Moduls gesteckt haben. Ein zusätzlicher Schritt verlangt dann, dass Sie ihn entfernen, bei ausgeschalteten 30 V. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.p00.direct}}</td><td>Verlangt einen anderen Adapter, und die Steuerkarte muss herausgenommen sein. Unnötig, wenn die Steuerung funktioniert. Das Schreiben ist dort gesperrt. <span class="sim">{{t:simule}}</span></td></tr></table>

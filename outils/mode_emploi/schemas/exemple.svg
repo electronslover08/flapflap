@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190">
+<!-- Tableau de Sierre : proportions de app/tables/flapflap.json (disposition), déjà dans l'application -->
+<rect class="nuit" width="700" height="190" rx="4"/>
+<rect class="blanc" x="22" y="57" width="70" height="76"/><texte cle="voie" x="22" y="57" l="70" h="76" c="plaque c m"/>
+<volet x="112" y="8" l="58" h="54"/><volet x="172" y="8" l="58" h="54"/><rect class="b" style="fill:#1b1d22;stroke:none" x="232" y="8" width="30" height="54"/><volet x="264" y="8" l="136" h="54"/><volet c="rouge" x="403" y="8" l="289" h="54"/>
+<volet x="112" y="68" l="288" h="54"/><volet x="403" y="68" l="289" h="54"/><volet x="112" y="128" l="288" h="54"/><volet x="403" y="128" l="289" h="54"/>
+<texte cle="heure" x="112" y="8" l="58" h="54" c="affiche c m"/><texte cle="minute" x="172" y="8" l="58" h="54" c="affiche c m"/><texte cle="cat" x="415" y="8" l="270" h="54" c="affiche penche m"/>
+<texte cle="via1" x="122" y="68" l="270" h="54" c="affiche m"/><texte cle="rem" x="413" y="68" l="270" h="54" c="affiche m"/><texte cle="via2" x="122" y="128" l="270" h="54" c="affiche m"/><texte cle="dest" x="413" y="128" l="275" h="54" c="affiche m"/>
+</svg>

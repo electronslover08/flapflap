@@ -1,0 +1,36 @@
+<chapitre annexe="1" id="limites" sous="Pour savoir à quoi te fier.">
+<idx t="ce qui est vérifié"/><idx t="limites"/>
+<h2 id="essaye">Essayé sur le vrai tableau</h2>
+<p>À Sierre, voie 3, avec la version 0.7.0. Ces fonctions portent la marque <span class="vrai">{{t:essaye}}</span>.</p>
+<ul><li>Envoyer plusieurs affichages de suite, sans rien éteindre.</li>
+<li>Mettre le tableau au bleu.</li>
+<li>Interroger le contrôleur et lire ses réponses.</li>
+<li>Lister les huit modules et les faire bouger.</li>
+<li>Écrire le type et l'adresse d'un module.</li>
+<li>Calibrer trois modules : {{ui:module.minute}}, {{ui:module.via2}}, {{ui:module.destination}}.</li>
+<li>Retrouver ces réglages après une minute sans courant.</li></ul>
+
+<h2 id="simule">Essayé avec le simulateur seulement</h2>
+<p>Le simulateur répond comme le tableau de Sierre, mais ce n'est pas lui. Ces fonctions portent la marque <span class="sim">{{t:simule}}</span>.</p>
+<ul><li>{{ui:affichage.bini}}, BINI au terminus, {{ui:gare.bouton}}.</li>
+<li>La durée de l'affichage et la veille du tableau.</li>
+<li>L'aperçu « {{ui:apercu.relu}} ». Le simulateur emploie les vraies réponses du tableau.</li>
+<li>Restaurer une calibration, écrire une table calculée ou un numéro de série.</li>
+<li>Le cavalier « Jumper Test » et la liaison directe sur le bus des modules.</li></ul>
+
+<h2 id="inconnu">Pas encore vérifié</h2>
+<ul><li><b>Tout autre tableau que Sierre.</b> Sans fichier de textes, le nombre de palettes y est supposé ; souvent, l'ordre des modules l'est aussi. Rien ne prouve non plus que le contrôleur a la même adresse.</li>
+<li>Toutes les palettes de Sierre, une par une.</li>
+<li>{{ui:module.retard}} n° 6 : la feuille du tableau imprime « 5 » deux fois, FlapFlap dit « {{palette:retard:6}} ».</li>
+<li>{{ui:module.categorie}} n° 23 : sa couleur dans l'aperçu est à comparer avec la vraie palette.</li></ul>
+<remarque titre="Tu as essayé ?"><p>Dis-le dans un ticket ([[fichiers.aide]]), avec une photo : ce manuel sera corrigé.</p></remarque>
+
+<h2 id="limites">Ce que FlapFlap ne fait pas</h2>
+<ul><li>Il montre un seul départ à la fois, sur une seule face.</li>
+<li>« {{ui:gare.bouton}} » peut manquer un train qui a un très grand retard ([[gare.panne]]).</li>
+<li>Il ne pilote que les types de tableau du [[pareil]].</li>
+<li>Il n'écrit dans les modules que pour Sierre.</li>
+<li>Fermé ou déconnecté, il ne garde rien au tableau : le contrôleur met tout au bleu après 8 minutes.</li>
+<li>Il ne se commande pas à distance.</li>
+<li>Il ne remplace pas l'information officielle aux voyageurs.</li>
+<li>Ses textes en allemand, en italien et en anglais n'ont pas été relus par des personnes dont c'est la langue.</li></ul>

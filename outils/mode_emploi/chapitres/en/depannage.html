@@ -1,0 +1,13 @@
+<chapitre sous="One page to tell you where to go. Change one thing at a time, then try again.">
+<idx t="troubleshooting"/><idx t="fault"/>
+<h2 id="depart">Where to start</h2>
+<schema src="arbre-depart" principe="non" alt="Five situations and the page to follow: danger, nothing moves, no answer, one module wrong, a message">Find your situation, then go to the page shown.</schema>
+<p>Does the board go blue, or to BINI, by itself? This is not necessarily a fault: [[panne-affichage.autres]].</p>
+<danger titre="Smoke, burning smell, circuit breaker tripping"><p>{{t:arrivees}} Do not switch the power back on. Have the installation checked by a qualified person.</p></danger>
+<h2 id="reflexes">The first four checks</h2>
+<idx t="first checks"/>
+<ol class="etapes"><li>Read the message at the bottom of the window. The button next to it often leads to the right setting. The rest is in the log ({{touches:raccourci.journal}}).</li>
+<li>Look at the controller card: its switch is <b>down</b> ([[fig:interrupteurs]]). To change it, switch the power off first.</li>
+<li>Open {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}: it must say “{{ui:verifie.conforme}}” If not, click <b>{{ui:verifie.revenir}}</b>.</li>
+<li>Set the 30 V supply to 0 for one minute, then to 1. Reconnect and send the display again.</li></ol>
+<p>Nothing works? See [[fichiers.aide]] for what to attach when you ask for help.</p>

@@ -1,0 +1,44 @@
+<chapitre sous="The assistant in five steps, then the simulator for practice.">
+<idx t="setup assistant"/>
+<avant><ul><li>FlapFlap installed ([[installer]]).</li><li>The board connected ([[materiel]]). Without a board, choose the simulator ([[premier.simulateur]]).</li></ul></avant>
+<p>The assistant opens by itself as long as no port is chosen. <b>{{ui:assistant.suivant}}</b> goes forward, <b>{{ui:assistant.precedent}}</b> goes back, <b>{{ui:assistant.passer}}</b> closes it.</p>
+
+<h2 id="accueil">Step 1: {{ui:assistant.accueil.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Choose the language.</li>
+<li>Choose the mode: light, dark, or “System” to follow Windows.</li>
+<li>Tick or untick the check for updates ([[installer.maj]]).</li>
+<li>Click <b>{{ui:assistant.suivant}}</b>.</li></ol></div>
+<vue src="assistant-accueil" x="231" y="131" w="638" h="469" alt="First step of the assistant: language, mode and updates">Step 1: language and mode.</vue></div>
+
+<h2 id="tableau">Step 2: {{ui:assistant.panneau.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Type the beginning of the station name, then click it.</li>
+<li>Choose the track, read on the plate of the board.</li>
+<li>Compare the drawing with the board, then click <b>{{ui:panneau.choisir}}</b>.</li></ol>
+<p>You have the Sierre board, track 3: it is already chosen. For an unknown board, a catalog to import or a doubt about the type: [[panneau]].</p></div>
+<vue src="assistant-panneau" x="231" y="48" w="638" h="634" alt="Second step of the assistant: station, track and preview">Step 2: station, track and preview of the board.</vue></div>
+
+<h2 id="securite">Step 3: {{ui:assistant.securite.titre}}</h2>
+<p>A reminder about the danger of 230 V and about the wiring. Read it. If the board is not connected yet, do [[materiel]] first.</p>
+
+<h2 id="liaison">Step 4: {{ui:assistant.connexion.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Choose the <b>{{ui:parametres.port}}</b> of the adapter. If you do not know which one: [[connecter.port]].</li>
+<li>Choose <b>{{ui:liaison.relecture}}</b>: this is the recommended choice.</li>
+<li>Click <b>{{ui:assistant.tester}}</b>. No flap moves during this test.</li></ol></div>
+<vue src="assistant-connexion" x="231" y="131" w="638" h="469" alt="Fourth step of the assistant: port, mode and test">Step 4: port, mode and test.</vue></div>
+<table class="cle"><thead><tr><th style="width:84mm">Test result</th><th>What next</th></tr></thead>
+<tr><td>“{{ui:assistant.test.repond|port=COM5|adresse=020}}”</td><td>All is well: <b>{{ui:assistant.suivant}}</b>.</td></tr>
+<tr><td>“{{ui:assistant.test.alerte|port=COM5|alerte=…}}”</td><td>The connection works. Look the alert up in [[messages.alertes]].</td></tr>
+<tr><td>“{{ui:assistant.test.ouvert|port=COM5}}”</td><td>This is normal with send only. Check by sending a display.</td></tr>
+<tr><td>No answer</td><td>Go to [[panne-liaison]].</td></tr></table>
+
+<h2 id="fin">Step 5: {{ui:assistant.fin.titre}}</h2>
+<p>Click <b>{{ui:assistant.terminer}}</b>. You can start the assistant again whenever you like: {{ui:entete.parametres}} &gt; {{ui:parametres.general}}, <b>{{ui:assistant.relancer}}</b>.</p>
+<voir><p>The main screen opens ([[fenetre]]). At the top right, the dot is green if the board answered the test.</p></voir>
+
+<h2 id="simulateur">Practicing without a board</h2>
+<idx t="simulator"/>
+<p>The simulator imitates a complete board. Nothing goes out on the cable. Port, mode, address and chosen board stay separate from the real ones; language, colors, display time and idle display are shared.</p>
+<ol class="etapes"><li>In the assistant, click <b>{{ui:assistant.simulateur.bouton}}</b>. Later: {{ui:entete.parametres}} &gt; {{ui:parametres.avance}}, <b>{{ui:simulateur.relancer.vers_simulateur}}</b>.</li>
+<li>FlapFlap restarts. “{{ui:simulateur.badge}}” appears at the top of the window.</li>
+<li>To go back: in the same place, <b>{{ui:simulateur.relancer.vers_materiel}}</b>.</li></ol>
+<remarque titre="Only one difference"><p>“{{ui:gare.bouton}}” reads the real timetable on the Internet, even with the simulator ([[gare]]).</p></remarque>

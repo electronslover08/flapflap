@@ -1,0 +1,47 @@
+<chapitre sous="Trouver le nom de ton adaptateur, puis ouvrir la liaison.">
+<avant><ul><li>Le tableau branché et sous tension ([[materiel.brancher]]).</li><li>Le bon tableau choisi ([[panneau]]).</li></ul></avant>
+<h2 id="port">Trouver le port</h2>
+<idx t="port COM"/>
+<p>Le port est le nom que Windows donne à ton adaptateur. La méthode la plus sûre : débrancher et comparer.</p>
+<schema src="port-com" principe="non" alt="Liste des ports avant et après avoir branché l'adaptateur : le nouveau est le bon">Le port qui apparaît est celui de ton adaptateur.</schema>
+<ol class="etapes"><li>Débranche l'adaptateur de la prise USB.</li>
+<li>Ouvre {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}} et regarde la liste <b>{{ui:parametres.port}}</b>.</li>
+<li>Rebranche l'adaptateur et attends 10 secondes.</li>
+<li>Clique sur la flèche ronde à côté de la liste (« {{ui:ports.actualiser}} »).</li>
+<li>Choisis le port qui vient d'apparaître.</li></ol>
+<sinon titre="Rien n'apparaît"><ul><li>Essaie une autre prise USB.</li><li>Regarde dans le Gestionnaire de périphériques, comme ci-dessous.</li><li>Lance Windows Update : il installe souvent le pilote tout seul.</li></ul></sinon>
+
+<h2 id="gestionnaire">Le Gestionnaire de périphériques</h2>
+<idx t="pilote de l'adaptateur"/>
+<div class="deux"><div><ol class="etapes"><li>Fais un clic droit sur le bouton <b>Démarrer</b> de Windows.</li>
+<li>Clique sur <b>Gestionnaire de périphériques</b>.</li>
+<li>Ouvre la ligne <b>Ports (COM et LPT)</b>.</li>
+<li>Lis le numéro entre parenthèses.</li></ol></div>
+<div><div class="fen"><b>Gestionnaire de périphériques</b><div><ul class="arbre"><li>&#9656; Périphériques système</li><li>&#9662; Ports (COM et LPT)<ul><li><span class="ici">USB-SERIAL CH340 (COM5)</span></li></ul></li><li>&#9656; Processeurs</li></ul></div></div>
+<p class="legende">Le nom dépend de ton adaptateur, le numéro dépend de ton PC.</p></div></div>
+<p>Un triangle jaune sur l'appareil : son pilote manque. Installe celui du fabricant de l'adaptateur, puis rebranche.</p>
+
+<h2 id="ouvrir">Ouvrir la liaison</h2>
+<idx t="connexion"/><idx t="réglages de liaison"/>
+<p>La première fois, contrôle ces réglages. Ensuite, le bouton <b>{{ui:liaison.connecter}}</b> suffit.</p>
+<ol class="etapes"><li>Ouvre {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}.</li>
+<li>Choisis le <b>{{ui:parametres.port}}</b>.</li>
+<li>Choisis la <b>{{ui:parametres.liaison}}</b> : {{ui:liaison.relecture}}.</li>
+<li>Regarde le cadre en haut de la page. Il doit dire « {{ui:verifie.conforme}} » Sinon, clique sur <b>{{ui:verifie.revenir}}</b>.</li>
+<li>Clique sur <b>{{ui:liaison.connecter}}</b>, en haut à droite.</li></ol>
+<vue src="parametres-connexion" x="215" y="145" w="740" h="497" larg="78" alt="La page Connexion des paramètres">{{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. Pendant une connexion, le port et la vitesse sont verrouillés.</vue>
+<voir><p>Le point devient vert : « {{ui:liaison.connecte|port=COM5}} ». Aucune palette ne bouge encore, sauf pendant « {{ui:gare.bouton}} » : le train suivi part aussitôt.</p></voir>
+<sinon><p>Le message en bas de la fenêtre dit pourquoi : [[panne-liaison]].</p></sinon>
+
+<h2 id="liaisons">Avec relecture ou envoi seul</h2>
+<idx t="relecture"/><idx t="envoi seul"/>
+<table class="cle"><thead><tr><th style="width:46mm">Liaison</th><th>Ce que fait FlapFlap</th><th style="width:48mm">Quand la choisir</th></tr></thead>
+<tr><td>{{ui:liaison.relecture}}</td><td>Il envoie, demande au tableau ce qu'il montre, compare, et signale les alertes.</td><td><b>Toujours, si elle marche.</b> <span class="vrai">{{t:essaye}}</span></td></tr>
+<tr><td>{{ui:liaison.envoi_seul}}</td><td>Il envoie. Le tableau ne peut rien confirmer. Les réglages liés à la relecture disparaissent.</td><td>Si le fil de retour est coupé, ou pour chercher une panne.</td></tr></table>
+
+<h2 id="etat">Le point en haut à droite</h2>
+<table class="cle"><thead><tr><th style="width:46mm">Texte</th><th>Ce que ça veut dire</th></tr></thead>
+<tr><td>{{ui:liaison.connecte|port=COM5}}</td><td>Le port est ouvert. En envoi seul, cela ne prouve pas que le tableau reçoit.</td></tr>
+<tr><td>{{ui:liaison.deconnecte}}</td><td>Rien ne part. Tu peux composer et regarder l'aperçu.</td></tr>
+<tr><td>{{ui:liaison.perdue}}</td><td>L'adaptateur a disparu. Rebranche-le, puis clique sur <b>{{ui:action.reconnecter}}</b>, en bas.</td></tr></table>
+<remarque titre="Adaptateur à puce CH340"><p>Il refuse parfois de se rouvrir : « Impossible d'ouvrir COM… ». Débranche-le 5 secondes, rebranche-le, attends 10 secondes, puis reconnecte. Ne le fais que dans ce cas. <span class="vrai">{{t:essaye}}</span></p></remarque>

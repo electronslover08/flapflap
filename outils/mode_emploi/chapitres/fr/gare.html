@@ -1,0 +1,52 @@
+<chapitre sous="Le tableau suit tout seul le prochain train de ta voie.">
+<idx t="Comme en gare"/><idx t="horaire"/>
+<avant><ul><li>Le bon tableau et la bonne voie sont choisis ([[panneau]]), et leurs textes sont connus.</li><li>Le PC a accès à Internet.</li><li>FlapFlap est connecté au tableau. Sinon : aperçu seul, puis envoi dès la connexion.</li><li>L'horloge du PC est juste ([[gare.horloge]]).</li></ul></avant>
+<p>FlapFlap lit l'horaire officiel, choisit le prochain train de la voie, compose les palettes et les envoie. Il recommence à chaque changement. <span class="sim">{{t:simule}}</span></p>
+
+<h2 id="lancer">Lancer et arrêter</h2>
+<ol class="etapes"><li>Clique sur <b>{{ui:gare.bouton}}</b>. Aucune donnée n'est demandée avant ce clic.</li>
+<li>Attends quelques secondes : « {{ui:gare.chargement}} ».</li>
+<li>Pour finir, clique sur <b>{{ui:gare.arreter}}</b>. Le tableau garde ce qu'il montre ([[apres.veille]]).</li></ol>
+<vue src="comme-en-gare" alt="Suivi en cours : le train, son état, l'heure de mise à jour et le bouton Arrêter le suivi">Le suivi, ici avec le simulateur et un train enregistré. Ta composition reste dessous, sans changer.</vue>
+<voir><p>Le bandeau nomme le train : ligne, heure, destination, retard. L'aperçu porte « {{ui:apercu.comme_gare}} ».</p></voir>
+<sinon><p>Le bandeau dit pourquoi : [[messages.gare]].</p></sinon>
+<remarque titre="Une commande à la main l'emporte"><p><b>{{ui:affichage.envoyer}}</b>, <b>{{ui:affichage.effacer}}</b>, <b>{{ui:affichage.bini}}</b> et <b>{{ui:liaison.deconnecter}}</b> arrêtent le suivi, même si la commande échoue. Le bouton <b>{{ui:assistant.tester}}</b> de l'assistant aussi. <b>{{ui:affichage.lire_etat}}</b> ne l'arrête pas. Pendant le suivi, l'affichage est toujours maintenu.</p></remarque>
+
+<h2 id="montre">Ce que le tableau montre</h2>
+<table class="cle"><thead><tr><th style="width:48mm">Situation</th><th>Au tableau</th></tr></thead>
+<tr><td>Train normal</td><td>Le prochain départ de la voie, jusqu'à la minute qui suit son départ. Puis le suivant.</td></tr>
+<tr><td>Train en retard</td><td>L'heure prévue, et la palette de retard la plus proche. Le bandeau donne le retard exact.</td></tr>
+<tr><td>Train en avance</td><td>Il reste affiché jusqu'à son heure prévue.</td></tr>
+<tr><td>{{ui:gare.pas_temps_reel}}</td><td>Le retard est inconnu, ce qui n'est pas « à l'heure ». Le module reste au bleu.</td></tr>
+<tr><td>Train supprimé</td><td>La palette qui l'annonce, si le tableau en a une. Le bandeau dit « {{ui:gare.supprime}} ».</td></tr>
+<tr><td>Changement de voie</td><td>Un train amené sur ta voie apparaît, même en retard. Un train envoyé ailleurs disparaît.</td></tr>
+<tr><td>Train qui finit ici</td><td>BINI, si l'option est cochée ([[bleu-bini.terminus]]).</td></tr>
+<tr><td>Aucun train annoncé</td><td>Tout au bleu.</td></tr></table>
+<p>FlapFlap n'emploie que des palettes dont le texte est exactement le bon. S'il n'y en a pas, il laisse le module au bleu et le dit dans le bandeau. Pour les via, il choisit les palettes qui nomment le plus de gares du parcours.</p>
+<remarque titre="Ce n'est pas une copie du tableau de la gare"><p>FlapFlap reconstitue l'affichage d'après l'horaire. Une annonce faite à la main en gare, ou une remarque, n'y est pas.</p></remarque>
+
+<h2 id="internet">Ce qui passe par Internet</h2>
+<idx t="Internet"/><idx t="transport.opendata.ch"/><idx t="confidentialité"/>
+<p>L'horaire vient du service public <code>transport.opendata.ch</code>. FlapFlap lui envoie une à deux requêtes par minute, seulement pendant le suivi.</p>
+<schema src="comme-gare" alt="Ton PC, le service d'horaires et le tableau ; ce qui sort, ce qui entre, ce qui reste sur le PC">Ce qui sort du PC, ce qui entre, ce qui reste.</schema>
+<p>Ce service garde ces requêtes 30 jours. Le détail est dans {{ui:entete.parametres}} &gt; {{ui:parametres.confidentialite}} et en [[fichiers.donnees]].</p>
+
+<h2 id="panne">Retard, et panne d'Internet</h2>
+<idx t="retard"/>
+<schema src="retard-panne" alt="Quatre retards et la palette choisie ; puis le déroulement d'une coupure d'Internet">En haut, le choix de la palette de retard. En bas, une coupure d'Internet.</schema>
+<p>Tu n'as rien à faire pendant une coupure : le suivi reprend seul. Si le câble du tableau est débranché, le suivi continue en aperçu et renvoie le train à la reconnexion.</p>
+<remarque titre="Les très grands retards"><ul><li>Plus de 2 heures de retard au moment du clic : FlapFlap ne retrouve pas le train.</li><li>Un retard annoncé plus de 15 minutes après l'heure prévue peut être manqué.</li><li>Dans une très grande gare, FlapFlap suit un train jusqu'à environ 2 h 15 de retard.</li></ul></remarque>
+
+<h2 id="horloge">Régler l'horloge du PC</h2>
+<idx t="horloge du PC"/>
+<p>FlapFlap compare l'heure du PC avec celle du service d'horaires. Au-delà d'une minute d'écart, il t'avertit et continue : « {{ui:gare.horloge|minutes=5}} »</p>
+<ol class="etapes"><li>Ouvre les paramètres de Windows, puis <b>Heure et langue</b> et <b>Date et heure</b>.</li>
+<li>Active <b>Définir l'heure automatiquement</b>.</li></ol>
+<voir><p>L'avertissement disparaît en deux minutes au plus.</p></voir>
+<sinon><p>L'heure affichée semble juste, mais l'écart est d'une heure ou plus : le fuseau horaire est faux. Il se choisit sur la même page.</p></sinon>
+
+<h2 id="grise">Pourquoi le bouton est gris</h2>
+<table class="cle"><thead><tr><th style="width:82mm">Raison affichée</th><th>Quoi faire</th></tr></thead>
+<tr><td>{{ui:gare.erreur.sans_voie}}</td><td>Donne une voie à ton tableau, dans {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}.</td></tr>
+<tr><td>{{ui:gare.erreur.sans_textes}}</td><td>Importe les textes de ton tableau ([[panneau.importer]]).</td></tr>
+<tr><td>{{ui:gare.erreur.sans_api}}</td><td>Rien : le service ne connaît pas cette gare.</td></tr></table>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190">
+<rect class="nuit" width="700" height="190" rx="4"/><rect x="232" y="8" width="30" height="54" style="fill:#1b1d22"/>
+<rect class="blanc" x="22" y="57" width="70" height="76"/><texte cle="voie" x="22" y="57" l="70" h="76" c="plaque c m"/>
+<volet c="nuit" x="112" y="8" l="58" h="54"/><texte cle="m_heure" x="112" y="11" l="58" h="15" c="clair petit c"/><texte cle="a_heure" x="112" y="26" l="58" h="20" c="clair gros fort c"/><texte cle="d_heure" x="112" y="45" l="58" h="15" c="clair petit c"/>
+<volet c="nuit" x="172" y="8" l="58" h="54"/><texte cle="m_minute" x="172" y="11" l="58" h="15" c="clair petit c"/><texte cle="a_minute" x="172" y="26" l="58" h="20" c="clair gros fort c"/><texte cle="d_minute" x="172" y="45" l="58" h="15" c="clair petit c"/>
+<volet c="nuit" x="264" y="8" l="136" h="54"/><texte cle="a_retard" x="274" y="8" l="58" h="54" c="clair enorme m"/><texte cle="m_retard" x="330" y="16" l="68" h="18" c="clair fort"/><texte cle="d_retard" x="330" y="35" l="68" h="18" c="clair petit"/>
+<volet c="nuit" x="403" y="8" l="289" h="54"/><texte cle="a_categorie" x="413" y="8" l="58" h="54" c="clair enorme m"/><texte cle="m_categorie" x="481" y="16" l="199" h="18" c="clair fort"/><texte cle="d_categorie" x="481" y="35" l="199" h="18" c="clair petit"/>
+<volet c="nuit" x="112" y="68" l="288" h="54"/><texte cle="a_via1" x="122" y="68" l="58" h="54" c="clair enorme m"/><texte cle="m_via1" x="190" y="76" l="198" h="18" c="clair fort"/><texte cle="d_via1" x="190" y="95" l="198" h="18" c="clair petit"/>
+<volet c="nuit" x="403" y="68" l="289" h="54"/><texte cle="a_remarque" x="413" y="68" l="58" h="54" c="clair enorme m"/><texte cle="m_remarque" x="481" y="76" l="199" h="18" c="clair fort"/><texte cle="d_remarque" x="481" y="95" l="199" h="18" c="clair petit"/>
+<volet c="nuit" x="112" y="128" l="288" h="54"/><texte cle="a_via2" x="122" y="128" l="58" h="54" c="clair enorme m"/><texte cle="m_via2" x="190" y="136" l="198" h="18" c="clair fort"/><texte cle="d_via2" x="190" y="155" l="198" h="18" c="clair petit"/>
+<volet c="nuit" x="403" y="128" l="289" h="54"/><texte cle="a_destination" x="413" y="128" l="58" h="54" c="clair enorme m"/><texte cle="m_destination" x="481" y="136" l="199" h="18" c="clair fort"/><texte cle="d_destination" x="481" y="155" l="199" h="18" c="clair petit"/>
+</svg>

@@ -1,0 +1,47 @@
+<chapitre sous="Herausfinden, wie Ihr Adapter heisst, und dann die Verbindung öffnen.">
+<avant><ul><li>Der Anzeiger ist angeschlossen und unter Spannung ([[materiel.brancher]]).</li><li>Der richtige Anzeiger ist gewählt ([[panneau]]).</li></ul></avant>
+<h2 id="port">Den Port finden</h2>
+<idx t="COM-Port"/>
+<p>Der Port ist der Name, den Windows Ihrem Adapter gibt. Am sichersten geht es so: ausstecken und vergleichen.</p>
+<schema src="port-com" principe="non" alt="Liste der Ports vor und nach dem Einstecken des Adapters: Der neue ist der richtige">Der Port, der neu erscheint, gehört zu Ihrem Adapter.</schema>
+<ol class="etapes"><li>Ziehen Sie den Adapter aus dem USB-Anschluss.</li>
+<li>Öffnen Sie {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}} und schauen Sie sich die Liste <b>{{ui:parametres.port}}</b> an.</li>
+<li>Stecken Sie den Adapter wieder ein und warten Sie 10 Sekunden.</li>
+<li>Klicken Sie auf den runden Pfeil neben der Liste («{{ui:ports.actualiser}}»).</li>
+<li>Wählen Sie den Port, der gerade erschienen ist.</li></ol>
+<sinon titre="Nichts erscheint"><ul><li>Versuchen Sie einen anderen USB-Anschluss.</li><li>Schauen Sie im Geräte-Manager nach, wie unten beschrieben.</li><li>Starten Sie Windows Update: Es installiert den Treiber oft von selbst.</li></ul></sinon>
+
+<h2 id="gestionnaire">Der Geräte-Manager</h2>
+<idx t="Treiber des Adapters"/>
+<div class="deux"><div><ol class="etapes"><li>Klicken Sie mit der rechten Maustaste auf die Schaltfläche <b>Start</b> von Windows.</li>
+<li>Klicken Sie auf <b>Geräte-Manager</b>.</li>
+<li>Öffnen Sie die Zeile <b>Anschlüsse (COM &amp; LPT)</b>.</li>
+<li>Lesen Sie die Nummer in der Klammer.</li></ol></div>
+<div><div class="fen"><b>Geräte-Manager</b><div><ul class="arbre"><li>&#9656; Systemgeräte</li><li>&#9662; Anschlüsse (COM &amp; LPT)<ul><li><span class="ici">USB-SERIAL CH340 (COM5)</span></li></ul></li><li>&#9656; Prozessoren</li></ul></div></div>
+<p class="legende">Der Name hängt von Ihrem Adapter ab, die Nummer von Ihrem PC.</p></div></div>
+<p>Ein gelbes Dreieck am Gerät heisst: Der Treiber fehlt. Installieren Sie jenen vom Hersteller des Adapters und stecken Sie den Adapter neu ein.</p>
+
+<h2 id="ouvrir">Die Verbindung öffnen</h2>
+<idx t="Verbindung"/><idx t="Einstellungen der Verbindung"/>
+<p>Prüfen Sie beim ersten Mal diese Einstellungen. Danach genügt die Schaltfläche <b>{{ui:liaison.connecter}}</b>.</p>
+<ol class="etapes"><li>Öffnen Sie {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}.</li>
+<li>Wählen Sie den <b>{{ui:parametres.port}}</b>.</li>
+<li>Wählen Sie den <b>{{ui:parametres.liaison}}</b>: {{ui:liaison.relecture}}.</li>
+<li>Schauen Sie auf den Kasten oben auf der Seite. Dort muss stehen: «{{ui:verifie.conforme}}» Wenn nicht, klicken Sie auf <b>{{ui:verifie.revenir}}</b>.</li>
+<li>Klicken Sie oben rechts auf <b>{{ui:liaison.connecter}}</b>.</li></ol>
+<vue src="parametres-connexion" x="215" y="145" w="740" h="497" larg="78" alt="Die Seite Verbindung in den Einstellungen">{{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. Während einer Verbindung sind Port und Geschwindigkeit gesperrt.</vue>
+<voir><p>Der Punkt wird grün: «{{ui:liaison.connecte|port=COM5}}». Noch bewegt sich kein Blatt, ausser während «{{ui:gare.bouton}}»: Der Zug, dem FlapFlap folgt, wird sofort gesendet.</p></voir>
+<sinon><p>Die Meldung unten im Fenster nennt den Grund: [[panne-liaison]].</p></sinon>
+
+<h2 id="liaisons">Mit Rücklesen oder nur senden</h2>
+<idx t="Rücklesen"/><idx t="Nur senden"/>
+<table class="cle"><thead><tr><th style="width:46mm">Modus</th><th>Was FlapFlap tut</th><th style="width:48mm">Wann Sie ihn wählen</th></tr></thead>
+<tr><td>{{ui:liaison.relecture}}</td><td>Es sendet, fragt den Anzeiger, was er zeigt, vergleicht und gibt Warnungen weiter.</td><td><b>Immer, wenn es funktioniert.</b> <span class="vrai">{{t:essaye}}</span></td></tr>
+<tr><td>{{ui:liaison.envoi_seul}}</td><td>Es sendet. Der Anzeiger kann nichts bestätigen. Die Einstellungen zum Rücklesen verschwinden.</td><td>Wenn die Rückleitung unterbrochen ist, oder für die Fehlersuche.</td></tr></table>
+
+<h2 id="etat">Der Punkt oben rechts</h2>
+<table class="cle"><thead><tr><th style="width:46mm">Text</th><th>Was er bedeutet</th></tr></thead>
+<tr><td>{{ui:liaison.connecte|port=COM5}}</td><td>Der Port ist offen. Bei «nur senden» beweist das nicht, dass der Anzeiger etwas empfängt.</td></tr>
+<tr><td>{{ui:liaison.deconnecte}}</td><td>Es wird nichts gesendet. Sie können zusammenstellen und die Vorschau ansehen.</td></tr>
+<tr><td>{{ui:liaison.perdue}}</td><td>Der Adapter ist verschwunden. Stecken Sie ihn wieder ein und klicken Sie unten auf <b>{{ui:action.reconnecter}}</b>.</td></tr></table>
+<remarque titre="Adapter mit CH340-Chip"><p>Manchmal lässt er sich nicht wieder öffnen: «{{ui:service.ouverture_impossible|port=COM5|erreur=…}}». Ziehen Sie ihn für 5 Sekunden aus, stecken Sie ihn wieder ein, warten Sie 10 Sekunden und verbinden Sie dann neu. Tun Sie das nur in diesem Fall. <span class="vrai">{{t:essaye}}</span></p></remarque>

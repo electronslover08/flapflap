@@ -1,0 +1,33 @@
+<chapitre sous="La porta non si apre, oppure il tabellone non risponde a FlapFlap.">
+<idx t="guasto della connessione"/>
+<h2 id="port">La porta non si apre</h2>
+<idx t="porta COM"/><idx t="adattatore USB-seriale"/>
+<table class="panne"><thead><tr><th>Che cosa vedi</th><th>Perché</th><th>Che cosa fare</th></tr></thead>
+<tr><td>{{ui:ports.aucun_detecte}}</td><td>Windows non vede l'adattatore.</td><td>Prova un'altra presa USB, poi <b>{{ui:ports.actualiser}}</b>. Ancora nulla: guarda «Porte (COM e LPT)» in Gestione dispositivi di Windows.</td></tr>
+<tr><td>{{ui:ports.absent|port=COM5}}</td><td>L'adattatore è staccato, oppure Windows gli ha dato un altro numero.</td><td>Ricollegalo, aspetta 10 secondi, aggiorna l'elenco e scegli la nuova porta ([[connecter.port]]).</td></tr>
+<tr><td>{{ui:service.ouverture_impossible|port=COM5|erreur=Accesso negato}}</td><td>Un altro programma occupa la porta.</td><td>Chiudilo, poi riconnettiti.</td></tr>
+<tr><td>Lo stesso messaggio, che parla di un dispositivo collegato al sistema che non funziona</td><td>L'adattatore rifiuta di essere aperto di nuovo. Visto con un chip CH340.</td><td>Staccalo per 5 secondi, ricollegalo, aspetta 10 secondi. Se succede spesso, prova un adattatore con un altro chip, per esempio FTDI (consiglio, non provato).</td></tr>
+<tr><td>{{ui:service.liaison_perdue}}</td><td>L'adattatore è stato staccato, o si è addormentato.</td><td>Ricollegalo, poi <b>{{ui:action.reconnecter}}</b>. Evita le multiprese USB senza alimentazione.</td></tr></table>
+
+<h2 id="arbre">La porta è aperta, ma il tabellone non risponde</h2>
+<idx t="spie del controllore"/>
+<p>Scegli prima «{{ui:liaison.relecture}}»: in solo invio, FlapFlap non fa nessuna domanda.</p>
+<schema src="arbre-liaison" principe="non" alt="Tre domande sulla porta, le impostazioni e la presa; poi tre casi secondo le due spie del controllore">Dal più semplice al più difficile. Le due spie in basso sulla scheda dicono dove si perde il telegramma.</schema>
+<remarque titre="Le palette si muovono, ma nessuna risposta?"><p>È possibile: per visualizzare serve solo il filo di andata. Manca il filo di ritorno, piedino 2 della DB9 ([[fig:cable]]). Nel frattempo puoi restare in solo invio.</p></remarque>
+
+<div class="saut"></div>
+<h2 id="fils">Cavo o adattatore?</h2>
+<idx t="cavo"/>
+<ol class="etapes"><li>Prova un altro adattatore USB, senza cambiare altro.</li>
+<li>Se non cambia nulla, metti il tabellone <b>fuori tensione</b> e stacca il cavo da entrambe le parti.</li>
+<li>Controlla ogni filo con il multimetro, da un connettore all'altro ([[fig:cable]]).</li></ol>
+<voir><p>La corrente passa nei quattro fili e nei ponticelli, da nessun'altra parte.</p></voir>
+<sinon><p>Un filo interrotto o due fili in contatto: rifai questo cavo.</p></sinon>
+<p>Hai il codice sorgente di FlapFlap? <code>py outils/tester_cable.py --port COM5</code> prova l'adattatore e il cavo, staccato dal COTAP-I, con i piedini 2 e 3 collegati alla sua estremità. <span class="sim">non ancora provato con un cavo vero</span></p>
+
+<h2 id="adresse">Il tabellone ha un altro indirizzo</h2>
+<idx t="indirizzo del tabellone"/>
+<p>A Sierre il controllore ha l'indirizzo 020. Un altro può essere regolato diversamente.</p>
+<ol class="etapes"><li>Connettiti con la rilettura.</li><li>In {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}, clicca su <b>{{ui:parametres.chercher}}</b>. Lascia finire: circa 45 secondi.</li></ol>
+<voir><p>Il registro scrive «Tabellone trovato all'indirizzo…», e FlapFlap conserva questo indirizzo. Dopo, non cliccare più su <b>{{ui:verifie.revenir}}</b>: questo pulsante rimetterebbe 020.</p></voir>
+<sinon><p>«{{ui:service.aucun_tableau}}» Rimetti i valori verificati, poi ricomincia dalla [[fig:arbre-liaison]].</p></sinon>

@@ -1,0 +1,47 @@
+<chapitre sous="Find the name of your adapter, then open the connection.">
+<avant><ul><li>The board connected, with the power on ([[materiel.brancher]]).</li><li>The right board chosen ([[panneau]]).</li></ul></avant>
+<h2 id="port">Finding the port</h2>
+<idx t="COM port"/>
+<p>The port is the name Windows gives to your adapter. The surest way: unplug and compare.</p>
+<schema src="port-com" principe="non" alt="List of ports before and after plugging in the adapter: the new one is the right one">The port that appears is the one of your adapter.</schema>
+<ol class="etapes"><li>Unplug the adapter from the USB port.</li>
+<li>Open {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}} and look at the <b>{{ui:parametres.port}}</b> list.</li>
+<li>Plug the adapter back in and wait 10 seconds.</li>
+<li>Click the round arrow next to the list (“{{ui:ports.actualiser}}”).</li>
+<li>Choose the port that has just appeared.</li></ol>
+<sinon titre="Nothing appears"><ul><li>Try another USB port.</li><li>Look in the Device Manager, as described below.</li><li>Run Windows Update: it often installs the driver by itself.</li></ul></sinon>
+
+<h2 id="gestionnaire">The Device Manager</h2>
+<idx t="driver of the adapter"/>
+<div class="deux"><div><ol class="etapes"><li>Right-click the Windows <b>Start</b> button.</li>
+<li>Click <b>Device Manager</b>.</li>
+<li>Open the line <b>Ports (COM &amp; LPT)</b>.</li>
+<li>Read the number in brackets.</li></ol></div>
+<div><div class="fen"><b>Device Manager</b><div><ul class="arbre"><li>&#9656; System devices</li><li>&#9662; Ports (COM &amp; LPT)<ul><li><span class="ici">USB-SERIAL CH340 (COM5)</span></li></ul></li><li>&#9656; Processors</li></ul></div></div>
+<p class="legende">The name depends on your adapter, the number depends on your PC.</p></div></div>
+<p>A yellow triangle on the device: its driver is missing. Install the one from the maker of the adapter, then plug it in again.</p>
+
+<h2 id="ouvrir">Opening the connection</h2>
+<idx t="connection"/><idx t="connection settings"/>
+<p>The first time, check these settings. After that, the <b>{{ui:liaison.connecter}}</b> button is enough.</p>
+<ol class="etapes"><li>Open {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}.</li>
+<li>Choose the <b>{{ui:parametres.port}}</b>.</li>
+<li>Choose the <b>{{ui:parametres.liaison}}</b>: {{ui:liaison.relecture}}.</li>
+<li>Look at the box at the top of the page. It must say “{{ui:verifie.conforme}}” If not, click <b>{{ui:verifie.revenir}}</b>.</li>
+<li>Click <b>{{ui:liaison.connecter}}</b>, at the top right.</li></ol>
+<vue src="parametres-connexion" x="215" y="145" w="740" h="497" larg="78" alt="The Connection page of the settings">{{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. During a connection, the port and the speed are locked.</vue>
+<voir><p>The dot turns green: “{{ui:liaison.connecte|port=COM5}}”. No flap moves yet, except during “{{ui:gare.bouton}}”: the train being followed is sent at once.</p></voir>
+<sinon><p>The message at the bottom of the window says why: [[panne-liaison]].</p></sinon>
+
+<h2 id="liaisons">With readback or send only</h2>
+<idx t="readback"/><idx t="send only"/>
+<table class="cle"><thead><tr><th style="width:46mm">Mode</th><th>What FlapFlap does</th><th style="width:48mm">When to choose it</th></tr></thead>
+<tr><td>{{ui:liaison.relecture}}</td><td>It sends, asks the board what it shows, compares, and reports the alerts.</td><td><b>Always, if it works.</b> <span class="vrai">{{t:essaye}}</span></td></tr>
+<tr><td>{{ui:liaison.envoi_seul}}</td><td>It sends. The board cannot confirm anything. The settings linked to readback disappear.</td><td>If the return wire is broken, or to look for a fault.</td></tr></table>
+
+<h2 id="etat">The dot at the top right</h2>
+<table class="cle"><thead><tr><th style="width:46mm">Text</th><th>What it means</th></tr></thead>
+<tr><td>{{ui:liaison.connecte|port=COM5}}</td><td>The port is open. With send only, this does not prove that the board is receiving.</td></tr>
+<tr><td>{{ui:liaison.deconnecte}}</td><td>Nothing is sent. You can compose and look at the preview.</td></tr>
+<tr><td>{{ui:liaison.perdue}}</td><td>The adapter has disappeared. Plug it back in, then click <b>{{ui:action.reconnecter}}</b>, at the bottom.</td></tr></table>
+<remarque titre="Adapter with a CH340 chip"><p>Sometimes it refuses to open again: “{{ui:service.ouverture_impossible|port=COM5|erreur=…}}”. Unplug it for 5 seconds, plug it back in, wait 10 seconds, then reconnect. Only do this in that case. <span class="vrai">{{t:essaye}}</span></p></remarque>

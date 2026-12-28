@@ -1,0 +1,50 @@
+<chapitre annexe="1" id="fichiers" sous="Dove si trova tutto, che cosa esce dal PC, e i tasti utili.">
+<h2 id="dossier">I file di FlapFlap</h2>
+<idx t="file"/><idx t="salvataggio"/>
+<p>Sono tutti in <code>%APPDATA%\FlapFlap</code>. Per andarci: {{ui:entete.parametres}} &gt; {{ui:parametres.confidentialite}}, <b>{{ui:confidentialite.ouvrir}}</b>.</p>
+<table class="cle"><thead><tr><th style="width:62mm">File</th><th>Contenuto</th></tr></thead>
+<tr><td><code>reglages.json</code></td><td>Porta, modalità, indirizzo, mantenimento, e l'ultima composizione.</td></tr>
+<tr><td><code>preferences.json</code></td><td>Lingua, stazione e tabellone, colori, disposizione, durata e visualizzazione a riposo, palette modificate da te.</td></tr>
+<tr><td><code>preferences.json.verrou</code></td><td>Vuoto. Impedisce a due finestre di FlapFlap di salvare nello stesso momento.</td></tr>
+<tr><td><code>panneaux\….json</code></td><td>I tabelloni importati, con i testi delle loro palette.</td></tr>
+<tr><td><code>modules-lus.txt</code></td><td>Tutto ciò che è stato letto e scritto nei moduli, con la data. <b>Da conservare.</b></td></tr>
+<tr><td><code>sauvegarde-module-….txt</code></td><td>Le regolazioni di un modulo subito prima di una scrittura. Mai sovrascritte. <b>Da conservare.</b></td></tr>
+<tr><td><code>Palinc.log</code></td><td>Le righe del passo {{ui:palinc.nom05}} ([[calibrer.noter]]).</td></tr>
+<tr><td><code>crash.txt</code></td><td>Solo dopo un arresto anomalo.</td></tr>
+<tr><td><code>…simulateur…</code></td><td>Impostazioni, valori letti e salvataggi del tabellone simulato. <code>preferences.json</code> e <code>panneaux</code> valgono per entrambi.</td></tr></table>
+<p>Copia questa cartella altrove ogni tanto: è la memoria del tuo tabellone.</p>
+
+<h2 id="donnees">Che cosa esce dal PC</h2>
+<idx t="riservatezza"/><idx t="Internet"/>
+<table class="cle"><thead><tr><th style="width:36mm">Quando</th><th style="width:46mm">Verso</th><th>Che cosa</th></tr></thead>
+<tr><td>Ricerca di aggiornamenti</td><td>GitHub</td><td>L'indirizzo Internet (IP) del PC. Puoi rifiutare ([[installer.maj]]).</td></tr>
+<tr><td>{{ui:gare.bouton}}, solo dopo il tuo clic</td><td><code>transport.opendata.ch</code></td><td>La stazione e l'ora richieste, a volte un treno, l'indirizzo IP, e il nome «FlapFlap» con la sua versione. Il servizio li conserva per 30 giorni.</td></tr></table>
+<p>Non esce nient'altro: né statistiche, né impostazioni, né registro.</p>
+
+<h2 id="touches">I tasti</h2>
+<idx t="scorciatoie da tastiera"/><idx t="tastiera"/>
+<div class="deux"><table class="cle"><thead><tr><th style="width:32mm">Ovunque</th><th>Azione</th></tr></thead>
+<tr><td>{{touches:raccourci.envoyer}}</td><td>{{ui:affichage.envoyer}}</td></tr>
+<tr><td>{{touches:raccourci.lire}}</td><td>{{ui:affichage.lire_etat}}</td></tr>
+<tr><td>{{touches:raccourci.journal}}</td><td>Registro</td></tr>
+<tr><td>{{touches:raccourci.parametres}}</td><td>Impostazioni</td></tr>
+<tr><td>{{touches:raccourci.vue_affichage}}</td><td>Vista {{ui:vue.affichage}}</td></tr>
+<tr><td>{{touches:raccourci.vue_modules}}</td><td>Vista {{ui:vue.modules}}</td></tr>
+<tr><td>{{touches:raccourci.aide}}</td><td>Guida</td></tr></table>
+<table class="cle"><thead><tr><th style="width:39mm">In un elenco</th><th>Azione</th></tr></thead>
+<tr><td><kbd>Invio</kbd> <kbd>↓</kbd> <kbd>F4</kbd></td><td>Aprire</td></tr>
+<tr><td>una lettera</td><td>Aprire e cercare</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Pag↑</kbd> <kbd>Pag↓</kbd></td><td>Scegliere</td></tr>
+<tr><td>{{touches:raccourci.obsolete}}</td><td>Rendere obsoleta o valida</td></tr>
+<tr><td><kbd>Invio</kbd></td><td>Confermare</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Annullare</td></tr></table></div>
+
+<h2 id="aide">Chiedere aiuto</h2>
+<idx t="aiuto"/><idx t="diagnostica"/>
+<ol class="etapes"><li>Ripeti l'azione che dà problemi, con <b>{{ui:journal.detail}}</b> spuntato nel registro.</li>
+<li><b>Prima di chiudere FlapFlap</b>, apri {{ui:entete.parametres}} &gt; {{ui:parametres.apropos}} e clicca su <b>{{ui:diagnostic.exporter}}</b> Il registro scompare alla chiusura.</li>
+<li>Per un modulo, prendi anche <code>modules-lus.txt</code> e i file <code>sauvegarde-module-….txt</code>.</li>
+<li>Fai una foto o un filmato del tabellone nello stesso momento.</li>
+<li>Descrivi che cosa volevi, che cosa hai visto, e che cosa hai già provato.</li>
+<li>Apri un ticket su <b>github.com/electronslover08/flapflap/issues</b>.</li></ol>
+<attention titre="Un ticket è pubblico"><p>Rileggi ogni file prima di allegarlo. Non mostrare né nomi, né indirizzi, né testi delle palette di un tabellone che non è tuo.</p></attention>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -1 700 229">
+<!-- vue de côté : rouleau et palettes -->
+<rect class="b doux" x="0.5" y="0.5" width="322" height="227"/><texte cle="cote" x="10" y="6" l="300" h="18" c="fort"/>
+<circle cx="150" cy="128" r="66" class="trait" style="fill:#fff"/><circle cx="150" cy="128" r="9" class="encre"/>
+<path class="fin-trait" d="M213.8 145.1L235.0 150.8" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M207.2 161.0L226.2 172.0" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M196.7 174.7L212.2 190.2" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M183.0 185.2L194.0 204.2" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M167.1 191.8L172.8 213.0" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M150.0 194.0L150.0 216.0" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M132.9 191.8L127.2 213.0" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M117.0 185.2L106.0 204.2" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M103.3 174.7L87.8 190.2" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M92.8 161.0L73.8 172.0" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M86.2 145.1L65.0 150.8" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M84.0 128.0L62.0 128.0" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M86.2 110.9L65.0 105.2" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M92.8 95.0L73.8 84.0" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M103.3 81.3L87.8 65.8" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M117.0 70.8L106.0 51.8" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M132.9 64.2L127.2 43.0" style="stroke:#2d327d;stroke-width:1.6"/><path class="fin-trait" d="M150.0 62.0L150.0 40.0" style="stroke:#2d327d;stroke-width:1.6"/>
+<path d="M219 74v52" style="stroke:#2d327d;stroke-width:5"/><path d="M219 130v52" style="stroke:#2d327d;stroke-width:5"/><path class="fin-trait" d="M214 128h10"/>
+<path class="fl n" d="M112 104a44 44 0 0 1 62-14"/>
+<rep n="1" x="240" y="100"/><rep n="2" x="150" y="152"/><rep n="3" x="46" y="70"/>
+<path class="fin-trait" d="M56 74l24 14"/>
+<path class="fl n" d="M296 128h-46"/><texte cle="regard" x="236" y="134" l="84" h="34" c="petit c"/>
+<!-- vue de face : une palette tombe -->
+<rect class="b doux" x="338.5" y="0.5" width="361" height="227"/><texte cle="face" x="350" y="6" l="340" h="18" c="fort"/>
+<volet x="356" y="40" l="150" h="58"/><texte cle="p13" x="356" y="40" l="150" h="58" c="affiche c m"/>
+<path class="fl" d="M514 69h28"/>
+<volet x="550" y="40" l="138" h="58"/><texte cle="p14" x="550" y="40" l="138" h="58" c="affiche c m"/>
+<texte cle="n13" x="356" y="101" l="150" h="16" c="petit c gris"/><texte cle="n14" x="550" y="101" l="138" h="16" c="petit c gris"/>
+<texte cle="avance" x="350" y="124" l="340" h="50"/>
+<rect class="b" x="356" y="184" width="150" height="32"/><texte cle="moteur" x="372" y="184" l="130" h="32" c="c m"/><rect class="b" x="538" y="184" width="150" height="32"/><texte cle="carte" x="554" y="184" l="130" h="32" c="c m"/><path class="fil" d="M506 200h32"/>
+<rep n="4" x="356" y="184"/><rep n="5" x="538" y="184"/>
+</svg>

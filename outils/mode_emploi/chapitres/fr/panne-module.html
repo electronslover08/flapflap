@@ -1,0 +1,37 @@
+<chapitre sous="Tout le tableau marche, sauf un module.">
+<idx t="mauvaise palette"/>
+<h2 id="arbre">Trouver la cause</h2>
+<p>Note d'abord ce que le module montre et ce qu'il devrait montrer. Fais-le pour trois envois : l'écart est-il toujours le même ?</p>
+<schema src="arbre-palette" principe="non" alt="Quatre questions : le module tourne sans fin, échange avec un autre, type, écart constant">Arbre de décision pour un seul module.</schema>
+<table class="cle"><thead><tr><th style="width:86mm">Ta réponse</th><th>Où aller</th></tr></thead>
+<tr><td>Adresses échangées, ou type faux</td><td>[[reparer]]</td></tr>
+<tr><td>Écart toujours le même</td><td>[[calibrer]]</td></tr>
+<tr><td>Écart au hasard, ou moteur qui s'arrête en forçant</td><td>[[panne-module.mecanique]]</td></tr></table>
+
+<h2 id="immobile">Un module ne bouge jamais</h2>
+<idx t="module immobile"/>
+<ol class="etapes"><li>Regarde son champ dans la composition. « {{ui:cotapi.module_absent}} » : choisis une palette et renvoie.</li>
+<li>Ouvre la vue {{ui:vue.modules}} et lance une recherche ([[lire-modules.lister]]).</li>
+<li>Il est dans la liste : clique sur <b>STEP</b> et regarde s'il avance d'une palette. Hors de Sierre, STEP est gris : emploie <b>{{ui:palinc.aller}}</b>.</li>
+<li>Il n'y est pas : mets <b>hors tension</b>, avec les trois contrôles de la [[fig:hors-tension]], et vérifie sa prise à 4 fils.</li></ol>
+<voir><p>Après la remise sous tension, le module répond à la recherche et suit STEP.</p></voir>
+<sinon><p>Isole-le et refais la recherche ([[reparer.isoler]]). S'il ne répond toujours pas, sa carte est sans doute en panne ([[reparer.carte]]).</p></sinon>
+
+<h2 id="recherche">La recherche donne un résultat étrange</h2>
+<idx t="recherche des modules"/>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>Il manque des modules</td><td>Prise débranchée, carte en panne, ou deux modules à la même adresse.</td><td>Laisse finir la recherche. Isole ensuite le module suspect.</td></tr>
+<tr><td>Un type impossible, comme 03</td><td>Deux modules à la même adresse répondent ensemble.</td><td>N'écris rien. Hors tension, débranche l'un des deux, puis refais la recherche.</td></tr>
+<tr><td>Des valeurs manquent</td><td>Le contrôleur est sans doute encore occupé après un affichage. C'est une hypothèse.</td><td>Déconnecte-toi, mets le bloc 30 V sur 0 puis sur 1, et cherche avant tout affichage.</td></tr>
+<tr><td>Position 255 partout</td><td>Normal après une mise sous tension.</td><td>Envoie un affichage, ou clique sur <b>{{ui:palinc.aller}}</b>, puis relis.</td></tr></table>
+
+<h2 id="mecanique">Un module tourne, vibre ou s'arrête au hasard</h2>
+<idx t="moteur qui cale"/>
+<p>Il ne trouve pas son zéro, le point de départ de son rouleau. À Sierre, une carte réglée sur 40 positions faisait vibrer un rouleau de 62 ; le bon type l'a remise en marche.</p>
+<ol class="etapes"><li>Mets son champ sur « {{ui:cotapi.module_absent}} » et envoie : il s'arrête.</li>
+<li>Lis son type dans la vue {{ui:vue.modules}} et compare avec la [[fig:adresses]].</li>
+<li>Type faux : [[reparer]]. Type juste : continue.</li>
+<li>Mets le tableau <b>hors tension</b>, avec les trois contrôles de la [[fig:hors-tension]].</li>
+<li>Cherche une palette pliée, cassée ou coincée.</li></ol>
+<voir><p>Après la remise sous tension, le module tourne rond et s'arrête sur la bonne palette.</p></voir>
+<sinon><p>Le module reste bruyant ou s'arrête encore : le capteur, le moteur ou la carte. FlapFlap ne peut pas les départager.</p></sinon>

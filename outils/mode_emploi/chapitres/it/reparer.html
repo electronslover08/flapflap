@@ -1,0 +1,50 @@
+<chapitre sous="Rimettere a posto il tipo e l'indirizzo. Queste operazioni scrivono nella memoria del modulo.">
+<idx t="riparare un modulo"/>
+<avertissement titre="Solo per il tabellone di Sierre"><p>FlapFlap scrive solo in un tabellone il cui piano di indirizzamento è provato. Per tutti gli altri, il pulsante <b>{{ui:palinc.reparer}}</b> resta grigio.</p></avertissement>
+<h2 id="quoi">Che cosa bisogna fare?</h2>
+<table class="cle"><thead><tr><th style="width:86mm">Che cosa vedi</th><th>Operazione</th></tr></thead>
+<tr><td>Il modulo non è al suo indirizzo, o il suo tipo è sbagliato</td><td><b>Riparare</b> ([[reparer.remettre]])</td></tr>
+<tr><td>Indirizzo e tipo giusti, ma sempre lo stesso scarto</td><td><b>Calibrare</b> ([[calibrer]])</td></tr>
+<tr><td>Una scheda elettronica è stata sostituita</td><td><b>Riparare</b>, poi <b>calibrare</b> ([[reparer.carte]])</td></tr>
+<tr><td>Due moduli mostrano il testo l'uno al posto dell'altro</td><td>Confermare con STEP, poi <b>riparare</b> ciascuno, collegato da solo, al suo vero posto</td></tr>
+<tr><td>Il motore vibra o si blocca sotto sforzo</td><td>Controllare prima il <b>tipo</b>. Non calibrare mai un motore che si blocca: il suo zero sarebbe sbagliato.</td></tr></table>
+
+<h2 id="protections">Che cosa controlla FlapFlap per te</h2>
+<ul><li>Esige una <b>ricerca completa</b> dopo la connessione.</li>
+<li>Prima di ogni scrittura rilegge il modulo, registra un salvataggio e mostra il telegramma esatto. <b>{{ui:commun.annuler}} chiude la finestra senza scrivere nulla.</b></li>
+<li>Dopo ogni scrittura di una regolazione, rilegge e si ferma alla prima differenza. Non ricomincia mai da solo.</li>
+<li>Rifiuta di scrivere se un modulo collegato ha un <b>indirizzo più alto</b>: potrebbe essere toccato anche lui.</li></ul>
+
+<h2 id="isoler">Isolare un modulo</h2>
+<idx t="isolare un modulo"/>
+<schema src="isoler" alt="Tabellone completo: solo il modulo 007 si può regolare. Per il 004, gli altri sette sono staccati">A causa dell'ultima regola, un modulo si regola collegato da solo, tranne {{ui:module.destination}} (007).</schema>
+<ol class="etapes"><li>Metti il tabellone <b>fuori tensione</b>, con i tre controlli della [[fig:hors-tension]].</li>
+<li><b>Fai una foto</b> del cablaggio prima di toccare qualsiasi cosa.</li>
+<li>Stacca la presa a 4 fili di tutti gli altri moduli.</li>
+<li>Ridai la corrente.</li>
+<li>Vista {{ui:vue.modules}}: <b>{{ui:palinc.demarrer}}</b>, poi <b>{{ui:palinc.rechercher}}</b>. Calcola 8 minuti e lascia finire.</li></ol>
+<voir><p>Una sola riga nella tabella dei moduli. <span class="vrai">{{t:essaye}}</span></p></voir>
+
+<h2 id="remettre">Rimettere a posto il tipo e l'indirizzo</h2>
+<avant><ul><li>Una ricerca completa è appena finita.</li><li>Il modulo è isolato, oppure è lo 007.</li></ul></avant>
+<div class="deux g"><div><ol class="etapes"><li>Clicca sulla riga del modulo.</li>
+<li>In <b>{{ui:palinc.module_sierre}}</b>, scegli <b>il posto in cui è montato</b>.</li>
+<li>Clicca su <b>{{ui:palinc.reparer}}</b>. Il salvataggio dura al massimo un minuto.</li>
+<li>Leggi la finestra: il tipo e l'indirizzo devono essere quelli della [[fig:adresses]].</li>
+<li>Clicca su <b>{{ui:reparer.confirmer.titre}}</b>. Non spegnere e non staccare nulla durante la scrittura.</li>
+<li>Aspetta il messaggio «Riparazione riletta e corretta».</li>
+<li>Metti l'alimentatore 30 V su 0 per un minuto, poi su 1, e invia una visualizzazione.</li></ol></div>
+<vue src="modules-reparer" x="309" y="94" w="482" h="543" alt="La finestra di conferma prima della scrittura">La conferma, prima di scrivere.</vue></div>
+<voir><p>Il modulo mostra lo stesso testo dell'anteprima. <span class="vrai">{{t:essaye}}</span></p></voir>
+<sinon><p>«Non è stato scritto nulla»: FlapFlap ha rifiutato, e dice perché ([[messages.modules]]). Se il testo è ancora spostato: calibra questo modulo.</p></sinon>
+<avertissement titre="Eccezione: {{ui:module.retard}}"><p>FlapFlap prevede il tipo 41. A Sierre questo modulo risponde 01 e funziona. Se il tuo funziona con 01 e la finestra propone «Tipo 41», clicca su <b>{{ui:commun.annuler}}</b>.</p></avertissement>
+
+<h2 id="carte">Sostituire una scheda elettronica</h2>
+<idx t="scheda elettronica"/>
+<ol class="etapes"><li><b>Fuori tensione</b>, monta la scheda e lascia <b>solo questo modulo collegato</b>. Una scheda usata conserva l'indirizzo del suo vecchio tabellone.</li>
+<li>Ridai la corrente, fai una ricerca, poi <b>ripara</b> il modulo.</li>
+<li>Metti l'alimentatore 30 V su 0 per un minuto, poi su 1. Il motore deve girare regolare, senza vibrare.</li>
+<li><b>Calibra</b> il modulo ([[calibrer]]): la scheda conosce ancora lo zero del suo vecchio rullo.</li>
+<li>Fuori tensione, ricollega tutti i moduli.</li>
+<li>Ridai la corrente e rifai una ricerca: devono rispondere tutti e otto.</li>
+<li>Scrivi il numero di serie e il posto sull'etichetta del modulo e nell'[[fiche]].</li></ol>

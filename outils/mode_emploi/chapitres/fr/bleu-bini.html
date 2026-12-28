@@ -1,0 +1,30 @@
+<chapitre sous="Deux boutons qui agissent tout de suite, sans toucher à ta composition.">
+<avant><ul><li>FlapFlap connecté au tableau. Sinon, les deux boutons sont grisés.</li></ul></avant>
+<h2 id="bleu">Tout mettre au bleu</h2>
+<idx t="BLEU"/><idx t="mise au bleu"/>
+<p>Chaque module a une palette bleue sans texte. Le bouton <b>{{ui:affichage.effacer}}</b> les met toutes en place.</p>
+<ol class="etapes"><li>Clique sur <b>{{ui:affichage.effacer}}</b>.</li></ol>
+<voir><p>Le tableau est bleu, sans aucun texte. Ta composition est encore à l'écran : <b>{{ui:affichage.envoyer}}</b> la remet. <span class="vrai">{{t:essaye}}</span></p></voir>
+<p>Fais-le avant de débrancher : le tableau ne reste pas sur un vieux départ.</p>
+
+<h2 id="bini">Dire « ne montez pas »</h2>
+<idx t="BINI"/>
+<p>BINI vient de l'allemand « Bitte nicht einsteigen ». On le montre quand un train à quai ne prend personne. <span class="sim">{{t:simule}}</span></p>
+<ol class="etapes"><li>Clique sur <b>{{ui:affichage.bini}}</b>. L'envoi part aussitôt.</li>
+<li>Pour l'enlever, clique sur <b>{{ui:affichage.effacer}}</b>, ou envoie un autre affichage.</li></ol>
+<schema src="bini" alt="Le tableau montre Ne montez pas et svpl. ; BINI reste jusqu'au bleu ou à un autre envoi">BINI à Sierre : « {{palette:via2:3}} » et « {{palette:destination:1}} », tout le reste au bleu.</schema>
+<voir><p>Le tableau montre les deux palettes. FlapFlap les maintient, même si <b>{{ui:parametres.maintenir}}</b> est décoché.</p></voir>
+<attention titre="Laisse le PC allumé"><p>Sans liaison pendant 8 minutes, le tableau passe au bleu. BINI disparaît alors, même si le train est encore là.</p></attention>
+<p>La durée de l'affichage ne compte pas pour ce bouton. BINI peut aussi venir tout seul à la fin de cette durée : c'est la veille du tableau ([[apres.veille]]).</p>
+
+<h2 id="terminus">BINI tout seul, quand un train finit ici</h2>
+<idx t="terminus"/>
+<p>Pendant <b>{{ui:gare.bouton}}</b>, FlapFlap peut mettre BINI pour un train qui finit son parcours dans ta gare. L'option <b>{{ui:reglage.gare.bini_terminus}}</b> est cochée à l'origine. Tu la trouves dans {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}, et à côté du bouton pendant le suivi. <span class="sim">{{t:simule}}</span></p>
+<schema src="bini-terminus" alt="Trois cas : le train suivant part 30 minutes après, 8 minutes après, ou il n'y en a pas">Quand BINI laisse la place au train suivant.</schema>
+
+<h2 id="grise">Pourquoi le bouton BINI est gris</h2>
+<table class="cle"><thead><tr><th style="width:82mm">Raison affichée</th><th>Quoi faire</th></tr></thead>
+<tr><td>{{ui:affichage.aide_connecter}}</td><td>Connecte-toi ([[connecter.ouvrir]]).</td></tr>
+<tr><td>{{ui:affichage.bini_absent}}</td><td>Rien : ce tableau n'a pas ce texte. Emploie le bleu.</td></tr>
+<tr><td>{{ui:affichage.bini_sans_textes}}</td><td>Importe les textes de ton tableau ([[panneau.importer]]).</td></tr>
+<tr><td>{{ui:affichage.bini_obsolete|textes=…}}</td><td>Ouvre la liste de ce module et décoche la palette ([[obsoletes.main]]).</td></tr></table>

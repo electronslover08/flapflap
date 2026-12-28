@@ -1,0 +1,60 @@
+<chapitre sous="Contrôler ce que montre le tableau, et l'y laisser.">
+<avant><ul><li>Un affichage envoyé ([[composer]]).</li><li>La liaison « {{ui:liaison.relecture}} » pour la vérification.</li></ul></avant>
+<h2 id="relecture">Lire le résultat</h2>
+<idx t="relecture"/><idx t="écart"/>
+<p>13 secondes après l'envoi, FlapFlap interroge le tableau et compare sa réponse avec ce qu'il a envoyé. Le résultat s'écrit au-dessus de l'aperçu.</p>
+<vue src="relecture-ecart" x="12" y="92" w="1076" h="200" alt="Relecture avec un écart sur Via 2">Un écart : le module {{ui:module.via2}} dit montrer autre chose que prévu.</vue>
+<table class="cle"><thead><tr><th style="width:66mm">Message</th><th>Sens et suite</th></tr></thead>
+<tr><td>{{ui:relu.identique_envoi}}</td><td>Chaque module dit être à la bonne position.</td></tr>
+<tr><td>{{ui:relu.identique_composition}}</td><td>De même. Rien n'est parti depuis la connexion : FlapFlap compare avec ta composition.</td></tr>
+<tr><td>{{ui:relu.ecarts|n=1|liste=…}}</td><td>Un module n'est pas arrivé. Attends quelques secondes, clique sur <b>{{ui:affichage.lire_etat}}</b>, puis renvoie. S'il reste faux : [[panne-module]].</td></tr>
+<tr><td>{{ui:relu.pas_encore}}</td><td>Aucune lecture depuis la connexion ou le dernier envoi. FlapFlap ne relit pas tout seul après le bleu, BINI ou un train suivi : clique sur <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
+<tr><td>{{ui:relu.indisponible}}</td><td>Clique sur <b>{{ui:relu.activer}}</b>.</td></tr>
+<tr><td>{{ui:relu.illisible}}</td><td>Refais <b>{{ui:affichage.lire_etat}}</b>. Si cela dure : [[panne-liaison]].</td></tr></table>
+<p>Tu changes un champ après l'envoi ? Une ligne au-dessus des champs rappelle ce qui est parti en dernier : « {{ui:affichage.au_tableau|texte=…}} »</p>
+<avertissement titre="Le tableau ne voit pas ses palettes"><p>Un module annonce la position où il <b>croit</b> être. Si son zéro est décalé, FlapFlap écrit « identique » alors que ton œil voit un autre texte. C'est ton œil qui a raison : [[calibrer]].</p></avertissement>
+
+<h2 id="maintien">Garder l'affichage</h2>
+<idx t="maintien"/><idx t="mise au bleu"/>
+<p>Sans dialogue avec le PC pendant <b>8 minutes</b>, le contrôleur met tout seul le tableau au bleu. Ce délai est dans le tableau, FlapFlap ne peut pas le changer. Pour garder ton affichage, le PC doit lui parler.</p>
+<schema src="maintien" alt="Quatre lignes de temps : maintien décoché, maintien en envoi seul, maintien avec relecture, durée choisie puis veille">Ce que devient l'affichage après l'envoi.</schema>
+<ol class="etapes"><li>Ouvre {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. La case <b>{{ui:parametres.maintenir}}</b> est cochée à l'origine : laisse-la ainsi.</li>
+<li>Laisse FlapFlap ouvert et connecté.</li>
+<li>Empêche la veille du PC : dans les paramètres de Windows, cherche « veille », puis choisis « Jamais ».</li></ol>
+<voir><p>Après 10 minutes, le tableau montre toujours ton affichage.</p></voir>
+<sinon><p>Il est bleu : le PC s'est endormi, ou la liaison est tombée. Regarde l'heure du dernier message dans le journal.</p></sinon>
+
+<h2 id="veille">Choisir la durée et la veille du tableau</h2>
+<idx t="durée de l'affichage"/><idx t="veille du tableau"/>
+<p>À l'origine, ton affichage reste sans limite. Tu peux choisir une durée. Ensuite, FlapFlap met le tableau en <b>veille</b> : tout au bleu, ou BINI. <span class="sim">{{t:simule}}</span></p>
+<div class="deux g"><div><ol class="etapes"><li>Dans {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}, laisse <b>{{ui:parametres.maintenir}}</b> coché.</li>
+<li><b>{{ui:reglage.affichage.duree_min}}</b> : choisis <b>{{ui:reglage.affichage.duree_min.limitee}}</b>, puis un nombre de minutes, de 1 à 1440 (un jour).</li>
+<li><b>{{ui:reglage.affichage.veille}}</b> : choisis <b>{{ui:reglage.affichage.veille.bleu}}</b> ou <b>{{ui:reglage.affichage.veille.bini}}</b>.</li>
+<li>Envoie ton affichage. La durée part à la fin de l'envoi.</li></ol></div>
+<vue src="parametres-veille" x="225" y="380" w="720" h="286" alt="Les réglages Durée de l'affichage et Veille du tableau">Ici, 30 minutes, puis BINI.</vue></div>
+<voir><p>Au-dessus des champs : « {{ui:veille.compte|heure=14:45|ensuite=BINI}} ». À cette heure, le tableau change et la ligne devient « {{ui:veille.en_veille|montre=BINI}} ».</p></voir>
+<sinon titre="BINI est impossible"><p>La raison est écrite, et FlapFlap prend le bleu ([[bleu-bini.grise]]).</p></sinon>
+<attention titre="Laisse FlapFlap ouvert et connecté"><p>C'est lui qui compte et qui envoie la veille. S'il est fermé ou déconnecté, le tableau passe au bleu après 8 minutes, quel que soit ton réglage.</p></attention>
+<table class="cle"><thead><tr><th style="width:66mm">Ce que tu fais</th><th>Ce que devient la durée</th></tr></thead>
+<tr><td>Tu envoies un autre affichage</td><td>Elle repart de zéro.</td></tr>
+<tr><td>Tu changes la durée</td><td>Elle repart de maintenant. Changer la veille ne déplace pas l'heure de fin.</td></tr>
+<tr><td>Tu décoches, puis recoches {{ui:parametres.maintenir}}</td><td>Elle repart de maintenant. Après plus de 8 minutes sans dialogue, le tableau a pu passer au bleu : FlapFlap ne compte plus et ne renvoie rien. Renvoie ton affichage.</td></tr>
+<tr><td>{{ui:affichage.effacer}}, {{ui:affichage.bini}}</td><td>Elle s'annule. Le bleu et BINI mis à la main restent sans limite.</td></tr>
+<tr><td>{{ui:gare.bouton}}</td><td>Elle continue jusqu'au premier envoi du suivi, puis s'annule : le suivi décide. Elle part quand tu l'arrêtes, si un train reste affiché.</td></tr>
+<tr><td>Tu te déconnectes, ou le câble se débranche</td><td>Elle s'annule. Te reconnecter n'envoie rien, et le tableau passe au bleu après 8 minutes : renvoie ton affichage.</td></tr>
+<tr><td>Le PC dort à l'heure de fin</td><td>À son réveil, si la liaison tient, la veille du tableau part dans les 15 secondes. L'ancien affichage n'est pas renvoyé.</td></tr></table>
+
+<h2 id="absent">Mettre un module hors service</h2>
+<idx t="module absent"/>
+<p>Un module tourne sans arrêt ou fait du bruit ? Tu peux l'écarter en attendant la réparation.</p>
+<ol class="etapes"><li>Ouvre la liste de son champ et choisis « @ », <b>{{ui:cotapi.module_absent}}</b>.</li>
+<li>Clique sur <b>{{ui:affichage.envoyer}}</b>.</li></ol>
+<voir><p>Le contrôleur ne commande plus ce module. Les autres marchent comme avant.</p></voir>
+
+<h2 id="journal">Le journal</h2>
+<idx t="journal"/>
+<p>{{touches:raccourci.journal}} l'ouvre en bas de la fenêtre. Il donne l'heure de chaque action, chaque réponse et chaque alerte.</p>
+<vue src="etat-journal" x="0" y="534" w="1100" h="165" alt="Le journal après Lire l'état">Le journal, après <b>{{ui:affichage.lire_etat}}</b>. Les lignes S0 à R4 sont expliquées dans l'[[reponses]].</vue>
+<ul><li>La case <b>{{ui:journal.detail}}</b> ajoute les messages exacts, en hexadécimal.</li>
+<li>Pour copier : sélectionne avec la souris, puis <kbd>Ctrl</kbd> <kbd>C</kbd>.</li>
+<li>Il disparaît à la fermeture de FlapFlap. Pour le garder, exporte un diagnostic ([[fichiers.aide]]).</li></ul>

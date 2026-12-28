@@ -1,0 +1,47 @@
+<chapitre sous="Trovare il nome del tuo adattatore, poi aprire la connessione.">
+<avant><ul><li>Il tabellone collegato e sotto tensione ([[materiel.brancher]]).</li><li>Il tabellone giusto già scelto ([[panneau]]).</li></ul></avant>
+<h2 id="port">Trovare la porta</h2>
+<idx t="porta COM"/>
+<p>La porta è il nome che Windows dà al tuo adattatore. Il metodo più sicuro: staccare e confrontare.</p>
+<schema src="port-com" principe="non" alt="Elenco delle porte prima e dopo aver collegato l'adattatore: quella nuova è quella giusta">La porta che appare è quella del tuo adattatore.</schema>
+<ol class="etapes"><li>Stacca l'adattatore dalla presa USB.</li>
+<li>Apri {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}} e guarda l'elenco <b>{{ui:parametres.port}}</b>.</li>
+<li>Ricollega l'adattatore e aspetta 10 secondi.</li>
+<li>Clicca sulla freccia rotonda accanto all'elenco («{{ui:ports.actualiser}}»).</li>
+<li>Scegli la porta appena apparsa.</li></ol>
+<sinon titre="Non appare nulla"><ul><li>Prova un'altra presa USB.</li><li>Guarda in Gestione dispositivi, come spiegato qui sotto.</li><li>Avvia Windows Update: spesso installa il driver da solo.</li></ul></sinon>
+
+<h2 id="gestionnaire">Gestione dispositivi</h2>
+<idx t="driver dell'adattatore"/>
+<div class="deux"><div><ol class="etapes"><li>Fai clic destro sul pulsante <b>Start</b> di Windows.</li>
+<li>Clicca su <b>Gestione dispositivi</b>.</li>
+<li>Apri la riga <b>Porte (COM e LPT)</b>.</li>
+<li>Leggi il numero tra parentesi.</li></ol></div>
+<div><div class="fen"><b>Gestione dispositivi</b><div><ul class="arbre"><li>&#9656; Dispositivi di sistema</li><li>&#9662; Porte (COM e LPT)<ul><li><span class="ici">USB-SERIAL CH340 (COM5)</span></li></ul></li><li>&#9656; Processori</li></ul></div></div>
+<p class="legende">Il nome dipende dal tuo adattatore, il numero dipende dal tuo PC.</p></div></div>
+<p>Un triangolo giallo sul dispositivo: manca il driver. Installa quello del costruttore dell'adattatore, poi ricollega.</p>
+
+<h2 id="ouvrir">Aprire la connessione</h2>
+<idx t="connessione"/><idx t="impostazioni della connessione"/>
+<p>La prima volta, controlla queste impostazioni. Poi basta il pulsante <b>{{ui:liaison.connecter}}</b>.</p>
+<ol class="etapes"><li>Apri {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}.</li>
+<li>Scegli la <b>{{ui:parametres.port}}</b>.</li>
+<li>Scegli la <b>{{ui:parametres.liaison}}</b>: {{ui:liaison.relecture}}.</li>
+<li>Guarda il riquadro in cima alla pagina. Deve dire «{{ui:verifie.conforme}}» Altrimenti clicca su <b>{{ui:verifie.revenir}}</b>.</li>
+<li>Clicca su <b>{{ui:liaison.connecter}}</b>, in alto a destra.</li></ol>
+<vue src="parametres-connexion" x="215" y="145" w="740" h="497" larg="78" alt="La pagina Connessione delle impostazioni">{{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. Durante una connessione, la porta e la velocità sono bloccate.</vue>
+<voir><p>Il punto diventa verde: «{{ui:liaison.connecte|port=COM5}}». Nessuna paletta si muove ancora, tranne durante «{{ui:gare.bouton}}»: il treno seguito viene inviato subito.</p></voir>
+<sinon><p>Il messaggio in basso nella finestra dice perché: [[panne-liaison]].</p></sinon>
+
+<h2 id="liaisons">Con rilettura o solo invio</h2>
+<idx t="rilettura"/><idx t="solo invio"/>
+<table class="cle"><thead><tr><th style="width:46mm">Modalità</th><th>Che cosa fa FlapFlap</th><th style="width:48mm">Quando sceglierla</th></tr></thead>
+<tr><td>{{ui:liaison.relecture}}</td><td>Invia, chiede al tabellone che cosa mostra, confronta e segnala gli avvisi.</td><td><b>Sempre, se funziona.</b> <span class="vrai">{{t:essaye}}</span></td></tr>
+<tr><td>{{ui:liaison.envoi_seul}}</td><td>Invia. Il tabellone non può confermare nulla. Le impostazioni legate alla rilettura scompaiono.</td><td>Se il filo di ritorno è interrotto, o per cercare un guasto.</td></tr></table>
+
+<h2 id="etat">Il punto in alto a destra</h2>
+<table class="cle"><thead><tr><th style="width:46mm">Testo</th><th>Che cosa significa</th></tr></thead>
+<tr><td>{{ui:liaison.connecte|port=COM5}}</td><td>La porta è aperta. In solo invio, questo non prova che il tabellone riceva.</td></tr>
+<tr><td>{{ui:liaison.deconnecte}}</td><td>Non parte nulla. Puoi comporre e guardare l'anteprima.</td></tr>
+<tr><td>{{ui:liaison.perdue}}</td><td>L'adattatore è scomparso. Ricollegalo, poi clicca su <b>{{ui:action.reconnecter}}</b>, in basso.</td></tr></table>
+<remarque titre="Adattatore con chip CH340"><p>A volte rifiuta di riaprirsi: «{{ui:service.ouverture_impossible|port=COM5|erreur=…}}». Staccalo per 5 secondi, ricollegalo, aspetta 10 secondi, poi riconnetti. Fallo solo in questo caso. <span class="vrai">{{t:essaye}}</span></p></remarque>

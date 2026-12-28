@@ -1,0 +1,50 @@
+<chapitre sous="Putting the type and address right. These operations write to the memory of the module.">
+<idx t="repairing a module"/>
+<avertissement titre="For the Sierre board only"><p>FlapFlap only writes to a board whose address plan is proven. For all the others, the <b>{{ui:palinc.reparer}}</b> button stays gray.</p></avertissement>
+<h2 id="quoi">What needs to be done?</h2>
+<table class="cle"><thead><tr><th style="width:86mm">What you see</th><th>Operation</th></tr></thead>
+<tr><td>The module is not at its address, or its type is wrong</td><td><b>Repair</b> ([[reparer.remettre]])</td></tr>
+<tr><td>Address and type right, but always off by the same amount</td><td><b>Calibrate</b> ([[calibrer]])</td></tr>
+<tr><td>A circuit board has been replaced</td><td><b>Repair</b>, then <b>calibrate</b> ([[reparer.carte]])</td></tr>
+<tr><td>Two modules show each other's text</td><td>Confirm with STEP, then <b>repair</b> each one, connected on its own, in its real place</td></tr>
+<tr><td>The motor vibrates or stalls</td><td>Check the <b>type</b> first. Never calibrate a motor that stalls: its zero would be wrong.</td></tr></table>
+
+<h2 id="protections">What FlapFlap checks for you</h2>
+<ul><li>It requires a <b>full search</b> since you connected.</li>
+<li>Before each write, it reads the module again, saves a backup and shows the exact message. <b>{{ui:commun.annuler}} closes the window without writing anything.</b></li>
+<li>After each write of a setting, it reads back and stops at the first difference. It never starts again by itself.</li>
+<li>It refuses to write if a connected module has a <b>higher address</b>: that module could be affected too.</li></ul>
+
+<h2 id="isoler">Leaving one module on its own</h2>
+<idx t="leaving one module on its own"/>
+<schema src="isoler" alt="Complete board: only module 007 can be set up. For module 004, the other seven are unplugged">Because of the last rule, a module is set up on its own, except {{ui:module.destination}} (007).</schema>
+<ol class="etapes"><li>Switch the board's <b>power off</b>, with the three checks in [[fig:hors-tension]].</li>
+<li><b>Take a photo</b> of the wiring before you touch anything.</li>
+<li>Unplug the 4-wire connector of all the other modules.</li>
+<li>Switch the power back on.</li>
+<li>{{ui:vue.modules}} view: <b>{{ui:palinc.demarrer}}</b>, then <b>{{ui:palinc.rechercher}}</b>. Allow 8 minutes and let it finish.</li></ol>
+<voir><p>A single line in the table of modules. <span class="vrai">{{t:essaye}}</span></p></voir>
+
+<h2 id="remettre">Putting the type and address right</h2>
+<avant><ul><li>A full search has just finished.</li><li>The module is on its own, or it is 007.</li></ul></avant>
+<div class="deux g"><div><ol class="etapes"><li>Click the line of the module.</li>
+<li>In <b>{{ui:palinc.module_sierre}}</b>, choose <b>the place where it is fitted</b>.</li>
+<li>Click <b>{{ui:palinc.reparer}}</b>. The backup takes one minute at most.</li>
+<li>Read the window: the type and the address must be those in [[fig:adresses]].</li>
+<li>Click <b>{{ui:reparer.confirmer.titre}}</b>. Do not switch off or unplug anything during the write.</li>
+<li>Wait for the message “Repair read back and correct”.</li>
+<li>Set the 30 V supply to 0 for one minute, then to 1, and send a display.</li></ol></div>
+<vue src="modules-reparer" x="309" y="105" w="482" h="521" alt="The confirmation window before writing">The confirmation, before writing.</vue></div>
+<voir><p>The module shows the same text as the preview. <span class="vrai">{{t:essaye}}</span></p></voir>
+<sinon><p>“Nothing was written”: FlapFlap refused, and says why ([[messages.modules]]). If the text is still off: calibrate this module.</p></sinon>
+<avertissement titre="Exception: {{ui:module.retard}}"><p>FlapFlap expects type 41. In Sierre, this module answers 01 and works. If yours works with 01 and the window offers “Type 41”, click <b>{{ui:commun.annuler}}</b>.</p></avertissement>
+
+<h2 id="carte">Replacing a circuit board</h2>
+<idx t="circuit board"/>
+<ol class="etapes"><li>With the <b>power off</b>, fit the circuit board and leave <b>only this module connected</b>. A used circuit board keeps the address it had on its old board.</li>
+<li>Switch the power back on, run a search, then <b>repair</b> the module.</li>
+<li>Set the 30 V supply to 0 for one minute, then to 1. The motor must run smoothly, without vibrating.</li>
+<li><b>Calibrate</b> the module ([[calibrer]]): the circuit board still knows the zero of its old drum.</li>
+<li>With the power off, plug all the modules back in.</li>
+<li>Switch the power back on and run the search again: all eight must answer.</li>
+<li>Write the serial number and the place on the label of the module and in [[fiche]].</li></ol>

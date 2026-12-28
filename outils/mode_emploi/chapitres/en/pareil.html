@@ -1,0 +1,41 @@
+<chapitre sous="To check before you buy a cable, and before you send anything.">
+<idx t="supported board"/>
+<avertissement titre="Only one board has really been tried"><p>It is the one from track 3 in Sierre. For the others, FlapFlap knows where the modules are, but nobody has yet watched a real board obey. Read carefully the status shown for yours ([[pareil.etats]]).</p></avertissement>
+
+<h2 id="face">Look at the board from the front</h2>
+<idx t="P5v(3)"/><idx t="module"/>
+<p>A board is made of modules. Each module shows one flap at a time. Count them, and compare with this figure.</p>
+<schema src="face" alt="Front of the Sierre board, track 3: track number, hour, minute, delay, category, via 1, remark, via 2 and destination">The Sierre board, track 3: type P5v(3), eight modules. The large digit is a fixed plate.</schema>
+<p>The layout is not the same on every board. The FlapFlap preview draws the one for the station and track you choose ([[panneau]]).</p>
+
+<h2 id="controle">Three questions to find out</h2>
+<p>The controller is the card that commands the modules. If you have to open the board to see it, switch the power off first ([[materiel.hors-tension]]).</p>
+<ol class="etapes"><li><b>Is the controller a COTAP-I?</b> Its name is written on its front. Another one will not work.</li>
+<li><b>Does it have a 25-pin connector marked “PC RS232”?</b> That is where the cable goes ([[materiel.brancher]]).</li>
+<li><b>Does FlapFlap offer your station and your track?</b> Install FlapFlap ([[installer]]) without connecting anything, and open {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}. The preview must look like the board in front of you.</li></ol>
+<voir><p>Yes three times: you can go on. The second point also decides which cable to buy.</p></voir>
+<sinon><p>Your station says “Not supported”: the reason is written next to it. The board is a different model: only the time uses flaps, one line is written letter by letter, or its layout is not known.</p></sinon>
+
+<h2 id="etats">The three statuses of a board</h2>
+<idx t="status of a board"/><idx t="writing blocked"/>
+<p>FlapFlap writes the status next to the preview. It tells you what is certain and what is allowed.</p>
+<schema src="etats-panneau" principe="non" alt="Table: what the statuses tried, checked against the document and not checked allow">What each status allows.</schema>
+
+<h2 id="comparer">Comparing with the reference board</h2>
+<idx t="address of a module"/>
+<p>The reference board is the one from Sierre, track 3. If yours is identical, this whole manual applies.</p>
+<schema src="adresses" alt="Place, address, number of positions and type of the eight modules">The eight modules of the reference board: address, number of positions, type.</schema>
+<table class="cle"><thead><tr><th style="width:30mm">Item</th><th>Reference board</th><th style="width:74mm">How to check</th></tr></thead>
+<tr><td>Flaps</td><td>Hour and delay: 40 positions. The others: 62.</td><td>Compare the printed texts with [[palettes]].</td></tr>
+<tr><td>Connection</td><td>Address 020, 9600 baud, 7E1</td><td>Once connected, <b>{{ui:affichage.lire_etat}}</b> gets an answer.</td></tr>
+<tr><td>Configuration</td><td><code>46466666</code></td><td>Line R4 in the log, after “{{ui:affichage.lire_etat}}” ([[reponses]]).</td></tr>
+<tr><td>Modules</td><td>Addresses 000 to 007</td><td>{{ui:vue.modules}} view, <b>{{ui:palinc.rechercher}}</b> button ([[lire-modules]]).</td></tr></table>
+
+<h2 id="different">If something is different</h2>
+<table class="cle"><thead><tr><th style="width:58mm">Difference</th><th>What you can do</th></tr></thead>
+<tr><td>The address of the board</td><td>Change it in {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. Nothing else changes.</td></tr>
+<tr><td>The station, the track or the type</td><td>Choose your board ([[panneau]]). Displaying works; writing to the modules stays blocked.</td></tr>
+<tr><td>The printed texts</td><td>FlapFlap would announce one text and the board would show another. If you have a file of its texts, import it ([[panneau.importer]]). If not, choose the flaps by their number ([[panneau.sans-textes]]).</td></tr>
+<tr><td>A board with two faces</td><td>FlapFlap sends only the first face. Never tried.</td></tr>
+<tr><td>Another controller</td><td>FlapFlap will not work.</td></tr></table>
+<attention titre="Python tools in the project files"><p>The <code>.py</code> programs supplied with the source code only know Sierre and block nothing. Do not use them on another board.</p></attention>

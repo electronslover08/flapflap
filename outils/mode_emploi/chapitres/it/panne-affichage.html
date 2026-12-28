@@ -1,0 +1,31 @@
+<chapitre sous="La visualizzazione è inviata, il tabellone resta fermo: sei domande.">
+<h2 id="arbre">Trovare la causa</h2>
+<idx t="palette ferme"/><idx t="guasto della visualizzazione"/>
+<p>Inizia dall'alto e cambia <b>una sola cosa alla volta</b>. Dopo ogni correzione, clicca di nuovo su <b>{{ui:affichage.envoyer}}</b> e guarda il tabellone.</p>
+<schema src="arbre-rien-ne-bouge" principe="non" alt="Sei domande, nell'ordine: simulatore, spie, alimentatore 30 volt, interruttore della scheda, paletta diversa, risposta del tabellone">Albero di decisione. I numeri rimandano ai controlli della [[panne-affichage.controles]].</schema>
+
+<h2 id="controles">I controlli nel dettaglio</h2>
+<ol class="etapes"><li><b>Il tabellone vero, non il simulatore.</b> <idx t="simulatore"/>La parola «{{ui:simulateur.badge}}» in alto nella finestra significa che non viene inviato nulla all'hardware reale. In alto a destra devi leggere «{{ui:liaison.connecte|port=COM5}}», con il numero della tua porta.</li>
+<li><b>La corrente.</b> Nessuna spia accesa sul controllore: controlla le spine, gli interruttori automatici, poi l'interruttore 1/0 dell'alimentatore 30 V.</li>
+<li><b>L'alimentatore 30 V.</b> Su 0 i moduli non hanno corrente: nessuna paletta può girare ([[fig:interrupteurs]]).</li>
+<li><b>L'interruttore della scheda.</b> <idx t="modalità TEST"/>Se è verso l'alto, il controllore è in modalità TEST: riceve il testo e lo ignora. Metti il tabellone fuori tensione ([[materiel.hors-tension]]) prima di cambiarlo.</li>
+<li><b>Una paletta diversa.</b> Un modulo già sulla paletta giusta non si muove. Scegli per esempio un'altra categoria, poi invia.</li>
+<li><b>La risposta del tabellone.</b> <idx t="rilettura"/>Con «{{ui:liaison.envoi_seul}}» il PC non sa se il tabellone ha capito. Scegli «{{ui:liaison.relecture}}» nelle impostazioni, riconnettiti, poi clicca su <b>{{ui:affichage.lire_etat}}</b>.</li></ol>
+<avertissement titre="Fusibile dell'alimentatore 30 V"><p>Controllalo solo fuori tensione ([[materiel.hors-tension]]) e sostituiscilo solo con un fusibile dello stesso valore. Se salta di nuovo, non insistere: fai controllare l'alimentatore da una persona qualificata.</p></avertissement>
+
+<h2 id="messages">Che cosa mostra FlapFlap</h2>
+<p>L'ultimo messaggio è in basso nella finestra; i precedenti sono nel registro <idx t="registro"/>(<b>{{ui:journal.ouvrir}}</b>).</p>
+<table><thead><tr><th style="width:58mm">Messaggio</th><th style="width:48mm">Che cosa significa</th><th>Che cosa fare</th></tr></thead>
+<tr><td>{{ui:affichage.aide_connecter}}</td><td>La porta non è aperta.</td><td>Clicca su <b>{{ui:liaison.connecter}}</b>. Se non riesce, segui il [[panne-liaison]].</td></tr>
+<tr><td>{{ui:panneau.ordre_a_confirmer}}</td><td>Questo tabellone non è quello di Sierre: l'ordine dei suoi moduli è supposto.</td><td>Verifica la stazione e il binario scelti, poi conferma ([[panneau.ordre]]).</td></tr>
+<tr><td>{{ui:service.texte_ignore}}</td><td>Il tabellone è in modalità TEST.</td><td>Controllo 4.</td></tr>
+<tr><td>{{ui:service.pas_de_reponse|adresse=020}}</td><td>Il tabellone non ha risposto. La visualizzazione può essere partita lo stesso.</td><td>Guarda le palette, poi segui il [[panne-liaison]].</td></tr>
+<tr><td>{{ui:service.palette_mal_placee}}</td><td>Le palette si sono mosse, ma un modulo non è arrivato.</td><td>Segui il [[panne-module]].</td></tr></table>
+
+<h2 id="autres">Si è mosso, ma…</h2>
+<table class="cle"><thead><tr><th style="width:58mm">Che cosa vedi</th><th>Perché, e che cosa fare</th></tr></thead>
+<tr><td>Il tabellone passa da solo sul blu</td><td>La durata scelta è trascorsa ([[apres.veille]]), o il PC ha taciuto per 8 minuti: segui la [[apres.maintien]].<idx t="mettere sul blu"/></td></tr>
+<tr><td>Il tabellone passa da solo su BINI</td><td>È la visualizzazione a riposo, dopo la durata scelta ([[apres.veille]]), o un treno che finisce qui ([[bleu-bini.terminus]]).</td></tr>
+<tr><td>Un modulo mostra un altro testo</td><td>Segui il [[panne-module]].</td></tr>
+<tr><td>Un modulo non ha alcun testo</td><td>Guarda il suo campo nella composizione: «{{ui:cotapi.neutre}}» lo mette sul blu, «{{ui:cotapi.module_absent}}» lo lascia fermo.</td></tr></table>
+<sinon titre="Ancora nulla?"><p>Tieni aperto il registro e chiedi aiuto: [[fichiers.aide]].</p></sinon>

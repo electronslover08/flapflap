@@ -1,0 +1,60 @@
+<chapitre sous="The station and the track decide the drawing, the modules and the lists of flaps.">
+<idx t="station and track"/><idx t="choosing the board"/>
+<avant><ul><li>FlapFlap <b>disconnected</b> from the board: the choice is refused during a connection.</li><li>The track number, read on the plate of the board.</li></ul></avant>
+
+<h2 id="choisir">Choosing the board</h2>
+<schema src="choisir-panneau" principe="non" alt="Station, track, type if there are two, preview to compare, then the Choose this board button">The four choices, and what they change.</schema>
+<ol class="etapes"><li>Open {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}.</li>
+<li>Type a few letters in <b>{{ui:panneau.rechercher}}</b>, then click the station.</li>
+<li>Choose the <b>{{ui:panneau.voie}}</b>.</li>
+<li>If two types are offered, take the one whose drawing looks like the board in front of you.</li>
+<li>Compare the preview with the real board: number of modules, place, width.</li>
+<li>Click <b>{{ui:panneau.choisir}}</b>. Clicking a station does not choose it yet. If you leave the page or connect first, FlapFlap asks what to do: take this board, or keep the current one.</li></ol>
+<vue src="panneau-choix" x="215" y="145" w="740" h="480" larg="78" alt="Station and board page: list of stations, track, type and preview">{{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}. Below the preview: the number of modules and the status of the board.</vue>
+<voir><p>“{{ui:service.panneau_choisi|panneau=Sierre/Siders, track 3}}” at the bottom of the window. The station and the track are in the title. Nothing has been sent to the board.</p></voir>
+<sinon><p>“{{ui:panneau.deconnecter_dabord}}”: click <b>{{ui:liaison.deconnecter}}</b> and start again.</p></sinon>
+<attention titre="The address does not follow the station"><p>The address of the controller stays the one in the settings, 020 by default. It does not depend on the track. Check it in {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}.</p></attention>
+
+<h2 id="cas">If your track or your type is missing</h2>
+<table class="cle"><thead><tr><th style="width:58mm">What you see</th><th>What to do</th></tr></thead>
+<tr><td>Your track is not in the list</td><td>Take <b>{{ui:panneau.autre_voie}}</b> and type the number read on the plate. You can also leave it empty.</td></tr>
+<tr><td>“{{ui:panneau.deux_types}}”</td><td>Count the modules and look at their width. The wrong type puts the texts in the wrong place.</td></tr>
+<tr><td>“{{ui:panneau.non_pris_en_charge|raison=…}}”</td><td>FlapFlap cannot drive this board. The reason is written there, and the <b>{{ui:panneau.choisir}}</b> button stays gray.</td></tr>
+<tr><td>“{{ui:panneau.aucune_gare}}”</td><td>Clear the search and type fewer letters. A station that is not in the list has no board known to FlapFlap.</td></tr></table>
+
+<h2 id="ordre">The question before the first send</h2>
+<idx t="module order"/>
+<p>The message sent to the board gives one flap per module, in a certain order. In Sierre, everything is proven. Elsewhere, the order of the modules, or their number of flaps, is assumed. So FlapFlap asks for your agreement once, before the first send: “{{ui:panneau.ordre.titre}}” or “{{ui:panneau.ordre.titre_nombre}}”.</p>
+<div class="deux g"><div><ol class="etapes"><li>Read the question. A module may show a different flap from the preview: this is a nuisance, not a danger.</li>
+<li>Click <b>{{ui:panneau.ordre.confirmer}}</b>.</li>
+<li>Look at the board and compare each module with the preview.</li>
+<li>Note the differences in [[palettes.autre]].</li></ol></div>
+<vue src="valbourg-ordre" x="300" y="226" w="500" h="280" alt="Question: module order not proven, send anyway or cancel">The question, here for a made-up station.</vue></div>
+<p>A board without texts always asks the question. It comes back if you import a file that changes the modules. <b>{{ui:affichage.effacer}}</b> does not ask it: the blue flap is the same everywhere.</p>
+<p>Are you starting <b>{{ui:gare.bouton}}</b> without being connected? The button is then called <b>{{ui:panneau.ordre.accepter}}</b>. Nothing goes out at once: your agreement applies to later sends.</p>
+<remarque titre="Wrong station chosen?"><p>With readback, the board reports its configuration. If it does not match, FlapFlap writes an alert ending in “wrong station, or wrong type?”. Send nothing more and choose again.</p></remarque>
+
+<h2 id="sans-textes">A board whose texts are unknown</h2>
+<idx t="unknown flap texts"/>
+<p>FlapFlap comes with the texts of Sierre only. For the other stations, the lists show numbers: “{{ui:palette.numero|n=20}}”.</p>
+<ul><li>You can compose and send by number.</li>
+<li><b>{{ui:affichage.bini}}</b> and <b>{{ui:gare.bouton}}</b> are gray: FlapFlap does not know what is printed.</li>
+<li>Try one flap at a time and note its text: there is a table for this in [[palettes.autre]].</li></ul>
+
+<h2 id="importer">Importing the texts of a board</h2>
+<idx t="importing a board"/><idx t="catalog"/>
+<avant><ul><li>The files with these texts: one <code>.json</code> file per board, or a whole folder. FlapFlap comes without them. If you have none, compose by number ([[panneau.sans-textes]]).</li></ul></avant>
+<ol class="etapes"><li>Open {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}} and go down below the list.</li>
+<li>Click <b>{{ui:panneau.importer}}</b> for a folder, or <b>{{ui:panneau.importer_fichiers}}</b></li>
+<li>Read the result: each refused file is named, with its reason ([[messages.tableaux]]).</li>
+<li>Choose the station, even if it was already yours: the old file is used until you choose again. The station now says “{{ui:panneau.textes_connus}}”.</li></ol>
+<p>The accepted files are copied into <code>%APPDATA%\FlapFlap\panneaux</code>. The original is not touched. Only the Sierre board supplied with FlapFlap can have the status “{{ui:panneau.etat.essaye}}”.</p>
+<vue src="panneau-importe" x="215" y="145" w="740" h="495" larg="78" alt="Imported station: track, type, preview and status checked against documents">A made-up station, imported: its texts are known, the order of its modules is still assumed.</vue>
+
+<h2 id="introuvable">No board, or board not found</h2>
+<idx t="sending blocked"/>
+<p>The file of the chosen board has disappeared or is no longer valid, or FlapFlap can no longer read its own settings: it blocks all sending. It never takes another board by itself, not even the Sierre one. The title of the window says “no board chosen”.</p>
+<vue src="panneau-aucun" x="0" y="80" w="1100" h="335" alt="Main screen without a board: message and Choose a board button">Without a valid board, only one button helps: <b>{{ui:action.panneau}}</b>.</vue>
+<ol class="etapes"><li>Click <b>{{ui:action.panneau}}</b>.</li>
+<li>Choose again. If it is an imported board, first import its file again.</li></ol>
+<attention titre="Going back to version 0.7.0"><p>That version erases the choice of board. After a new update, FlapFlap thinks it is in Sierre: choose again before you send anything.</p></attention>

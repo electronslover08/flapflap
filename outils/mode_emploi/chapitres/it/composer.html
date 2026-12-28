@@ -1,0 +1,43 @@
+<chapitre sous="Un esempio completo, campo per campo.">
+<avant><ul><li>È scelto il tabellone giusto ([[panneau]]).</li><li>Il punto in alto a destra è verde ([[connecter]]). Senza connessione puoi comporre, ma non inviare.</li></ul></avant>
+<h2 id="module">Che cosa fa un modulo</h2>
+<idx t="paletta"/><idx t="posizione"/>
+<p>Un modulo è un rullo di palette stampate. Tu scegli il numero di una paletta; il rullo gira fino a quella. Si può quindi mostrare solo ciò che è stampato.</p>
+<schema src="module" alt="Rullo visto di lato e modulo visto di fronte: una mezza paletta cade e mostra il testo successivo">Il rullo gira sempre nello stesso senso, da una paletta alla successiva.</schema>
+
+<h2 id="champs">Gli otto campi di Sierre</h2>
+<p>Un altro tabellone ha altri campi: FlapFlap mostra quelli dei suoi moduli.</p>
+<table class="cle"><thead><tr><th style="width:44mm">Campo</th><th>Che cosa ci si mette</th></tr></thead>
+<tr><td>{{ui:module.heure}} e {{ui:module.minute}}</td><td>L'ora di partenza. Il piccolo orologio mette quella del PC.</td></tr>
+<tr><td>{{ui:module.retard}}</td><td>Il ritardo annunciato. Senza ritardo, la paletta blu, che non ha testo.</td></tr>
+<tr><td>{{ui:module.categorie}}</td><td>Il tipo di treno: il suo logo e il suo colore sono stampati.</td></tr>
+<tr><td>{{ui:module.via1}} e {{ui:module.via2}}</td><td>Le stazioni servite lungo il percorso.</td></tr>
+<tr><td>{{ui:module.remarque}}</td><td>Un settore del marciapiede o un'informazione.</td></tr>
+<tr><td>{{ui:module.destination}}</td><td>L'ultima stazione del treno.</td></tr></table>
+
+<div class="bloc"><h2 id="etapes">Comporre e inviare</h2>
+<idx t="comporre"/><idx t="inviare"/>
+<p>L'esempio: l'IC delle 14.32 per Genève Aéroport (aeroporto di Ginevra).</p>
+<ol class="etapes"><li>Clicca sul campo dell'ora, poi scegli la paletta «{{palette:heure:14}}». Fai lo stesso per i minuti.</li>
+<li>Clicca su <b>{{ui:module.categorie}}</b> e scegli «{{palette:categorie:4}}».</li>
+<li>Clicca su <b>{{ui:module.destination}}</b>. Si apre l'elenco: ogni riga mostra la paletta e il suo numero.</li>
+<li>Scrivi «gen»: nell'elenco restano solo le palette che contengono queste lettere. Scegli «{{palette:destination:12}}».</li>
+<li>Compila {{ui:module.via1}}, {{ui:module.via2}} e {{ui:module.remarque}} allo stesso modo.</li>
+<li>Guarda l'anteprima: è quello che otterrai.</li>
+<li>Clicca su <b>{{ui:affichage.envoyer}}</b>, oppure {{touches:raccourci.envoyer}}.</li></ol></div>
+<voir><p>Le palette girano, 12 secondi al massimo, poi il tabellone mostra la stessa cosa dell'anteprima. <span class="vrai">{{t:essaye}}</span></p></voir>
+<sinon><ul><li>Non si muove nulla: [[panne-affichage]].</li><li>Un solo modulo è sbagliato: [[panne-module]].</li><li>FlapFlap fa una domanda prima di inviare: [[panneau.ordre]].</li></ul></sinon>
+
+<h2 id="liste">Cercare in un elenco</h2>
+<idx t="elenco di palette"/>
+<div class="deux g"><div><ul><li>Gli accenti e le maiuscole non contano.</li>
+<li>Frecce per scegliere, <kbd>Invio</kbd> per confermare, <kbd>Esc</kbd> per annullare.</li>
+<li>La riga «{{ui:palette.legende_neutre}}» mette il modulo sul blu.</li>
+<li>La riga «@» mette il modulo fuori servizio ([[apres.absent]]).</li>
+<li>Il segno «{{ui:palette.obsolete}}» indica una paletta che non è più valida ([[obsoletes]]).</li></ul></div>
+<vue src="liste-categorie" x="578" y="105" w="434" h="388" alt="Elenco delle palette della categoria, con il loro numero">L'elenco di un campo: la paletta, poi il suo numero.</vue></div>
+
+<h2 id="envoi">Che cosa succede dopo il clic</h2>
+<idx t="rilettura"/>
+<schema src="envoi" alt="Scambio tra il PC e il tabellone: domanda, telegramma, attesa, rilettura">Con la rilettura, FlapFlap chiede al tabellone che cosa mostra davvero. In solo invio, si ferma dopo il telegramma.</schema>
+<remarque titre="La tua composizione è conservata"><p>FlapFlap la ritrova al prossimo avvio, una per tabellone. All'avvio non invia nulla da solo.</p></remarque>

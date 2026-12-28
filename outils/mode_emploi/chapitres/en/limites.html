@@ -1,0 +1,36 @@
+<chapitre annexe="1" id="limites" sous="To know what you can rely on.">
+<idx t="what is checked"/><idx t="limits"/>
+<h2 id="essaye">Tried on the real board</h2>
+<p>In Sierre, track 3, with version 0.7.0. These functions carry the mark <span class="vrai">{{t:essaye}}</span>.</p>
+<ul><li>Sending several displays in a row, without switching anything off.</li>
+<li>Setting the board to blue.</li>
+<li>Questioning the controller and reading its answers.</li>
+<li>Listing the eight modules and making them move.</li>
+<li>Writing the type and address of a module.</li>
+<li>Calibrating three modules: {{ui:module.minute}}, {{ui:module.via2}}, {{ui:module.destination}}.</li>
+<li>Finding these settings again after a minute without power.</li></ul>
+
+<h2 id="simule">Tried with the simulator only</h2>
+<p>The simulator answers like the Sierre board, but it is not that board. These functions carry the mark <span class="sim">{{t:simule}}</span>.</p>
+<ul><li>{{ui:affichage.bini}}, BINI at the terminus, {{ui:gare.bouton}}.</li>
+<li>The display time and the idle display.</li>
+<li>The “{{ui:apercu.relu}}” preview. The simulator uses the real answers of the board.</li>
+<li>Restoring a calibration, writing a calculated table or a serial number.</li>
+<li>The “Jumper Test” jumper and the direct connection to the module bus.</li></ul>
+
+<h2 id="inconnu">Not checked yet</h2>
+<ul><li><b>Any board other than the Sierre one.</b> Without a file of texts, the number of flaps is assumed; often the module order is too. Nor is there any proof that the controller has the same address.</li>
+<li>All the flaps of Sierre, one by one.</li>
+<li>{{ui:module.retard}} no. 6: the sheet of the board prints “5” twice, FlapFlap says “{{palette:retard:6}}”.</li>
+<li>{{ui:module.categorie}} no. 23: its color in the preview has to be compared with the real flap.</li></ul>
+<remarque titre="Have you tried it?"><p>Say so in a ticket ([[fichiers.aide]]), with a photo: this manual will be corrected.</p></remarque>
+
+<h2 id="limites">What FlapFlap does not do</h2>
+<ul><li>It shows a single departure at a time, on a single face.</li>
+<li>“{{ui:gare.bouton}}” may miss a train with a very long delay ([[gare.panne]]).</li>
+<li>It only drives the types of board in [[pareil]].</li>
+<li>It only writes to the modules for Sierre.</li>
+<li>Closed or disconnected, it keeps nothing on the board: the controller sets everything to blue after 8 minutes.</li>
+<li>It cannot be controlled remotely.</li>
+<li>It does not replace the official passenger information.</li>
+<li>Its German, Italian and English texts have not been checked by native speakers.</li></ul>

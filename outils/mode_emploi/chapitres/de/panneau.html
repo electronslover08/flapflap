@@ -1,0 +1,60 @@
+<chapitre sous="Bahnhof und Gleis bestimmen die Zeichnung, die Module und die Listen der Blätter.">
+<idx t="Bahnhof und Gleis"/><idx t="Wahl des Anzeigers"/>
+<avant><ul><li>FlapFlap ist vom Anzeiger <b>getrennt</b>: Solange eine Verbindung besteht, wird die Wahl abgelehnt.</li><li>Die Gleisnummer, abgelesen von der Tafel am Anzeiger.</li></ul></avant>
+
+<h2 id="choisir">Den Anzeiger wählen</h2>
+<schema src="choisir-panneau" principe="non" alt="Bahnhof, Gleis, Typ bei zwei Möglichkeiten, Vorschau zum Vergleichen, dann die Schaltfläche Diesen Anzeiger wählen">Vier Angaben, und was sie ändern.</schema>
+<ol class="etapes"><li>Öffnen Sie {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}.</li>
+<li>Tippen Sie einige Buchstaben in <b>{{ui:panneau.rechercher}}</b> und klicken Sie auf den Bahnhof.</li>
+<li>Wählen Sie das <b>{{ui:panneau.voie}}</b>.</li>
+<li>Werden zwei Typen angeboten, nehmen Sie jenen, dessen Zeichnung dem Anzeiger vor Ihnen gleicht.</li>
+<li>Vergleichen Sie die Vorschau mit dem echten Anzeiger: Anzahl, Platz und Breite der Module.</li>
+<li>Klicken Sie auf <b>{{ui:panneau.choisir}}</b>. Ein Klick auf einen Bahnhof wählt ihn noch nicht. Verlassen Sie die Seite oder verbinden Sie sich vorher, fragt FlapFlap nach: diesen Anzeiger nehmen oder den aktuellen behalten.</li></ol>
+<vue src="panneau-choix" x="215" y="145" w="740" h="480" larg="78" alt="Seite Bahnhof und Anzeiger: Liste der Bahnhöfe, Gleis, Typ und Vorschau">{{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}. Unter der Vorschau: die Anzahl Module und der Zustand des Anzeigers.</vue>
+<voir><p>«{{ui:service.panneau_choisi|panneau=Sierre/Siders, Gleis 3}}» unten im Fenster. Bahnhof und Gleis stehen im Titel. An den Anzeiger wurde nichts gesendet.</p></voir>
+<sinon><p>«{{ui:panneau.deconnecter_dabord}}»: Klicken Sie auf <b>{{ui:liaison.deconnecter}}</b> und beginnen Sie von vorn.</p></sinon>
+<attention titre="Die Adresse folgt dem Bahnhof nicht"><p>Die Adresse der Steuerung bleibt jene aus den Einstellungen, als Standard 020. Sie hängt nicht vom Gleis ab. Prüfen Sie sie unter {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}.</p></attention>
+
+<h2 id="cas">Wenn Ihr Gleis oder Ihr Typ fehlt</h2>
+<table class="cle"><thead><tr><th style="width:58mm">Was Sie sehen</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>Ihr Gleis ist nicht in der Liste</td><td>Nehmen Sie <b>{{ui:panneau.autre_voie}}</b> und schreiben Sie die Nummer von der Tafel. Sie können das Feld auch leer lassen.</td></tr>
+<tr><td>«{{ui:panneau.deux_types}}»</td><td>Zählen Sie die Module und achten Sie auf ihre Breite. Mit dem falschen Typ stehen die Texte am falschen Ort.</td></tr>
+<tr><td>«{{ui:panneau.non_pris_en_charge|raison=…}}»</td><td>FlapFlap kann diesen Anzeiger nicht steuern. Der Grund steht da, und die Schaltfläche <b>{{ui:panneau.choisir}}</b> bleibt grau.</td></tr>
+<tr><td>«{{ui:panneau.aucune_gare}}»</td><td>Löschen Sie die Suche und tippen Sie weniger Buchstaben. Ein Bahnhof, der in der Liste fehlt, hat keinen Anzeiger, den FlapFlap kennt.</td></tr></table>
+
+<h2 id="ordre">Die Frage vor dem ersten Senden</h2>
+<idx t="Reihenfolge der Module"/>
+<p>Das Telegramm, also die Nachricht an den Anzeiger, nennt ein Blatt pro Modul, in einer bestimmten Reihenfolge. In Siders ist alles belegt. Anderswo ist die Reihenfolge der Module oder die Anzahl ihrer Blätter angenommen. FlapFlap bittet Sie deshalb einmal um Ihr Einverständnis, vor dem ersten Senden: «{{ui:panneau.ordre.titre}}» oder «{{ui:panneau.ordre.titre_nombre}}».</p>
+<div class="deux g"><div><ol class="etapes"><li>Lesen Sie die Frage. Ein Modul kann ein anderes Blatt zeigen als die Vorschau: Das stört, ist aber nicht gefährlich.</li>
+<li>Klicken Sie auf <b>{{ui:panneau.ordre.confirmer}}</b>.</li>
+<li>Schauen Sie auf den Anzeiger und vergleichen Sie jedes Modul mit der Vorschau.</li>
+<li>Notieren Sie die Unterschiede ([[palettes.autre]]).</li></ol></div>
+<vue src="valbourg-ordre" x="300" y="226" w="500" h="280" alt="Frage: Reihenfolge der Module nicht belegt, trotzdem senden oder abbrechen">Die Frage, hier für einen erfundenen Bahnhof.</vue></div>
+<p>Bei einem Anzeiger ohne Texte kommt die Frage immer. Sie kommt wieder, wenn eine importierte Datei die Module ändert. Bei <b>{{ui:affichage.effacer}}</b> kommt sie nicht: Das blaue Blatt ist überall gleich.</p>
+<p>Sie starten <b>{{ui:gare.bouton}}</b>, ohne verbunden zu sein? Die Schaltfläche heisst dann <b>{{ui:panneau.ordre.accepter}}</b>. Es wird nichts sofort gesendet: Ihr Einverständnis gilt für jedes spätere Senden.</p>
+<remarque titre="Falscher Bahnhof gewählt?"><p>Mit Rücklesen meldet der Anzeiger seine Konfiguration. Passt sie nicht, schreibt FlapFlap eine Warnung, die mit «falscher Bahnhof oder falscher Typ?» endet. Senden Sie dann nichts mehr und wählen Sie neu.</p></remarque>
+
+<h2 id="sans-textes">Ein Anzeiger, dessen Texte unbekannt sind</h2>
+<idx t="unbekannte Texte der Blätter"/>
+<p>FlapFlap wird nur mit den Texten von Siders geliefert. Bei den anderen Bahnhöfen zeigen die Listen Nummern: «{{ui:palette.numero|n=20}}».</p>
+<ul><li>Sie können nach Nummer zusammenstellen und senden.</li>
+<li><b>{{ui:affichage.bini}}</b> und <b>{{ui:gare.bouton}}</b> sind grau: FlapFlap weiss nicht, was aufgedruckt ist.</li>
+<li>Probieren Sie ein Blatt nach dem anderen aus und notieren Sie den Text. Eine Tabelle dafür finden Sie hier: [[palettes.autre]].</li></ul>
+
+<h2 id="importer">Die Texte eines Anzeigers importieren</h2>
+<idx t="Anzeiger importieren"/><idx t="Katalog"/>
+<avant><ul><li>Die Dateien mit diesen Texten: eine Datei <code>.json</code> pro Anzeiger oder ein ganzer Ordner. FlapFlap wird ohne sie geliefert. Haben Sie keine, stellen Sie nach Nummer zusammen ([[panneau.sans-textes]]).</li></ul></avant>
+<ol class="etapes"><li>Öffnen Sie {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}} und gehen Sie unter die Liste.</li>
+<li>Klicken Sie auf <b>{{ui:panneau.importer}}</b> für einen Ordner oder auf <b>{{ui:panneau.importer_fichiers}}</b></li>
+<li>Lesen Sie das Ergebnis: Jede abgelehnte Datei wird mit dem Grund genannt ([[messages.tableaux]]).</li>
+<li>Wählen Sie den Bahnhof, auch wenn es schon Ihrer war: Bis zu dieser neuen Wahl gilt die alte Datei. Beim Bahnhof steht jetzt «{{ui:panneau.textes_connus}}».</li></ol>
+<p>Die angenommenen Dateien kopiert FlapFlap nach <code>%APPDATA%\FlapFlap\panneaux</code>. Das Original bleibt gleich. Nur der mitgelieferte Anzeiger von Siders kann den Zustand «{{ui:panneau.etat.essaye}}» haben.</p>
+<vue src="panneau-importe" x="215" y="145" w="740" h="495" larg="78" alt="Importierter Bahnhof: Gleis, Typ, Vorschau und Zustand anhand der Unterlagen geprüft">Ein erfundener, importierter Bahnhof: Seine Texte sind bekannt, die Reihenfolge seiner Module bleibt angenommen.</vue>
+
+<h2 id="introuvable">Kein Anzeiger, oder Anzeiger nicht gefunden</h2>
+<idx t="Senden gesperrt"/>
+<p>Die Datei des gewählten Anzeigers ist verschwunden oder nicht mehr gültig, oder FlapFlap kann seine eigenen Einstellungen nicht mehr lesen: Es sperrt jedes Senden. Es nimmt nie von selbst einen anderen Anzeiger, auch nicht jenen von Siders. Im Titel des Fensters steht «kein Anzeiger gewählt».</p>
+<vue src="panneau-aucun" x="0" y="80" w="1100" h="335" alt="Hauptbildschirm ohne Anzeiger: Meldung und Schaltfläche Anzeiger wählen">Ohne gültigen Anzeiger hilft nur eine Schaltfläche: <b>{{ui:action.panneau}}</b>.</vue>
+<ol class="etapes"><li>Klicken Sie auf <b>{{ui:action.panneau}}</b>.</li>
+<li>Wählen Sie neu. Handelt es sich um einen importierten Anzeiger, importieren Sie zuerst seine Datei noch einmal.</li></ol>
+<attention titre="Zurück zur Version 0.7.0"><p>Diese Version löscht die Wahl des Anzeigers. Nach einer neuen Aktualisierung glaubt FlapFlap, es sei in Siders: Wählen Sie neu, bevor Sie etwas senden.</p></attention>

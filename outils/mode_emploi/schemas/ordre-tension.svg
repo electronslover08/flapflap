@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 150">
+<rect class="b doux" x="0.5" y="24" width="408" height="125"/><rect class="b" x="418" y="24" width="281.5" height="125" style="fill:#fff;stroke:#b3121a;stroke-width:1.6"/>
+<texte cle="hors" x="2" y="2" l="404" h="20" c="fort m"/><texte cle="sous" x="420" y="2" l="278" h="20" c="fort rouge m"/>
+<path class="fl" d="M122 66h24"/><path class="fl" d="M264 66h30"/><path class="fl" d="M398 66h38"/><path class="fl" d="M546 66h24"/>
+<!-- 1 câble vissé --><path d="M34 48h58l-7 32H41z" class="b" style="fill:#fff;stroke:#1c1f2b;stroke-width:1.4"/><path class="trait" d="M50 58h28M53 68h22" style="stroke-dasharray:3 3;stroke-width:2.4"/><circle cx="26" cy="64" r="5" class="trait"/><circle cx="100" cy="64" r="5" class="trait"/><path class="trait" d="M23 64h6M97 64h6"/>
+<!-- 2 USB --><rect class="b" x="176" y="50" width="30" height="28"/><rect class="b gris" x="206" y="55" width="22" height="18"/><path class="trait" d="M211 60h8M211 68h8"/><path class="fil" d="M176 64h-14"/><path class="trait" d="M240 46v36"/>
+<!-- 3 interrupteur --><rect class="b tableau" x="326" y="44" width="28" height="44"/><rect x="335" y="50" width="10" height="32" rx="5" style="fill:#3a3d48;stroke:#fff"/><circle cx="340" cy="76" r="6.5" class="blanc" style="stroke:#000"/>
+<!-- 4 tension --><path d="M484 42l-16 26h12l-6 20 20-27h-13l8-19z" class="rouge-plein"/><rect class="b" x="502" y="46" width="26" height="40" rx="4"/><path d="M505 49h20v17h-20z" class="gris"/><texte cle="un" x="505" y="48" l="20" h="19" c="fort gros c m"/><texte cle="zero" x="505" y="67" l="20" h="20" c="gros gris c m"/>
+<!-- 5 connecter --><rect class="b module" x="592" y="50" width="86" height="30" rx="4"/><texte cle="connecter" x="594" y="50" l="82" h="30" c="clair fort c m"/>
+<texte cle="e1" x="8" y="96" l="118" h="50" c="c"/><texte cle="e2" x="144" y="96" l="118" h="50" c="c"/><texte cle="e3" x="282" y="96" l="118" h="50" c="c"/><texte cle="e4" x="426" y="96" l="132" h="50" c="c"/><texte cle="e5" x="568" y="96" l="126" h="50" c="c"/>
+<rep n="1" x="16" y="42"/><rep n="2" x="156" y="42"/><rep n="3" x="306" y="42"/><rep n="4" x="446" y="42"/><rep n="5" x="580" y="42"/>
+</svg>

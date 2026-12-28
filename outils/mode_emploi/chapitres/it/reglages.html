@@ -1,0 +1,59 @@
+<chapitre sous="Ogni pagina, ogni impostazione, il suo valore predefinito.">
+<idx t="impostazioni"/>
+<p>Aprile con il pulsante in alto a sinistra, o con {{touches:raccourci.parametres}}. Una modifica vale subito: non c'è un pulsante «Salva». Il campo <b>{{ui:parametres.rechercher}}</b> cerca in tutte le pagine.</p>
+<h2 id="retour">Tornare indietro</h2>
+<idx t="valori predefiniti"/>
+<table class="cle"><thead><tr><th style="width:56mm">Pulsante</th><th>Che cosa ripristina</th></tr></thead>
+<tr><td>La freccia, accanto a «{{ui:parametres.modifie}}»</td><td>Solo questa impostazione. Appare solo se l'hai cambiata.</td></tr>
+<tr><td>{{ui:parametres.reinitialiser_section}}</td><td>Le impostazioni della pagina. In {{ui:parametres.panneau}}, solo «{{ui:reglage.gare.bini_terminus}}»: il tabellone scelto non cambia.</td></tr>
+<tr><td>{{ui:parametres.annuler}}</td><td>La lingua, l'aspetto, l'accessibilità, la disposizione, il registro, gli aggiornamenti, la modalità sviluppatore, «{{ui:reglage.gare.bini_terminus}}», la durata e la visualizzazione a riposo, come all'apertura delle impostazioni. La connessione, il tabellone e le palette obsolete non tornano indietro.</td></tr>
+<tr><td>{{ui:parametres.tout_reinitialiser}}</td><td>Tutto, comprese la durata e la visualizzazione a riposo. Restano: la stazione e il tabellone, la connessione, la tua composizione, i tuoi schemi di colori e le palette che hai reso obsolete o valide.</td></tr></table>
+
+<h2 id="general">{{ui:parametres.general}}, {{ui:parametres.panneau}}</h2>
+<table class="cle"><thead><tr><th style="width:56mm">Impostazione</th><th>Effetto</th><th style="width:34mm">Predefinito</th></tr></thead>
+<tr><td>{{ui:reglage.general.langue}}</td><td>Francese, tedesco, italiano, inglese, o quella di Windows. Il testo delle palette non viene mai tradotto.</td><td>quella di Windows</td></tr>
+<tr><td>{{ui:assistant.relancer}}</td><td>Riapre i cinque passi ([[premier]]).</td><td>–</td></tr>
+<tr><td>Stazione, binario, tipo, importazione</td><td>Il tabellone da comandare ([[panneau]]).</td><td>Sierre, binario 3</td></tr>
+<tr><td>{{ui:reglage.gare.bini_terminus}}</td><td>BINI quando un treno finisce qui, durante il seguito ([[bleu-bini.terminus]]).</td><td>spuntato</td></tr></table>
+
+<h2 id="connexion">{{ui:parametres.connexion}}</h2>
+<idx t="velocità, formato"/><idx t="BREAK"/><idx t="RTS, CTS"/>
+<table class="cle"><thead><tr><th style="width:56mm">Impostazione</th><th>Effetto e consiglio</th><th style="width:34mm">Predefinito</th></tr></thead>
+<tr><td>{{ui:parametres.port}}</td><td>La porta dell'adattatore ([[connecter.port]]).</td><td>nessuna</td></tr>
+<tr><td>{{ui:parametres.vitesse}}, {{ui:parametres.format}}</td><td>Non cambiarli. Con un altro valore, il tabellone non capisce più.</td><td>9600, 7E1</td></tr>
+<tr><td>{{ui:parametres.liaison}}</td><td>Scegli <b>{{ui:liaison.relecture}}</b> ([[connecter.liaisons]]).</td><td>solo invio</td></tr>
+<tr><td>{{ui:parametres.adresse}}</td><td>Quello del controllore, non quello di un modulo.</td><td>020</td></tr>
+<tr><td>{{ui:parametres.rts}}</td><td>Lasciala senza spunta. Con la spunta, a Sierre non appariva nulla. <span class="vrai">{{t:essaye}}</span></td><td>non spuntato</td></tr>
+<tr><td>{{ui:parametres.verifier}}</td><td>Rilegge il tabellone da 12 a 60 secondi dopo ogni invio. Prima di 12 secondi le palette girano ancora. Assente in solo invio.</td><td>spuntato, 13 s</td></tr>
+<tr><td>{{ui:parametres.maintenir}}</td><td>Impedisce al tabellone di passare sul blu dopo 8 minuti ([[apres.maintien]]).</td><td>spuntato</td></tr>
+<tr><td>{{ui:reglage.affichage.duree_min}}</td><td>Da 1 a 1440 minuti, se il mantenimento è spuntato ([[apres.veille]]). <span class="sim">{{t:simule}}</span></td><td>{{ui:reglage.affichage.duree_min.0}}</td></tr>
+<tr><td>{{ui:reglage.affichage.veille}}</td><td>Quello che il tabellone mostra dopo questa durata: blu o BINI. <span class="sim">{{t:simule}}</span></td><td>{{ui:reglage.affichage.veille.bleu}}</td></tr>
+<tr><td>{{ui:parametres.chercher}}</td><td>Prova i 256 indirizzi, in circa 45 secondi, e conserva quello che risponde. Assente in solo invio.</td><td>–</td></tr>
+<tr><td>{{ui:parametres.reinitialiser}}</td><td>Chiede al controllore di riavviarsi. Nessun effetto visto a Sierre: spegni piuttosto l'alimentatore 30 V per un minuto.</td><td>–</td></tr></table>
+
+<h2 id="apparence">{{ui:apparence.titre}}, {{ui:parametres.accessibilite}}, {{ui:parametres.disposition}}</h2>
+<idx t="colori"/><idx t="modalità scura"/><idx t="dimensione del testo"/>
+<table class="cle"><thead><tr><th style="width:56mm">Impostazione</th><th>Effetto</th><th style="width:34mm">Predefinito</th></tr></thead>
+<tr><td>{{ui:apparence.mode}}</td><td>Chiara, scura, o come Windows.</td><td>come Windows</td></tr>
+<tr><td>Schemi di colori</td><td>{{ui:jeu.windows-clair}}, {{ui:jeu.windows-sombre}}, {{ui:jeu.contraste-eleve}}, {{ui:jeu.dracula}}, uno per ogni modalità. Puoi crearne, importarne ed esportarne. FlapFlap segnala i contrasti troppo deboli.</td><td>quelli di Windows</td></tr>
+<tr><td>{{ui:apparence.section.accent}}</td><td>Quello dello schema, quello di Windows, o il tuo.</td><td>quello dello schema</td></tr>
+<tr><td>{{ui:apparence.barre_titre}}</td><td>La parte alta della finestra prende questo colore.</td><td>non spuntato</td></tr>
+<tr><td>{{ui:reglage.apparence.taille_texte}}</td><td>90, 100, 110 o 125 %.</td><td>100 %</td></tr>
+<tr><td>{{ui:reglage.apparence.animations}}</td><td>Sempre disattivate se Windows chiede meno animazioni.</td><td>spuntato</td></tr>
+<tr><td>{{ui:reglage.apparence.contraste_bordures}}</td><td>Bordi più visibili ovunque.</td><td>non spuntato</td></tr>
+<tr><td>{{ui:reglage.apparence.densite}}</td><td>Normale, o compatta per vedere più cose.</td><td>normale</td></tr>
+<tr><td>{{ui:reglage.disposition.details_techniques}}</td><td>Mostra sempre il telegramma inviato, sotto l'anteprima.</td><td>non spuntato</td></tr>
+<tr><td>{{ui:reglage.disposition.palettes_obsoletes}}</td><td>Mostrarle, segnalarle o nasconderle ([[obsoletes]]).</td><td>segnalare</td></tr></table>
+<vue src="apparence" x="215" y="145" w="875" h="491" larg="72" alt="La pagina Aspetto delle impostazioni">La pagina {{ui:apparence.titre}}: l'anteprima a destra segue ogni impostazione.</vue>
+
+<h2 id="reste">Le altre pagine</h2>
+<table class="cle"><thead><tr><th style="width:56mm">Impostazione</th><th>Effetto</th><th style="width:34mm">Predefinito</th></tr></thead>
+<tr><td>{{ui:reglage.journal.ouvert}}</td><td>Il registro resta aperto in basso nella finestra.</td><td>non spuntato</td></tr>
+<tr><td>{{ui:reglage.journal.detail_octets}}</td><td>Aggiunge ogni telegramma esatto. Utile durante un guasto.</td><td>non spuntato</td></tr>
+<tr><td>{{ui:reglage.journal.lignes_max}}</td><td>Da 1000 a 20 000. Le più vecchie spariscono per prime.</td><td>20 000</td></tr>
+<tr><td>{{ui:reglage.mises_a_jour.au_demarrage}}</td><td>Vedi la [[installer.maj]].</td><td>secondo la tua risposta al primo avvio</td></tr>
+<tr><td>{{ui:parametres.confidentialite}}</td><td>Dice che cosa viene salvato, dove, e che cosa passa da Internet. <b>{{ui:confidentialite.ouvrir}}</b> mostra i file.</td><td>–</td></tr>
+<tr><td>{{ui:reglage.avance.mode_developpeur}}</td><td>Solo per controllare le traduzioni.</td><td>non spuntato</td></tr>
+<tr><td>{{ui:parametres.transfert}}</td><td>Un file per un altro PC, o un salvataggio. All'importazione, la porta, la stazione e la tua composizione non cambiano. L'indirizzo, la modalità, l'attesa prima della verifica, «{{ui:parametres.maintenir}}», la durata e la visualizzazione a riposo vengono sostituiti. Un solo valore sbagliato, e tutto il file viene rifiutato.</td><td>–</td></tr>
+<tr><td>{{ui:simulateur.relancer.titre}}</td><td>Riavvia con un tabellone simulato ([[premier.simulateur]]).</td><td>–</td></tr>
+<tr><td>{{ui:parametres.apropos}}</td><td>La versione, le licenze, e <b>{{ui:diagnostic.exporter}}</b> per chiedere aiuto ([[fichiers.aide]]).</td><td>–</td></tr></table>

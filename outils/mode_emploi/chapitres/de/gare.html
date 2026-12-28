@@ -1,0 +1,52 @@
+<chapitre sous="Der Anzeiger folgt von selbst dem nächsten Zug auf Ihrem Gleis.">
+<idx t="Wie im Bahnhof"/><idx t="Fahrplan"/>
+<avant><ul><li>Der richtige Anzeiger und das richtige Gleis sind gewählt ([[panneau]]), und ihre Texte sind bekannt.</li><li>Der PC hat Zugang zum Internet.</li><li>FlapFlap ist mit dem Anzeiger verbunden. Sonst: nur Vorschau, dann Senden, sobald die Verbindung steht.</li><li>Die Uhr des PC geht richtig ([[gare.horloge]]).</li></ul></avant>
+<p>FlapFlap liest den offiziellen Fahrplan, wählt den nächsten Zug des Gleises, stellt die Blätter zusammen und sendet sie. Bei jeder Änderung beginnt es von vorn. <span class="sim">{{t:simule}}</span></p>
+
+<h2 id="lancer">Starten und beenden</h2>
+<ol class="etapes"><li>Klicken Sie auf <b>{{ui:gare.bouton}}</b>. Vor diesem Klick werden keine Daten abgefragt.</li>
+<li>Warten Sie einige Sekunden: «{{ui:gare.chargement}}».</li>
+<li>Zum Beenden klicken Sie auf <b>{{ui:gare.arreter}}</b>. Der Anzeiger behält, was er zeigt ([[apres.veille]]).</li></ol>
+<vue src="comme-en-gare" alt="Laufendes Folgen: der Zug, sein Zustand, die Zeit der Aktualisierung und die Schaltfläche Folgen beenden">Das Folgen, hier mit dem Simulator und einem aufgezeichneten Zug. Ihre Zusammenstellung bleibt darunter unverändert.</vue>
+<voir><p>Die Leiste nennt den Zug: Linie, Zeit, Ziel, Verspätung. Die Vorschau trägt den Titel «{{ui:apercu.comme_gare}}».</p></voir>
+<sinon><p>Die Leiste sagt, warum: [[messages.gare]].</p></sinon>
+<remarque titre="Ein Befehl von Hand hat Vorrang"><p><b>{{ui:affichage.envoyer}}</b>, <b>{{ui:affichage.effacer}}</b>, <b>{{ui:affichage.bini}}</b> und <b>{{ui:liaison.deconnecter}}</b> beenden das Folgen, auch wenn der Befehl nicht gelingt. Ebenso die Schaltfläche <b>{{ui:assistant.tester}}</b> des Einrichtungsassistenten. <b>{{ui:affichage.lire_etat}}</b> beendet es nicht. Während des Folgens wird die Anzeige immer gehalten.</p></remarque>
+
+<h2 id="montre">Was der Anzeiger zeigt</h2>
+<table class="cle"><thead><tr><th style="width:48mm">Situation</th><th>Am Anzeiger</th></tr></thead>
+<tr><td>Normaler Zug</td><td>Die nächste Abfahrt des Gleises, bis zur Minute nach der Abfahrt. Danach die folgende.</td></tr>
+<tr><td>Verspäteter Zug</td><td>Die geplante Zeit und das nächstliegende Verspätungsblatt. Die Leiste nennt die genaue Verspätung.</td></tr>
+<tr><td>Zu früher Zug</td><td>Er bleibt bis zu seiner geplanten Zeit angezeigt.</td></tr>
+<tr><td>{{ui:gare.pas_temps_reel}}</td><td>Die Verspätung ist unbekannt. Das heisst nicht «pünktlich». Das Modul bleibt auf Blau.</td></tr>
+<tr><td>Zugausfall</td><td>Das Blatt, das ihn ankündigt, wenn der Anzeiger eines hat. In der Leiste steht «{{ui:gare.supprime}}».</td></tr>
+<tr><td>Gleisänderung</td><td>Ein Zug, der auf Ihr Gleis verlegt wird, erscheint, auch mit Verspätung. Ein Zug, der auf ein anderes Gleis verlegt wird, verschwindet.</td></tr>
+<tr><td>Zug, der hier endet</td><td>BINI, wenn die Option ausgewählt ist ([[bleu-bini.terminus]]).</td></tr>
+<tr><td>Kein Zug angekündigt</td><td>Alles auf Blau.</td></tr></table>
+<p>FlapFlap verwendet nur Blätter, deren Text genau stimmt. Gibt es keines, lässt es das Modul auf Blau und sagt es in der Leiste. Bei den Via-Modulen wählt es die Blätter, die am meisten Bahnhöfe der Strecke nennen.</p>
+<remarque titre="Das ist keine Kopie des Anzeigers im Bahnhof"><p>FlapFlap bildet die Anzeige nach dem Fahrplan nach. Eine Ansage oder Bemerkung, die im Bahnhof von Hand gemacht wird, fehlt.</p></remarque>
+
+<h2 id="internet">Was über das Internet geht</h2>
+<idx t="Internet"/><idx t="transport.opendata.ch"/><idx t="Datenschutz"/>
+<p>Der Fahrplan kommt vom öffentlichen Dienst <code>transport.opendata.ch</code>. FlapFlap sendet ihm ein bis zwei Anfragen pro Minute, nur während des Folgens.</p>
+<schema src="comme-gare" alt="Ihr PC, der Fahrplandienst und der Anzeiger; was hinausgeht, was hereinkommt, was auf dem PC bleibt">Was den PC verlässt, was hereinkommt, was bleibt.</schema>
+<p>Dieser Dienst bewahrt die Anfragen 30 Tage auf. Die Einzelheiten stehen unter {{ui:entete.parametres}} &gt; {{ui:parametres.confidentialite}} und hier: [[fichiers.donnees]].</p>
+
+<h2 id="panne">Verspätung und Internet-Ausfall</h2>
+<idx t="Verspätung"/>
+<schema src="retard-panne" alt="Vier Verspätungen und das gewählte Blatt; dann der Ablauf eines Internet-Ausfalls">Oben die Wahl des Verspätungsblatts. Unten ein Internet-Ausfall.</schema>
+<p>Während eines Ausfalls müssen Sie nichts tun: Das Folgen geht von selbst weiter. Ist das Kabel des Anzeigers ausgesteckt, läuft das Folgen als Vorschau weiter und sendet den Zug nach dem Neuverbinden erneut.</p>
+<remarque titre="Sehr grosse Verspätungen"><ul><li>Mehr als 2 Stunden Verspätung beim Klick: FlapFlap findet den Zug nicht.</li><li>Eine Verspätung, die mehr als 15 Minuten nach der geplanten Zeit gemeldet wird, kann verpasst werden.</li><li>In einem sehr grossen Bahnhof folgt FlapFlap einem Zug bis zu etwa 2 h 15 Verspätung.</li></ul></remarque>
+
+<h2 id="horloge">Die Uhr des PC stellen</h2>
+<idx t="Uhr des PC"/>
+<p>FlapFlap vergleicht die Zeit des PC mit jener des Fahrplandienstes. Weicht sie um mehr als eine Minute ab, warnt es Sie und macht weiter: «{{ui:gare.horloge|minutes=5}}»</p>
+<ol class="etapes"><li>Öffnen Sie die Einstellungen von Windows, dann <b>Zeit &amp; Sprache</b> und <b>Datum &amp; Uhrzeit</b>.</li>
+<li>Schalten Sie <b>Uhrzeit automatisch festlegen</b> ein.</li></ol>
+<voir><p>Die Warnung verschwindet nach höchstens zwei Minuten.</p></voir>
+<sinon><p>Die angezeigte Uhrzeit scheint richtig, die Abweichung beträgt aber eine Stunde oder mehr: Die Zeitzone ist falsch. Sie wählen sie auf derselben Seite.</p></sinon>
+
+<h2 id="grise">Warum die Schaltfläche grau ist</h2>
+<table class="cle"><thead><tr><th style="width:82mm">Angezeigter Grund</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:gare.erreur.sans_voie}}</td><td>Geben Sie Ihrem Anzeiger ein Gleis, unter {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}.</td></tr>
+<tr><td>{{ui:gare.erreur.sans_textes}}</td><td>Importieren Sie die Texte Ihres Anzeigers ([[panneau.importer]]).</td></tr>
+<tr><td>{{ui:gare.erreur.sans_api}}</td><td>Nichts: Der Dienst kennt diesen Bahnhof nicht.</td></tr></table>

@@ -1,0 +1,60 @@
+<chapitre sous="Controllare che cosa mostra il tabellone, e lasciarcelo.">
+<avant><ul><li>Una visualizzazione inviata ([[composer]]).</li><li>La modalità «{{ui:liaison.relecture}}» per la verifica.</li></ul></avant>
+<h2 id="relecture">Leggere il risultato</h2>
+<idx t="rilettura"/><idx t="differenza"/>
+<p>13 secondi dopo l'invio, FlapFlap interroga il tabellone e confronta la sua risposta con quello che ha inviato. Il risultato appare sopra l'anteprima.</p>
+<vue src="relecture-ecart" x="12" y="92" w="1076" h="222" alt="Rilettura con una differenza su Via 2">Una differenza: il modulo {{ui:module.via2}} dice di mostrare altro rispetto al previsto.</vue>
+<table class="cle"><thead><tr><th style="width:66mm">Messaggio</th><th>Significato e seguito</th></tr></thead>
+<tr><td>{{ui:relu.identique_envoi}}</td><td>Ogni modulo dice di essere nella posizione giusta.</td></tr>
+<tr><td>{{ui:relu.identique_composition}}</td><td>Idem. Dalla connessione non è partito nulla: FlapFlap confronta con la tua composizione.</td></tr>
+<tr><td>{{ui:relu.ecarts|n=1|liste=…}}</td><td>Un modulo non è arrivato. Aspetta qualche secondo, clicca su <b>{{ui:affichage.lire_etat}}</b>, poi invia di nuovo. Se resta sbagliato: [[panne-module]].</td></tr>
+<tr><td>{{ui:relu.pas_encore}}</td><td>Nessuna lettura dalla connessione o dall'ultimo invio. FlapFlap non rilegge da solo dopo il blu, BINI o un treno seguito: clicca su <b>{{ui:affichage.lire_etat}}</b>.</td></tr>
+<tr><td>{{ui:relu.indisponible}}</td><td>Clicca su <b>{{ui:relu.activer}}</b>.</td></tr>
+<tr><td>{{ui:relu.illisible}}</td><td>Ripeti <b>{{ui:affichage.lire_etat}}</b>. Se continua: [[panne-liaison]].</td></tr></table>
+<p>Cambi un campo dopo l'invio? Una riga sopra i campi ricorda che cosa è partito per ultimo: «{{ui:affichage.au_tableau|texte=…}}»</p>
+<avertissement titre="Il tabellone non vede le sue palette"><p>Un modulo annuncia la posizione in cui <b>crede</b> di essere. Se il suo zero è spostato, FlapFlap scrive «identico» mentre il tuo occhio vede un altro testo. Ha ragione il tuo occhio: [[calibrer]].</p></avertissement>
+
+<h2 id="maintien">Mantenere la visualizzazione</h2>
+<idx t="mantenimento"/><idx t="mettere sul blu"/>
+<p>Senza dialogo con il PC per <b>8 minuti</b>, il controllore mette da solo il tabellone sul blu. Questo tempo è nel tabellone, FlapFlap non può cambiarlo. Per mantenere la tua visualizzazione, il PC deve parlargli.</p>
+<schema src="maintien" alt="Quattro linee del tempo: mantenimento disattivato, mantenimento in solo invio, mantenimento con rilettura, durata scelta e poi riposo">Che cosa succede alla visualizzazione dopo l'invio.</schema>
+<ol class="etapes"><li>Apri {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. La casella <b>{{ui:parametres.maintenir}}</b> è spuntata come valore predefinito: lasciala così.</li>
+<li>Lascia FlapFlap aperto e connesso.</li>
+<li>Impedisci al PC di addormentarsi: nelle impostazioni di Windows, cerca la sospensione, poi scegli che non avvenga mai.</li></ol>
+<voir><p>Dopo 10 minuti il tabellone mostra ancora la tua visualizzazione.</p></voir>
+<sinon><p>È blu: il PC si è addormentato, o la connessione è caduta. Guarda nel registro l'ora dell'ultimo messaggio.</p></sinon>
+
+<h2 id="veille">Scegliere la durata e la visualizzazione a riposo</h2>
+<idx t="durata della visualizzazione"/><idx t="visualizzazione a riposo"/>
+<p>Come valore predefinito, la tua visualizzazione resta senza limite. Puoi scegliere una durata. Poi FlapFlap mette il tabellone <b>a riposo</b>: tutto sul blu, o BINI. <span class="sim">{{t:simule}}</span></p>
+<div class="deux g"><div><ol class="etapes"><li>In {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}, lascia spuntato <b>{{ui:parametres.maintenir}}</b>.</li>
+<li><b>{{ui:reglage.affichage.duree_min}}</b>: scegli <b>{{ui:reglage.affichage.duree_min.limitee}}</b>, poi un numero di minuti, da 1 a 1440 (un giorno).</li>
+<li><b>{{ui:reglage.affichage.veille}}</b>: scegli <b>{{ui:reglage.affichage.veille.bleu}}</b> o <b>{{ui:reglage.affichage.veille.bini}}</b>.</li>
+<li>Invia la tua visualizzazione. La durata parte alla fine dell'invio.</li></ol></div>
+<vue src="parametres-veille" x="225" y="380" w="720" h="286" alt="Le impostazioni Durata della visualizzazione e Visualizzazione a riposo">Qui 30 minuti, poi BINI.</vue></div>
+<voir><p>Sopra i campi: «{{ui:veille.compte|heure=14:45|ensuite=BINI}}». A quell'ora il tabellone cambia e la riga diventa «{{ui:veille.en_veille|montre=BINI}}».</p></voir>
+<sinon titre="BINI è impossibile"><p>Il motivo è scritto, e FlapFlap prende il blu ([[bleu-bini.grise]]).</p></sinon>
+<attention titre="Lascia FlapFlap aperto e connesso"><p>È FlapFlap che conta e che invia la visualizzazione a riposo. Se è chiuso o disconnesso, il tabellone passa sul blu dopo 8 minuti, qualunque sia la tua impostazione.</p></attention>
+<table class="cle"><thead><tr><th style="width:66mm">Che cosa fai</th><th>Che cosa succede alla durata</th></tr></thead>
+<tr><td>Invii un'altra visualizzazione</td><td>Riparte da zero.</td></tr>
+<tr><td>Cambi la durata</td><td>Riparte da adesso. Cambiare la visualizzazione a riposo non sposta l'ora della fine.</td></tr>
+<tr><td>Togli la spunta a {{ui:parametres.maintenir}}, poi la rimetti</td><td>Riparte da adesso. Dopo più di 8 minuti senza dialogo, il tabellone può essere passato sul blu: FlapFlap non conta più e non invia nulla. Invia di nuovo la tua visualizzazione.</td></tr>
+<tr><td>{{ui:affichage.effacer}}, {{ui:affichage.bini}}</td><td>Si annulla. Il blu e BINI messi a mano restano senza limite.</td></tr>
+<tr><td>{{ui:gare.bouton}}</td><td>Continua fino al primo invio del seguito, poi si annulla: decide il seguito. Parte quando lo fermi, se resta visualizzato un treno.</td></tr>
+<tr><td>Ti disconnetti, o il cavo si stacca</td><td>Si annulla. Riconnetterti non invia nulla, e il tabellone passa sul blu dopo 8 minuti: invia di nuovo la tua visualizzazione.</td></tr>
+<tr><td>Il PC dorme all'ora della fine</td><td>Al suo risveglio, se la connessione tiene, la visualizzazione a riposo parte entro 15 secondi. La vecchia visualizzazione non viene inviata di nuovo.</td></tr></table>
+
+<h2 id="absent">Mettere un modulo fuori servizio</h2>
+<idx t="modulo assente"/>
+<p>Un modulo gira senza fermarsi o fa rumore? Puoi escluderlo in attesa della riparazione.</p>
+<ol class="etapes"><li>Apri l'elenco del suo campo e scegli «@», <b>{{ui:cotapi.module_absent}}</b>.</li>
+<li>Clicca su <b>{{ui:affichage.envoyer}}</b>.</li></ol>
+<voir><p>Il controllore non comanda più questo modulo. Gli altri funzionano come prima.</p></voir>
+
+<h2 id="journal">Il registro</h2>
+<idx t="registro"/>
+<p>{{touches:raccourci.journal}} lo apre in basso nella finestra. Indica l'ora di ogni azione, ogni risposta e ogni avviso.</p>
+<vue src="etat-journal" x="0" y="534" w="1100" h="165" alt="Il registro dopo Leggi lo stato">Il registro, dopo <b>{{ui:affichage.lire_etat}}</b>. Le righe da S0 a R4 sono spiegate nell'[[reponses]].</vue>
+<ul><li>La casella <b>{{ui:journal.detail}}</b> aggiunge i telegrammi esatti, in esadecimale.</li>
+<li>Per copiare: seleziona con il mouse, poi <kbd>Ctrl</kbd> <kbd>C</kbd>.</li>
+<li>Scompare alla chiusura di FlapFlap. Per conservarlo, esporta una diagnostica ([[fichiers.aide]]).</li></ul>

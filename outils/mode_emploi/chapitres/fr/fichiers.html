@@ -1,0 +1,50 @@
+<chapitre annexe="1" id="fichiers" sous="Où tout est rangé, ce qui sort du PC, et les touches utiles.">
+<h2 id="dossier">Les fichiers de FlapFlap</h2>
+<idx t="fichiers"/><idx t="sauvegarde"/>
+<p>Ils sont tous dans <code>%APPDATA%\FlapFlap</code>. Pour y aller : {{ui:entete.parametres}} &gt; {{ui:parametres.confidentialite}}, <b>{{ui:confidentialite.ouvrir}}</b>.</p>
+<table class="cle"><thead><tr><th style="width:62mm">Fichier</th><th>Contenu</th></tr></thead>
+<tr><td><code>reglages.json</code></td><td>Port, liaison, adresse, maintien, et la dernière composition.</td></tr>
+<tr><td><code>preferences.json</code></td><td>Langue, gare et tableau, couleurs, disposition, durée et veille, palettes que tu as changées.</td></tr>
+<tr><td><code>preferences.json.verrou</code></td><td>Vide. Empêche deux fenêtres FlapFlap d'enregistrer en même temps.</td></tr>
+<tr><td><code>panneaux\….json</code></td><td>Les tableaux importés, avec les textes de leurs palettes.</td></tr>
+<tr><td><code>modules-lus.txt</code></td><td>Tout ce qui a été lu et écrit dans les modules, avec la date. <b>À garder.</b></td></tr>
+<tr><td><code>sauvegarde-module-….txt</code></td><td>Les réglages d'un module juste avant une écriture. Jamais écrasés. <b>À garder.</b></td></tr>
+<tr><td><code>Palinc.log</code></td><td>Les lignes de l'étape {{ui:palinc.nom05}} ([[calibrer.noter]]).</td></tr>
+<tr><td><code>crash.txt</code></td><td>Seulement après un plantage.</td></tr>
+<tr><td><code>…simulateur…</code></td><td>Réglages, valeurs lues et sauvegardes du tableau simulé. <code>preferences.json</code> et <code>panneaux</code> servent aux deux.</td></tr></table>
+<p>Copie ce dossier ailleurs de temps en temps : c'est la mémoire de ton tableau.</p>
+
+<h2 id="donnees">Ce qui sort du PC</h2>
+<idx t="confidentialité"/><idx t="Internet"/>
+<table class="cle"><thead><tr><th style="width:36mm">Quand</th><th style="width:46mm">Vers</th><th>Quoi</th></tr></thead>
+<tr><td>Recherche de mise à jour</td><td>GitHub</td><td>L'adresse Internet (IP) du PC. Tu peux refuser ([[installer.maj]]).</td></tr>
+<tr><td>{{ui:gare.bouton}}, seulement après ton clic</td><td><code>transport.opendata.ch</code></td><td>La gare et l'heure demandées, parfois un train, l'adresse IP, et le nom « FlapFlap » avec sa version. Le service les garde 30 jours.</td></tr></table>
+<p>Rien d'autre ne sort : ni statistiques, ni réglages, ni journal.</p>
+
+<h2 id="touches">Les touches</h2>
+<idx t="raccourcis clavier"/><idx t="clavier"/>
+<div class="deux"><table class="cle"><thead><tr><th style="width:32mm">Partout</th><th>Action</th></tr></thead>
+<tr><td>{{touches:raccourci.envoyer}}</td><td>{{ui:affichage.envoyer}}</td></tr>
+<tr><td>{{touches:raccourci.lire}}</td><td>{{ui:affichage.lire_etat}}</td></tr>
+<tr><td>{{touches:raccourci.journal}}</td><td>Journal</td></tr>
+<tr><td>{{touches:raccourci.parametres}}</td><td>Paramètres</td></tr>
+<tr><td>{{touches:raccourci.vue_affichage}}</td><td>Vue {{ui:vue.affichage}}</td></tr>
+<tr><td>{{touches:raccourci.vue_modules}}</td><td>Vue {{ui:vue.modules}}</td></tr>
+<tr><td>{{touches:raccourci.aide}}</td><td>Aide</td></tr></table>
+<table class="cle"><thead><tr><th style="width:34mm">Dans une liste</th><th>Action</th></tr></thead>
+<tr><td><kbd>Entrée</kbd> <kbd>↓</kbd> <kbd>F4</kbd></td><td>Ouvrir</td></tr>
+<tr><td>une lettre</td><td>Ouvrir et chercher</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Pg↑</kbd> <kbd>Pg↓</kbd></td><td>Choisir</td></tr>
+<tr><td>{{touches:raccourci.obsolete}}</td><td>Rendre obsolète ou valable</td></tr>
+<tr><td><kbd>Entrée</kbd></td><td>Valider</td></tr>
+<tr><td><kbd>Échap</kbd></td><td>Annuler</td></tr></table></div>
+
+<h2 id="aide">Demander de l'aide</h2>
+<idx t="aide"/><idx t="diagnostic"/>
+<ol class="etapes"><li>Refais l'action qui pose problème, avec <b>{{ui:journal.detail}}</b> coché dans le journal.</li>
+<li><b>Avant de fermer FlapFlap</b>, ouvre {{ui:entete.parametres}} &gt; {{ui:parametres.apropos}} et clique sur <b>{{ui:diagnostic.exporter}}</b>. Le journal disparaît à la fermeture.</li>
+<li>Pour un module, prends aussi <code>modules-lus.txt</code> et les fichiers <code>sauvegarde-module-….txt</code>.</li>
+<li>Fais une photo ou un film du tableau au même moment.</li>
+<li>Décris ce que tu voulais, ce que tu as vu, et ce que tu as déjà essayé.</li>
+<li>Ouvre un ticket sur <b>github.com/electronslover08/flapflap/issues</b>.</li></ol>
+<attention titre="Un ticket est public"><p>Relis chaque fichier avant de le joindre. Ne montre ni nom, ni adresse, ni texte de palette d'un tableau qui n'est pas à toi.</p></attention>

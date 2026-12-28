@@ -1,0 +1,44 @@
+<chapitre sous="L'assistant en cinq étapes, puis le simulateur pour s'entraîner.">
+<idx t="assistant de démarrage"/>
+<avant><ul><li>FlapFlap installé ([[installer]]).</li><li>Le tableau branché ([[materiel]]). Sans tableau, choisis le simulateur ([[premier.simulateur]]).</li></ul></avant>
+<p>L'assistant s'ouvre tout seul tant qu'aucun port n'est choisi. <b>{{ui:assistant.suivant}}</b> avance, <b>{{ui:assistant.precedent}}</b> recule, <b>{{ui:assistant.passer}}</b> le ferme.</p>
+
+<h2 id="accueil">Étape 1 : {{ui:assistant.accueil.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Choisis la langue.</li>
+<li>Choisis le mode : clair, sombre, ou « Système » pour suivre Windows.</li>
+<li>Coche ou décoche la recherche de mises à jour ([[installer.maj]]).</li>
+<li>Clique sur <b>{{ui:assistant.suivant}}</b>.</li></ol></div>
+<vue src="assistant-accueil" x="231" y="131" w="638" h="469" alt="Première étape de l'assistant : langue, mode et mises à jour">Étape 1 : langue et mode.</vue></div>
+
+<h2 id="tableau">Étape 2 : {{ui:assistant.panneau.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Tape le début du nom de la gare, puis clique dessus.</li>
+<li>Choisis la voie, lue sur la plaque du tableau.</li>
+<li>Compare le dessin avec le tableau, puis clique sur <b>{{ui:panneau.choisir}}</b>.</li></ol>
+<p>Tu as le tableau de Sierre, voie 3 : il est déjà choisi. Pour un tableau inconnu, un catalogue à importer ou un doute sur le type : [[panneau]].</p></div>
+<vue src="assistant-panneau" x="231" y="48" w="638" h="634" alt="Deuxième étape de l'assistant : gare, voie et aperçu">Étape 2 : gare, voie et aperçu du tableau.</vue></div>
+
+<h2 id="securite">Étape 3 : {{ui:assistant.securite.titre}}</h2>
+<p>Un rappel du danger du 230 V et du branchement. Lis-le. Si le tableau n'est pas encore branché, fais d'abord le [[materiel]].</p>
+
+<h2 id="liaison">Étape 4 : {{ui:assistant.connexion.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Choisis le <b>{{ui:parametres.port}}</b> de l'adaptateur. Tu ne sais pas lequel : [[connecter.port]].</li>
+<li>Choisis <b>{{ui:liaison.relecture}}</b> : c'est le choix conseillé.</li>
+<li>Clique sur <b>{{ui:assistant.tester}}</b>. Aucune palette ne bouge pendant ce test.</li></ol></div>
+<vue src="assistant-connexion" x="231" y="131" w="638" h="469" alt="Quatrième étape de l'assistant : port, liaison et test">Étape 4 : port, liaison et test.</vue></div>
+<table class="cle"><thead><tr><th style="width:84mm">Résultat du test</th><th>Suite</th></tr></thead>
+<tr><td>« {{ui:assistant.test.repond|port=COM5|adresse=020}} »</td><td>Tout va bien : <b>{{ui:assistant.suivant}}</b>.</td></tr>
+<tr><td>« {{ui:assistant.test.alerte|port=COM5|alerte=…}} »</td><td>La liaison marche. Lis l'alerte dans la [[messages.alertes]].</td></tr>
+<tr><td>« {{ui:assistant.test.ouvert|port=COM5}} »</td><td>C'est normal en envoi seul. Vérifie en envoyant un affichage.</td></tr>
+<tr><td>Pas de réponse</td><td>Va au [[panne-liaison]].</td></tr></table>
+
+<h2 id="fin">Étape 5 : {{ui:assistant.fin.titre}}</h2>
+<p>Clique sur <b>{{ui:assistant.terminer}}</b>. L'assistant se relance quand tu veux : {{ui:entete.parametres}} &gt; {{ui:parametres.general}}, <b>{{ui:assistant.relancer}}</b>.</p>
+<voir><p>L'écran principal s'ouvre ([[fenetre]]). En haut à droite, le point est vert si le tableau a répondu au test.</p></voir>
+
+<h2 id="simulateur">S'entraîner sans tableau</h2>
+<idx t="simulateur"/>
+<p>Le simulateur imite un tableau complet. Rien ne sort sur le câble. Port, liaison, adresse et tableau choisi restent à part des vrais ; langue, couleurs, durée et veille sont communes.</p>
+<ol class="etapes"><li>Dans l'assistant, clique sur <b>{{ui:assistant.simulateur.bouton}}</b>. Plus tard : {{ui:entete.parametres}} &gt; {{ui:parametres.avance}}, <b>{{ui:simulateur.relancer.vers_simulateur}}</b>.</li>
+<li>FlapFlap redémarre. « {{ui:simulateur.badge}} » s'affiche en haut de la fenêtre.</li>
+<li>Pour revenir : au même endroit, <b>{{ui:simulateur.relancer.vers_materiel}}</b>.</li></ol>
+<remarque titre="Une seule différence"><p>« {{ui:gare.bouton}} » lit le vrai horaire sur Internet, même avec le simulateur ([[gare]]).</p></remarque>

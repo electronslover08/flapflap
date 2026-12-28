@@ -1,0 +1,32 @@
+<chapitre sous="The port does not open, or the board does not answer FlapFlap.">
+<idx t="connection fault"/>
+<h2 id="port">The port does not open</h2>
+<idx t="COM port"/><idx t="USB-serial adapter"/>
+<table class="panne"><thead><tr><th>What you see</th><th>Why</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:ports.aucun_detecte}}</td><td>Windows does not see the adapter.</td><td>Try another USB port, then <b>{{ui:ports.actualiser}}</b>. Still nothing: look at “Ports (COM &amp; LPT)” in the Windows Device Manager.</td></tr>
+<tr><td>{{ui:ports.absent|port=COM5}}</td><td>The adapter is unplugged, or Windows has given it another number.</td><td>Plug it back in, wait 10 seconds, refresh the list and choose the new port ([[connecter.port]]).</td></tr>
+<tr><td>{{ui:service.ouverture_impossible|port=COM5|erreur=Access is denied}}</td><td>Another program is using the port.</td><td>Close it, then reconnect.</td></tr>
+<tr><td>The same message, with “A device… is not functioning”</td><td>The adapter refuses to be opened again. Seen with a CH340 chip.</td><td>Unplug it for 5 seconds, plug it back in, wait 10 seconds. If this happens often, try an adapter with another chip, FTDI for example (advice, not tried).</td></tr>
+<tr><td>{{ui:service.liaison_perdue}}</td><td>The adapter was unplugged, or went to sleep.</td><td>Plug it back in, then <b>{{ui:action.reconnecter}}</b>. Avoid USB hubs without their own power supply.</td></tr></table>
+
+<h2 id="arbre">The port is open, but the board does not answer</h2>
+<idx t="lights on the controller"/>
+<p>First choose “{{ui:liaison.relecture}}”: with send only, FlapFlap asks no questions.</p>
+<schema src="arbre-liaison" principe="non" alt="Three questions about the port, the settings and the connector; then three cases according to the two lights on the controller">From the simplest to the hardest. The two bottom lights on the card tell you where the message gets lost.</schema>
+<remarque titre="The flaps move, but there is no answer?"><p>This is possible: displaying only uses the wire towards the board. The return wire is missing, pin 2 of the DB9 ([[fig:cable]]). In the meantime, you can stay with send only.</p></remarque>
+
+<h2 id="fils">Cable or adapter?</h2>
+<idx t="cable"/>
+<ol class="etapes"><li>Try another USB adapter, without changing anything else.</li>
+<li>If nothing changes, switch the board's <b>power off</b> and unplug the cable at both ends.</li>
+<li>Check each wire with a multimeter, from one connector to the other ([[fig:cable]]).</li></ol>
+<voir><p>Current passes through the four wires and the bridges, and nowhere else.</p></voir>
+<sinon><p>A broken wire, or two wires touching: make this cable again.</p></sinon>
+<p>Do you have the source code of FlapFlap? <code>py outils/tester_cable.py --port COM5</code> tests the adapter and the cable, unplugged from the COTAP-I, with pins 2 and 3 joined at its end. <span class="sim">not yet tried with a real cable</span></p>
+
+<h2 id="adresse">The board has another address</h2>
+<idx t="address of the board"/>
+<p>In Sierre, the controller has the address 020. Another one may be set differently.</p>
+<ol class="etapes"><li>Connect with readback.</li><li>In {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}, click <b>{{ui:parametres.chercher}}</b>. Let it finish: about 45 seconds.</li></ol>
+<voir><p>The log says “Board found at address…”, and FlapFlap keeps this address. After that, do not click <b>{{ui:verifie.revenir}}</b> any more: this button would put 020 back.</p></voir>
+<sinon><p>“{{ui:service.aucun_tableau}}” Put the checked values back, then go through [[fig:arbre-liaison]] again.</p></sinon>

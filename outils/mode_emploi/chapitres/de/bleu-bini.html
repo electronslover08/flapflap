@@ -1,0 +1,30 @@
+<chapitre sous="Zwei Schaltflächen, die sofort wirken und Ihre Zusammenstellung nicht ändern.">
+<avant><ul><li>FlapFlap ist mit dem Anzeiger verbunden. Sonst sind beide Schaltflächen grau.</li></ul></avant>
+<h2 id="bleu">Alles auf Blau stellen</h2>
+<idx t="BLAU"/><idx t="Auf Blau stellen"/>
+<p>Jedes Modul hat ein blaues Blatt ohne Text. Die Schaltfläche <b>{{ui:affichage.effacer}}</b> stellt überall dieses Blatt ein.</p>
+<ol class="etapes"><li>Klicken Sie auf <b>{{ui:affichage.effacer}}</b>.</li></ol>
+<voir><p>Der Anzeiger ist blau, ohne jeden Text. Ihre Zusammenstellung steht noch auf dem Bildschirm: <b>{{ui:affichage.envoyer}}</b> bringt sie zurück. <span class="vrai">{{t:essaye}}</span></p></voir>
+<p>Tun Sie das vor dem Ausstecken: So bleibt keine alte Abfahrt auf dem Anzeiger stehen.</p>
+
+<h2 id="bini">«Nicht einsteigen» anzeigen</h2>
+<idx t="BINI"/>
+<p>BINI steht für «Bitte nicht einsteigen». Man zeigt es, wenn ein Zug am Perron niemanden mitnimmt. <span class="sim">{{t:simule}}</span></p>
+<ol class="etapes"><li>Klicken Sie auf <b>{{ui:affichage.bini}}</b>. Es wird sofort gesendet.</li>
+<li>Um es zu entfernen, klicken Sie auf <b>{{ui:affichage.effacer}}</b> oder senden Sie eine andere Anzeige.</li></ol>
+<schema src="bini" alt="Der Anzeiger zeigt Ne montez pas und svpl.; BINI bleibt, bis auf Blau gestellt oder etwas anderes gesendet wird">BINI in Siders: «{{palette:via2:3}}» (nicht einsteigen) und «{{palette:destination:1}}» (bitte), alles andere auf Blau.</schema>
+<voir><p>Der Anzeiger zeigt die zwei Blätter. FlapFlap hält sie, auch wenn <b>{{ui:parametres.maintenir}}</b> abgewählt ist.</p></voir>
+<attention titre="Lassen Sie den PC eingeschaltet"><p>Nach 8 Minuten ohne Verbindung geht der Anzeiger auf Blau. BINI verschwindet dann, auch wenn der Zug noch da ist.</p></attention>
+<p>Die Anzeigedauer gilt für diese Schaltfläche nicht. BINI kann auch von selbst kommen, wenn diese Dauer abgelaufen ist: Das ist die Ruheanzeige ([[apres.veille]]).</p>
+
+<h2 id="terminus">BINI von selbst, wenn ein Zug hier endet</h2>
+<idx t="Endstation"/>
+<p>Während <b>{{ui:gare.bouton}}</b> kann FlapFlap BINI für einen Zug anzeigen, der in Ihrem Bahnhof endet. Die Option <b>{{ui:reglage.gare.bini_terminus}}</b> ist als Standard ausgewählt. Sie finden sie unter {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}} und während des Folgens neben der Schaltfläche. <span class="sim">{{t:simule}}</span></p>
+<schema src="bini-terminus" alt="Drei Fälle: Der nächste Zug fährt 30 Minuten später, 8 Minuten später, oder es gibt keinen">Wann BINI dem nächsten Zug Platz macht.</schema>
+
+<h2 id="grise">Warum die Schaltfläche BINI grau ist</h2>
+<table class="cle"><thead><tr><th style="width:82mm">Angezeigter Grund</th><th>Was zu tun ist</th></tr></thead>
+<tr><td>{{ui:affichage.aide_connecter}}</td><td>Verbinden Sie sich ([[connecter.ouvrir]]).</td></tr>
+<tr><td>{{ui:affichage.bini_absent}}</td><td>Nichts: Dieser Anzeiger hat diesen Text nicht. Nehmen Sie das Blau.</td></tr>
+<tr><td>{{ui:affichage.bini_sans_textes}}</td><td>Importieren Sie die Texte Ihres Anzeigers ([[panneau.importer]]).</td></tr>
+<tr><td>{{ui:affichage.bini_obsolete|textes=…}}</td><td>Öffnen Sie die Liste dieses Moduls und wählen Sie das Kästchen des Blatts ab ([[obsoletes.main]]).</td></tr></table>

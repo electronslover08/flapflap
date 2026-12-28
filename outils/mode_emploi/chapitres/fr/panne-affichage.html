@@ -1,0 +1,31 @@
+<chapitre sous="L'affichage est envoyé, le tableau reste immobile : six questions.">
+<h2 id="arbre">Trouver la cause</h2>
+<idx t="palettes immobiles"/><idx t="panne d'affichage"/>
+<p>Commence en haut et change <b>une seule chose à la fois</b>. Après chaque correction, clique de nouveau sur <b>{{ui:affichage.envoyer}}</b> et regarde le tableau.</p>
+<schema src="arbre-rien-ne-bouge" principe="non" alt="Six questions, dans l'ordre : simulateur, voyants, bloc 30 volts, interrupteur de la carte, palette différente, réponse du tableau">Arbre de décision. Les numéros renvoient aux contrôles de la [[panne-affichage.controles]].</schema>
+
+<h2 id="controles">Les contrôles en détail</h2>
+<ol class="etapes"><li><b>Le vrai tableau, pas le simulateur.</b> <idx t="simulateur"/>Le mot « {{ui:simulateur.badge}} » en haut de la fenêtre veut dire que rien n'est envoyé au vrai matériel. En haut à droite, tu dois lire « {{ui:liaison.connecte|port=COM5}} », avec le numéro de ton port.</li>
+<li><b>Le courant.</b> Aucun voyant allumé sur le contrôleur : contrôle les fiches, les disjoncteurs, puis l'interrupteur 1/0 du bloc 30 V.</li>
+<li><b>Le bloc 30 V.</b> Sur 0, les modules n'ont pas de courant : aucune palette ne peut tourner ([[fig:interrupteurs]]).</li>
+<li><b>L'interrupteur de la carte.</b> <idx t="mode TEST"/>Vers le haut, le contrôleur est en mode TEST : il reçoit le texte et l'ignore. Mets le tableau hors tension ([[materiel.hors-tension]]) avant de le changer.</li>
+<li><b>Une palette différente.</b> Un module déjà sur la bonne palette ne bouge pas. Choisis une autre catégorie, par exemple, puis envoie.</li>
+<li><b>La réponse du tableau.</b> <idx t="relecture"/>En « {{ui:liaison.envoi_seul}} », le PC ne sait pas si le tableau a compris. Choisis « {{ui:liaison.relecture}} » dans les paramètres, reconnecte-toi, puis clique sur <b>{{ui:affichage.lire_etat}}</b>.</li></ol>
+<avertissement titre="Fusible du bloc 30 V"><p>Ne le contrôle que hors tension ([[materiel.hors-tension]]) et remplace-le seulement par un fusible du même calibre. S'il saute encore, n'insiste pas : fais contrôler le bloc par une personne qualifiée.</p></avertissement>
+
+<h2 id="messages">Ce que FlapFlap affiche</h2>
+<p>Le dernier message est en bas de la fenêtre ; les précédents sont dans le journal <idx t="journal"/>(<b>{{ui:journal.ouvrir}}</b>).</p>
+<table><thead><tr><th style="width:58mm">Message</th><th style="width:48mm">Ce qu'il veut dire</th><th>Que faire</th></tr></thead>
+<tr><td>{{ui:affichage.aide_connecter}}</td><td>Le port n'est pas ouvert.</td><td>Clique sur <b>{{ui:liaison.connecter}}</b>. En cas d'échec, suis le [[panne-liaison]].</td></tr>
+<tr><td>{{ui:panneau.ordre_a_confirmer}}</td><td>Ce tableau n'est pas celui de Sierre : l'ordre de ses modules est supposé.</td><td>Vérifie la gare et la voie choisies, puis confirme ([[panneau.ordre]]).</td></tr>
+<tr><td>{{ui:service.texte_ignore}}</td><td>Le tableau est en mode TEST.</td><td>Contrôle 4.</td></tr>
+<tr><td>{{ui:service.pas_de_reponse|adresse=020}}</td><td>Le tableau n'a pas répondu. L'affichage a pu partir quand même.</td><td>Regarde les palettes, puis suis le [[panne-liaison]].</td></tr>
+<tr><td>{{ui:service.palette_mal_placee}}</td><td>Les palettes ont bougé, mais un module n'est pas arrivé.</td><td>Suis le [[panne-module]].</td></tr></table>
+
+<h2 id="autres">Ça a bougé, mais…</h2>
+<table class="cle"><thead><tr><th style="width:58mm">Ce que tu vois</th><th>Pourquoi, et que faire</th></tr></thead>
+<tr><td>Le tableau passe tout seul au bleu</td><td>La durée choisie est écoulée ([[apres.veille]]), ou le PC s'est tu pendant 8 minutes : suis la [[apres.maintien]].<idx t="mise au bleu"/></td></tr>
+<tr><td>Le tableau passe tout seul à BINI</td><td>C'est la veille du tableau, après la durée choisie ([[apres.veille]]), ou un train qui finit ici ([[bleu-bini.terminus]]).</td></tr>
+<tr><td>Un module montre un autre texte</td><td>Suis le [[panne-module]].</td></tr>
+<tr><td>Un module n'a pas de texte du tout</td><td>Regarde son champ dans la composition : « {{ui:cotapi.neutre}} » le met au bleu, « {{ui:cotapi.module_absent}} » le laisse immobile.</td></tr></table>
+<sinon titre="Toujours rien ?"><p>Garde le journal ouvert et demande de l'aide : [[fichiers.aide]].</p></sinon>

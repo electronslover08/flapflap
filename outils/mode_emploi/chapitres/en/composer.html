@@ -1,0 +1,43 @@
+<chapitre sous="A complete example, field by field.">
+<avant><ul><li>The right board is chosen ([[panneau]]).</li><li>The dot at the top right is green ([[connecter]]). Without a connection you can compose, but not send.</li></ul></avant>
+<h2 id="module">What a module does</h2>
+<idx t="flap"/><idx t="position"/>
+<p>A module is a drum of printed flaps. You choose a flap number; the drum turns until it reaches that flap. So the board can only show what is printed.</p>
+<schema src="module" alt="Drum seen from the side and module seen from the front: half a flap drops and shows the next text">The drum always turns the same way, from one flap to the next.</schema>
+
+<h2 id="champs">The eight fields of Sierre</h2>
+<p>Another board has other fields: FlapFlap shows those of its modules.</p>
+<table class="cle"><thead><tr><th style="width:44mm">Field</th><th>What goes in it</th></tr></thead>
+<tr><td>{{ui:module.heure}} and {{ui:module.minute}}</td><td>The departure time. The small clock fills in the time of the PC.</td></tr>
+<tr><td>{{ui:module.retard}}</td><td>The announced delay. With no delay, the blue flap, which has no text.</td></tr>
+<tr><td>{{ui:module.categorie}}</td><td>The type of train: its logo and color are printed.</td></tr>
+<tr><td>{{ui:module.via1}} and {{ui:module.via2}}</td><td>The stations served on the way.</td></tr>
+<tr><td>{{ui:module.remarque}}</td><td>A sector of the platform or some information.</td></tr>
+<tr><td>{{ui:module.destination}}</td><td>The last station of the train.</td></tr></table>
+
+<div class="bloc"><h2 id="etapes">Composing and sending</h2>
+<idx t="composing"/><idx t="sending"/>
+<p>The example: the 14:32 IC to Genève Aéroport (Geneva Airport).</p>
+<ol class="etapes"><li>Click the hour field, then choose the flap “{{palette:heure:14}}”. Do the same for the minutes.</li>
+<li>Click <b>{{ui:module.categorie}}</b> and choose “{{palette:categorie:4}}”.</li>
+<li>Click <b>{{ui:module.destination}}</b>. The list opens: each line shows the flap and its number.</li>
+<li>Type “gen”: the list keeps only the flaps that contain these letters. Choose “{{palette:destination:12}}”.</li>
+<li>Fill in {{ui:module.via1}}, {{ui:module.via2}} and {{ui:module.remarque}} in the same way.</li>
+<li>Look at the preview: this is what you will get.</li>
+<li>Click <b>{{ui:affichage.envoyer}}</b>, or press {{touches:raccourci.envoyer}}.</li></ol></div>
+<voir><p>The flaps turn, for 12 seconds at most, then the board shows the same as the preview. <span class="vrai">{{t:essaye}}</span></p></voir>
+<sinon><ul><li>Nothing moves: [[panne-affichage]].</li><li>A single module is wrong: [[panne-module]].</li><li>FlapFlap asks a question before sending: [[panneau.ordre]].</li></ul></sinon>
+
+<h2 id="liste">Searching in a list</h2>
+<idx t="list of flaps"/>
+<div class="deux g"><div><ul><li>Accents and capital letters make no difference.</li>
+<li>Arrows to choose, <kbd>Enter</kbd> to confirm, <kbd>Esc</kbd> to cancel.</li>
+<li>The “{{ui:palette.legende_neutre}}” line sets the module to blue.</li>
+<li>The “@” line puts the module out of use ([[apres.absent]]).</li>
+<li>The “{{ui:palette.obsolete}}” mark points out a flap that is no longer valid ([[obsoletes]]).</li></ul></div>
+<vue src="liste-categorie" x="566" y="105" w="434" h="388" alt="List of the category flaps, with their numbers">The list of a field: the flap, then its number.</vue></div>
+
+<h2 id="envoi">What happens after the click</h2>
+<idx t="readback"/>
+<schema src="envoi" alt="Exchange between the PC and the board: question, message, waiting, readback">With readback, FlapFlap asks the board what it is really showing. With send only, it stops after the message.</schema>
+<remarque titre="Your composition is kept"><p>FlapFlap finds it again the next time it starts, one per board. It sends nothing by itself at startup.</p></remarque>

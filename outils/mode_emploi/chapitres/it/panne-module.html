@@ -1,0 +1,37 @@
+<chapitre sous="Tutto il tabellone funziona, tranne un modulo.">
+<idx t="paletta sbagliata"/>
+<h2 id="arbre">Trovare la causa</h2>
+<p>Annota prima che cosa mostra il modulo e che cosa dovrebbe mostrare. Fallo per tre invii: lo scarto è sempre lo stesso?</p>
+<schema src="arbre-palette" principe="non" alt="Quattro domande: il modulo gira senza fine, scambio con un altro, tipo, scarto costante">Albero di decisione per un solo modulo.</schema>
+<table class="cle"><thead><tr><th style="width:86mm">La tua risposta</th><th>Dove andare</th></tr></thead>
+<tr><td>Indirizzi scambiati, o tipo sbagliato</td><td>[[reparer]]</td></tr>
+<tr><td>Scarto sempre uguale</td><td>[[calibrer]]</td></tr>
+<tr><td>Scarto casuale, o motore che si blocca sotto sforzo</td><td>[[panne-module.mecanique]]</td></tr></table>
+
+<h2 id="immobile">Un modulo non si muove mai</h2>
+<idx t="modulo fermo"/>
+<ol class="etapes"><li>Guarda il suo campo nella composizione. «{{ui:cotapi.module_absent}}»: scegli una paletta e invia di nuovo.</li>
+<li>Apri la vista {{ui:vue.modules}} e avvia una ricerca ([[lire-modules.lister]]).</li>
+<li>È nell'elenco: clicca su <b>STEP</b> e guarda se avanza di una paletta. Fuori da Sierre, STEP è grigio: usa <b>{{ui:palinc.aller}}</b>.</li>
+<li>Non c'è: metti il tabellone <b>fuori tensione</b>, con i tre controlli della [[fig:hors-tension]], e verifica la sua presa a 4 fili.</li></ol>
+<voir><p>Dopo aver ridato la corrente, il modulo risponde alla ricerca e segue STEP.</p></voir>
+<sinon><p>Isolalo e ripeti la ricerca ([[reparer.isoler]]). Se ancora non risponde, la sua scheda è probabilmente guasta ([[reparer.carte]]).</p></sinon>
+
+<h2 id="recherche">La ricerca dà un risultato strano</h2>
+<idx t="ricerca dei moduli"/>
+<table class="panne"><thead><tr><th>Che cosa vedi</th><th>Perché</th><th>Che cosa fare</th></tr></thead>
+<tr><td>Mancano dei moduli</td><td>Presa staccata, scheda guasta, o due moduli con lo stesso indirizzo.</td><td>Lascia finire la ricerca. Poi isola il modulo sospetto.</td></tr>
+<tr><td>Un tipo impossibile, come 03</td><td>Due moduli con lo stesso indirizzo rispondono insieme.</td><td>Non scrivere nulla. Fuori tensione, stacca uno dei due, poi ripeti la ricerca.</td></tr>
+<tr><td>Mancano dei valori</td><td>Il controllore è probabilmente ancora occupato dopo una visualizzazione. È un'ipotesi.</td><td>Disconnettiti, metti l'alimentatore 30 V su 0 e poi su 1, e cerca prima di qualsiasi visualizzazione.</td></tr>
+<tr><td>Posizione 255 ovunque</td><td>Normale dopo l'accensione.</td><td>Invia una visualizzazione, o clicca su <b>{{ui:palinc.aller}}</b>, poi rileggi.</td></tr></table>
+
+<h2 id="mecanique">Un modulo gira, vibra o si ferma a caso</h2>
+<idx t="motore che si blocca"/>
+<p>Non trova il suo zero, il punto di partenza del suo rullo. A Sierre, una scheda regolata su 40 posizioni faceva vibrare un rullo da 62; il tipo giusto l'ha rimessa in funzione.</p>
+<ol class="etapes"><li>Metti il suo campo su «{{ui:cotapi.module_absent}}» e invia: si ferma.</li>
+<li>Leggi il suo tipo nella vista {{ui:vue.modules}} e confronta con la [[fig:adresses]].</li>
+<li>Tipo sbagliato: [[reparer]]. Tipo giusto: continua.</li>
+<li>Metti il tabellone <b>fuori tensione</b>, con i tre controlli della [[fig:hors-tension]].</li>
+<li>Cerca una paletta piegata, rotta o incastrata.</li></ol>
+<voir><p>Dopo aver ridato la corrente, il modulo gira regolare e si ferma sulla paletta giusta.</p></voir>
+<sinon><p>Il modulo resta rumoroso o si ferma ancora: è il sensore, il motore o la scheda. FlapFlap non può dire quale dei tre.</p></sinon>

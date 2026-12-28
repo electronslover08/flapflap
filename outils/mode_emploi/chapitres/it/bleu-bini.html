@@ -1,0 +1,30 @@
+<chapitre sous="Due pulsanti che agiscono subito, senza toccare la tua composizione.">
+<avant><ul><li>FlapFlap connesso al tabellone. Altrimenti i due pulsanti sono grigi.</li></ul></avant>
+<h2 id="bleu">Mettere tutto sul blu</h2>
+<idx t="BLU"/><idx t="mettere sul blu"/>
+<p>Ogni modulo ha una paletta blu senza testo. Il pulsante <b>{{ui:affichage.effacer}}</b> le mette tutte in posizione.</p>
+<ol class="etapes"><li>Clicca su <b>{{ui:affichage.effacer}}</b>.</li></ol>
+<voir><p>Il tabellone è blu, senza alcun testo. La tua composizione è ancora sullo schermo: <b>{{ui:affichage.envoyer}}</b> la rimette. <span class="vrai">{{t:essaye}}</span></p></voir>
+<p>Fallo prima di scollegare: così il tabellone non resta su una vecchia partenza.</p>
+
+<h2 id="bini">Dire «non salire»</h2>
+<idx t="BINI"/>
+<p>BINI viene dal tedesco «Bitte nicht einsteigen» (per favore, non salire). Si mostra quando un treno al binario non prende nessuno. <span class="sim">{{t:simule}}</span></p>
+<ol class="etapes"><li>Clicca su <b>{{ui:affichage.bini}}</b>. L'invio parte subito.</li>
+<li>Per toglierlo, clicca su <b>{{ui:affichage.effacer}}</b>, oppure invia un'altra visualizzazione.</li></ol>
+<schema src="bini" alt="Il tabellone mostra Ne montez pas e svpl.; BINI resta fino al blu o a un altro invio">BINI a Sierre: «{{palette:via2:3}}» (non salire) e «{{palette:destination:1}}» (per favore), tutto il resto sul blu.</schema>
+<voir><p>Il tabellone mostra le due palette. FlapFlap le mantiene, anche se <b>{{ui:parametres.maintenir}}</b> non è spuntato.</p></voir>
+<attention titre="Lascia il PC acceso"><p>Dopo 8 minuti senza connessione, il tabellone passa sul blu. BINI allora scompare, anche se il treno è ancora lì.</p></attention>
+<p>La durata della visualizzazione non vale per questo pulsante. BINI può anche arrivare da solo alla fine di questa durata: è la visualizzazione a riposo ([[apres.veille]]).</p>
+
+<h2 id="terminus">BINI da solo, quando un treno finisce qui</h2>
+<idx t="capolinea"/>
+<p>Durante <b>{{ui:gare.bouton}}</b>, FlapFlap può mettere BINI per un treno che finisce il suo percorso nella tua stazione. L'opzione <b>{{ui:reglage.gare.bini_terminus}}</b> è spuntata come valore predefinito. La trovi in {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}} e, durante il seguito, accanto al pulsante. <span class="sim">{{t:simule}}</span></p>
+<schema src="bini-terminus" alt="Tre casi: il treno successivo parte 30 minuti dopo, 8 minuti dopo, o non c'è">Quando BINI lascia il posto al treno successivo.</schema>
+
+<h2 id="grise">Perché il pulsante BINI è grigio</h2>
+<table class="cle"><thead><tr><th style="width:82mm">Motivo mostrato</th><th>Che cosa fare</th></tr></thead>
+<tr><td>{{ui:affichage.aide_connecter}}</td><td>Connettiti ([[connecter.ouvrir]]).</td></tr>
+<tr><td>{{ui:affichage.bini_absent}}</td><td>Nulla: questo tabellone non ha questo testo. Usa il blu.</td></tr>
+<tr><td>{{ui:affichage.bini_sans_textes}}</td><td>Importa i testi del tuo tabellone ([[panneau.importer]]).</td></tr>
+<tr><td>{{ui:affichage.bini_obsolete|textes=…}}</td><td>Apri l'elenco di questo modulo e togli la spunta alla paletta ([[obsoletes.main]]).</td></tr></table>

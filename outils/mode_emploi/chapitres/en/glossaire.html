@@ -1,0 +1,38 @@
+<chapitre annexe="1" id="glossaire" sous="A word, a definition, and the page that explains it.">
+<h2 id="tableau">The board</h2>
+<dl class="lexique">
+<dt>30 V supply</dt><dd>It powers the modules, with a switch marked 1 (on) and 0 (off).</dd>
+<dt>Address</dt><dd>The number that identifies a device. In Sierre: 020 for the controller, 000 to 007 for the modules ([[fig:adresses]]).</dd>
+<dt>BINI</dt><dd>“Bitte nicht einsteigen”, do not board ([[bleu-bini.bini]]).</dd>
+<dt>Blue</dt><dd>The flap with no text. “On blue”: the module shows nothing ([[bleu-bini]]).</dd>
+<dt>Calibrate</dt><dd>Tell a module which flap is really visible ([[calibrer]]).</dd>
+<dt>Controller, COTAP-I</dt><dd>The card that receives the messages from the PC and commands the modules.</dd>
+<dt>Face</dt><dd>One side of the board. The Sierre one has only one.</dd>
+<dt>Flap</dt><dd>A small printed plate. Two half flaps, one above the other, make up a text.</dd>
+<dt>Module</dt><dd>A drum of flaps, its motor and its circuit board.</dd>
+<dt>Module bus</dt><dd>The wires that link the controller to all the modules.</dd>
+<dt>Obsolete</dt><dd>Said of a flap that is still in the module, but no longer valid ([[obsoletes]]).</dd>
+<dt>On its own</dt><dd>With only one module left connected, so that only this one is set up ([[reparer.isoler]]).</dd>
+<dt>Position</dt><dd>The number of a flap on its drum. It starts at 0.</dd>
+<dt>Power off</dt><dd>All the circuit breakers switched off, and the three checks made ([[materiel.hors-tension]]).</dd>
+<dt>STEP, PULSE</dt><dd>Two buttons in the {{ui:vue.modules}} view. STEP moves on by one flap, PULSE by a very small step ([[calibrer.regler]]).</dd>
+<dt>Type</dt><dd>For a board, its model ([[pareil]]). For a module, the number and size of its flaps ([[lire-modules.valeurs]]).</dd>
+<dt>Zero</dt><dd>The starting point of a drum. If it has shifted, all the flaps of the module are off by the same amount.</dd></dl>
+<h2 id="liaison">The PC and the connection</h2>
+<dl class="lexique">
+<dt>7E1, 9600 baud</dt><dd>The format and speed of the transmission. Do not change them.</dd>
+<dt>Catalog</dt><dd>Files that describe other boards and the texts of their flaps ([[panneau.importer]]).</dd>
+<dt>COM port</dt><dd>The name Windows gives to the adapter: COM3, COM5… ([[connecter.port]])</dd>
+<dt>Composition</dt><dd>The flaps you have chosen on the screen, sent or not.</dd>
+<dt>DB9, DB25</dt><dd>Connectors with 9 and 25 pins. “Male”: with pins. “Female”: with holes.</dd>
+<dt>Driver</dt><dd>The program that lets Windows use the adapter.</dd>
+<dt>Frame</dt><dd>A complete message, just as it goes over the cable ([[reponses.trame]]).</dd>
+<dt>Hold</dt><dd>FlapFlap keeps talking to the board, so that it does not go blue ([[apres.maintien]]).</dd>
+<dt>Idle display</dt><dd>What the board shows after the chosen time: all on blue, or BINI ([[apres.veille]]). Not to be confused with the PC going to sleep.</dd>
+<dt>Log</dt><dd>The list of everything that has happened, with the time ([[apres.journal]]).</dd>
+<dt>Readback</dt><dd>After sending, FlapFlap asks the board what it is showing and compares ([[apres.relecture]]).</dd>
+<dt>RS232, RS485, TTL</dt><dd>Three ways of transmitting over wires, not compatible with each other. You need <b>RS232</b>.</dd>
+<dt>RTS, CTS</dt><dd>Two control wires in the cable, which allow the answer.</dd>
+<dt>Send only</dt><dd>The mode in which the PC sends without asking questions ([[connecter.liaisons]]).</dd>
+<dt>Simulator</dt><dd>A pretend board inside FlapFlap, for trying things without risk ([[premier.simulateur]]).</dd>
+<dt>USB-serial adapter</dt><dd>A short cable: a USB plug at one end, a 9-pin connector at the other.</dd></dl>

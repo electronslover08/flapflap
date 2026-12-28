@@ -1,0 +1,41 @@
+<chapitre sous="Zu prüfen, bevor Sie ein Kabel kaufen und bevor Sie etwas senden.">
+<idx t="unterstützter Anzeiger"/>
+<avertissement titre="Nur ein einziger Anzeiger wurde wirklich erprobt"><p>Es ist jener von Gleis 3 in Siders. Bei den anderen kennt FlapFlap die Anordnung der Module, aber noch niemand hat zugesehen, ob ein echter Anzeiger gehorcht. Lesen Sie genau, welcher Zustand für Ihren angezeigt wird ([[pareil.etats]]).</p></avertissement>
+
+<h2 id="face">Den Anzeiger von vorn ansehen</h2>
+<idx t="P5v(3)"/><idx t="Modul"/>
+<p>Ein Anzeiger besteht aus Modulen. Jedes Modul zeigt ein Blatt auf einmal. Zählen Sie die Module und vergleichen Sie mit dieser Abbildung.</p>
+<schema src="face" alt="Vorderseite des Anzeigers von Siders, Gleis 3: Gleisnummer, Stunde, Minute, Verspätung, Kategorie, Via 1, Bemerkung, Via 2 und Ziel">Der Anzeiger von Siders, Gleis 3: Typ P5v(3), acht Module. Die grosse Ziffer ist eine feste Tafel.</schema>
+<p>Die Anordnung ist nicht bei jedem Anzeiger gleich. Die Vorschau in FlapFlap zeichnet jene des Bahnhofs und des Gleises, die Sie wählen ([[panneau]]).</p>
+
+<h2 id="controle">Drei Fragen, um es zu wissen</h2>
+<p>Die Steuerung ist die Karte, die den Modulen Befehle gibt. Müssen Sie den Anzeiger öffnen, um sie zu sehen, schalten Sie zuerst den Strom ab ([[materiel.hors-tension]]).</p>
+<ol class="etapes"><li><b>Ist die Steuerung eine COTAP-I?</b> Der Name steht auf ihrer Vorderseite. Eine andere funktioniert nicht.</li>
+<li><b>Hat sie einen 25-poligen Anschluss mit der Aufschrift «PC RS232»?</b> Dort wird das Kabel angeschlossen ([[materiel.brancher]]).</li>
+<li><b>Bietet FlapFlap Ihren Bahnhof und Ihr Gleis an?</b> Installieren Sie FlapFlap ([[installer]]), ohne etwas anzuschliessen, und öffnen Sie {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}. Die Vorschau muss dem Anzeiger vor Ihnen gleichen.</li></ol>
+<voir><p>Dreimal ja: Sie können weitermachen. Der zweite Punkt entscheidet auch, welches Kabel Sie kaufen.</p></voir>
+<sinon><p>Bei Ihrem Bahnhof steht «Nicht unterstützt»: Der Grund steht daneben. Es handelt sich um ein anderes Modell: Nur die Uhrzeit hat Blätter, eine Zeile wird Buchstabe für Buchstabe geschrieben, oder die Anordnung ist nicht bekannt.</p></sinon>
+
+<h2 id="etats">Die drei Zustände eines Anzeigers</h2>
+<idx t="Zustand eines Anzeigers"/><idx t="Schreiben gesperrt"/>
+<p>FlapFlap schreibt den Zustand neben die Vorschau. Er sagt, was sicher ist und was erlaubt ist.</p>
+<schema src="etats-panneau" principe="non" alt="Tabelle: Was die Zustände erprobt, anhand der Unterlage geprüft und nicht geprüft erlauben">Was jeder Zustand erlaubt.</schema>
+
+<h2 id="comparer">Mit dem Referenzanzeiger vergleichen</h2>
+<idx t="Adresse eines Moduls"/>
+<p>Der Referenzanzeiger ist jener von Siders, Gleis 3. Ist Ihrer gleich, gilt diese ganze Anleitung.</p>
+<schema src="adresses" alt="Platz, Adresse, Anzahl Positionen und Typ der acht Module">Die acht Module des Referenzanzeigers: Adresse, Anzahl Positionen, Typ.</schema>
+<table class="cle"><thead><tr><th style="width:30mm">Element</th><th>Referenzanzeiger</th><th style="width:74mm">So prüfen Sie es</th></tr></thead>
+<tr><td>Blätter</td><td>Stunde und Verspätung: 40 Positionen. Die anderen: 62.</td><td>Vergleichen Sie die gedruckten Texte mit [[palettes]].</td></tr>
+<tr><td>Verbindung</td><td>Adresse 020, 9600 Baud, 7E1</td><td>Sobald die Verbindung steht, erhält <b>{{ui:affichage.lire_etat}}</b> eine Antwort.</td></tr>
+<tr><td>Konfiguration</td><td><code>46466666</code></td><td>Zeile R4 im Protokoll, nach «{{ui:affichage.lire_etat}}» ([[reponses]]).</td></tr>
+<tr><td>Module</td><td>Adressen 000 bis 007</td><td>Ansicht {{ui:vue.modules}}, Schaltfläche <b>{{ui:palinc.rechercher}}</b> ([[lire-modules]]).</td></tr></table>
+
+<h2 id="different">Wenn etwas anders ist</h2>
+<table class="cle"><thead><tr><th style="width:58mm">Unterschied</th><th>Was Sie tun können</th></tr></thead>
+<tr><td>Die Adresse des Anzeigers</td><td>Ändern Sie sie unter {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. Der Rest bleibt gleich.</td></tr>
+<tr><td>Bahnhof, Gleis oder Typ</td><td>Wählen Sie Ihren Anzeiger ([[panneau]]). Das Anzeigen funktioniert; das Schreiben in die Module bleibt gesperrt.</td></tr>
+<tr><td>Die gedruckten Texte</td><td>FlapFlap würde einen Text nennen und der Anzeiger einen anderen zeigen. Haben Sie eine Datei mit seinen Texten, importieren Sie sie ([[panneau.importer]]). Sonst wählen Sie die Blätter nach ihrer Nummer ([[panneau.sans-textes]]).</td></tr>
+<tr><td>Ein Anzeiger mit zwei Seiten</td><td>FlapFlap sendet nur die erste Seite. Nie erprobt.</td></tr>
+<tr><td>Eine andere Steuerung</td><td>FlapFlap funktioniert nicht.</td></tr></table>
+<attention titre="Python-Werkzeuge aus dem Projektordner"><p>Die Programme mit der Endung <code>.py</code>, die mit dem Quellcode geliefert werden, kennen nur Siders und sperren nichts. Verwenden Sie sie nicht an einem anderen Anzeiger.</p></attention>

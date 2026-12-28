@@ -1,0 +1,353 @@
+{
+ "parties": [
+  {
+   "titre": {
+    "fr": "Avant de commencer",
+    "de": "Bevor Sie beginnen",
+    "it": "Prima di iniziare",
+    "en": "Before you start"
+   },
+   "chapitres": [
+    {
+     "id": "bref",
+     "titre": {
+      "fr": "En bref",
+      "de": "Kurz gefasst",
+      "it": "In breve",
+      "en": "At a glance"
+     }
+    },
+    {
+     "id": "lire",
+     "titre": {
+      "fr": "Comment utiliser ce manuel",
+      "de": "So verwenden Sie diese Anleitung",
+      "it": "Come usare questo manuale",
+      "en": "How to use this manual"
+     }
+    },
+    {
+     "id": "pareil",
+     "titre": {
+      "fr": "Ton tableau est-il pris en charge ?",
+      "de": "Wird Ihr Anzeiger unterstützt?",
+      "it": "Il tuo tabellone è supportato?",
+      "en": "Is your board supported?"
+     }
+    },
+    {
+     "id": "materiel",
+     "titre": {
+      "fr": "Matériel, sécurité, branchement",
+      "de": "Material, Sicherheit, Anschluss",
+      "it": "Materiale, sicurezza, collegamento",
+      "en": "Equipment, safety, wiring"
+     }
+    }
+   ]
+  },
+  {
+   "titre": {
+    "fr": "Mise en route",
+    "de": "Inbetriebnahme",
+    "it": "Messa in funzione",
+    "en": "Getting started"
+   },
+   "chapitres": [
+    {
+     "id": "installer",
+     "titre": {
+      "fr": "Installer FlapFlap",
+      "de": "FlapFlap installieren",
+      "it": "Installare FlapFlap",
+      "en": "Installing FlapFlap"
+     }
+    },
+    {
+     "id": "premier",
+     "titre": {
+      "fr": "Le premier démarrage",
+      "de": "Der erste Start",
+      "it": "Il primo avvio",
+      "en": "Starting for the first time"
+     }
+    },
+    {
+     "id": "panneau",
+     "titre": {
+      "fr": "Choisir ta gare et ton tableau",
+      "de": "Bahnhof und Anzeiger wählen",
+      "it": "Scegliere la stazione e il tabellone",
+      "en": "Choosing your station and board"
+     }
+    },
+    {
+     "id": "connecter",
+     "titre": {
+      "fr": "Trouver le port et se connecter",
+      "de": "Port finden und verbinden",
+      "it": "Trovare la porta e connettersi",
+      "en": "Finding the port and connecting"
+     }
+    }
+   ]
+  },
+  {
+   "titre": {
+    "fr": "Afficher",
+    "de": "Anzeigen",
+    "it": "Visualizzare",
+    "en": "Displaying"
+   },
+   "chapitres": [
+    {
+     "id": "fenetre",
+     "titre": {
+      "fr": "L'écran principal",
+      "de": "Der Hauptbildschirm",
+      "it": "La schermata principale",
+      "en": "The main screen"
+     }
+    },
+    {
+     "id": "composer",
+     "titre": {
+      "fr": "Composer et envoyer un départ",
+      "de": "Eine Abfahrt zusammenstellen und senden",
+      "it": "Comporre e inviare una partenza",
+      "en": "Composing and sending a departure"
+     }
+    },
+    {
+     "id": "apres",
+     "titre": {
+      "fr": "Vérifier et garder l'affichage",
+      "de": "Anzeige prüfen und halten",
+      "it": "Verificare e mantenere la visualizzazione",
+      "en": "Checking and keeping the display"
+     }
+    },
+    {
+     "id": "bleu-bini",
+     "titre": {
+      "fr": "Mettre au BLEU, mettre à BINI",
+      "de": "Auf BLAU stellen, auf BINI stellen",
+      "it": "Mettere in BLU, mettere su BINI",
+      "en": "Setting to BLUE, setting to BINI"
+     }
+    },
+    {
+     "id": "gare",
+     "titre": {
+      "fr": "Comme en gare",
+      "de": "Wie im Bahnhof",
+      "it": "Come in stazione",
+      "en": "As at the station"
+     }
+    },
+    {
+     "id": "obsoletes",
+     "titre": {
+      "fr": "Les palettes obsolètes",
+      "de": "Veraltete Fallblätter",
+      "it": "Le palette obsolete",
+      "en": "Obsolete flaps"
+     }
+    },
+    {
+     "id": "reglages",
+     "titre": {
+      "fr": "Tous les paramètres",
+      "de": "Alle Einstellungen",
+      "it": "Tutte le impostazioni",
+      "en": "All the settings"
+     }
+    }
+   ]
+  },
+  {
+   "titre": {
+    "fr": "Les modules",
+    "de": "Die Module",
+    "it": "I moduli",
+    "en": "The modules"
+   },
+   "chapitres": [
+    {
+     "id": "lire-modules",
+     "titre": {
+      "fr": "Lire et essayer les modules",
+      "de": "Module lesen und ausprobieren",
+      "it": "Leggere e provare i moduli",
+      "en": "Reading and trying the modules"
+     }
+    },
+    {
+     "id": "reparer",
+     "titre": {
+      "fr": "Réparer un module",
+      "de": "Ein Modul reparieren",
+      "it": "Riparare un modulo",
+      "en": "Repairing a module"
+     }
+    },
+    {
+     "id": "calibrer",
+     "titre": {
+      "fr": "Calibrer un module",
+      "de": "Ein Modul kalibrieren",
+      "it": "Calibrare un modulo",
+      "en": "Calibrating a module"
+     }
+    }
+   ]
+  },
+  {
+   "titre": {
+    "fr": "Dépannage",
+    "de": "Störungen beheben",
+    "it": "Risoluzione dei problemi",
+    "en": "Troubleshooting"
+   },
+   "chapitres": [
+    {
+     "id": "depannage",
+     "titre": {
+      "fr": "Par où commencer",
+      "de": "Wo Sie beginnen",
+      "it": "Da dove iniziare",
+      "en": "Where to start"
+     }
+    },
+    {
+     "id": "panne-affichage",
+     "titre": {
+      "fr": "Rien ne bouge sur le tableau",
+      "de": "Am Anzeiger bewegt sich nichts",
+      "it": "Sul tabellone non si muove nulla",
+      "en": "Nothing moves on the board"
+     }
+    },
+    {
+     "id": "panne-liaison",
+     "titre": {
+      "fr": "Pas de connexion, ou pas de réponse",
+      "de": "Keine Verbindung oder keine Antwort",
+      "it": "Nessuna connessione o nessuna risposta",
+      "en": "No connection, or no answer"
+     }
+    },
+    {
+     "id": "panne-module",
+     "titre": {
+      "fr": "Une mauvaise palette, un module en panne",
+      "de": "Falsches Blatt, defektes Modul",
+      "it": "Una paletta sbagliata, un modulo guasto",
+      "en": "A wrong flap, a faulty module"
+     }
+    },
+    {
+     "id": "messages",
+     "titre": {
+      "fr": "Les messages, un par un",
+      "de": "Die Meldungen im Einzelnen",
+      "it": "I messaggi, uno per uno",
+      "en": "The messages, one by one"
+     }
+    }
+   ]
+  },
+  {
+   "titre": {
+    "fr": "Annexes",
+    "de": "Anhang",
+    "it": "Allegati",
+    "en": "Appendices"
+   },
+   "annexes": true,
+   "chapitres": [
+    {
+     "id": "reponses",
+     "titre": {
+      "fr": "Le message et les réponses du contrôleur",
+      "de": "Telegramm und Antworten der Steuerung",
+      "it": "Il telegramma e le risposte del controllore",
+      "en": "The message and the controller's answers"
+     }
+    },
+    {
+     "id": "palettes",
+     "titre": {
+      "fr": "Numéros des palettes de Sierre",
+      "de": "Nummern der Fallblätter von Siders",
+      "it": "Numeri delle palette di Sierre",
+      "en": "Flap numbers in Sierre"
+     }
+    },
+    {
+     "id": "fichiers",
+     "titre": {
+      "fr": "Fichiers, raccourcis, données personnelles",
+      "de": "Dateien, Tastenkürzel, persönliche Daten",
+      "it": "File, scorciatoie, dati personali",
+      "en": "Files, shortcuts, personal data"
+     }
+    },
+    {
+     "id": "limites",
+     "titre": {
+      "fr": "Ce qui est vérifié, ce qui ne l'est pas",
+      "de": "Was geprüft ist und was nicht",
+      "it": "Che cosa è verificato e che cosa no",
+      "en": "What is checked and what is not"
+     }
+    },
+    {
+     "id": "glossaire",
+     "titre": {
+      "fr": "Les mots à connaître",
+      "de": "Begriffe",
+      "it": "Le parole da conoscere",
+      "en": "Words to know"
+     }
+    },
+    {
+     "id": "fiche",
+     "titre": {
+      "fr": "Fiches à remplir",
+      "de": "Formulare zum Ausfüllen",
+      "it": "Schede da compilare",
+      "en": "Forms to fill in"
+     }
+    },
+    {
+     "id": "aide-memoire",
+     "titre": {
+      "fr": "Aide-mémoire",
+      "de": "Merkblatt",
+      "it": "Promemoria",
+      "en": "Quick reference"
+     }
+    },
+    {
+     "id": "figures",
+     "titre": {
+      "fr": "Liste des figures",
+      "de": "Abbildungsverzeichnis",
+      "it": "Elenco delle figure",
+      "en": "List of figures"
+     }
+    },
+    {
+     "id": "index",
+     "titre": {
+      "fr": "Index",
+      "de": "Stichwortverzeichnis",
+      "it": "Indice analitico",
+      "en": "Index"
+     }
+    }
+   ]
+  }
+ ]
+}

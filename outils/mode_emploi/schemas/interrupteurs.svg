@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -1 700 177">
+<rect class="b doux" x="0.5" y="0.5" width="341" height="175"/><rect class="b doux" x="358.5" y="0.5" width="341" height="175"/>
+<texte cle="carte" x="12" y="8" l="318" h="20" c="fort m"/><texte cle="bloc" x="370" y="8" l="318" h="20" c="fort m"/>
+<!-- interrupteur de la carte : levier -->
+<rect class="b tableau" x="20" y="42" width="44" height="74"/><rect class="b" x="34" y="52" width="16" height="54" rx="8" style="fill:#3a3d48;stroke:#fff"/><circle cx="42" cy="96" r="10" class="blanc" style="stroke:#000"/>
+<rect class="b tableau" x="182" y="42" width="44" height="74"/><rect class="b" x="196" y="52" width="16" height="54" rx="8" style="fill:#3a3d48;stroke:#fff"/><circle cx="204" cy="62" r="10" class="blanc" style="stroke:#000"/>
+<texte cle="bas" x="72" y="42" l="100" h="74" c="m"/><texte cle="haut" x="234" y="42" l="102" h="74" c="m"/>
+<!-- interrupteur 1/0 -->
+<rect class="b" x="378" y="42" width="44" height="74" rx="5"/><path d="M382 46h36v33h-36z" class="gris"/><texte cle="un" x="382" y="46" l="36" h="33" c="enorme c m"/><texte cle="zero" x="382" y="80" l="36" h="33" c="enorme c m gris"/>
+<rect class="b" x="540" y="42" width="44" height="74" rx="5"/><path d="M544 79h36v33h-36z" class="gris"/><texte cle="un" x="544" y="46" l="36" h="33" c="enorme c m gris"/><texte cle="zero" x="544" y="80" l="36" h="33" c="enorme c m"/>
+<texte cle="alimentes" x="430" y="42" l="102" h="74" c="m"/><texte cle="immobiles" x="592" y="42" l="102" h="74" c="m"/>
+<boite c="fin" cle="service" x="20" y="130" l="152" h="32"/><boite c="stop" cle="test" x="182" y="130" l="148" h="32"/><boite c="fin" cle="service" x="378" y="130" l="152" h="32"/><boite c="stop" cle="rien" x="540" y="130" l="148" h="32"/>
+<!-- signes : lisibles sans la couleur -->
+<path style="fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round" d="M28 146l4 5 8-10M386 146l4 5 8-10M192 141l10 10m0-10l-10 10M550 141l10 10m0-10l-10 10"/>
+</svg>

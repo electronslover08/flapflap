@@ -1,0 +1,59 @@
+<chapitre sous="Chaque page, chaque réglage, sa valeur d'origine.">
+<idx t="paramètres"/>
+<p>Ouvre-les avec le bouton en haut à gauche, ou {{touches:raccourci.parametres}}. Un changement s'applique tout de suite : il n'y a pas de bouton « Enregistrer ». Le champ <b>{{ui:parametres.rechercher}}</b> cherche dans toutes les pages.</p>
+<h2 id="retour">Revenir en arrière</h2>
+<idx t="valeurs d'origine"/>
+<table class="cle"><thead><tr><th style="width:56mm">Bouton</th><th>Ce qu'il remet</th></tr></thead>
+<tr><td>La flèche, à côté de « {{ui:parametres.modifie}} »</td><td>Ce réglage seulement. Elle n'apparaît que si tu l'as changé.</td></tr>
+<tr><td>{{ui:parametres.reinitialiser_section}}</td><td>Les réglages de la page. Dans {{ui:parametres.panneau}}, seulement « {{ui:reglage.gare.bini_terminus}} » : le tableau choisi ne change pas.</td></tr>
+<tr><td>{{ui:parametres.annuler}}</td><td>La langue, l'apparence, l'accessibilité, la disposition, le journal, les mises à jour, le mode développeur, « {{ui:reglage.gare.bini_terminus}} », la durée et la veille du tableau, comme à l'ouverture des paramètres. La connexion, le tableau et les palettes obsolètes ne reviennent pas en arrière.</td></tr>
+<tr><td>{{ui:parametres.tout_reinitialiser}}</td><td>Tout, durée et veille du tableau comprises. Restent : la gare et le tableau, la connexion, ta composition, tes jeux de couleurs et les palettes que tu as rendues obsolètes ou valables.</td></tr></table>
+
+<h2 id="general">{{ui:parametres.general}}, {{ui:parametres.panneau}}</h2>
+<table class="cle"><thead><tr><th style="width:56mm">Réglage</th><th>Effet</th><th style="width:34mm">À l'origine</th></tr></thead>
+<tr><td>{{ui:reglage.general.langue}}</td><td>Français, allemand, italien, anglais, ou celle de Windows. Le texte des palettes n'est jamais traduit.</td><td>celle de Windows</td></tr>
+<tr><td>{{ui:assistant.relancer}}</td><td>Rouvre les cinq étapes ([[premier]]).</td><td>–</td></tr>
+<tr><td>Gare, voie, type, import</td><td>Le tableau à piloter ([[panneau]]).</td><td>Sierre, voie 3</td></tr>
+<tr><td>{{ui:reglage.gare.bini_terminus}}</td><td>BINI quand un train finit ici, pendant le suivi ([[bleu-bini.terminus]]).</td><td>coché</td></tr></table>
+
+<h2 id="connexion">{{ui:parametres.connexion}}</h2>
+<idx t="vitesse, format"/><idx t="BREAK"/><idx t="RTS, CTS"/>
+<table class="cle"><thead><tr><th style="width:56mm">Réglage</th><th>Effet et conseil</th><th style="width:34mm">À l'origine</th></tr></thead>
+<tr><td>{{ui:parametres.port}}</td><td>Le port de l'adaptateur ([[connecter.port]]).</td><td>aucun</td></tr>
+<tr><td>{{ui:parametres.vitesse}}, {{ui:parametres.format}}</td><td>Ne les change pas. Une autre valeur, et le tableau ne comprend plus.</td><td>9600, 7E1</td></tr>
+<tr><td>{{ui:parametres.liaison}}</td><td>Choisis <b>{{ui:liaison.relecture}}</b> ([[connecter.liaisons]]).</td><td>envoi seul</td></tr>
+<tr><td>{{ui:parametres.adresse}}</td><td>Celle du contrôleur, pas celle d'un module.</td><td>020</td></tr>
+<tr><td>{{ui:parametres.rts}}</td><td>Laisse décoché. Coché, rien ne s'affichait à Sierre. <span class="vrai">{{t:essaye}}</span></td><td>décoché</td></tr>
+<tr><td>{{ui:parametres.verifier}}</td><td>Relit le tableau après chaque envoi, au bout de 12 à 60 secondes. Avant 12 secondes, les palettes tournent encore. Absent en envoi seul.</td><td>coché, 13 s</td></tr>
+<tr><td>{{ui:parametres.maintenir}}</td><td>Empêche le tableau de passer au bleu après 8 minutes ([[apres.maintien]]).</td><td>coché</td></tr>
+<tr><td>{{ui:reglage.affichage.duree_min}}</td><td>De 1 à 1440 minutes, si le maintien est coché ([[apres.veille]]). <span class="sim">{{t:simule}}</span></td><td>{{ui:reglage.affichage.duree_min.0}}</td></tr>
+<tr><td>{{ui:reglage.affichage.veille}}</td><td>Ce que le tableau montre après cette durée : bleu ou BINI. <span class="sim">{{t:simule}}</span></td><td>{{ui:reglage.affichage.veille.bleu}}</td></tr>
+<tr><td>{{ui:parametres.chercher}}</td><td>Essaie les 256 adresses, en 45 secondes environ, et garde celle qui répond. Absent en envoi seul.</td><td>–</td></tr>
+<tr><td>{{ui:parametres.reinitialiser}}</td><td>Demande au contrôleur de redémarrer. Aucun effet vu à Sierre : coupe plutôt le bloc 30 V une minute.</td><td>–</td></tr></table>
+
+<h2 id="apparence">{{ui:apparence.titre}}, {{ui:parametres.accessibilite}}, {{ui:parametres.disposition}}</h2>
+<idx t="couleurs"/><idx t="mode sombre"/><idx t="taille du texte"/>
+<table class="cle"><thead><tr><th style="width:56mm">Réglage</th><th>Effet</th><th style="width:34mm">À l'origine</th></tr></thead>
+<tr><td>{{ui:apparence.mode}}</td><td>Clair, sombre, ou comme Windows.</td><td>comme Windows</td></tr>
+<tr><td>Jeux de couleurs</td><td>{{ui:jeu.windows-clair}}, {{ui:jeu.windows-sombre}}, {{ui:jeu.contraste-eleve}}, {{ui:jeu.dracula}}, un pour chaque mode. Tu peux en créer, en importer et en exporter. FlapFlap signale les contrastes trop faibles.</td><td>ceux de Windows</td></tr>
+<tr><td>{{ui:apparence.section.accent}}</td><td>Celle du jeu, celle de Windows, ou la tienne.</td><td>celle du jeu</td></tr>
+<tr><td>{{ui:apparence.barre_titre}}</td><td>Le haut de la fenêtre prend cette couleur.</td><td>décoché</td></tr>
+<tr><td>{{ui:reglage.apparence.taille_texte}}</td><td>90, 100, 110 ou 125 %.</td><td>100 %</td></tr>
+<tr><td>{{ui:reglage.apparence.animations}}</td><td>Toujours coupées si Windows demande moins d'animations.</td><td>coché</td></tr>
+<tr><td>{{ui:reglage.apparence.contraste_bordures}}</td><td>Des bordures plus visibles partout.</td><td>décoché</td></tr>
+<tr><td>{{ui:reglage.apparence.densite}}</td><td>Normale, ou compacte pour voir plus de choses.</td><td>normale</td></tr>
+<tr><td>{{ui:reglage.disposition.details_techniques}}</td><td>Montre toujours le message envoyé, sous l'aperçu.</td><td>décoché</td></tr>
+<tr><td>{{ui:reglage.disposition.palettes_obsoletes}}</td><td>Les afficher, les signaler ou les cacher ([[obsoletes]]).</td><td>signaler</td></tr></table>
+<vue src="apparence" x="215" y="145" w="875" h="491" larg="72" alt="La page Apparence des paramètres">La page {{ui:apparence.titre}} : l'aperçu de droite suit chaque réglage.</vue>
+
+<h2 id="reste">Les autres pages</h2>
+<table class="cle"><thead><tr><th style="width:56mm">Réglage</th><th>Effet</th><th style="width:34mm">À l'origine</th></tr></thead>
+<tr><td>{{ui:reglage.journal.ouvert}}</td><td>Le journal reste ouvert en bas de la fenêtre.</td><td>décoché</td></tr>
+<tr><td>{{ui:reglage.journal.detail_octets}}</td><td>Ajoute chaque message exact. Utile pendant une panne.</td><td>décoché</td></tr>
+<tr><td>{{ui:reglage.journal.lignes_max}}</td><td>De 1000 à 20 000. Les plus anciennes partent d'abord.</td><td>20 000</td></tr>
+<tr><td>{{ui:reglage.mises_a_jour.au_demarrage}}</td><td>Voir la [[installer.maj]].</td><td>selon ta réponse au premier lancement</td></tr>
+<tr><td>{{ui:parametres.confidentialite}}</td><td>Dit ce qui est enregistré, où, et ce qui passe par Internet. <b>{{ui:confidentialite.ouvrir}}</b> montre les fichiers.</td><td>–</td></tr>
+<tr><td>{{ui:reglage.avance.mode_developpeur}}</td><td>Pour vérifier les traductions seulement.</td><td>décoché</td></tr>
+<tr><td>{{ui:parametres.transfert}}</td><td>Un fichier pour un autre PC, ou une sauvegarde. À l'import, le port, la gare et ta composition ne changent pas. L'adresse, la liaison, le délai de vérification, « {{ui:parametres.maintenir}} », la durée et la veille sont remplacés. Une seule valeur fausse, et tout le fichier est refusé.</td><td>–</td></tr>
+<tr><td>{{ui:simulateur.relancer.titre}}</td><td>Redémarre avec un tableau simulé ([[premier.simulateur]]).</td><td>–</td></tr>
+<tr><td>{{ui:parametres.apropos}}</td><td>La version, les licences, et <b>{{ui:diagnostic.exporter}}</b> pour demander de l'aide ([[fichiers.aide]]).</td><td>–</td></tr></table>

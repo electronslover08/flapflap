@@ -1,0 +1,20 @@
+<chapitre annexe="1" id="reponses" sous="Was «{{ui:affichage.lire_etat}}» ins Protokoll schreibt und was über das Kabel geht.">
+<idx t="Antworten der Steuerung"/>
+<h2 id="codes">Die Fragen und die Antworten</h2>
+<p>FlapFlap stellt kurze Fragen, S0 bis R4, und übersetzt jede Antwort.</p>
+<table class="cle"><thead><tr><th style="width:14mm">Code</th><th style="width:48mm">Frage</th><th>Antworten</th></tr></thead>
+<tr><td>S0</td><td>Alles in Ordnung?</td><td><b>OK</b>; <b>AD</b> ein Blatt ist nicht am Platz; immer da, wenn die Steuerung auf zwei Seiten eingestellt ist und der Anzeiger nur eine hat; <b>LC</b> TEST-Modus; <b>ET</b> Übertragungsfehler, siehe S1; <b>PF</b> Neustart; <b>TO</b> 8 Minuten ohne Dialog.</td></tr>
+<tr><td>S1</td><td>Welcher Übertragungsfehler?</td><td><b>PE</b> Parität; <b>FE</b> Rahmen, also Geschwindigkeit oder Format; <b>OE</b> Überlauf.</td></tr>
+<tr><td>S2</td><td>Welche Ausgänge sind ein?</td><td>Ein Relais und zwei Ausgänge. Ohne Wirkung auf die Anzeige.</td></tr>
+<tr><td>S3</td><td>Welche Eingänge sind aktiv?</td><td>Schalter TEST, Taste AVANCE (vorrücken), Befehl für die blaue Position.</td></tr>
+<tr><td>S4</td><td>Welcher Modus ist aktiv?</td><td>«{{ui:cotapi.s4.balayage}}»: gut.</td></tr>
+<tr><td>R1</td><td>Ist jedes Blatt am Platz?</td><td><b>0</b> ja, <b>1</b> nein, <b>2</b> noch nicht geprüft. In Siders steht Seite 1 ganz auf 0 und Seite 2 ganz auf 1: Das ist normal, Seite 2 gibt es nicht.</td></tr>
+<tr><td>R2</td><td>Was wird angezeigt?</td><td>Ein Zeichen pro Modul, gleich darunter in Text übersetzt. Daraus entsteht «{{ui:apercu.relu}}».</td></tr>
+<tr><td>R3</td><td>Was kam vom PC?</td><td>Weicht es von R2 ab, ist ein Modul nicht gefolgt.</td></tr>
+<tr><td>R4</td><td>Welche Module sind da?</td><td>4 für 40 Positionen, 6 für 62. In Siders: <code>46466666</code>, auf beiden Seiten. FlapFlap vergleicht und warnt Sie, wenn es nicht zum gewählten Anzeiger passt.</td></tr></table>
+
+<h2 id="trame">Das Telegramm für die Anzeige</h2>
+<idx t="Telegramm"/><idx t="hexadezimal"/>
+<p>Es besteht aus 16 Zeichen. Sie sehen es unter <b>{{ui:apercu.details}}</b> und im Protokoll. Das Beispiel ist jenes aus der [[fig:face]].</p>
+<schema src="trame" principe="non" alt="Die sechzehn Zeichen des Telegramms: Anfang, Adresse 020, Löschen, acht Zeichen für die Module, Ende">Eine vollständige Abfahrt, Zeichen für Zeichen.</schema>
+<p>Jedes Zeichen bezeichnet ein Blatt. Module mit 40 und mit 62 Positionen haben nicht dieselbe Tabelle: Deshalb muss FlapFlap den richtigen Typ des Anzeigers kennen.</p>

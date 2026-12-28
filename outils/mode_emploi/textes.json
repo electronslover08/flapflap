@@ -1,0 +1,302 @@
+{
+ "titre": {
+  "fr": "Mode d'emploi",
+  "de": "Bedienungsanleitung",
+  "it": "Manuale d'uso",
+  "en": "User manual"
+ },
+ "langue": {
+  "fr": "Français",
+  "de": "Deutsch",
+  "it": "Italiano",
+  "en": "English"
+ },
+ "date": {
+  "fr": "décembre 2026",
+  "de": "Dezember 2026",
+  "it": "dicembre 2026",
+  "en": "December 2026"
+ },
+ "sommaire": {
+  "fr": "Sommaire",
+  "de": "Inhalt",
+  "it": "Sommario",
+  "en": "Contents"
+ },
+ "notes": {
+  "fr": "Notes",
+  "de": "Notizen",
+  "it": "Note",
+  "en": "Notes"
+ },
+ "page": {
+  "fr": "page",
+  "de": "Seite",
+  "it": "pagina",
+  "en": "page"
+ },
+ "p": {
+  "fr": "p.",
+  "de": "S.",
+  "it": "p.",
+  "en": "p."
+ },
+ "figure": {
+  "fr": "Figure",
+  "de": "Abbildung",
+  "it": "Figura",
+  "en": "Figure"
+ },
+ "r_figure": {
+  "fr": "figure",
+  "de": "Abbildung",
+  "it": "figura",
+  "en": "figure"
+ },
+ "r_chapitre": {
+  "fr": "chapitre",
+  "de": "Kapitel",
+  "it": "capitolo",
+  "en": "chapter"
+ },
+ "r_section": {
+  "fr": "section",
+  "de": "Abschnitt",
+  "it": "sezione",
+  "en": "section"
+ },
+ "r_annexe": {
+  "fr": "annexe",
+  "de": "Anhang",
+  "it": "allegato",
+  "en": "appendix"
+ },
+ "danger": {
+  "fr": "Danger",
+  "de": "Gefahr",
+  "it": "Pericolo",
+  "en": "Danger"
+ },
+ "avertissement": {
+  "fr": "Avertissement",
+  "de": "Warnung",
+  "it": "Avvertenza",
+  "en": "Warning"
+ },
+ "attention": {
+  "fr": "Attention",
+  "de": "Vorsicht",
+  "it": "Attenzione",
+  "en": "Caution"
+ },
+ "remarque": {
+  "fr": "Remarque",
+  "de": "Hinweis",
+  "it": "Nota",
+  "en": "Note"
+ },
+ "avant": {
+  "fr": "Ce qu'il faut avant",
+  "de": "Vorher nötig",
+  "it": "Serve prima",
+  "en": "Needed first"
+ },
+ "voir": {
+  "fr": "Ce que tu dois voir",
+  "de": "Das sehen Sie",
+  "it": "Devi vedere",
+  "en": "You should see"
+ },
+ "sinon": {
+  "fr": "Sinon",
+  "de": "Wenn nicht",
+  "it": "Altrimenti",
+  "en": "If not"
+ },
+ "principe": {
+  "fr": "Schéma de principe, pas à l'échelle.",
+  "de": "Prinzipschema, nicht massstäblich.",
+  "it": "Schema di principio, non in scala.",
+  "en": "Schematic, not to scale."
+ },
+ "essaye": {
+  "fr": "essayé sur le tableau",
+  "de": "am Anzeiger erprobt",
+  "it": "provato sul tabellone",
+  "en": "tried on the board"
+ },
+ "simule": {
+  "fr": "simulateur seulement",
+  "de": "nur im Simulator",
+  "it": "solo nel simulatore",
+  "en": "simulator only"
+ },
+ "rouleau": {
+  "fr": "adresse {adresse}, {positions} positions",
+  "de": "Adresse {adresse}, {positions} Positionen",
+  "it": "indirizzo {adresse}, {positions} posizioni",
+  "en": "address {adresse}, {positions} positions"
+ },
+ "capture_a_faire": {
+  "fr": "Capture à faire",
+  "de": "Bildschirmfoto fehlt",
+  "it": "Schermata da fare",
+  "en": "Screenshot to do"
+ },
+ "accroche": {
+  "fr": "Piloter un tableau à palettes de quai depuis un PC Windows",
+  "de": "Einen Fallblattanzeiger am Perron von einem Windows-PC aus steuern",
+  "it": "Comandare un tabellone a palette di binario da un PC Windows",
+  "en": "Driving a platform split-flap board from a Windows PC"
+ },
+ "securite": {
+  "fr": "Le tableau est raccordé au secteur, 230 V. Ne l'ouvre jamais sous tension et n'enlève jamais le capot métallique à l'arrière du contrôleur. Les travaux électriques sont réservés à une personne qualifiée.",
+  "de": "Der Anzeiger ist am Stromnetz angeschlossen, 230 V. Öffnen Sie ihn nie unter Spannung und entfernen Sie nie die Metallabdeckung auf der Rückseite der Steuerung. Elektroarbeiten sind Fachpersonen vorbehalten.",
+  "it": "Il tabellone è collegato alla rete elettrica, 230 V. Non aprirlo mai sotto tensione e non togliere mai il coperchio metallico sul retro del controllore. I lavori elettrici sono riservati a una persona qualificata.",
+  "en": "The board is connected to mains power, 230 V. Never open it while powered, and never remove the metal cover at the back of the controller. Electrical work is reserved for a qualified person."
+ },
+ "arrivees": {
+  "fr": "Il peut y avoir plusieurs arrivées de courant : coupe tous les disjoncteurs du tableau.",
+  "de": "Es kann mehrere Stromzuleitungen geben: Schalten Sie alle Schutzschalter des Anzeigers aus.",
+  "it": "Possono esserci più linee di alimentazione: disinserisci tutti gli interruttori automatici del tabellone.",
+  "en": "There may be several power feeds: switch off all the circuit breakers of the board."
+ },
+ "securite_titre": {
+  "fr": "Danger de mort",
+  "de": "Lebensgefahr",
+  "it": "Pericolo di morte",
+  "en": "Danger of death"
+ },
+ "securite_page": {
+  "fr": "Avant de toucher au câblage, fais les trois contrôles « hors tension » :",
+  "de": "Bevor Sie die Verdrahtung berühren, machen Sie die drei Kontrollen «spannungsfrei»:",
+  "it": "Prima di toccare il cablaggio, fai i tre controlli «fuori tensione»:",
+  "en": "Before you touch the wiring, do the three “power off” checks:"
+ },
+ "officiel": {
+  "fr": "Ce manuel n'est un document ni des CFF ni du fabricant du tableau. Il décrit un logiciel écrit par des particuliers, essayé sur un seul tableau : celui de la voie 3 de Sierre.",
+  "de": "Diese Anleitung ist weder ein Dokument der SBB noch des Herstellers des Anzeigers. Sie beschreibt ein Programm von Privatpersonen, das an einem einzigen Anzeiger erprobt wurde: jenem von Gleis 3 in Siders.",
+  "it": "Questo manuale non è un documento né delle FFS né del costruttore del tabellone. Descrive un programma scritto da privati, provato su un solo tabellone: quello del binario 3 di Sierre.",
+  "en": "This manual is neither an SBB document nor one from the maker of the board. It describes a program written by private individuals and tried on one board only: the one from track 3 in Sierre."
+ },
+ "relecture": {
+  "fr": "Le français est la langue d'origine de ce manuel.",
+  "de": "Aus dem Französischen übersetzt und noch nicht von einer deutschsprachigen Person geprüft. Im Zweifel gilt der französische Teil.",
+  "it": "Tradotto dal francese e non ancora riletto da una persona di lingua italiana. In caso di dubbio vale la parte francese.",
+  "en": "Translated from French and not yet checked by a native English speaker. If in doubt, the French part applies."
+ },
+ "garde_sous": {
+  "fr": "Pour quelqu'un qui n'a jamais fait cela : brancher le tableau, afficher un départ, régler les modules et dépanner.",
+  "de": "Für alle, die das noch nie gemacht haben: Anzeiger anschliessen, eine Abfahrt anzeigen, Module einstellen und Störungen beheben.",
+  "it": "Per chi non l'ha mai fatto: collegare il tabellone, visualizzare una partenza, regolare i moduli e risolvere i problemi.",
+  "en": "For someone who has never done this: wire the board, display a departure, set up the modules and fix problems."
+ },
+ "par_ou": {
+  "fr": "Par où commencer",
+  "de": "Wo Sie beginnen",
+  "it": "Da dove iniziare",
+  "en": "Where to start"
+ },
+ "debut_titre": {
+  "fr": "Je débute",
+  "de": "Ich fange an",
+  "it": "Sono all'inizio",
+  "en": "I am new to this"
+ },
+ "debut_texte": {
+  "fr": "Tu n'as jamais branché ce tableau.",
+  "de": "Sie haben diesen Anzeiger noch nie angeschlossen.",
+  "it": "Non hai mai collegato questo tabellone.",
+  "en": "You have never wired this board."
+ },
+ "afficher_titre": {
+  "fr": "Je veux afficher",
+  "de": "Ich will etwas anzeigen",
+  "it": "Voglio visualizzare",
+  "en": "I want to display"
+ },
+ "afficher_texte": {
+  "fr": "Tout est déjà installé et branché.",
+  "de": "Alles ist schon installiert und angeschlossen.",
+  "it": "Tutto è già installato e collegato.",
+  "en": "Everything is already installed and wired."
+ },
+ "panne_titre": {
+  "fr": "Quelque chose ne va pas",
+  "de": "Etwas stimmt nicht",
+  "it": "Qualcosa non va",
+  "en": "Something is wrong"
+ },
+ "panne_texte": {
+  "fr": "Pas de mouvement, mauvaise palette, message.",
+  "de": "Keine Bewegung, falsches Blatt, Meldung.",
+  "it": "Nessun movimento, paletta sbagliata, messaggio.",
+  "en": "No movement, wrong flap, message."
+ },
+ "code": {
+  "fr": "fr",
+  "de": "de",
+  "it": "it",
+  "en": "en"
+ },
+ "volets": {
+  "fr": "<span>F</span><span>R</span>",
+  "de": "<span>D</span><span>E</span>",
+  "it": "<span>I</span><span>T</span>",
+  "en": "<span>E</span><span>N</span>"
+ },
+ "signes": {
+  "fr": "Les signes de ce manuel",
+  "de": "Die Zeichen in dieser Anleitung",
+  "it": "I segni di questo manuale",
+  "en": "The signs used in this manual"
+ },
+ "signe_danger": {
+  "fr": "Risque de mort. Arrête-toi et lis avant de continuer.",
+  "de": "Lebensgefahr. Halten Sie an und lesen Sie zuerst.",
+  "it": "Pericolo di morte. Fermati e leggi prima di continuare.",
+  "en": "Risk of death. Stop and read before going on."
+ },
+ "signe_avertissement": {
+  "fr": "Risque de blessure ou de dégât grave.",
+  "de": "Gefahr von Verletzungen oder schweren Schäden.",
+  "it": "Rischio di ferite o di danni gravi.",
+  "en": "Risk of injury or serious damage."
+ },
+ "signe_attention": {
+  "fr": "Risque d'abîmer du matériel ou de perdre un réglage.",
+  "de": "Schaden am Material oder Verlust einer Einstellung.",
+  "it": "Rischio di rovinare materiale o perdere una regolazione.",
+  "en": "Risk of damaging equipment or losing a setting."
+ },
+ "signe_remarque": {
+  "fr": "Bon à savoir, sans danger.",
+  "de": "Gut zu wissen, ohne Gefahr.",
+  "it": "Buono a sapersi, senza pericolo.",
+  "en": "Good to know, no danger."
+ },
+ "signe_essaye": {
+  "fr": "Fait et vérifié sur le tableau de Sierre.",
+  "de": "Am Anzeiger von Siders gemacht und geprüft.",
+  "it": "Fatto e verificato sul tabellone di Sierre.",
+  "en": "Done and checked on the Sierre board."
+ },
+ "signe_simule": {
+  "fr": "Jamais essayé sur un vrai tableau.",
+  "de": "Nie an einem echten Anzeiger erprobt.",
+  "it": "Mai provato su un tabellone vero.",
+  "en": "Never tried on a real board."
+ },
+ "signe_repere": {
+  "fr": "Repère d'une figure, repris dans le texte.",
+  "de": "Markierung einer Abbildung, im Text genannt.",
+  "it": "Riferimento di una figura, ripreso nel testo.",
+  "en": "Marker in a figure, used again in the text."
+ },
+ "signe_bouton": {
+  "fr": "Bouton ou réglage de FlapFlap.",
+  "de": "Schaltfläche oder Einstellung in FlapFlap.",
+  "it": "Pulsante o impostazione di FlapFlap.",
+  "en": "Button or setting in FlapFlap."
+ }
+}

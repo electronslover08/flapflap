@@ -1,0 +1,37 @@
+<chapitre sous="Une fois par PC, sans droit d'administrateur.">
+<avant><ul><li>Un PC avec Windows 10 ou 11.</li><li>Internet, le temps du téléchargement.</li></ul></avant>
+<h2 id="telecharger">Télécharger</h2>
+<idx t="installation"/>
+<ol class="etapes"><li>Ouvre ton navigateur (Edge, Chrome, Firefox).</li>
+<li>Va à l'adresse <code>github.com/electronslover08/flapflap/releases/latest</code>.</li>
+<li>En bas de la page, sous « Assets » (les fichiers), clique sur <code>FLAPFLAP_{{VERSION}}_x64-setup.exe</code>. Le numéro peut être plus récent.</li></ol>
+<voir><p>Le fichier est dans le dossier <b>Téléchargements</b> du PC.</p></voir>
+
+<h2 id="installation">Installer</h2>
+<ol class="etapes"><li>Ferme FlapFlap s'il est déjà ouvert.</li>
+<li>Appuie sur <kbd>Windows</kbd> <kbd>E</kbd>, puis clique sur <b>Téléchargements</b> à gauche.</li>
+<li>Double-clique sur le fichier téléchargé.</li>
+<li>Choisis la langue, puis avance jusqu'à la fin.</li></ol>
+<attention titre="Windows se méfie du programme"><p>Windows peut afficher un avertissement, car le programme n'a pas de signature payante. Le bouton pour continuer est caché : ouvre d'abord le détail de l'avertissement, puis demande d'exécuter quand même. Ne le fais que pour un fichier pris à l'adresse ci-dessus.</p></attention>
+<voir><p>Appuie sur la touche <kbd>Windows</kbd>, tape « flap » : <b>FLAPFLAP</b> apparaît. Ouvre-le : l'assistant démarre ([[premier]]).</p></voir>
+<sinon><p>Rien dans le menu : relance le fichier téléchargé et lis son dernier message.</p></sinon>
+
+<h2 id="maj">Mettre à jour</h2>
+<idx t="mise à jour"/>
+<p>À son premier lancement, FlapFlap demande : « {{ui:maj.question}} »</p>
+<ul><li><b>{{ui:maj.accepter}}</b> : il regarde sur GitHub à chaque démarrage.</li>
+<li><b>{{ui:maj.refuser}}</b> : il ne cherche jamais seul. Le bouton <b>{{ui:maj.chercher}}</b> reste dans {{ui:entete.parametres}} &gt; {{ui:parametres.mises_a_jour}}.</li></ul>
+<p>Quand une version est trouvée, un bandeau s'ouvre en haut de la fenêtre.</p>
+<vue src="maj-disponible" y="80" h="76" alt="Bandeau annonçant une nouvelle version, avec les boutons Installer et Plus tard">Le bandeau d'une nouvelle version. <b>{{ui:maj.nouveautes}}</b> montre ce qui change.</vue>
+<ol class="etapes"><li>Finis ce que tu fais avec le tableau ou les modules.</li>
+<li>Clique sur <b>{{ui:maj.installer}}</b>, ou sur <b>{{ui:maj.plus_tard}}</b> pour garder ta version.</li>
+<li>FlapFlap télécharge, se ferme, s'installe et se rouvre. Ne touche à rien.</li>
+<li>Clique de nouveau sur <b>{{ui:liaison.connecter}}</b>.</li></ol>
+<voir><p>{{ui:entete.parametres}} &gt; {{ui:parametres.apropos}} montre la nouvelle version. Tes réglages sont gardés.</p></voir>
+<sinon><p>FlapFlap explique pourquoi en bas de la fenêtre ([[messages.maj]]). Rien ne s'installe sans ton clic, et un fichier qui n'est pas signé par FlapFlap est refusé.</p></sinon>
+
+<h2 id="desinstaller">Désinstaller</h2>
+<idx t="désinstallation"/>
+<ol class="etapes"><li>Ouvre les Paramètres de Windows, puis <b>Applications</b>.</li>
+<li>Cherche <b>FLAPFLAP</b> dans la liste et clique sur <b>Désinstaller</b>.</li></ol>
+<p>Le dossier <code>%APPDATA%\FlapFlap</code> reste sur le PC : il contient tes réglages, les tableaux importés et les sauvegardes des modules ([[fichiers]]). Garde-le si tu comptes réinstaller. <span class="sim">lu dans l'installateur, pas essayé</span></p>

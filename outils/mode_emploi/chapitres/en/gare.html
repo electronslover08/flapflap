@@ -1,0 +1,52 @@
+<chapitre sous="The board follows the next train on your track by itself.">
+<idx t="As at the station"/><idx t="timetable"/>
+<avant><ul><li>The right board and the right track are chosen ([[panneau]]), and their texts are known.</li><li>The PC has Internet access.</li><li>FlapFlap is connected to the board. If not: preview only, then sent as soon as you connect.</li><li>The PC clock is right ([[gare.horloge]]).</li></ul></avant>
+<p>FlapFlap reads the official timetable, chooses the next train on the track, composes the flaps and sends them. It does this again at every change. <span class="sim">{{t:simule}}</span></p>
+
+<h2 id="lancer">Starting and stopping</h2>
+<ol class="etapes"><li>Click <b>{{ui:gare.bouton}}</b>. No data is requested before this click.</li>
+<li>Wait a few seconds: “{{ui:gare.chargement}}”.</li>
+<li>To finish, click <b>{{ui:gare.arreter}}</b>. The board keeps what it is showing ([[apres.veille]]).</li></ol>
+<vue src="comme-en-gare" alt="Following in progress: the train, its status, the time of the update and the Stop following button">Following a train, here with the simulator and a recorded train. Your composition stays below, unchanged.</vue>
+<voir><p>The strip names the train: line, time, destination, delay. The preview is titled “{{ui:apercu.comme_gare}}”.</p></voir>
+<sinon><p>The strip says why: [[messages.gare]].</p></sinon>
+<remarque titre="A command by hand comes first"><p><b>{{ui:affichage.envoyer}}</b>, <b>{{ui:affichage.effacer}}</b>, <b>{{ui:affichage.bini}}</b> and <b>{{ui:liaison.deconnecter}}</b> stop following the train, even if the command fails. So does the <b>{{ui:assistant.tester}}</b> button of the assistant. <b>{{ui:affichage.lire_etat}}</b> does not stop it. While following, the display is always held.</p></remarque>
+
+<h2 id="montre">What the board shows</h2>
+<table class="cle"><thead><tr><th style="width:48mm">Situation</th><th>On the board</th></tr></thead>
+<tr><td>Normal train</td><td>The next departure from the track, until the minute after it leaves. Then the one after.</td></tr>
+<tr><td>Delayed train</td><td>The planned time, and the nearest delay flap. The strip gives the exact delay.</td></tr>
+<tr><td>Early train</td><td>It stays displayed until its planned time.</td></tr>
+<tr><td>{{ui:gare.pas_temps_reel}}</td><td>The delay is unknown, which does not mean “on time”. The module stays on blue.</td></tr>
+<tr><td>Canceled train</td><td>The flap that announces it, if the board has one. The strip says “{{ui:gare.supprime}}”.</td></tr>
+<tr><td>Track change</td><td>A train moved to your track appears, even if it is late. A train sent elsewhere disappears.</td></tr>
+<tr><td>Train that ends here</td><td>BINI, if the option is ticked ([[bleu-bini.terminus]]).</td></tr>
+<tr><td>No train announced</td><td>Everything on blue.</td></tr></table>
+<p>FlapFlap only uses flaps whose text is exactly right. If there is none, it leaves the module on blue and says so in the strip. For the via modules, it chooses the flaps that name the most stations on the route.</p>
+<remarque titre="This is not a copy of the station's board"><p>FlapFlap rebuilds the display from the timetable. An announcement made by hand at the station, or a remark, is not there.</p></remarque>
+
+<h2 id="internet">What goes over the Internet</h2>
+<idx t="Internet"/><idx t="transport.opendata.ch"/><idx t="privacy"/>
+<p>The timetable comes from the public service <code>transport.opendata.ch</code>. FlapFlap sends it one to two requests per minute, only while following.</p>
+<schema src="comme-gare" alt="Your PC, the timetable service and the board; what goes out, what comes in, what stays on the PC">What leaves the PC, what comes in, what stays.</schema>
+<p>This service keeps the requests for 30 days. The details are in {{ui:entete.parametres}} &gt; {{ui:parametres.confidentialite}} and in [[fichiers.donnees]].</p>
+
+<h2 id="panne">Delay, and Internet failure</h2>
+<idx t="delay"/>
+<schema src="retard-panne" alt="Four delays and the flap chosen; then the course of an Internet failure">Top, how the delay flap is chosen. Bottom, an Internet failure.</schema>
+<p>You do not have to do anything during a failure: FlapFlap starts following again by itself. If the cable of the board is unplugged, FlapFlap keeps following as a preview and sends the train again when you reconnect.</p>
+<remarque titre="Very long delays"><ul><li>More than 2 hours late when you click: FlapFlap does not find the train.</li><li>A delay announced more than 15 minutes after the planned time may be missed.</li><li>In a very large station, FlapFlap follows a train up to a delay of about 2 h 15.</li></ul></remarque>
+
+<h2 id="horloge">Setting the PC clock</h2>
+<idx t="PC clock"/>
+<p>FlapFlap compares the time of the PC with that of the timetable service. If they differ by more than a minute, it warns you and carries on: “{{ui:gare.horloge|minutes=5}}”</p>
+<ol class="etapes"><li>Open the Windows settings, then <b>Time &amp; language</b> and <b>Date &amp; time</b>.</li>
+<li>Turn on <b>Set time automatically</b>.</li></ol>
+<voir><p>The warning disappears within two minutes.</p></voir>
+<sinon><p>The time shown looks right, but the difference is an hour or more: the time zone is wrong. You choose it on the same page.</p></sinon>
+
+<h2 id="grise">Why the button is gray</h2>
+<table class="cle"><thead><tr><th style="width:82mm">Reason shown</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:gare.erreur.sans_voie}}</td><td>Give your board a track, in {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}.</td></tr>
+<tr><td>{{ui:gare.erreur.sans_textes}}</td><td>Import the texts of your board ([[panneau.importer]]).</td></tr>
+<tr><td>{{ui:gare.erreur.sans_api}}</td><td>Nothing: the service does not know this station.</td></tr></table>

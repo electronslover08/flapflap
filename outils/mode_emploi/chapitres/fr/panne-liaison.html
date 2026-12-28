@@ -1,0 +1,32 @@
+<chapitre sous="Le port ne s'ouvre pas, ou le tableau ne répond pas à FlapFlap.">
+<idx t="panne de liaison"/>
+<h2 id="port">Le port ne s'ouvre pas</h2>
+<idx t="port COM"/><idx t="adaptateur USB-série"/>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>{{ui:ports.aucun_detecte}}</td><td>Windows ne voit pas l'adaptateur.</td><td>Essaie une autre prise USB, puis <b>{{ui:ports.actualiser}}</b>. Toujours rien : regarde « Ports (COM et LPT) » dans le Gestionnaire de périphériques de Windows.</td></tr>
+<tr><td>{{ui:ports.absent|port=COM5}}</td><td>L'adaptateur est débranché, ou Windows lui a donné un autre numéro.</td><td>Rebranche-le, attends 10 secondes, actualise la liste et choisis le nouveau port ([[connecter.port]]).</td></tr>
+<tr><td>{{ui:service.ouverture_impossible|port=COM5|erreur=Accès refusé}}</td><td>Un autre programme occupe le port.</td><td>Ferme-le, puis reconnecte-toi.</td></tr>
+<tr><td>Le même message, avec « un périphérique… ne fonctionne pas correctement »</td><td>L'adaptateur refuse une nouvelle ouverture. Vu avec une puce CH340.</td><td>Débranche-le 5 secondes, rebranche-le, attends 10 secondes. Si cela revient souvent, essaie un adaptateur d'une autre puce, par exemple FTDI (conseil, pas essayé).</td></tr>
+<tr><td>{{ui:service.liaison_perdue}}</td><td>L'adaptateur a été débranché, ou s'est endormi.</td><td>Rebranche-le, puis <b>{{ui:action.reconnecter}}</b>. Évite les multiprises USB sans alimentation.</td></tr></table>
+
+<h2 id="arbre">Le port est ouvert, mais le tableau ne répond pas</h2>
+<idx t="voyants du contrôleur"/>
+<p>Choisis d'abord « {{ui:liaison.relecture}} » : en envoi seul, FlapFlap ne pose aucune question.</p>
+<schema src="arbre-liaison" principe="non" alt="Trois questions sur le port, les réglages et la prise ; puis trois cas selon les deux voyants du contrôleur">Du plus simple au plus difficile. Les deux voyants du bas de la carte disent où le message se perd.</schema>
+<remarque titre="Les palettes bougent, mais pas de réponse ?"><p>C'est possible : l'affichage n'emploie que le fil aller. Il manque le fil de retour, broche 2 de la DB9 ([[fig:cable]]). En attendant, tu peux rester en envoi seul.</p></remarque>
+
+<h2 id="fils">Câble ou adaptateur ?</h2>
+<idx t="câble"/>
+<ol class="etapes"><li>Essaie un autre adaptateur USB, sans rien changer d'autre.</li>
+<li>Si rien ne change, mets le tableau <b>hors tension</b> et débranche le câble des deux côtés.</li>
+<li>Contrôle chaque fil au multimètre, d'une prise à l'autre ([[fig:cable]]).</li></ol>
+<voir><p>Le courant passe dans les quatre fils et dans les pontages, nulle part ailleurs.</p></voir>
+<sinon><p>Un fil coupé ou deux fils en contact : refais ce câble.</p></sinon>
+<p>Tu as le code source de FlapFlap ? <code>py outils/tester_cable.py --port COM5</code> essaie l'adaptateur et le câble, débranché du COTAP-I, broches 2 et 3 reliées à son bout. <span class="sim">pas encore essayé avec un vrai câble</span></p>
+
+<h2 id="adresse">Le tableau a une autre adresse</h2>
+<idx t="adresse du tableau"/>
+<p>À Sierre, le contrôleur a l'adresse 020. Un autre peut être réglé autrement.</p>
+<ol class="etapes"><li>Connecte-toi avec relecture.</li><li>Dans {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}, clique sur <b>{{ui:parametres.chercher}}</b>. Laisse finir : 45 secondes environ.</li></ol>
+<voir><p>Le journal écrit « Tableau trouvé à l'adresse… », et FlapFlap garde cette adresse. Après cela, ne clique plus sur <b>{{ui:verifie.revenir}}</b> : ce bouton remettrait 020.</p></voir>
+<sinon><p>« {{ui:service.aucun_tableau}} » Remets les valeurs vérifiées, puis reprends la [[fig:arbre-liaison]].</p></sinon>

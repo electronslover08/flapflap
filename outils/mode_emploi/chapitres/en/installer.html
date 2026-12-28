@@ -1,0 +1,37 @@
+<chapitre sous="Once per PC, without administrator rights.">
+<avant><ul><li>A PC with Windows 10 or 11.</li><li>The Internet, for the time of the download.</li></ul></avant>
+<h2 id="telecharger">Downloading</h2>
+<idx t="installation"/>
+<ol class="etapes"><li>Open your browser (Edge, Chrome, Firefox).</li>
+<li>Go to <code>github.com/electronslover08/flapflap/releases/latest</code>.</li>
+<li>At the bottom of the page, under “Assets” (the files), click <code>FLAPFLAP_{{VERSION}}_x64-setup.exe</code>. The number may be more recent.</li></ol>
+<voir><p>The file is in the <b>Downloads</b> folder of the PC.</p></voir>
+
+<h2 id="installation">Installing</h2>
+<ol class="etapes"><li>Close FlapFlap if it is already open.</li>
+<li>Press <kbd>Windows</kbd> <kbd>E</kbd>, then click <b>Downloads</b> on the left.</li>
+<li>Double-click the downloaded file.</li>
+<li>Choose the language, then carry on to the end.</li></ol>
+<attention titre="Windows warns about the program"><p>Windows may show a warning because the program has no paid signature. The button to continue is hidden: first open the details of the warning, then ask to run the program anyway. Only do this for a file taken from the address above.</p></attention>
+<voir><p>Press the <kbd>Windows</kbd> key and type “flap”: <b>FLAPFLAP</b> appears. Open it: the assistant starts ([[premier]]).</p></voir>
+<sinon><p>Nothing in the menu: run the downloaded file again and read its last message.</p></sinon>
+
+<h2 id="maj">Updating</h2>
+<idx t="update"/>
+<p>The first time it starts, FlapFlap asks: “{{ui:maj.question}}”</p>
+<ul><li><b>{{ui:maj.accepter}}</b>: it looks on GitHub at every startup.</li>
+<li><b>{{ui:maj.refuser}}</b>: it never looks by itself. The <b>{{ui:maj.chercher}}</b> button stays in {{ui:entete.parametres}} &gt; {{ui:parametres.mises_a_jour}}.</li></ul>
+<p>When a version is found, a banner opens at the top of the window.</p>
+<vue src="maj-disponible" y="80" h="76" alt="Banner announcing a new version, with the Install and Later buttons">The banner for a new version. <b>{{ui:maj.nouveautes}}</b> shows what changes.</vue>
+<ol class="etapes"><li>Finish what you are doing with the board or the modules.</li>
+<li>Click <b>{{ui:maj.installer}}</b>, or <b>{{ui:maj.plus_tard}}</b> to keep your version.</li>
+<li>FlapFlap downloads the file, closes, installs itself and opens again. Do not touch anything.</li>
+<li>Click <b>{{ui:liaison.connecter}}</b> again.</li></ol>
+<voir><p>{{ui:entete.parametres}} &gt; {{ui:parametres.apropos}} shows the new version. Your settings are kept.</p></voir>
+<sinon><p>FlapFlap explains why at the bottom of the window ([[messages.maj]]). Nothing is installed without your click, and a file that is not signed by FlapFlap is refused.</p></sinon>
+
+<h2 id="desinstaller">Uninstalling</h2>
+<idx t="uninstalling"/>
+<ol class="etapes"><li>Open the Windows Settings, then <b>Apps</b>.</li>
+<li>Find <b>FLAPFLAP</b> in the list and click <b>Uninstall</b>.</li></ol>
+<p>The folder <code>%APPDATA%\FlapFlap</code> stays on the PC: it contains your settings, the imported boards and the module backups ([[fichiers]]). Keep it if you plan to install FlapFlap again. <span class="sim">read in the installer, not tried</span></p>

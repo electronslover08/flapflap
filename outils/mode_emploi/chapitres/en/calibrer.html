@@ -1,0 +1,44 @@
+<chapitre sous="Telling the module which flap is really visible.">
+<idx t="calibrating"/>
+<avant><ul><li>The type and address of the module are right ([[reparer]]).</li><li>The motor runs smoothly, without vibrating or stalling.</li><li>The module is on its own, unless it is 007 ([[reparer.isoler]]).</li><li>You are in front of the board, with the PC.</li></ul></avant>
+<avertissement titre="See it through to the end"><p>As soon as you accept the first write, the old calibration is lost. <span class="vrai">tried on three modules: Minute, Via 2, Destination</span></p></avertissement>
+<schema src="calibration" alt="Five pictures: one full turn, a printed flap with STEP, the drop with PULSE, the number, the check">Calibration in five actions.</schema>
+
+<h2 id="identifier">Identifying the module</h2>
+<ol class="etapes"><li>Run a search, click the line of the module, then choose its place in <b>{{ui:palinc.module_sierre}}</b>.</li>
+<li>Click <b>{{ui:palinc.suivant}}</b>: FlapFlap reads the module and fills in the boxes.</li>
+<li>Check boxes 3, 4 and 6. For a {{ui:module.retard}} module of type 01, box 3 stays unticked. Do not change box 5: no serial number has ever been written to a real module.</li>
+<li>Click <b>{{ui:palinc.suivant}}</b> again. The module makes one full turn.</li></ol>
+<sinon><p>A window offers to write something other than expected: <b>{{ui:commun.annuler}}</b>, then correct the boxes.</p></sinon>
+<vue src="calibrer-tourner" x="12" y="80" w="640" h="262" larg="62" alt="Turn the flaps step">The module has made one turn. Carry on with <b>{{ui:palinc.suivant}}</b>.</vue>
+
+<h2 id="regler">Setting the zero</h2>
+<idx t="PULSE"/><idx t="zero of a module"/>
+<ol class="etapes"><li>Click <b>{{ui:palinc.suivant}}</b>, read the confirmation and accept. The module turns, then moves on by three flaps: 30 seconds at most.</li>
+<li>Click <b>STEP</b> until you see a <b>printed</b> flap, then <b>{{ui:palinc.suivant}}</b>.</li>
+<li>Click <b>PULSE</b>, one click at a time, until a flap <b>drops</b>.</li>
+<li>Type the <b>number of the flap you see after the drop</b> ([[palettes]]). The text written next to it must be the one you see.</li>
+<li>Click <b>{{ui:palinc.suivant}}</b>, read the number again, accept. The module goes back to position 0.</li>
+<li>Click <b>PULSE</b> until the next drop, counting the clicks.</li></ol>
+<voir><p>7 to 11 clicks for a module with 62 positions, 8 to 12 for a module with 40.</p></voir>
+<sinon><p>Outside these limits: click <b>{{ui:palinc.precedent}}</b> and start again.</p></sinon>
+<div class="deux"><vue src="calibrer-palette" x="12" y="80" w="640" h="450" alt="Typing the number of the visible flap">The number of the visible flap.</vue>
+<vue src="calibrer-fin" x="12" y="80" w="640" h="450" alt="End of the calibration and number of clicks">After the second drop.</vue></div>
+<attention titre="The number is not always the text"><ul><li><b>{{ui:module.minute}}</b>: flap 0 shows “{{palette:minute:0}}”. For “{{palette:minute:6}}”, type 6; for “{{palette:minute:37}}”, type 37.</li>
+<li><b>{{ui:module.destination}}</b>: flap 0 is empty, flap 1 shows “{{palette:destination:1}}”, flap 14 “{{palette:destination:14}}”.</li></ul></attention>
+
+<h2 id="noter">Noting the result</h2>
+<idx t="Palinc.log"/>
+<p>The <b>{{ui:palinc.nom05}}</b> step adds a line to the <code>Palinc.log</code> file: date, serial number, type, address, number of clicks, currents, remark. It is optional: <b>{{ui:palinc.ne_pas_protocoler}}</b> skips it. The currents are measured with an ammeter on the 30 V; FlapFlap does not measure them.</p>
+
+<h2 id="controler">Checking</h2>
+<ol class="etapes"><li>Go to a few positions far apart with <b>{{ui:palinc.aller}}</b> and compare each flap with the text. Only your eye can judge: the module always thinks it is right.</li>
+<li>Set the 30 V supply to 0 for one minute, then to 1.</li>
+<li>Send a display.</li></ol>
+<voir><p>The flaps are still right after the power cut. <span class="vrai">{{t:essaye}}</span></p></voir>
+
+<h2 id="cavalier">Two special cases</h2>
+<idx t="Jumper Test"/><idx t="module bus"/>
+<table class="cle"><thead><tr><th style="width:56mm">Box or choice</th><th>Good to know</th></tr></thead>
+<tr><td>{{ui:palinc.cavalier}}</td><td>Tick it only if you have fitted this jumper on the module's circuit board. An extra step asks you to remove it, with the 30 V off. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.p00.direct}}</td><td>Needs another adapter, and the controller card removed. Not needed if the controller works. Writing is blocked there. <span class="sim">{{t:simule}}</span></td></tr></table>

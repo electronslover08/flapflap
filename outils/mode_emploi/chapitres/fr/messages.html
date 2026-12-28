@@ -1,0 +1,127 @@
+<chapitre sous="Ce que FlapFlap écrit, ce que cela veut dire, et quoi faire.">
+<idx t="messages"/>
+<p>Le dernier message est en bas de la fenêtre, les autres dans le journal. Ceux de la connexion sont au [[panne-liaison]].</p>
+
+<h2 id="alertes">Alertes du tableau</h2>
+<idx t="alerte"/><idx t="mode TEST"/><idx t="parité"/>
+<table class="panne"><thead><tr><th>Message</th><th>Ce qu'il veut dire</th><th>Que faire</th></tr></thead>
+<tr><td>{{ui:cotapi.alerte.test}}</td><td>Le contrôleur reçoit le texte et l'ignore.</td><td>Mets l'interrupteur de la carte en bas, puis renvoie.</td></tr>
+<tr><td>{{ui:cotapi.alerte.bleu}}</td><td>Une entrée du contrôleur force tout le tableau au bleu.</td><td>Hors tension, vérifie que rien n'est relié à ces entrées.</td></tr>
+<tr><td>{{ui:cotapi.alerte.parite}}</td><td>Le format ne correspond pas.</td><td>{{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}, <b>{{ui:verifie.revenir}}</b>.</td></tr>
+<tr><td>{{ui:cotapi.alerte.trame}}</td><td>La vitesse ne correspond pas.</td><td>De même. Avec un câble RS232, les fils A et B n'existent pas : ignore ce point.</td></tr>
+<tr><td>{{ui:cotapi.alerte.transmission}}</td><td>Un message est arrivé abîmé.</td><td>De même. Si l'alerte revient de temps en temps, contrôle le câble.</td></tr>
+<tr><td>{{ui:cotapi.s0.ad}}</td><td>À Sierre, le contrôleur cherche une deuxième face qui n'existe pas.</td><td>Regarde R1 dans le journal. Face 1 toute à 0 : rien à faire. Un 1 sur la face 1 : [[panne-module]].</td></tr>
+<tr><td>{{ui:cotapi.s0.to}}</td><td>Le PC s'est tu trop longtemps.</td><td>Renvoie l'affichage, et garde-le ([[apres.maintien]]).</td></tr></table>
+
+<h2 id="affichage">Envoi et relecture</h2>
+<table class="panne"><thead><tr><th>Message</th><th>Ce qu'il veut dire</th><th>Que faire</th></tr></thead>
+<tr><td>{{ui:service.palettes_en_place}}</td><td>Tout est arrivé.</td><td>Rien.</td></tr>
+<tr><td>{{ui:service.palette_mal_placee}}</td><td>Un module n'est pas arrivé.</td><td>Relis, renvoie, puis [[panne-module]].</td></tr>
+<tr><td>{{ui:service.pas_de_reponse|adresse=020}}</td><td>Le tableau n'a pas répondu. L'affichage a pu partir quand même.</td><td>[[panne-liaison.arbre]].</td></tr>
+<tr><td>{{ui:service.envoi_seul}}</td><td>Tu as demandé une lecture en envoi seul.</td><td>Choisis « {{ui:liaison.relecture}} ».</td></tr>
+<tr><td>{{ui:service.maintien_renvoi}}</td><td>Le maintien fait son travail.</td><td>Rien.</td></tr>
+<tr><td>{{ui:service.veille|duree=30}}</td><td>La durée que tu as choisie est finie.</td><td>Renvoie, ou change la durée ([[apres.veille]]).</td></tr>
+<tr><td>{{ui:service.veille_sans_bini|raison=…}}</td><td>La raison est écrite à la fin.</td><td>[[bleu-bini.grise]].</td></tr>
+<tr><td>{{ui:service.affichage_oublie}}</td><td>Tu as recoché {{ui:parametres.maintenir}} trop tard.</td><td>Renvoie ton affichage.</td></tr>
+<tr><td>{{ui:service.attendre_fin}}</td><td>Une seule action à la fois.</td><td>Attends, ou arrête la recherche.</td></tr>
+<tr><td>{{ui:affichage.aide_modules}}</td><td>Tu es connecté depuis la vue {{ui:vue.modules}}.</td><td>Déconnecte-toi, puis connecte-toi depuis la vue {{ui:vue.affichage}}.</td></tr></table>
+
+<h2 id="tableaux">Gare, tableau, catalogue</h2>
+<idx t="catalogue"/><idx t="import refusé"/>
+<table class="panne"><thead><tr><th>Message</th><th>Ce qu'il veut dire</th><th>Que faire</th></tr></thead>
+<tr><td>{{ui:panneau.aucun_choisi}}</td><td>FlapFlap ne sait pas à quel tableau il parle.</td><td>[[panneau.introuvable]].</td></tr>
+<tr><td>{{ui:panneau.reimporte}}</td><td>L'ancien fichier sert encore.</td><td>[[panneau.importer]], étape 4.</td></tr>
+<tr><td>{{ui:panneau.introuvable|id=…}}</td><td>Le fichier de ce tableau a disparu ou n'est plus lisible.</td><td>Réimporte le catalogue si le fichier manque, puis choisis la gare une nouvelle fois.</td></tr>
+<tr><td>{{ui:panneau.ordre_a_confirmer}}</td><td>L'ordre des modules ou leur nombre de palettes est supposé.</td><td>Confirme, puis compare chaque module ([[panneau.ordre]]).</td></tr>
+<tr><td>{{ui:panneau.r4_different|lue=…|attendue=…}}</td><td>Le tableau n'annonce pas les mêmes modules.</td><td>Choisis la bonne gare, la bonne voie ou le bon type.</td></tr>
+<tr><td>{{ui:panneau.r4_longueur|lus=7|attendus=8}}</td><td>Le nombre de modules diffère.</td><td>Choisis la bonne gare, la bonne voie ou le bon type.</td></tr>
+<tr><td>{{ui:panneau.deconnecter_dabord}}</td><td>On ne change pas de tableau en cours de liaison.</td><td><b>{{ui:liaison.deconnecter}}</b>, puis choisis.</td></tr>
+<tr><td>{{ui:panneau.sans_textes}}</td><td>Tu peux envoyer des numéros, pas choisir un texte.</td><td>[[panneau.sans-textes]].</td></tr>
+<tr><td>{{ui:panneau.obsolete_inconnue|gare=…|position=…|module=…}}</td><td>Le catalogue a changé depuis ton choix.</td><td>Rien : ce choix est oublié.</td></tr></table>
+<h3>Un fichier du catalogue est refusé</h3>
+<p>FlapFlap nomme le fichier et la raison. Les autres fichiers sont importés quand même.</p>
+<table class="cle"><thead><tr><th style="width:84mm">Raison</th><th>Que faire</th></tr></thead>
+<tr><td>{{ui:panneau.erreur.contenu}}, {{ui:panneau.erreur.champ|champ=…}}, {{ui:panneau.erreur.taille|octets=…|max=…}}</td><td>Le fichier est incomplet, ou ce n'est pas un tableau. Demande-le de nouveau à la personne qui te l'a donné.</td></tr>
+<tr><td>{{ui:panneau.erreur.schema|recu=2|connu=1}}</td><td>Le fichier est plus récent que FlapFlap : installe la dernière version.</td></tr>
+<tr><td>{{ui:panneau.erreur.nom_fichier|attendu=…}}</td><td>Redonne au fichier le nom indiqué.</td></tr>
+<tr><td>{{ui:panneau.erreur.double|id=…}}, {{ui:panneau.erreur.reserve|id=…}}</td><td>Ce nom est déjà pris, ou interdit. Garde un seul fichier, ou demandes-en un avec un autre identifiant.</td></tr>
+<tr><td>{{ui:panneau.erreur.type|type_panneau=…}}</td><td>FlapFlap ne sait pas piloter ce type ([[pareil]]).</td></tr>
+<tr><td>{{ui:panneau.erreur.aucun_fichier}}</td><td>Choisis le dossier qui contient les fichiers, pas celui d'au-dessus.</td></tr>
+<tr><td>Un nombre de modules, une position ou une palette que FlapFlap refuse</td><td>Le contenu se contredit. Ne corrige pas au hasard : une erreur enverrait de mauvais textes.</td></tr></table>
+
+<h2 id="gare">Comme en gare</h2>
+<idx t="horaire injoignable"/>
+<table class="panne"><thead><tr><th>Message</th><th>Ce qu'il veut dire</th><th>Que faire</th></tr></thead>
+<tr><td>{{ui:gare.apercu}}</td><td>Le suivi marche, mais rien ne part.</td><td>Connecte-toi : l'envoi suit.</td></tr>
+<tr><td>{{ui:gare.en_attente}}</td><td>Les palettes tournent encore.</td><td>Attends quelques secondes.</td></tr>
+<tr><td>{{ui:gare.aucun_train_avant|voie=3|heure=23:59}}</td><td>L'horaire n'a rien sur cette voie.</td><td>Vérifie la voie. La nuit, c'est normal.</td></tr>
+<tr><td>{{ui:gare.pas_temps_reel}}</td><td>Le retard n'est pas publié.</td><td>Rien.</td></tr>
+<tr><td>{{ui:gare.sans_palette|module=…|texte=…}}</td><td>Ce texte n'est pas imprimé.</td><td>Rien : le module reste au bleu.</td></tr>
+<tr><td>{{ui:gare.destination_passee|texte=…}}</td><td>L'horaire se contredit.</td><td>Rien : FlapFlap préfère le bleu à une erreur.</td></tr>
+<tr><td>{{ui:gare.obsoletes|liste=…}}</td><td>Aucune palette valable n'a ce texte.</td><td>Rien ([[obsoletes.effets]]).</td></tr>
+<tr><td>{{ui:affichage.bini_absent}}</td><td>BINI est impossible.</td><td>Rien : le tableau reste sans BINI.</td></tr>
+<tr><td>{{ui:gare.horloge|minutes=5}}</td><td>L'écart avec l'heure du service dépasse une minute. Le suivi continue, décalé.</td><td>[[gare.horloge]].</td></tr>
+<tr><td>{{ui:gare.hors_ligne}}</td><td>Le PC n'atteint plus le service.</td><td>Vérifie Internet. Le suivi reprend seul.</td></tr>
+<tr><td>{{ui:gare.erreur.reseau|erreur=…}}</td><td>Au lancement, le PC n'atteint pas le service.</td><td>Vérifie Internet et le pare-feu.</td></tr>
+<tr><td>{{ui:gare.erreur.sans_reponse}}</td><td>Le service se tait depuis 30 secondes.</td><td>Rien : FlapFlap réessaie seul.</td></tr>
+<tr><td>{{ui:gare.erreur.http|code=503}}</td><td>Le service est en panne ou refuse la demande.</td><td>Attends quelques minutes.</td></tr>
+<tr><td>{{ui:gare.erreur.reponse|detail=…}}</td><td>Le service a répondu autre chose qu'un horaire.</td><td>Attends quelques minutes. Si cela dure, signale-le ([[fichiers.aide]]).</td></tr>
+<tr><td>{{ui:gare.arrete_manuel}}</td><td>Tu as envoyé autre chose pendant le suivi.</td><td>Relance-le si tu veux.</td></tr></table>
+
+<h2 id="modules">Modules</h2>
+<idx t="écriture refusée"/>
+<table class="panne"><thead><tr><th>Message</th><th>Ce qu'il veut dire</th><th>Que faire</th></tr></thead>
+<tr><td>{{ui:modcot.controleur_muet|adresse=020}}</td><td>C'est la liaison, pas les modules.</td><td>[[panne-liaison]].</td></tr>
+<tr><td>{{ui:modcot.controleur_illisible|adresse=020|octets=…}}</td><td>La réponse arrive abîmée.</td><td>Contrôle le câble, puis les réglages : <b>{{ui:verifie.revenir}}</b>.</td></tr>
+<tr><td>{{ui:modcot.accuse_seul|adresse=004}}</td><td>Le contrôleur répond, le module non.</td><td>[[panne-module.immobile]].</td></tr>
+<tr><td>{{ui:panneau.ecriture_bloquee}}</td><td>Protection de FlapFlap.</td><td>Rien : on n'écrit que sur Sierre.</td></tr>
+<tr><td>{{ui:panneau.module_non_lu}}</td><td>Hors de Sierre, FlapFlap relit le module avant de le faire bouger. Il n'a pas répondu.</td><td>Refais <b>{{ui:palinc.lire}}</b>, puis <b>{{ui:palinc.aller}}</b>.</td></tr>
+<tr><td>{{ui:reparer.recherche_dabord}}</td><td>La recherche manque, ou tu l'as arrêtée.</td><td><b>{{ui:palinc.rechercher}}</b>, jusqu'au bout.</td></tr>
+<tr><td>{{ui:reparer.adresse_plus_haute|autre=007|adresse=004}}</td><td>L'autre module pourrait être touché.</td><td>Isole le module ([[reparer.isoler]]).</td></tr>
+<tr><td>{{ui:reparer.place_occupee|adresse=004}}</td><td>La place est prise.</td><td>Trouve lequel avec STEP, et change d'abord son adresse, seul branché.</td></tr>
+<tr><td>{{ui:reparer.rien_a_faire|adresse=004|code=42}}</td><td>Le type et l'adresse sont bons.</td><td>Calibre, ou cherche une cause mécanique.</td></tr>
+<tr><td>{{ui:reparer.illisible|adresse=004}}</td><td>Le module n'a pas répondu à toutes les questions.</td><td>Refais <b>{{ui:palinc.lire}}</b>. Si cela dure, isole-le.</td></tr>
+<tr><td>{{ui:reparer.adresse_incoherente|adresse=004|lue=…}}</td><td>Deux modules répondent peut-être ensemble.</td><td>Isole le module ([[reparer.isoler]]).</td></tr>
+<tr><td>{{ui:reparer.table_douteuse|module=…|lu=…|attendu=42}}</td><td>Ce tableau ne ressemble pas à celui de Sierre.</td><td>N'écris rien. Compare les types avec la [[fig:adresses]].</td></tr>
+<tr><td>{{ui:reparer.change|adresse=004}}</td><td>Le module a changé entre la lecture et l'écriture.</td><td>Refais une recherche, puis recommence.</td></tr>
+<tr><td>{{ui:assistant.type_different|adresse=004|annonce=42|nb=40|attendu=41}}</td><td>La case 4 ne correspond pas au module.</td><td>Corrige la case. Si c'est le module qui a tort, répare-le ([[reparer]]).</td></tr>
+<tr><td>{{ui:assistant.adresse_occupee|adresse=004}}</td><td>La place est prise, pendant la calibration.</td><td>Remets l'adresse du module dans la case 6, ou libère la place.</td></tr>
+<tr><td>{{ui:reparer.type_refuse|adresse=004|lu=…|attendu=42}}</td><td>FlapFlap a relu une autre valeur et s'est arrêté.</td><td>Ne recommence pas tout de suite. Garde le journal, puis refais une recherche.</td></tr>
+<tr><td>{{ui:reparer.adresse_refusee|adresse=004}}</td><td>FlapFlap n'a pas retrouvé le module à son adresse, et s'est arrêté.</td><td>Ne recommence pas tout de suite. Garde le journal, puis refais une recherche.</td></tr>
+<tr><td>{{ui:reparer.autre_change|avant=…|apres=…}}</td><td>L'écriture a pu toucher un autre module.</td><td>N'écris plus rien. Refais une recherche et compare avec tes sauvegardes.</td></tr>
+<tr><td>{{ui:programmer.table_refusee|element=…|lu=…|attendu=…}}</td><td>La table de calibration est peut-être incomplète.</td><td>Refais la calibration guidée ([[calibrer]]).</td></tr>
+<tr><td>{{ui:programmer.table_incomplete|adresse=004}}</td><td>Cette carte ne laisse pas lire sa table. C'est le cas à Sierre.</td><td>Rien : emploie la calibration guidée.</td></tr>
+<tr><td>{{ui:reparer.sauvegarde_impossible|chemin=…|erreur=…}}</td><td>Pas de sauvegarde, donc pas d'écriture.</td><td>Vérifie la place sur le disque et l'accès au dossier.</td></tr></table>
+
+<h2 id="maj">Mises à jour</h2>
+<idx t="mise à jour"/>
+<table class="panne"><thead><tr><th>Message</th><th>Ce qu'il veut dire</th><th>Que faire</th></tr></thead>
+<tr><td>{{ui:maj.erreur.reseau|erreur=…}}</td><td>Pas d'Internet, ou GitHub est bloqué.</td><td>Vérifie Internet et le pare-feu. FlapFlap marche sans.</td></tr>
+<tr><td>{{ui:maj.erreur.annonce|erreur=…}}</td><td>La nouvelle version est mal publiée.</td><td>Réessaie plus tard.</td></tr>
+<tr><td>{{ui:maj.erreur.signature|erreur=…}}</td><td>Le fichier reçu n'est pas le bon.</td><td>Ne l'installe pas à la main. Signale-le ([[fichiers.aide]]).</td></tr>
+<tr><td>{{ui:maj.attendre_fin}}</td><td>FlapFlap ne coupe pas une opération.</td><td>Attends la fin.</td></tr>
+<tr><td>{{ui:maj.modules_connectes}}</td><td>De même, dans la vue {{ui:vue.modules}}.</td><td>Finis, puis déconnecte-toi.</td></tr>
+<tr><td>{{ui:maj.erreur.simulateur}}</td><td>Tu es en simulateur.</td><td>Reviens au vrai matériel.</td></tr></table>
+
+<h2 id="reglages">Réglages et fichiers</h2>
+<idx t="réglages perdus"/>
+<table class="panne"><thead><tr><th>Message</th><th>Ce qu'il veut dire</th><th>Que faire</th></tr></thead>
+<tr><td>{{ui:preferences.illisible|detail=…|sauvegarde=…}}</td><td>Le fichier est abîmé. FlapFlap repart des valeurs d'origine, mais ne devine pas ton tableau : les envois sont bloqués.</td><td>Choisis ton tableau ([[panneau.introuvable]]), puis refais tes réglages, ou importe un export. L'ancien fichier est gardé à côté.</td></tr>
+<tr><td>{{ui:reglages.illisible|erreur=…}}</td><td>De même, pour le port et la composition.</td><td>Choisis le port et recompose.</td></tr>
+<tr><td>{{ui:preferences.invalide|cle=…|valeur=…|defaut=…}}</td><td>Un seul réglage est faux dans le fichier.</td><td>Refais ce réglage si la valeur d'origine ne te convient pas.</td></tr>
+<tr><td>{{ui:preferences.futur|detail=…|sauvegarde=…}}</td><td>Une version plus récente l'a écrit. Les envois sont bloqués.</td><td>Installe la dernière version, ou choisis ton tableau de nouveau.</td></tr>
+<tr><td>{{ui:preferences.non_enregistrees|chemin=…|erreur=…}}</td><td>Tes choix seront perdus à la fermeture.</td><td>Vérifie la place sur le disque et l'accès au dossier.</td></tr>
+<tr><td>{{ui:panneau.choix_non_enregistre|raison=…}}</td><td>Un autre programme tient le fichier des préférences, ou le disque est plein. Rien n'a changé.</td><td>Attends un instant, puis clique de nouveau sur <b>{{ui:panneau.choisir}}</b>. Toujours pareil : vérifie la place sur le disque et l'accès au dossier.</td></tr>
+<tr><td>{{ui:preferences.sans_verrou|chemin=…|erreur=…}}</td><td>Tes choix sont enregistrés. Mais deux fenêtres FlapFlap ouvertes pourraient effacer les choix l'une de l'autre.</td><td>N'ouvre qu'un FlapFlap. Pour réparer : ferme toutes les fenêtres FlapFlap, puis supprime ce fichier vide, il sera refait.</td></tr>
+<tr><td>{{ui:preferences.refusee|cle=…}}</td><td>Ce choix-là n'est pas gardé.</td><td>Refais-le. S'il est encore refusé : [[fichiers.aide]].</td></tr>
+<tr><td>{{ui:commande.reglages_non_enregistres|chemin=…|erreur=…}}</td><td>Le port et la composition seront perdus à la fermeture.</td><td>Vérifie la place sur le disque et l'accès au dossier.</td></tr>
+<tr><td>{{ui:export.erreur.format|attendu=…}}</td><td>Ce n'est pas un export de FlapFlap.</td><td>Choisis un autre fichier.</td></tr>
+<tr><td>{{ui:export.erreur.version_future|version=2}}</td><td>L'autre PC a un FlapFlap plus récent.</td><td>Mets celui-ci à jour.</td></tr></table>
+
+<h2 id="logiciel">Sans message, mais étrange</h2>
+<table class="panne"><thead><tr><th>Ce que tu vois</th><th>Pourquoi</th><th>Que faire</th></tr></thead>
+<tr><td>« {{ui:simulateur.badge}} » en haut de la fenêtre</td><td>FlapFlap parle à un tableau simulé.</td><td>{{ui:entete.parametres}} &gt; {{ui:parametres.avance}}, <b>{{ui:simulateur.relancer.vers_materiel}}</b>.</td></tr>
+<tr><td>Un deuxième clic n'ouvre pas de deuxième fenêtre</td><td>Avec le vrai matériel, FlapFlap ne s'ouvre qu'une fois, pour protéger le port.</td><td>Reprends la fenêtre déjà ouverte.</td></tr>
+<tr><td>« {{ui:liaison.connecter}} » reste gris</td><td>Une opération est en cours, ou aucun tableau n'est choisi.</td><td>Attends la fin, ou <b>{{ui:commun.arreter}}</b> si c'est une recherche. Sinon, choisis ton tableau ([[panneau]]).</td></tr>
+<tr><td>La langue n'est pas la bonne</td><td>Elle suit celle de Windows.</td><td>Paramètres, première page, premier réglage.</td></tr>
+<tr><td>FlapFlap se ferme tout seul</td><td>C'est un plantage.</td><td>Relance-le. Joins <code>crash.txt</code> à ta demande d'aide.</td></tr></table>

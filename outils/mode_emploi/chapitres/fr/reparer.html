@@ -1,0 +1,50 @@
+<chapitre sous="Remettre le type et l'adresse. Ces opérations écrivent dans la mémoire du module.">
+<idx t="réparer un module"/>
+<avertissement titre="Pour le tableau de Sierre seulement"><p>FlapFlap n'écrit que dans un tableau dont le plan d'adressage est prouvé. Pour tous les autres, le bouton <b>{{ui:palinc.reparer}}</b> reste gris.</p></avertissement>
+<h2 id="quoi">Que faut-il faire ?</h2>
+<table class="cle"><thead><tr><th style="width:86mm">Ce que tu vois</th><th>Opération</th></tr></thead>
+<tr><td>Le module n'est pas à son adresse, ou son type est faux</td><td><b>Réparer</b> ([[reparer.remettre]])</td></tr>
+<tr><td>Adresse et type justes, mais toujours le même décalage</td><td><b>Calibrer</b> ([[calibrer]])</td></tr>
+<tr><td>Une carte électronique a été remplacée</td><td><b>Réparer</b>, puis <b>calibrer</b> ([[reparer.carte]])</td></tr>
+<tr><td>Deux modules montrent leur texte l'un à la place de l'autre</td><td>Confirmer avec STEP, puis <b>réparer</b> chacun, seul branché, à sa vraie place</td></tr>
+<tr><td>Le moteur vibre ou cale</td><td>Contrôler d'abord le <b>type</b>. Ne calibre jamais un moteur qui cale : son zéro serait faux.</td></tr></table>
+
+<h2 id="protections">Ce que FlapFlap contrôle pour toi</h2>
+<ul><li>Il exige une <b>recherche complète</b> depuis la connexion.</li>
+<li>Avant chaque écriture, il relit le module, enregistre une sauvegarde et montre le message exact. <b>{{ui:commun.annuler}} ferme la fenêtre sans rien écrire.</b></li>
+<li>Après chaque écriture d'un réglage, il relit et s'arrête au premier écart. Il ne recommence jamais tout seul.</li>
+<li>Il refuse d'écrire si un module branché a une <b>adresse plus haute</b> : il pourrait être touché aussi.</li></ul>
+
+<h2 id="isoler">Isoler un module</h2>
+<idx t="isoler un module"/>
+<schema src="isoler" alt="Tableau complet : seul le module 007 peut être réglé. Pour le 004, les sept autres sont débranchés">À cause de la dernière règle, un module se règle seul branché, sauf {{ui:module.destination}} (007).</schema>
+<ol class="etapes"><li>Mets le tableau <b>hors tension</b>, avec les trois contrôles de la [[fig:hors-tension]].</li>
+<li><b>Prends une photo</b> du câblage avant de toucher quoi que ce soit.</li>
+<li>Débranche la prise à 4 fils de tous les autres modules.</li>
+<li>Remets la tension.</li>
+<li>Vue {{ui:vue.modules}} : <b>{{ui:palinc.demarrer}}</b>, puis <b>{{ui:palinc.rechercher}}</b>. Compte 8 minutes et laisse finir.</li></ol>
+<voir><p>Une seule ligne dans le tableau des modules. <span class="vrai">{{t:essaye}}</span></p></voir>
+
+<h2 id="remettre">Remettre le type et l'adresse</h2>
+<avant><ul><li>Une recherche complète vient de finir.</li><li>Le module est isolé, ou c'est le 007.</li></ul></avant>
+<div class="deux g"><div><ol class="etapes"><li>Clique sur la ligne du module.</li>
+<li>Dans <b>{{ui:palinc.module_sierre}}</b>, choisis <b>la place où il est monté</b>.</li>
+<li>Clique sur <b>{{ui:palinc.reparer}}</b>. La sauvegarde prend une minute au plus.</li>
+<li>Lis la fenêtre : le type et l'adresse doivent être ceux de la [[fig:adresses]].</li>
+<li>Clique sur <b>{{ui:reparer.confirmer.titre}}</b>. Ne coupe rien pendant l'écriture.</li>
+<li>Attends le message « Réparation relue et juste ».</li>
+<li>Mets le bloc 30 V sur 0 une minute, puis sur 1, et envoie un affichage.</li></ol></div>
+<vue src="modules-reparer" x="309" y="94" w="482" h="543" alt="La fenêtre de confirmation avant l'écriture">La confirmation, avant d'écrire.</vue></div>
+<voir><p>Le module montre le même texte que l'aperçu. <span class="vrai">{{t:essaye}}</span></p></voir>
+<sinon><p>« Rien n'a été écrit » : FlapFlap a refusé, et dit pourquoi ([[messages.modules]]). Un texte toujours décalé : calibre ce module.</p></sinon>
+<avertissement titre="Exception : {{ui:module.retard}}"><p>FlapFlap prévoit le type 41. À Sierre, ce module répond 01 et marche. Si le tien marche en 01 et que la fenêtre propose « Type 41 », clique sur <b>{{ui:commun.annuler}}</b>.</p></avertissement>
+
+<h2 id="carte">Remplacer une carte électronique</h2>
+<idx t="carte électronique"/>
+<ol class="etapes"><li><b>Hors tension</b>, monte la carte et laisse <b>ce module seul branché</b>. Une carte d'occasion garde l'adresse de son ancien tableau.</li>
+<li>Remets la tension, fais une recherche, puis <b>répare</b> le module.</li>
+<li>Mets le bloc 30 V sur 0 une minute, puis sur 1. Le moteur doit tourner rond, sans vibrer.</li>
+<li><b>Calibre</b> le module ([[calibrer]]) : la carte connaît encore le zéro de son ancien rouleau.</li>
+<li>Hors tension, rebranche tous les modules.</li>
+<li>Remets la tension et refais une recherche : les huit doivent répondre.</li>
+<li>Écris le numéro de série et la place sur l'étiquette du module et dans l'[[fiche]].</li></ol>

@@ -1,0 +1,52 @@
+<chapitre sous="Il tabellone segue da solo il prossimo treno del tuo binario.">
+<idx t="Come in stazione"/><idx t="orario"/>
+<avant><ul><li>Il tabellone giusto e il binario giusto sono scelti ([[panneau]]), e i loro testi sono noti.</li><li>Il PC ha accesso a Internet.</li><li>FlapFlap è connesso al tabellone. Altrimenti: solo anteprima, poi invio appena c'è la connessione.</li><li>L'orologio del PC è giusto ([[gare.horloge]]).</li></ul></avant>
+<p>FlapFlap legge l'orario ufficiale, sceglie il prossimo treno del binario, compone le palette e le invia. Ricomincia a ogni cambiamento. <span class="sim">{{t:simule}}</span></p>
+
+<h2 id="lancer">Avviare e interrompere</h2>
+<ol class="etapes"><li>Clicca su <b>{{ui:gare.bouton}}</b>. Prima di questo clic non viene richiesto alcun dato.</li>
+<li>Aspetta qualche secondo: «{{ui:gare.chargement}}».</li>
+<li>Per finire, clicca su <b>{{ui:gare.arreter}}</b>. Il tabellone conserva quello che mostra ([[apres.veille]]).</li></ol>
+<vue src="comme-en-gare" alt="Seguito in corso: il treno, il suo stato, l'ora di aggiornamento e il pulsante Interrompi il seguito">Il seguito, qui con il simulatore e un treno registrato. La tua composizione resta sotto, senza cambiare.</vue>
+<voir><p>Il riquadro indica il treno: linea, ora, destinazione, ritardo. L'anteprima porta il titolo «{{ui:apercu.comme_gare}}».</p></voir>
+<sinon><p>Il riquadro dice perché: [[messages.gare]].</p></sinon>
+<remarque titre="Un comando a mano ha la precedenza"><p><b>{{ui:affichage.envoyer}}</b>, <b>{{ui:affichage.effacer}}</b>, <b>{{ui:affichage.bini}}</b> e <b>{{ui:liaison.deconnecter}}</b> interrompono il seguito, anche se il comando non riesce. Lo stesso vale per il pulsante <b>{{ui:assistant.tester}}</b> della procedura guidata. <b>{{ui:affichage.lire_etat}}</b> non lo interrompe. Durante il seguito, la visualizzazione è sempre mantenuta.</p></remarque>
+
+<h2 id="montre">Che cosa mostra il tabellone</h2>
+<table class="cle"><thead><tr><th style="width:48mm">Situazione</th><th>Sul tabellone</th></tr></thead>
+<tr><td>Treno normale</td><td>La prossima partenza del binario, fino al minuto dopo la partenza. Poi la successiva.</td></tr>
+<tr><td>Treno in ritardo</td><td>L'ora prevista e la paletta di ritardo più vicina. Il riquadro indica il ritardo esatto.</td></tr>
+<tr><td>Treno in anticipo</td><td>Resta visualizzato fino alla sua ora prevista.</td></tr>
+<tr><td>{{ui:gare.pas_temps_reel}}</td><td>Il ritardo è sconosciuto, il che non vuol dire «puntuale». Il modulo resta sul blu.</td></tr>
+<tr><td>Treno soppresso</td><td>La paletta che lo annuncia, se il tabellone ne ha una. Il riquadro dice «{{ui:gare.supprime}}».</td></tr>
+<tr><td>Cambio di binario</td><td>Un treno spostato sul tuo binario appare, anche in ritardo. Un treno mandato altrove scompare.</td></tr>
+<tr><td>Treno che finisce qui</td><td>BINI, se l'opzione è spuntata ([[bleu-bini.terminus]]).</td></tr>
+<tr><td>Nessun treno annunciato</td><td>Tutto sul blu.</td></tr></table>
+<p>FlapFlap usa solo palette il cui testo è esattamente quello giusto. Se non ce ne sono, lascia il modulo sul blu e lo dice nel riquadro. Per i moduli via, sceglie le palette che nominano il maggior numero di stazioni del percorso.</p>
+<remarque titre="Non è una copia del tabellone della stazione"><p>FlapFlap ricostruisce la visualizzazione secondo l'orario. Un annuncio fatto a mano in stazione, o un'osservazione, non c'è.</p></remarque>
+
+<h2 id="internet">Che cosa passa da Internet</h2>
+<idx t="Internet"/><idx t="transport.opendata.ch"/><idx t="riservatezza"/>
+<p>L'orario viene dal servizio pubblico <code>transport.opendata.ch</code>. FlapFlap gli invia da una a due richieste al minuto, solo durante il seguito.</p>
+<schema src="comme-gare" alt="Il tuo PC, il servizio orari e il tabellone; che cosa esce, che cosa entra, che cosa resta sul PC">Che cosa esce dal PC, che cosa entra, che cosa resta.</schema>
+<p>Questo servizio conserva le richieste per 30 giorni. I dettagli sono in {{ui:entete.parametres}} &gt; {{ui:parametres.confidentialite}} e nella [[fichiers.donnees]].</p>
+
+<h2 id="panne">Ritardo e interruzione di Internet</h2>
+<idx t="ritardo"/>
+<schema src="retard-panne" alt="Quattro ritardi e la paletta scelta; poi lo svolgimento di un'interruzione di Internet">In alto, la scelta della paletta di ritardo. In basso, un'interruzione di Internet.</schema>
+<p>Durante un'interruzione non devi fare nulla: il seguito riprende da solo. Se il cavo del tabellone è staccato, il seguito continua in anteprima e invia di nuovo il treno alla riconnessione.</p>
+<remarque titre="I ritardi molto grandi"><ul><li>Più di 2 ore di ritardo al momento del clic: FlapFlap non trova il treno.</li><li>Un ritardo annunciato più di 15 minuti dopo l'ora prevista può sfuggire.</li><li>In una stazione molto grande, FlapFlap segue un treno fino a circa 2 h 15 di ritardo.</li></ul></remarque>
+
+<h2 id="horloge">Regolare l'orologio del PC</h2>
+<idx t="orologio del PC"/>
+<p>FlapFlap confronta l'ora del PC con quella del servizio orari. Se la differenza supera un minuto, ti avvisa e continua: «{{ui:gare.horloge|minutes=5}}»</p>
+<ol class="etapes"><li>Apri le impostazioni di Windows, poi la pagina della data e dell'ora.</li>
+<li>Attiva l'opzione che imposta l'ora automaticamente.</li></ol>
+<voir><p>L'avviso scompare in due minuti al massimo.</p></voir>
+<sinon><p>L'ora mostrata sembra giusta, ma la differenza è di un'ora o più: il fuso orario è sbagliato. Si sceglie nella stessa pagina.</p></sinon>
+
+<h2 id="grise">Perché il pulsante è grigio</h2>
+<table class="cle"><thead><tr><th style="width:82mm">Motivo mostrato</th><th>Che cosa fare</th></tr></thead>
+<tr><td>{{ui:gare.erreur.sans_voie}}</td><td>Dai un binario al tuo tabellone, in {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}.</td></tr>
+<tr><td>{{ui:gare.erreur.sans_textes}}</td><td>Importa i testi del tuo tabellone ([[panneau.importer]]).</td></tr>
+<tr><td>{{ui:gare.erreur.sans_api}}</td><td>Nulla: il servizio non conosce questa stazione.</td></tr></table>

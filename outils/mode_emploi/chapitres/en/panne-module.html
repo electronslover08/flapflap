@@ -1,0 +1,37 @@
+<chapitre sous="The whole board works, except one module.">
+<idx t="wrong flap"/>
+<h2 id="arbre">Finding the cause</h2>
+<p>First note what the module shows and what it should show. Do this for three sends: is it always off by the same amount?</p>
+<schema src="arbre-palette" principe="non" alt="Four questions: the module turns endlessly, swap with another one, type, constant offset">Decision tree for a single module.</schema>
+<table class="cle"><thead><tr><th style="width:86mm">Your answer</th><th>Where to go</th></tr></thead>
+<tr><td>Addresses swapped, or wrong type</td><td>[[reparer]]</td></tr>
+<tr><td>Always off by the same amount</td><td>[[calibrer]]</td></tr>
+<tr><td>Off by a random amount, or a motor that stalls</td><td>[[panne-module.mecanique]]</td></tr></table>
+
+<h2 id="immobile">A module never moves</h2>
+<idx t="module not moving"/>
+<ol class="etapes"><li>Look at its field in the composition. “{{ui:cotapi.module_absent}}”: choose a flap and send again.</li>
+<li>Open the {{ui:vue.modules}} view and start a search ([[lire-modules.lister]]).</li>
+<li>It is in the list: click <b>STEP</b> and see whether it moves on by one flap. Outside Sierre, STEP is gray: use <b>{{ui:palinc.aller}}</b>.</li>
+<li>It is not in the list: switch the board's <b>power off</b>, with the three checks in [[fig:hors-tension]], and check its 4-wire connector.</li></ol>
+<voir><p>After you switch the power back on, the module answers the search and follows STEP.</p></voir>
+<sinon><p>Leave this module on its own and search again ([[reparer.isoler]]). If it still does not answer, its circuit board is probably faulty ([[reparer.carte]]).</p></sinon>
+
+<h2 id="recherche">The search gives a strange result</h2>
+<idx t="search for modules"/>
+<table class="panne"><thead><tr><th>What you see</th><th>Why</th><th>What to do</th></tr></thead>
+<tr><td>Some modules are missing</td><td>Connector unplugged, faulty circuit board, or two modules with the same address.</td><td>Let the search finish. Then leave the suspect module on its own.</td></tr>
+<tr><td>An impossible type, such as 03</td><td>Two modules with the same address answer together.</td><td>Do not write anything. With the power off, unplug one of the two, then search again.</td></tr>
+<tr><td>Some values are missing</td><td>The controller is probably still busy after a display. This is a guess.</td><td>Disconnect, set the 30 V supply to 0 then to 1, and search before you display anything.</td></tr>
+<tr><td>Position 255 everywhere</td><td>Normal after the power is switched on.</td><td>Send a display, or click <b>{{ui:palinc.aller}}</b>, then read again.</td></tr></table>
+
+<h2 id="mecanique">A module turns, vibrates or stops at random</h2>
+<idx t="stalling motor"/>
+<p>It cannot find its zero, the starting point of its drum. In Sierre, a circuit board set to 40 positions made a drum of 62 vibrate; the right type got it working again.</p>
+<ol class="etapes"><li>Set its field to “{{ui:cotapi.module_absent}}” and send: it stops.</li>
+<li>Read its type in the {{ui:vue.modules}} view and compare with [[fig:adresses]].</li>
+<li>Wrong type: [[reparer]]. Right type: go on.</li>
+<li>Switch the board's <b>power off</b>, with the three checks in [[fig:hors-tension]].</li>
+<li>Look for a bent, broken or jammed flap.</li></ol>
+<voir><p>After you switch the power back on, the module runs smoothly and stops on the right flap.</p></voir>
+<sinon><p>The module is still noisy or stops again: it is the sensor, the motor or the circuit board. FlapFlap cannot tell which.</p></sinon>

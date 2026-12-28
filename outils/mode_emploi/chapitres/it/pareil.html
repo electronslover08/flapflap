@@ -1,0 +1,41 @@
+<chapitre sous="Da verificare prima di comprare un cavo, e prima di inviare qualsiasi cosa.">
+<idx t="tabellone supportato"/>
+<avertissement titre="Un solo tabellone è stato provato davvero"><p>È quello del binario 3 di Sierre. Per gli altri, FlapFlap conosce la posizione dei moduli, ma nessuno ha ancora visto un vero tabellone obbedire. Leggi bene lo stato mostrato per il tuo ([[pareil.etats]]).</p></avertissement>
+
+<h2 id="face">Guarda il tabellone di fronte</h2>
+<idx t="P5v(3)"/><idx t="modulo"/>
+<p>Un tabellone è fatto di moduli. Ogni modulo mostra una paletta alla volta. Contali e confronta con questa figura.</p>
+<schema src="face" alt="Lato anteriore del tabellone di Sierre, binario 3: numero del binario, ora, minuti, ritardo, categoria, via 1, osservazione, via 2 e destinazione">Il tabellone di Sierre, binario 3: tipo P5v(3), otto moduli. La grande cifra è una targa fissa.</schema>
+<p>La disposizione cambia da un tabellone all'altro. L'anteprima di FlapFlap disegna quella della stazione e del binario che scegli ([[panneau]]).</p>
+
+<h2 id="controle">Tre domande per saperlo</h2>
+<p>Il controllore è la scheda che comanda i moduli. Se per vederla devi aprire il tabellone, togli prima la corrente ([[materiel.hors-tension]]).</p>
+<ol class="etapes"><li><b>Il controllore è un COTAP-I?</b> Il nome è scritto sul lato anteriore. Un altro non funzionerà.</li>
+<li><b>Ha una presa a 25 piedini con la scritta «PC RS232»?</b> È lì che si collega il cavo ([[materiel.brancher]]).</li>
+<li><b>FlapFlap propone la tua stazione e il tuo binario?</b> Installa FlapFlap ([[installer]]) senza collegare nulla e apri {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}. L'anteprima deve somigliare al tabellone che hai davanti.</li></ol>
+<voir><p>Tre volte sì: puoi continuare. Il secondo punto decide anche quale cavo comprare.</p></voir>
+<sinon><p>Per la tua stazione appare «Non supportato»: il motivo è scritto accanto. Si tratta di un altro modello: solo l'ora è a palette, una riga si scrive lettera per lettera, oppure la disposizione non è conosciuta.</p></sinon>
+
+<h2 id="etats">I tre stati di un tabellone</h2>
+<idx t="stato di un tabellone"/><idx t="scrittura bloccata"/>
+<p>FlapFlap scrive lo stato accanto all'anteprima. Dice che cosa è sicuro e che cosa è permesso.</p>
+<schema src="etats-panneau" principe="non" alt="Tabella: che cosa permettono gli stati provato, controllato sul documento e non controllato">Che cosa permette ogni stato.</schema>
+
+<h2 id="comparer">Confrontare con il tabellone di riferimento</h2>
+<idx t="indirizzo di un modulo"/>
+<p>Il tabellone di riferimento è quello di Sierre, binario 3. Se il tuo è identico, vale tutto questo manuale.</p>
+<schema src="adresses" alt="Posto, indirizzo, numero di posizioni e tipo degli otto moduli">Gli otto moduli del tabellone di riferimento: indirizzo, numero di posizioni, tipo.</schema>
+<table class="cle"><thead><tr><th style="width:30mm">Elemento</th><th>Tabellone di riferimento</th><th style="width:74mm">Come verificare</th></tr></thead>
+<tr><td>Palette</td><td>Ora e ritardo: 40 posizioni. Gli altri: 62.</td><td>Confronta i testi stampati con l'[[palettes]].</td></tr>
+<tr><td>Connessione</td><td>Indirizzo 020, 9600 baud, 7E1</td><td>Una volta connesso, <b>{{ui:affichage.lire_etat}}</b> riceve una risposta.</td></tr>
+<tr><td>Configurazione</td><td><code>46466666</code></td><td>Riga R4 del registro, dopo «{{ui:affichage.lire_etat}}» ([[reponses]]).</td></tr>
+<tr><td>Moduli</td><td>Indirizzi da 000 a 007</td><td>Vista {{ui:vue.modules}}, pulsante <b>{{ui:palinc.rechercher}}</b> ([[lire-modules]]).</td></tr></table>
+
+<h2 id="different">Se qualcosa è diverso</h2>
+<table class="cle"><thead><tr><th style="width:58mm">Differenza</th><th>Che cosa puoi fare</th></tr></thead>
+<tr><td>L'indirizzo del tabellone</td><td>Cambialo in {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}. Il resto non cambia.</td></tr>
+<tr><td>La stazione, il binario o il tipo</td><td>Scegli il tuo tabellone ([[panneau]]). La visualizzazione funziona; la scrittura nei moduli resta bloccata.</td></tr>
+<tr><td>I testi stampati</td><td>FlapFlap annuncerebbe un testo e il tabellone ne mostrerebbe un altro. Se hai un file con i suoi testi, importalo ([[panneau.importer]]). Altrimenti scegli le palette in base al numero ([[panneau.sans-textes]]).</td></tr>
+<tr><td>Un tabellone a due facce</td><td>FlapFlap invia solo la prima faccia. Mai provato.</td></tr>
+<tr><td>Un altro controllore</td><td>FlapFlap non funzionerà.</td></tr></table>
+<attention titre="Strumenti Python del progetto"><p>I programmi <code>.py</code> forniti con il codice conoscono solo Sierre e non bloccano nulla. Non usarli su un altro tabellone.</p></attention>

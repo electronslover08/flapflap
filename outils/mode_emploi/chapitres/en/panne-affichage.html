@@ -1,0 +1,31 @@
+<chapitre sous="The display is sent, the board stays still: six questions.">
+<h2 id="arbre">Finding the cause</h2>
+<idx t="flaps not moving"/><idx t="display fault"/>
+<p>Start at the top and change <b>only one thing at a time</b>. After each correction, click <b>{{ui:affichage.envoyer}}</b> again and look at the board.</p>
+<schema src="arbre-rien-ne-bouge" principe="non" alt="Six questions, in order: simulator, lights, 30 volt supply, card switch, different flap, answer from the board">Decision tree. The numbers refer to the checks in [[panne-affichage.controles]].</schema>
+
+<h2 id="controles">The checks in detail</h2>
+<ol class="etapes"><li><b>The real board, not the simulator.</b> <idx t="simulator"/>The word “{{ui:simulateur.badge}}” at the top of the window means that nothing is sent to the real hardware. At the top right, you must read “{{ui:liaison.connecte|port=COM5}}”, with the number of your port.</li>
+<li><b>The power.</b> No light on the controller: check the mains plugs, the circuit breakers, then the 1/0 switch on the 30 V supply.</li>
+<li><b>The 30 V supply.</b> On 0, the modules have no power: no flap can turn ([[fig:interrupteurs]]).</li>
+<li><b>The card switch.</b> <idx t="TEST mode"/>When it is up, the controller is in TEST mode: it receives the text and ignores it. Switch the power off ([[materiel.hors-tension]]) before you change it.</li>
+<li><b>A different flap.</b> A module already on the right flap does not move. Choose another category, for example, then send.</li>
+<li><b>The answer from the board.</b> <idx t="readback"/>With “{{ui:liaison.envoi_seul}}”, the PC does not know whether the board has understood. Choose “{{ui:liaison.relecture}}” in the settings, reconnect, then click <b>{{ui:affichage.lire_etat}}</b>.</li></ol>
+<avertissement titre="Fuse of the 30 V supply"><p>Check it only with the power off ([[materiel.hors-tension]]) and replace it only with a fuse of the same rating. If it blows again, stop there: have the supply checked by a qualified person.</p></avertissement>
+
+<h2 id="messages">What FlapFlap shows</h2>
+<p>The last message is at the bottom of the window; the earlier ones are in the log <idx t="log"/>(<b>{{ui:journal.ouvrir}}</b>).</p>
+<table><thead><tr><th style="width:58mm">Message</th><th style="width:48mm">What it means</th><th>What to do</th></tr></thead>
+<tr><td>{{ui:affichage.aide_connecter}}</td><td>The port is not open.</td><td>Click <b>{{ui:liaison.connecter}}</b>. If it fails, follow [[panne-liaison]].</td></tr>
+<tr><td>{{ui:panneau.ordre_a_confirmer}}</td><td>This board is not the Sierre one: the order of its modules is assumed.</td><td>Check the station and track chosen, then confirm ([[panneau.ordre]]).</td></tr>
+<tr><td>{{ui:service.texte_ignore}}</td><td>The board is in TEST mode.</td><td>Check 4.</td></tr>
+<tr><td>{{ui:service.pas_de_reponse|adresse=020}}</td><td>The board did not answer. The display may have been sent all the same.</td><td>Look at the flaps, then follow [[panne-liaison]].</td></tr>
+<tr><td>{{ui:service.palette_mal_placee}}</td><td>The flaps moved, but one module did not get there.</td><td>Follow [[panne-module]].</td></tr></table>
+
+<h2 id="autres">It moved, but…</h2>
+<table class="cle"><thead><tr><th style="width:58mm">What you see</th><th>Why, and what to do</th></tr></thead>
+<tr><td>The board goes blue by itself</td><td>The chosen time is up ([[apres.veille]]), or the PC has been silent for 8 minutes: follow [[apres.maintien]].<idx t="setting to blue"/></td></tr>
+<tr><td>The board goes to BINI by itself</td><td>This is the idle display, after the chosen time ([[apres.veille]]), or a train that ends here ([[bleu-bini.terminus]]).</td></tr>
+<tr><td>A module shows another text</td><td>Follow [[panne-module]].</td></tr>
+<tr><td>A module has no text at all</td><td>Look at its field in the composition: “{{ui:cotapi.neutre}}” sets it to blue, “{{ui:cotapi.module_absent}}” leaves it still.</td></tr></table>
+<sinon titre="Still nothing?"><p>Keep the log open and ask for help: [[fichiers.aide]].</p></sinon>

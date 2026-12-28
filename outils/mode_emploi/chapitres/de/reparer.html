@@ -1,0 +1,50 @@
+<chapitre sous="Typ und Adresse wiederherstellen. Diese Vorgänge schreiben in den Speicher des Moduls.">
+<idx t="ein Modul reparieren"/>
+<avertissement titre="Nur für den Anzeiger von Siders"><p>FlapFlap schreibt nur in einen Anzeiger, dessen Adressplan belegt ist. Bei allen anderen bleibt die Schaltfläche <b>{{ui:palinc.reparer}}</b> grau.</p></avertissement>
+<h2 id="quoi">Was ist zu tun?</h2>
+<table class="cle"><thead><tr><th style="width:86mm">Was Sie sehen</th><th>Vorgang</th></tr></thead>
+<tr><td>Das Modul ist nicht an seiner Adresse, oder sein Typ ist falsch</td><td><b>Reparieren</b> ([[reparer.remettre]])</td></tr>
+<tr><td>Adresse und Typ stimmen, aber die Abweichung ist immer gleich</td><td><b>Kalibrieren</b> ([[calibrer]])</td></tr>
+<tr><td>Eine Elektronikkarte wurde ersetzt</td><td><b>Reparieren</b>, dann <b>kalibrieren</b> ([[reparer.carte]])</td></tr>
+<tr><td>Zwei Module zeigen ihre Texte vertauscht</td><td>Mit STEP bestätigen, dann jedes <b>reparieren</b>, allein angeschlossen, an seinem richtigen Platz</td></tr>
+<tr><td>Der Motor vibriert oder blockiert</td><td>Zuerst den <b>Typ</b> prüfen. Kalibrieren Sie nie einen Motor, der blockiert: Sein Nullpunkt wäre falsch.</td></tr></table>
+
+<h2 id="protections">Was FlapFlap für Sie prüft</h2>
+<ul><li>Es verlangt eine <b>vollständige Suche</b> seit dem Verbinden.</li>
+<li>Vor jedem Schreiben liest es das Modul noch einmal, speichert eine Sicherung und zeigt das genaue Telegramm. <b>{{ui:commun.annuler}} schliesst das Fenster, ohne etwas zu schreiben.</b></li>
+<li>Nach jedem Schreiben einer Einstellung liest es zurück und hält bei der ersten Abweichung an. Es beginnt nie von selbst noch einmal.</li>
+<li>Es schreibt nicht, wenn ein angeschlossenes Modul eine <b>höhere Adresse</b> hat: Dieses könnte ebenfalls betroffen sein.</li></ul>
+
+<h2 id="isoler">Ein Modul allein anschliessen</h2>
+<idx t="ein Modul allein anschliessen"/>
+<schema src="isoler" alt="Anzeiger komplett: Nur das Modul 007 lässt sich einstellen. Für das Modul 004 sind die sieben anderen ausgesteckt">Wegen der letzten Regel wird ein Modul allein angeschlossen eingestellt, ausser {{ui:module.destination}} (007).</schema>
+<ol class="etapes"><li>Machen Sie den Anzeiger <b>spannungsfrei</b>, mit den drei Kontrollen aus der [[fig:hors-tension]].</li>
+<li><b>Machen Sie ein Foto</b> der Verkabelung, bevor Sie irgendetwas berühren.</li>
+<li>Ziehen Sie bei allen anderen Modulen den 4-poligen Stecker aus.</li>
+<li>Schalten Sie den Strom wieder ein.</li>
+<li>Ansicht {{ui:vue.modules}}: <b>{{ui:palinc.demarrer}}</b>, dann <b>{{ui:palinc.rechercher}}</b>. Rechnen Sie mit 8 Minuten und warten Sie das Ende ab.</li></ol>
+<voir><p>Eine einzige Zeile in der Tabelle der Module. <span class="vrai">{{t:essaye}}</span></p></voir>
+
+<h2 id="remettre">Typ und Adresse wiederherstellen</h2>
+<avant><ul><li>Eine vollständige Suche ist eben zu Ende gegangen.</li><li>Das Modul ist allein angeschlossen, oder es ist das 007.</li></ul></avant>
+<div class="deux g"><div><ol class="etapes"><li>Klicken Sie auf die Zeile des Moduls.</li>
+<li>Wählen Sie <b>den Platz, an dem es eingebaut ist</b>, unter <b>{{ui:palinc.module_sierre}}</b>.</li>
+<li>Klicken Sie auf <b>{{ui:palinc.reparer}}</b>. Die Sicherung dauert höchstens eine Minute.</li>
+<li>Lesen Sie das Fenster: Typ und Adresse müssen jene aus der [[fig:adresses]] sein.</li>
+<li>Klicken Sie auf <b>{{ui:reparer.confirmer.titre}}</b>. Schalten Sie während des Schreibens nichts aus und stecken Sie nichts aus.</li>
+<li>Warten Sie auf die Meldung «Reparatur zurückgelesen und richtig».</li>
+<li>Stellen Sie das 30-V-Netzteil eine Minute auf 0, dann auf 1, und senden Sie eine Anzeige.</li></ol></div>
+<vue src="modules-reparer" x="309" y="84" w="482" h="563" alt="Das Bestätigungsfenster vor dem Schreiben">Bestätigung vor dem Schreiben.</vue></div>
+<voir><p>Das Modul zeigt denselben Text wie die Vorschau. <span class="vrai">{{t:essaye}}</span></p></voir>
+<sinon><p>«Es wurde nichts geschrieben»: FlapFlap hat abgelehnt und sagt, warum ([[messages.modules]]). Ist der Text immer noch verschoben, kalibrieren Sie dieses Modul.</p></sinon>
+<avertissement titre="Ausnahme: {{ui:module.retard}}"><p>FlapFlap sieht den Typ 41 vor. In Siders antwortet dieses Modul 01 und funktioniert. Funktioniert Ihres mit 01 und schlägt das Fenster «Typ 41» vor, klicken Sie auf <b>{{ui:commun.annuler}}</b>.</p></avertissement>
+
+<h2 id="carte">Eine Elektronikkarte ersetzen</h2>
+<idx t="Elektronikkarte"/>
+<ol class="etapes"><li><b>Spannungsfrei</b>: Bauen Sie die Karte ein und lassen Sie <b>nur dieses Modul angeschlossen</b>. Eine gebrauchte Karte behält die Adresse ihres früheren Anzeigers.</li>
+<li>Schalten Sie den Strom wieder ein, starten Sie eine Suche und <b>reparieren</b> Sie dann das Modul.</li>
+<li>Stellen Sie das 30-V-Netzteil eine Minute auf 0, dann auf 1. Der Motor muss gleichmässig laufen, ohne zu vibrieren.</li>
+<li><b>Kalibrieren</b> Sie das Modul ([[calibrer]]): Die Karte kennt noch den Nullpunkt ihrer früheren Walze.</li>
+<li>Machen Sie den Anzeiger spannungsfrei und schliessen Sie alle Module wieder an.</li>
+<li>Schalten Sie den Strom wieder ein und wiederholen Sie die Suche: Alle acht müssen antworten.</li>
+<li>Schreiben Sie die Seriennummer und den Platz auf die Etikette des Moduls und in [[fiche]].</li></ol>

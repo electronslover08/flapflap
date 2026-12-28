@@ -1,0 +1,57 @@
+<chapitre sous="Looking at what each module answers. Nothing is written, nothing has to be taken apart.">
+<idx t="Modules view"/>
+<remarque titre="When do you need it?"><p>Only if a module shows a wrong text, does not move, or after a circuit board has been changed. To display departures, never.</p></remarque>
+<avant><ul><li>The same cable as for the display, the board with the power on ([[materiel.brancher]]).</li><li>The {{ui:vue.affichage}} view disconnected: the two views cannot use the port at the same time.</li></ul></avant>
+
+<h2 id="lister">Listing the modules</h2>
+<idx t="search for modules"/>
+<ol class="etapes"><li>Click <b>{{ui:liaison.deconnecter}}</b>, then open the <b>{{ui:vue.modules}}</b> view ({{touches:raccourci.vue_modules}}).</li>
+<li>Keep <b>{{ui:palinc.p00.par_cotapi}}</b> and click <b>{{ui:palinc.demarrer}}</b>.</li>
+<li>Click <b>{{ui:palinc.rechercher}}</b> and let it finish. It takes about 30 seconds if all the modules answer, 8 minutes if not.</li>
+<li>Click a line of the table to choose that module.</li></ol>
+<voir><p>In Sierre: eight lines, addresses 000 to 007. <span class="vrai">{{t:essaye}}</span></p></voir>
+<sinon><ul><li>The controller does not answer: [[panne-liaison]].</li><li>A module is missing: [[panne-module]].</li></ul></sinon>
+<p>To go back to the display: <b>{{ui:liaison.deconnecter}}</b>, <b>{{ui:vue.affichage}}</b> view, then <b>{{ui:liaison.connecter}}</b>.</p>
+
+<h2 id="vue">The {{ui:vue.modules}} view</h2>
+<vue src="modules-choisi" alt="The Modules view, one module chosen and read, with eight numbered markers">The search has finished and module 007 is chosen.</vue>
+<reperes vue="modules-choisi"><li cle="chercher" cote="droite"><b>{{ui:palinc.rechercher}}</b>, and before it <b>{{ui:palinc.lire}}</b> and <b>STEP</b>, which act on the address in box 2.</li>
+<li cle="tableau-modules" cote="droite"><b>The modules found</b>: address, type and position.</li>
+<li cle="ligne-choisie" cote="gauche"><b>The chosen module.</b> The buttons act on this one.</li>
+<li cle="valeurs-lues" cote="gauche"><b>Its values</b>, with its serial number.</li>
+<li cle="reparer" cote="gauche"><b>{{ui:palinc.reparer}}</b>: puts the type and address right ([[reparer]]).</li>
+<li cle="essais" cote="gauche"><b>{{ui:palinc.essai}}</b>: a number, then <b>{{ui:palinc.aller}}</b>.</li>
+<li cle="calibrer" cote="bas"><b>{{ui:palinc.suivant}}</b> leads to the calibration, steps 3 and 4 ([[calibrer]]).</li>
+<li cle="chemin" cote="haut"><b>The path</b>: here “{{ui:resume.cotapi}}”.</li></reperes>
+
+<h2 id="valeurs">Reading the values</h2>
+<idx t="type of a module"/><idx t="serial number"/>
+<table class="cle"><thead><tr><th style="width:36mm">Value</th><th>How to understand it</th></tr></thead>
+<tr><td>{{ui:palinc.table.adresse}}</td><td>In Sierre, 000 to 007 ([[fig:adresses]]). 255: a new module, never set up.</td></tr>
+<tr><td>{{ui:palinc.table.type}}</td><td><b>01</b>: 40 positions. <b>02</b>: 62 positions. <b>41</b> and <b>42</b>: the same, with flaps larger than 180 mm.</td></tr>
+<tr><td>{{ui:palinc.table.position}}</td><td>The flap the module thinks it is on. <b>255</b> is normal after the power is switched on, as long as no command has come.</td></tr>
+<tr><td>{{ui:palinc.protocole.serie}}</td><td>The identity of the circuit board. Note it in [[fiche]].</td></tr></table>
+<p>Everything that is read is added to the <code>modules-lus.txt</code> file. <span class="vrai">{{t:essaye}}</span></p>
+
+<h2 id="bouger">Making a module move</h2>
+<idx t="STEP"/>
+<table class="cle"><thead><tr><th style="width:44mm">Button</th><th>Effect</th></tr></thead>
+<tr><td>STEP</td><td>Moves on by one flap. This is the best way to know which module has an address: look at which one moves. Gray for any board other than Sierre.</td></tr>
+<tr><td>{{ui:palinc.aller}}</td><td>Goes to the chosen number. First choose its place in <b>{{ui:palinc.module_sierre}}</b>: FlapFlap shows the expected text, for you to compare with the flap.</td></tr>
+<tr><td>{{ui:palinc.zero}}</td><td>Goes to position 0. In Sierre, this is an empty flap, except for the hour and the minute. Gray for any board other than Sierre.</td></tr>
+<tr><td>{{ui:palinc.tester}}</td><td>In <b>{{ui:palinc.autres}}</b>. Goes through all the flaps, one second each. <b>{{ui:commun.arreter}}</b> interrupts it. <span class="vrai">tried on Hour and Minute, in part</span></td></tr></table>
+<remarque titre="Is the whole board turning blue?"><p>After 8 minutes without a display, the controller sets all the modules to blue. This is normal.</p></remarque>
+
+<h2 id="autres">{{ui:palinc.autres}}</h2>
+<idx t="backup of a module"/>
+<vue src="modules-autres" x="12" y="490" w="640" h="158" alt="The Other functions panel of the Modules view" larg="78">The panel opens below the steps.</vue>
+<table class="cle"><thead><tr><th style="width:54mm">Function</th><th>Good to know</th></tr></thead>
+<tr><td>{{ui:palinc.sauvegarder}}</td><td>Writes its settings to a <code>sauvegarde-module-….txt</code> file. On the Sierre circuit boards, the calibration table <b>cannot be read</b>: only the address, the type and the serial number are kept. <span class="vrai">{{t:essaye}}</span></td></tr>
+<tr><td>{{ui:palinc.restaurer}}</td><td>Needs a complete backup. FlapFlap will probably refuse on these circuit boards. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.table_calculee}}</td><td>Best avoided: use the guided calibration instead. <span class="sim">{{t:simule}}</span></td></tr>
+<tr><td>{{ui:palinc.lecture}}</td><td>Asks the module a single question. Changes nothing.</td></tr></table>
+
+<h2 id="ailleurs">On a board other than the Sierre one</h2>
+<idx t="writing blocked"/>
+<p>You can search for the modules, read them, back them up, and make them move with <b>{{ui:palinc.aller}}</b> or <b>{{ui:palinc.tester}}</b>. The other buttons for moving and writing are gray: “{{ui:panneau.ecriture_bloquee}}”</p>
+<remarque titre="{{ui:palinc.aller}} refuses?"><p>FlapFlap reads the type of the module again before each test. It refuses a position that this module does not have. If the module does not answer: “{{ui:panneau.module_non_lu}}”</p></remarque>

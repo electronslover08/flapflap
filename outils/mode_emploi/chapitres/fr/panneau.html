@@ -1,0 +1,60 @@
+<chapitre sous="La gare et la voie décident du dessin, des modules et des listes de palettes.">
+<idx t="gare et voie"/><idx t="choix du tableau"/>
+<avant><ul><li>FlapFlap <b>déconnecté</b> du tableau : le choix est refusé pendant une connexion.</li><li>Le numéro de voie, lu sur la plaque du tableau.</li></ul></avant>
+
+<h2 id="choisir">Choisir le tableau</h2>
+<schema src="choisir-panneau" principe="non" alt="Gare, voie, type s'il y en a deux, aperçu à comparer, puis bouton Choisir ce tableau">Les quatre choix, et ce qu'ils changent.</schema>
+<ol class="etapes"><li>Ouvre {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}.</li>
+<li>Tape quelques lettres dans <b>{{ui:panneau.rechercher}}</b>, puis clique sur la gare.</li>
+<li>Choisis la <b>{{ui:panneau.voie}}</b>.</li>
+<li>Si deux types sont proposés, prends celui dont le dessin ressemble au tableau devant toi.</li>
+<li>Compare l'aperçu avec le vrai tableau : nombre de modules, place, largeur.</li>
+<li>Clique sur <b>{{ui:panneau.choisir}}</b>. Cliquer sur une gare ne la choisit pas encore. Si tu quittes la page ou te connectes avant, FlapFlap demande quoi faire : prendre ce tableau, ou garder l'actuel.</li></ol>
+<vue src="panneau-choix" x="215" y="145" w="740" h="480" larg="78" alt="Page Gare et tableau : liste des gares, voie, type et aperçu">{{ui:entete.parametres}} &gt; {{ui:parametres.panneau}}. Sous l'aperçu : le nombre de modules et l'état du tableau.</vue>
+<voir><p>« {{ui:service.panneau_choisi|panneau=Sierre/Siders, voie 3}} » en bas de la fenêtre. La gare et la voie sont dans le titre. Rien n'a été envoyé au tableau.</p></voir>
+<sinon><p>« {{ui:panneau.deconnecter_dabord}} » : clique sur <b>{{ui:liaison.deconnecter}}</b> et recommence.</p></sinon>
+<attention titre="L'adresse ne suit pas la gare"><p>L'adresse du contrôleur reste celle des réglages, 020 à l'origine. Elle ne dépend pas de la voie. Contrôle-la dans {{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}.</p></attention>
+
+<h2 id="cas">Si ta voie ou ton type manque</h2>
+<table class="cle"><thead><tr><th style="width:58mm">Ce que tu vois</th><th>Quoi faire</th></tr></thead>
+<tr><td>Ta voie n'est pas dans la liste</td><td>Prends <b>{{ui:panneau.autre_voie}}</b> et écris le numéro lu sur la plaque. Tu peux aussi laisser vide.</td></tr>
+<tr><td>« {{ui:panneau.deux_types}} »</td><td>Compte les modules et regarde leur largeur. Un mauvais type met les textes au mauvais endroit.</td></tr>
+<tr><td>« {{ui:panneau.non_pris_en_charge|raison=…}} »</td><td>FlapFlap ne peut pas piloter ce tableau. La raison est écrite, et le bouton <b>{{ui:panneau.choisir}}</b> reste grisé.</td></tr>
+<tr><td>« {{ui:panneau.aucune_gare}} »</td><td>Efface la recherche et tape moins de lettres. Une gare absente de la liste n'a pas de tableau connu de FlapFlap.</td></tr></table>
+
+<h2 id="ordre">La question avant le premier envoi</h2>
+<idx t="ordre des modules"/>
+<p>Le message envoyé au tableau donne une palette par module, dans un certain ordre. À Sierre, tout est prouvé. Ailleurs, l'ordre des modules, ou leur nombre de palettes, est supposé. FlapFlap te demande donc ton accord une fois, avant le premier envoi : « {{ui:panneau.ordre.titre}} » ou « {{ui:panneau.ordre.titre_nombre}} ».</p>
+<div class="deux g"><div><ol class="etapes"><li>Lis la question. Un module peut montrer une autre palette que l'aperçu : c'est gênant, pas dangereux.</li>
+<li>Clique sur <b>{{ui:panneau.ordre.confirmer}}</b>.</li>
+<li>Regarde le tableau et compare chaque module avec l'aperçu.</li>
+<li>Note les différences en [[palettes.autre]].</li></ol></div>
+<vue src="valbourg-ordre" x="300" y="226" w="500" h="280" alt="Question : ordre des modules non prouvé, envoyer quand même ou annuler">La question, ici pour une gare inventée.</vue></div>
+<p>Un tableau sans textes pose toujours la question. Elle revient si tu importes un fichier qui change les modules. <b>{{ui:affichage.effacer}}</b> ne la pose pas : la palette bleue est la même partout.</p>
+<p>Tu lances <b>{{ui:gare.bouton}}</b> sans être connecté ? Le bouton s'appelle alors <b>{{ui:panneau.ordre.accepter}}</b>. Rien ne part tout de suite : ton accord vaut pour les envois à venir.</p>
+<remarque titre="Mauvaise gare choisie ?"><p>Avec relecture, le tableau annonce sa configuration. Si elle ne correspond pas, FlapFlap écrit une alerte qui finit par « mauvaise gare, ou mauvais type ? ». N'envoie plus rien et refais ton choix.</p></remarque>
+
+<h2 id="sans-textes">Un tableau dont les textes sont inconnus</h2>
+<idx t="textes des palettes inconnus"/>
+<p>FlapFlap est livré avec les textes de Sierre seulement. Pour les autres gares, les listes montrent des numéros : « {{ui:palette.numero|n=20}} ».</p>
+<ul><li>Tu peux composer et envoyer par numéro.</li>
+<li><b>{{ui:affichage.bini}}</b> et <b>{{ui:gare.bouton}}</b> sont grisés : FlapFlap ne sait pas ce qui est imprimé.</li>
+<li>Essaie une palette à la fois et note son texte : un tableau est prévu pour cela en [[palettes.autre]].</li></ul>
+
+<h2 id="importer">Importer les textes d'un tableau</h2>
+<idx t="importer un tableau"/><idx t="catalogue"/>
+<avant><ul><li>Les fichiers de ces textes : un fichier <code>.json</code> par tableau, ou un dossier entier. FlapFlap est livré sans eux. Si tu n'en as pas, compose par numéro ([[panneau.sans-textes]]).</li></ul></avant>
+<ol class="etapes"><li>Ouvre {{ui:entete.parametres}} &gt; {{ui:parametres.panneau}} et descends sous la liste.</li>
+<li>Clique sur <b>{{ui:panneau.importer}}</b> pour un dossier, ou sur <b>{{ui:panneau.importer_fichiers}}</b></li>
+<li>Lis le résultat : chaque fichier refusé est nommé, avec sa raison ([[messages.tableaux]]).</li>
+<li>Choisis la gare, même si c'était déjà la tienne : l'ancien fichier sert jusqu'à ce nouveau choix. Elle porte maintenant « {{ui:panneau.textes_connus}} ».</li></ol>
+<p>Les fichiers acceptés sont copiés dans <code>%APPDATA%\FlapFlap\panneaux</code>. L'original n'est pas touché. Seul le tableau de Sierre livré avec FlapFlap peut porter l'état « {{ui:panneau.etat.essaye}} ».</p>
+<vue src="panneau-importe" x="215" y="145" w="740" h="495" larg="78" alt="Gare importée : voie, type, aperçu et état contrôlé sur document">Une gare inventée, importée : ses textes sont connus, l'ordre de ses modules reste supposé.</vue>
+
+<h2 id="introuvable">Aucun tableau, ou tableau introuvable</h2>
+<idx t="envois bloqués"/>
+<p>Le fichier du tableau choisi a disparu ou n'est plus valable, ou FlapFlap ne peut plus lire ses propres réglages : il bloque tous les envois. Il ne prend jamais tout seul un autre tableau, pas même celui de Sierre. Le titre de la fenêtre dit « aucun tableau choisi ».</p>
+<vue src="panneau-aucun" x="0" y="80" w="1100" h="335" alt="Écran principal sans tableau : message et bouton Choisir un tableau">Sans tableau valable, un seul bouton utile : <b>{{ui:action.panneau}}</b>.</vue>
+<ol class="etapes"><li>Clique sur <b>{{ui:action.panneau}}</b>.</li>
+<li>Refais ton choix. S'il s'agit d'un tableau importé, réimporte d'abord son fichier.</li></ol>
+<attention titre="Retour à la version 0.7.0"><p>Elle efface le choix du tableau. Après une nouvelle mise à jour, FlapFlap se croit à Sierre : refais ton choix avant tout envoi.</p></attention>

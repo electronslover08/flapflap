@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220">
+<rect class="b pointille" x="300" y="6" width="394" height="214" rx="6"/><texte cle="tableau" x="312" y="10" l="250" h="18" c="fort"/>
+<!-- PC -->
+<rect class="b" x="14" y="58" width="92" height="58" rx="4"/><rect class="bleu-plein" x="21" y="65" width="78" height="44"/><path class="trait" d="M4 122h112l-7-6H11z" style="fill:#fff"/>
+<texte cle="flapflap" x="21" y="65" l="78" h="44" c="clair fort c m"/><texte cle="pc" x="0" y="130" l="120" h="34" c="fort c"/>
+<!-- adaptateur -->
+<path class="fil" d="M116 118h40"/><rect class="b" x="156" y="100" width="58" height="36" rx="4"/><path class="fil" d="M214 118h116"/>
+<texte cle="usb" x="112" y="98" l="44" h="16" c="petit c bleu fort"/><texte cle="adaptateur" x="142" y="140" l="78" h="50" c="fort c"/><texte cle="cable" x="222" y="124" l="76" h="60" c="petit c"/><texte cle="rs232" x="214" y="98" l="84" h="16" c="petit c bleu fort"/>
+<!-- contrôleur -->
+<rect class="b tableau" x="336" y="64" width="116" height="108" rx="4"/><path d="M330 100h14v36h-14z" class="b" style="fill:#fff;stroke:#1c1f2b;stroke-width:1.3"/><texte cle="controleur" x="350" y="72" l="98" h="34" c="clair fort c m"/><texte cle="adresse" x="350" y="108" l="98" h="32" c="clair petit c m"/><texte cle="prise" x="330" y="174" l="108" h="32" c="petit c"/>
+<path class="fil" d="M452 86h32"/><texte cle="bus" x="440" y="64" l="56" h="16" c="petit c bleu fort"/>
+<!-- bloc 30 V -->
+<rect class="b" x="474" y="140" width="88" height="44" rx="4"/><texte cle="bloc" x="476" y="142" l="84" h="40" c="fort c m"/><path class="fl r" d="M562 162h26v-26"/>
+<!-- modules -->
+<volet x="488" y="38" l="24" h="26"/><volet x="516" y="38" l="24" h="26"/><volet x="552" y="38" l="46" h="26"/><volet x="602" y="38" l="82" h="26"/><volet x="488" y="68" l="110" h="28"/><volet x="602" y="68" l="82" h="28"/><volet x="488" y="100" l="110" h="28"/><volet x="602" y="100" l="82" h="28"/>
+<texte cle="modules" x="594" y="142" l="98" h="34" c="fort c"/>
+<!-- secteur -->
+<path class="fl r" d="M250 209h268v-22"/><path class="fl r" d="M446 209v-34"/><texte cle="secteur" x="96" y="200" l="150" h="18" c="fort rouge d"/>
+<rep n="1" x="60" y="44"/><rep n="2" x="185" y="86"/><rep n="3" x="256" y="86"/><rep n="4" x="394" y="50"/><rep n="5" x="466" y="50"/><rep n="6" x="466" y="134"/>
+</svg>

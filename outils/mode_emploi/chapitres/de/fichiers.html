@@ -1,0 +1,50 @@
+<chapitre annexe="1" id="fichiers" sous="Wo alles liegt, was den PC verlässt, und die nützlichen Tasten.">
+<h2 id="dossier">Die Dateien von FlapFlap</h2>
+<idx t="Dateien"/><idx t="Sicherung"/>
+<p>Sie liegen alle in <code>%APPDATA%\FlapFlap</code>. So kommen Sie dorthin: {{ui:entete.parametres}} &gt; {{ui:parametres.confidentialite}}, <b>{{ui:confidentialite.ouvrir}}</b>.</p>
+<table class="cle"><thead><tr><th style="width:62mm">Datei</th><th>Inhalt</th></tr></thead>
+<tr><td><code>reglages.json</code></td><td>Port, Modus, Adresse, Halten und die letzte Zusammenstellung.</td></tr>
+<tr><td><code>preferences.json</code></td><td>Sprache, Bahnhof und Anzeiger, Farben, Anordnung, Anzeigedauer und Ruheanzeige, von Ihnen geänderte Blätter.</td></tr>
+<tr><td><code>preferences.json.verrou</code></td><td>Leer. Verhindert, dass zwei FlapFlap-Fenster gleichzeitig speichern.</td></tr>
+<tr><td><code>panneaux\….json</code></td><td>Die importierten Anzeiger mit den Texten ihrer Blätter.</td></tr>
+<tr><td><code>modules-lus.txt</code></td><td>Alles, was in den Modulen gelesen und geschrieben wurde, mit Datum. <b>Aufbewahren.</b></td></tr>
+<tr><td><code>sauvegarde-module-….txt</code></td><td>Die Einstellungen eines Moduls direkt vor einem Schreibvorgang. Werden nie überschrieben. <b>Aufbewahren.</b></td></tr>
+<tr><td><code>Palinc.log</code></td><td>Die Zeilen des Schritts {{ui:palinc.nom05}} ([[calibrer.noter]]).</td></tr>
+<tr><td><code>crash.txt</code></td><td>Nur nach einem Absturz.</td></tr>
+<tr><td><code>…simulateur…</code></td><td>Einstellungen, gelesene Werte und Sicherungen des simulierten Anzeigers. <code>preferences.json</code> und <code>panneaux</code> gelten für beide.</td></tr></table>
+<p>Kopieren Sie diesen Ordner von Zeit zu Zeit an einen anderen Ort: Er ist das Gedächtnis Ihres Anzeigers.</p>
+
+<h2 id="donnees">Was den PC verlässt</h2>
+<idx t="Datenschutz"/><idx t="Internet"/>
+<table class="cle"><thead><tr><th style="width:36mm">Wann</th><th style="width:46mm">Wohin</th><th>Was</th></tr></thead>
+<tr><td>Suche nach Aktualisierungen</td><td>GitHub</td><td>Die Internetadresse (IP) des PC. Sie können ablehnen ([[installer.maj]]).</td></tr>
+<tr><td>{{ui:gare.bouton}}, nur nach Ihrem Klick</td><td><code>transport.opendata.ch</code></td><td>Der gewählte Bahnhof und die Uhrzeit der Anfrage, manchmal ein Zug, die IP-Adresse und der Name «FlapFlap» mit seiner Version. Der Dienst bewahrt sie 30 Tage auf.</td></tr></table>
+<p>Sonst verlässt nichts den PC: weder Statistiken noch Einstellungen noch das Protokoll.</p>
+
+<h2 id="touches">Die Tasten</h2>
+<idx t="Tastenkürzel"/><idx t="Tastatur"/>
+<div class="deux"><table class="cle"><thead><tr><th style="width:32mm">Überall</th><th>Wirkung</th></tr></thead>
+<tr><td>{{touches:raccourci.envoyer}}</td><td>{{ui:affichage.envoyer}}</td></tr>
+<tr><td>{{touches:raccourci.lire}}</td><td>{{ui:affichage.lire_etat}}</td></tr>
+<tr><td>{{touches:raccourci.journal}}</td><td>Protokoll</td></tr>
+<tr><td>{{touches:raccourci.parametres}}</td><td>Einstellungen</td></tr>
+<tr><td>{{touches:raccourci.vue_affichage}}</td><td>Ansicht {{ui:vue.affichage}}</td></tr>
+<tr><td>{{touches:raccourci.vue_modules}}</td><td>Ansicht {{ui:vue.modules}}</td></tr>
+<tr><td>{{touches:raccourci.aide}}</td><td>Hilfe</td></tr></table>
+<table class="cle"><thead><tr><th style="width:39mm">In einer Liste</th><th>Wirkung</th></tr></thead>
+<tr><td><kbd>Eingabe</kbd> <kbd>↓</kbd> <kbd>F4</kbd></td><td>Öffnen</td></tr>
+<tr><td>ein Buchstabe</td><td>Öffnen und suchen</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Bild↑</kbd> <kbd>Bild↓</kbd></td><td>Auswählen</td></tr>
+<tr><td>{{touches:raccourci.obsolete}}</td><td>Als veraltet markieren oder gültig machen</td></tr>
+<tr><td><kbd>Eingabe</kbd></td><td>Bestätigen</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Abbrechen</td></tr></table></div>
+
+<h2 id="aide">Um Hilfe bitten</h2>
+<idx t="Hilfe"/><idx t="Diagnose"/>
+<ol class="etapes"><li>Wiederholen Sie, was nicht klappt, und wählen Sie dabei im Protokoll <b>{{ui:journal.detail}}</b> aus.</li>
+<li><b>Bevor Sie FlapFlap schliessen</b>, öffnen Sie {{ui:entete.parametres}} &gt; {{ui:parametres.apropos}} und klicken Sie auf <b>{{ui:diagnostic.exporter}}</b> Das Protokoll verschwindet beim Schliessen.</li>
+<li>Geht es um ein Modul, nehmen Sie auch <code>modules-lus.txt</code> und die Dateien <code>sauvegarde-module-….txt</code> dazu.</li>
+<li>Machen Sie im selben Moment ein Foto oder einen Film vom Anzeiger.</li>
+<li>Beschreiben Sie, was Sie wollten, was Sie gesehen haben und was Sie schon versucht haben.</li>
+<li>Eröffnen Sie ein Ticket auf <b>github.com/electronslover08/flapflap/issues</b>.</li></ol>
+<attention titre="Ein Ticket ist öffentlich"><p>Lesen Sie jede Datei durch, bevor Sie sie anhängen. Zeigen Sie weder Namen noch Adressen noch Blatttexte eines Anzeigers, der nicht Ihnen gehört.</p></attention>

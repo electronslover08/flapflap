@@ -1,0 +1,44 @@
+<chapitre sous="Der Einrichtungsassistent in fünf Schritten, dann der Simulator zum Üben.">
+<idx t="Einrichtungsassistent"/>
+<avant><ul><li>FlapFlap ist installiert ([[installer]]).</li><li>Der Anzeiger ist angeschlossen ([[materiel]]). Ohne Anzeiger wählen Sie den Simulator ([[premier.simulateur]]).</li></ul></avant>
+<p>Der Einrichtungsassistent öffnet sich von selbst, solange kein Port gewählt ist. <b>{{ui:assistant.suivant}}</b> geht vorwärts, <b>{{ui:assistant.precedent}}</b> geht rückwärts, <b>{{ui:assistant.passer}}</b> schliesst ihn.</p>
+
+<h2 id="accueil">Schritt 1: {{ui:assistant.accueil.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Wählen Sie die Sprache.</li>
+<li>Wählen Sie den Modus: hell, dunkel oder «System», um Windows zu folgen.</li>
+<li>Wählen Sie die Suche nach Aktualisierungen aus oder ab ([[installer.maj]]).</li>
+<li>Klicken Sie auf <b>{{ui:assistant.suivant}}</b>.</li></ol></div>
+<vue src="assistant-accueil" x="231" y="131" w="638" h="469" alt="Erster Schritt des Assistenten: Sprache, Modus und Aktualisierungen">Schritt 1: Sprache und Modus.</vue></div>
+
+<h2 id="tableau">Schritt 2: {{ui:assistant.panneau.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Tippen Sie den Anfang des Bahnhofsnamens und klicken Sie dann darauf.</li>
+<li>Wählen Sie das Gleis, das auf der Tafel am Anzeiger steht.</li>
+<li>Vergleichen Sie die Zeichnung mit dem Anzeiger und klicken Sie auf <b>{{ui:panneau.choisir}}</b>.</li></ol>
+<p>Sie haben den Anzeiger von Siders, Gleis 3: Er ist schon gewählt. Bei einem unbekannten Anzeiger, einem Katalog zum Importieren oder einem Zweifel am Typ: [[panneau]].</p></div>
+<vue src="assistant-panneau" x="231" y="48" w="638" h="634" alt="Zweiter Schritt des Assistenten: Bahnhof, Gleis und Vorschau">Schritt 2: Bahnhof, Gleis und Vorschau des Anzeigers.</vue></div>
+
+<h2 id="securite">Schritt 3: {{ui:assistant.securite.titre}}</h2>
+<p>Eine Erinnerung an die Gefahr der 230 V und an den Anschluss. Lesen Sie sie. Ist der Anzeiger noch nicht angeschlossen, machen Sie zuerst [[materiel]].</p>
+
+<h2 id="liaison">Schritt 4: {{ui:assistant.connexion.titre}}</h2>
+<div class="deux g"><div><ol class="etapes"><li>Wählen Sie den <b>{{ui:parametres.port}}</b> des Adapters. Sie wissen nicht, welcher es ist: [[connecter.port]].</li>
+<li>Wählen Sie <b>{{ui:liaison.relecture}}</b>: Das ist die empfohlene Wahl.</li>
+<li>Klicken Sie auf <b>{{ui:assistant.tester}}</b>. Bei diesem Test bewegt sich kein Blatt.</li></ol></div>
+<vue src="assistant-connexion" x="231" y="131" w="638" h="469" alt="Vierter Schritt des Assistenten: Port, Modus und Test">Schritt 4: Port, Modus und Test.</vue></div>
+<table class="cle"><thead><tr><th style="width:84mm">Ergebnis des Tests</th><th>Wie weiter</th></tr></thead>
+<tr><td>«{{ui:assistant.test.repond|port=COM5|adresse=020}}»</td><td>Alles in Ordnung: <b>{{ui:assistant.suivant}}</b>.</td></tr>
+<tr><td>«{{ui:assistant.test.alerte|port=COM5|alerte=…}}»</td><td>Die Verbindung funktioniert. Lesen Sie die Warnung in [[messages.alertes]] nach.</td></tr>
+<tr><td>«{{ui:assistant.test.ouvert|port=COM5}}»</td><td>Das ist bei «nur senden» normal. Prüfen Sie es, indem Sie eine Anzeige senden.</td></tr>
+<tr><td>Keine Antwort</td><td>Weiter bei [[panne-liaison]].</td></tr></table>
+
+<h2 id="fin">Schritt 5: {{ui:assistant.fin.titre}}</h2>
+<p>Klicken Sie auf <b>{{ui:assistant.terminer}}</b>. Sie können den Assistenten jederzeit wieder starten: {{ui:entete.parametres}} &gt; {{ui:parametres.general}}, <b>{{ui:assistant.relancer}}</b>.</p>
+<voir><p>Der Hauptbildschirm öffnet sich ([[fenetre]]). Der Punkt oben rechts ist grün, wenn der Anzeiger beim Test geantwortet hat.</p></voir>
+
+<h2 id="simulateur">Ohne Anzeiger üben</h2>
+<idx t="Simulator"/>
+<p>Der Simulator ahmt einen ganzen Anzeiger nach. Auf das Kabel geht nichts hinaus. Port, Modus, Adresse und gewählter Anzeiger bleiben von den echten getrennt; Sprache, Farben, Anzeigedauer und Ruheanzeige gelten für beide.</p>
+<ol class="etapes"><li>Klicken Sie im Assistenten auf <b>{{ui:assistant.simulateur.bouton}}</b>. Später: {{ui:entete.parametres}} &gt; {{ui:parametres.avance}}, <b>{{ui:simulateur.relancer.vers_simulateur}}</b>.</li>
+<li>FlapFlap startet neu. Oben im Fenster steht «{{ui:simulateur.badge}}».</li>
+<li>Zurück geht es am selben Ort: <b>{{ui:simulateur.relancer.vers_materiel}}</b>.</li></ol>
+<remarque titre="Ein einziger Unterschied"><p>«{{ui:gare.bouton}}» liest den echten Fahrplan im Internet, auch mit dem Simulator ([[gare]]).</p></remarque>

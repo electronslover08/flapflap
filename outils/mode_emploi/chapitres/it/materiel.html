@@ -1,0 +1,48 @@
+<chapitre sous="Togliere davvero la corrente, preparare i pezzi, poi collegare nell'ordine giusto.">
+<danger titre="230 V, pericolo di morte">
+<p>Il tabellone è collegato alla rete elettrica. Non togliere mai il coperchio metallico sul retro del controllore (COTAP-I). I lavori elettrici sono riservati a una persona qualificata. <b>{{t:arrivees}}</b></p>
+<p>Odore, fumo o rumore anomalo: togli la corrente e non insistere.</p></danger>
+
+<h2 id="hors-tension">«Fuori tensione»: tre controlli</h2>
+<idx t="fuori tensione"/><idx t="230 V"/>
+<p>In tutto questo manuale <b>«fuori tensione»</b> significa che questi tre punti sono veri nello stesso momento. Se il tabellone è cablato fisso, senza spina, fai fare questi controlli a una persona qualificata.</p>
+<schema src="hors-tension" alt="Tre controlli: rete staccata, spie e illuminazione spente, meno di 2 volt sulla presa di un modulo">I tre controlli da fare prima di toccare il cablaggio.</schema>
+<avertissement titre="L'alimentatore 30 V conserva energia"><p>Un grosso condensatore resta carico dopo lo spegnimento: per questo il terzo controllo si fa con il multimetro.</p></avertissement>
+
+<h2 id="pieces">Che cosa serve</h2>
+<table class="cle"><thead><tr><th style="width:42mm">Pezzo</th><th>Che cosa occorre</th></tr></thead>
+<tr><td>1. PC</td><td>Windows 10 o 11 e una presa USB libera. Internet serve per scaricare FlapFlap, aggiornarlo e seguire l'orario ([[gare]]).</td></tr>
+<tr><td>2. Adattatore <idx t="adattatore USB-seriale"/></td><td>USB-seriale <b>RS232</b>, con una presa DB9. Sulla confezione deve esserci scritto «RS232»: «TTL» o «RS485» non vanno bene.</td></tr>
+<tr><td>3. Cavo <idx t="cavo"/></td><td>Incrociato, da DB9 femmina a DB25 femmina ([[materiel.cable]]).</td></tr>
+<tr><td>4. Controllore <idx t="COTAP-I"/></td><td>COTAP-I, con una presa contrassegnata «PC RS232». Un altro controllore non funzionerà.</td></tr>
+<tr><td>5 e 6. Bus e alimentatore 30 V</td><td>Il bus sono i fili verso i moduli; l'alimentatore 30 V dà loro corrente. Già cablati: per visualizzare non c'è nulla da cambiare.</td></tr></table>
+<schema src="chaine" alt="Dal PC agli otto moduli: adattatore USB-seriale, cavo incrociato, controllore COTAP-I, bus, alimentatore 30 V">Devi procurarti solo i pezzi da 1 a 3; il resto è già nel tabellone.</schema>
+
+<h2 id="cable">Il cavo incrociato</h2>
+<idx t="DB9, DB25"/><idx t="RTS, CTS"/>
+<p>Il PC e il controllore parlano ciascuno su un filo. Il cavo collega quindi l'uscita dell'uno all'ingresso dell'altro, e due fili di comando autorizzano la risposta. I numeri dei piedini sono incisi, molto piccoli, nella plastica dei connettori.</p>
+<schema src="cable" alt="Piedinatura: 2 con 2, 3 con 3, 5 con 7, 7 con 5; ponticelli 1, 4, 6 e 6, 8, 20">Le frecce indicano il senso dei telegrammi.</schema>
+<attention titre="Un cavo per modem non va bene"><p>Sembra identico, ma collega 2 a 3 e 3 a 2. Serve un cavo incrociato («null modem») cablato come nella figura. Nel dubbio, controlla ogni collegamento con il multimetro, con il cavo staccato da entrambe le parti.</p></attention>
+
+<h2 id="interrupteurs">I due interruttori</h2>
+<idx t="interruttore della scheda"/><idx t="modalità TEST"/><idx t="alimentatore 30 V"/>
+<p>Spiegano molti guasti: individuali prima di collegare.</p>
+<schema src="interrupteurs" alt="Interruttore della scheda in basso: normale, in alto: modalità TEST. Alimentatore 30 volt su 1: normale, su 0: moduli spenti">Posizione normale: interruttore della scheda in basso, alimentatore 30 V su 1.</schema>
+
+<h2 id="brancher">Collegare, nell'ordine</h2>
+<idx t="collegare"/>
+<avant><ul><li>I pezzi da 1 a 3 della [[fig:chaine]].</li><li>Il tabellone fuori tensione, con i tre controlli della [[fig:hors-tension]].</li></ul></avant>
+<schema src="ordre-tension" principe="non" alt="Ordine: cavo, adattatore, interruttore della scheda, corrente, poi connessione in FlapFlap">Che cosa si fa fuori tensione e che cosa sotto tensione.</schema>
+<ol class="etapes"><li>Collega la DB25 alla presa «PC RS232» del COTAP-I e stringi a mano le due viti.</li>
+<li>Collega la DB9 all'adattatore, poi l'adattatore a una presa USB del PC, se possibile senza multipresa USB.</li>
+<li>Verifica l'interruttore della scheda del controllore: <b>in basso</b>.</li>
+<li>Ridai la corrente, poi metti l'alimentatore 30 V su <b>1</b>.</li>
+<li>In FlapFlap clicca su <b>{{ui:liaison.connecter}}</b> ([[connecter]]). La prima volta, installalo prima ([[installer]]).</li></ol>
+<voir><p>Le spie del COTAP-I si accendono. Guardale senza toccare nulla. Le palette possono restare ferme: aspettano un ordine dal PC.</p></voir>
+<sinon><p>Nessuna spia: controlla le spine, gli interruttori automatici e l'interruttore 1/0. Le spie sono accese ma dopo un invio non si muove nulla: [[panne-affichage]].</p></sinon>
+
+<h2 id="debrancher">Scollegare</h2>
+<idx t="scollegare"/>
+<ol class="etapes"><li>Clicca su <b>{{ui:affichage.effacer}}</b>, poi su <b>{{ui:liaison.deconnecter}}</b>.</li>
+<li>Metti il tabellone fuori tensione ([[materiel.hors-tension]]).</li>
+<li>Svita la DB25 e togli l'adattatore dal PC. Non tirare mai il cavo.</li></ol>

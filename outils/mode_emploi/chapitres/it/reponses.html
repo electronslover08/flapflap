@@ -1,0 +1,20 @@
+<chapitre annexe="1" id="reponses" sous="Che cosa «{{ui:affichage.lire_etat}}» scrive nel registro, e che cosa passa sul cavo.">
+<idx t="risposte del controllore"/>
+<h2 id="codes">Le domande e le risposte</h2>
+<p>FlapFlap fa domande brevi, da S0 a R4, e traduce ogni risposta.</p>
+<table class="cle"><thead><tr><th style="width:14mm">Codice</th><th style="width:48mm">Domanda</th><th>Risposte</th></tr></thead>
+<tr><td>S0</td><td>Come stai?</td><td><b>OK</b>; <b>AD</b> una paletta non è in posizione, sempre presente se il controllore è regolato per due facce e il tabellone ne ha una sola; <b>LC</b> modalità TEST; <b>ET</b> errore di trasmissione, vedi S1; <b>PF</b> riavvio; <b>TO</b> 8 minuti senza dialogo.</td></tr>
+<tr><td>S1</td><td>Quale errore di trasmissione?</td><td><b>PE</b> parità; <b>FE</b> trama, quindi velocità o formato; <b>OE</b> overflow.</td></tr>
+<tr><td>S2</td><td>Quali uscite sono accese?</td><td>Un relè e due uscite. Senza effetto sulla visualizzazione.</td></tr>
+<tr><td>S3</td><td>Quali ingressi sono attivi?</td><td>Interruttore TEST, pulsante AVANCE (avanti), comando di posizione blu.</td></tr>
+<tr><td>S4</td><td>In quale modalità sei?</td><td>«{{ui:cotapi.s4.balayage}}»: tutto bene.</td></tr>
+<tr><td>R1</td><td>Ogni paletta è in posizione?</td><td><b>0</b> sì, <b>1</b> no, <b>2</b> non ancora controllata. A Sierre la faccia 1 è tutta a 0 e la faccia 2 tutta a 1: è normale, la faccia 2 non esiste.</td></tr>
+<tr><td>R2</td><td>Che cosa mostri?</td><td>Un segno per modulo, tradotto in testo subito sotto. È l'origine di «{{ui:apercu.relu}}».</td></tr>
+<tr><td>R3</td><td>Che cosa hai ricevuto dal PC?</td><td>Se è diverso da R2, un modulo non ha seguito.</td></tr>
+<tr><td>R4</td><td>Quali moduli hai?</td><td>4 per 40 posizioni, 6 per 62. A Sierre: <code>46466666</code>, su entrambe le facce. FlapFlap confronta con il tabellone scelto e ti avvisa se è diverso.</td></tr></table>
+
+<h2 id="trame">Il telegramma di visualizzazione</h2>
+<idx t="telegramma"/><idx t="esadecimale"/>
+<p>È fatto di 16 segni. Lo vedi in <b>{{ui:apercu.details}}</b> e nel registro. L'esempio è quello della [[fig:face]].</p>
+<schema src="trame" principe="non" alt="I sedici segni del telegramma: inizio, indirizzo 020, cancellazione, otto segni per i moduli, fine">Una partenza completa, segno per segno.</schema>
+<p>Ogni segno indica una paletta. I moduli a 40 e a 62 posizioni non hanno la stessa tabella: per questo FlapFlap deve conoscere il tipo giusto di tabellone.</p>

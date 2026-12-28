@@ -20,7 +20,7 @@ export function suiviDeconnexion(
 }
 
 /** Action proposée à côté d'un message de la barre d'état (lot 5). */
-export type ActionStatut = "actualiser_ports" | "connexion" | "reconnecter" | "aide";
+export type ActionStatut = "actualiser_ports" | "connexion" | "reconnecter" | "aide" | "panneau";
 
 const ACTIONS: Readonly<Record<string, ActionStatut>> = {
   "ports.aucun_detecte": "actualiser_ports",
@@ -29,6 +29,9 @@ const ACTIONS: Readonly<Record<string, ActionStatut>> = {
   "service.ouverture_impossible": "connexion",
   "service.pas_de_reponse": "connexion",
   "service.liaison_perdue": "reconnecter",
+  "panneau.introuvable": "panneau",
+  "panneau.r4_different": "panneau",
+  "panneau.r4_longueur": "panneau",
   "cotapi.alerte.test": "aide",
   "cotapi.alerte.transmission": "connexion",
   "cotapi.alerte.parite": "connexion",

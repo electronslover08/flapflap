@@ -7,6 +7,7 @@
 import { h } from "../dom";
 import { rendre, t, type Texte } from "../i18n";
 import type { Niveau } from "../types";
+import { info } from "./infobulle";
 
 /** Au-delà, les lignes les plus anciennes sont retirées (fenêtre ouverte des jours). */
 const LIGNES_MAX = 20_000;
@@ -38,6 +39,7 @@ export class Journal {
     this.detail = h("input", { type: "checkbox", id: "detail-octets", onchange: () => auDetail(this.detail.checked) });
     this.libelleDetail = h("span", {});
     this.btVider = h("button", { type: "button", class: "bouton", onclick: () => this.vider() });
+    info(this.btVider, "info.vider_journal");
     this.element = h(
       "section",
       { class: "journal" },

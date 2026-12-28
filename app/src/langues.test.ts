@@ -98,7 +98,7 @@ describe("changement de langue", () => {
     definirLangue("de");
     expect(t("etat.alerte", { texte: "x" })).toBe("Warnung: x");
     // nombre + unité insécables dans toutes les langues, paramètre compris
-    expect(traduireMessage({ cle: "service.verification", params: { delai: "13" } })).toBe("Prüfung in 13 s (Drehung der Fallblätter)...");
+    expect(traduireMessage({ cle: "service.verification", params: { delai: "13" } })).toBe("Prüfung in 13 s (Drehung der Blätter)...");
   });
 
   it("le journal se réécrit dans la nouvelle langue", () => {

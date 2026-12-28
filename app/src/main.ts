@@ -30,6 +30,7 @@ import { Preferences, clesAReinitialiser, defauts, estReglage } from "./preferen
 import { PageApparence } from "./vues/apparence";
 import { Assistant, type ResultatTest } from "./vues/assistant";
 import { PageParametres, type SectionParametres } from "./vues/parametres";
+import { ControleDuree } from "./composants/duree";
 import { LigneReglage, sourcePreference, type Source } from "./composants/reglage";
 import { confirmer } from "./composants/dialogue";
 import { calqueOuvert, fermerCalque, ouvrirCalque } from "./composants/calques";
@@ -37,14 +38,19 @@ import { Journal, heureLocale } from "./composants/journal";
 import { MisesAJour } from "./maj";
 import { champNombre, type ChampNombre } from "./composants/nombre";
 import { Segmente } from "./composants/segmente";
-import { ListePalettes } from "./composants/selecteur";
+import { ListePalettes, type ModeObsoletes } from "./composants/selecteur";
+import { griser, info, redecrire, retraduireInfos, type SourceInfo } from "./composants/infobulle";
+import { ChoixTableau } from "./composants/choix_panneau";
+import { PREF_BINI_TERMINUS, PREF_COMPOSITIONS, PREF_OBSOLETES_PERSO, PREF_ORDRES_CONFIRMES, PREF_PANNEAU, PREF_PANNEAU_SIMULATEUR } from "./cles_panneau";
+import { changerPanneau, panneau } from "./panneau";
 import { mesureurCanvas } from "./palettes/rendu";
 import { RACCOURCIS, action as actionRaccourci, utilisable, type Action as ActionRaccourci } from "./raccourcis";
 import { LICENCES, texteLicences } from "./licences";
 import { ouvrirDocument } from "./composants/document";
-import { CHAMPS, neutre, positionMinute, tables } from "./tables";
-import type { ActionPalinc, Cible, Demarrage, EtatService, Geometrie, InfoPort, Liaison, Niveau, Reglages, Theme, Vue } from "./types";
+import { tables } from "./tables";
+import type { ActionPalinc, ChoixPanneau, Cible, Demarrage, EtatGare, EtatService, Geometrie, InfoPort, Liaison, Niveau, PanneauVue, Reglages, Theme, Veille, Vue } from "./types";
 import { VueAffichage } from "./vues/affichage";
+import { GARE_ARRETEE } from "./vues/suivi";
 import { VueModules } from "./vues/modules";
 import { jouerCapture } from "./capture";
 import { actionStatut, pourStatut, premierePhrase, resumeAlerte, suiviDeconnexion, type ActionStatut } from "./statut";
@@ -56,11 +62,26 @@ const FORMATS = ["7E1", "8N1", "8N2", "7O1", "8E1"];
 /** Vitesse et format vérifiés : à travers le contrôleur, ceux du tableau. */
 const profil = (c: Cible) => T.profils[c === "modules" ? "modules" : "tableau"];
 const THEMES: Theme[] = ["system", "light", "dark"];
+const PREF_OBSOLETES = "disposition.palettes_obsoletes";
+/** Durée de l'affichage en minutes (0 : sans limite), puis veille du tableau. */
+const PREF_DUREE = "affichage.duree_min";
+const PREF_VEILLE = "affichage.veille";
+/** Tableaux dont on garde la composition ou l'accord (preferences/schema.json). */
+const TABLEAUX_RETENUS = 300;
+
+/** Description du bouton d'action de la barre d'état. */
+const ACTIONS_INFO: Readonly<Record<ActionStatut, CleTexte>> = {
+  actualiser_ports: "info.ports",
+  connexion: "info.action_connexion",
+  reconnecter: "info.action_reconnecter",
+  aide: "info.aide",
+  panneau: "info.action_panneau",
+};
 
 export class App {
   readonly racine = document.getElementById("app") as HTMLElement;
   readonly mesureur = mesureurCanvas();
-  readonly liste = new ListePalettes(this.mesureur);
+  readonly liste = new ListePalettes(this.mesureur, (cle, position) => this.changerObsolete(cle, position));
   etat: EtatService = { connecte: false, cible: null, port: null, occupe: false, recherche: null, simulateur: false };
   vue: Vue = "affichage";
   journalOuvert = false;
@@ -108,6 +129,12 @@ export class App {
    *  Apparence (contrôle segmenté de la page Apparence). */
   readonly theme = h("select", { class: "champ", id: "theme" }, ...THEMES.map((v) => option(v)));
   readonly langue = h("select", { class: "champ", id: "langue" });
+  /** Paramètres > Gare et tableau. */
+  readonly choixTableau: ChoixTableau;
+  /** Palettes changées à la main : montré seulement s'il y en a. */
+  private readonly groupeObsoletes = h("div", { class: "groupe-parametres", hidden: true });
+  /** Ce qui ne sert qu'avec la relecture (caché en « envoi seul »). */
+  private readonly ligneVerifier = h("div", { class: "ligne serree" });
   // calques
   readonly aide = h("div", { class: "calque aide", popover: "manual", role: "dialog" });
   // barre d'état
@@ -144,10 +171,21 @@ export class App {
   private readonly apropos = h("div", { class: "colonne" });
   /** Ligne « Journal ouvert » des paramètres, prévenue quand le journal bascule. */
   private surJournalBascule: (() => void) | null = null;
+  /** Commandes parties, sans réponse encore (« envoi », « gare »). */
+  private readonly enCours = new Set<string>();
+  /** Question sur l'ordre des modules à l'écran. */
+  private questionOuverte = false;
+  /** Sous « Maintenir l'affichage », et seulement s'il est coché. */
+  private controleDuree!: ControleDuree;
+  private ligneDuree!: LigneReglage;
+  private ligneVeille!: LigneReglage;
   /** État des paramètres à l'ouverture de la page (« Annuler les modifications »). */
   private instantane: { prefs: Record<string, unknown>; theme: Theme; journal: boolean } | null = null;
   /** Réapplications regroupées : une rafale de changements = un seul passage. */
   private readonly differes = new Set<() => void>();
+  /** Composition de Sierre (reglages.json, partagé avec Python) : gardée telle
+   *  quelle quand un autre tableau est choisi. */
+  private compositionSierre: Reglages["composition"];
   private readonly reappliquer = (): void => void this.appliquerApparence();
   private readonly relangue = (): void => this.changerLangue();
 
@@ -164,14 +202,18 @@ export class App {
     });
     // langue choisie avant toute construction (textes, titre : contrainte 7)
     definirLangue(this.langueEffective());
+    changerPanneau(d.panneau);
+    this.compositionSierre = d.reglages.composition;
+    this.liste.mode = this.prefs.get<ModeObsoletes>(PREF_OBSOLETES);
+    this.liste.traduire();
     this.accentSysteme = d.accent_systeme;
     this.theme.value = d.reglages.theme;
     this.calculCourant = this.appliquerApparence();
     this.btParametres = h("button", { type: "button", class: "bouton discret", "aria-expanded": "false" }, icone("navigation"), this.fixe(h("span", {}), "entete.parametres"));
     this.vues = new Segmente<Vue>(
       [
-        { valeur: "affichage", texte: t("vue.affichage") },
-        { valeur: "modules", texte: t("vue.modules") },
+        { valeur: "affichage", texte: t("vue.affichage"), info: "info.vue_affichage", touches: RACCOURCIS["vue-affichage"].touches },
+        { valeur: "modules", texte: t("vue.modules"), info: "info.vue_modules", touches: RACCOURCIS["vue-modules"].touches },
       ],
       "affichage",
       t("vue.choix"),
@@ -186,10 +228,16 @@ export class App {
     this.affichage = new VueAffichage(this.mesureur, this.liste, {
       composition: () => {
         void this.composer();
+        this.affichage.suivi.oublierArret();
+        this.retenirComposition();
         this.planifierSauvegarde();
       },
-      afficher: () => void this.afficher(),
-      effacer: () => void this.operation(api.effacer()),
+      afficher: () => void this.seule("envoi", () => this.afficher()),
+      effacer: () => void this.seule("envoi", () => this.operation(api.effacer())),
+      bini: () => void this.seule("envoi", () => this.bini()),
+      basculerGare: () => void this.seule("gare", () => this.basculerGare()),
+      reglerBini: (actif) => this.prefs.set(PREF_BINI_TERMINUS, actif),
+      choisirPanneau: () => this.ouvrirParametres("panneau"),
       lireEtat: () => void this.lireEtat(),
       maintenant: () => this.maintenant(),
       activerRelecture: () => {
@@ -197,7 +245,7 @@ export class App {
         this.changerLiaison();
       },
       detailsBascules: (ouverts) => this.prefs.set("disposition.details_techniques", ouverts),
-    });
+    }, d.simulateur && !d.capture);
     this.modules = new VueModules({
       cheminChange: () => {
         if (!this.etat.connecte) this.appliquerProfil();
@@ -210,6 +258,7 @@ export class App {
     });
     this.pageApparence = this.creerPageApparence();
     this.maj = this.creerMaj();
+    this.choixTableau = this.creerChoixTableau();
     this.parametres = new PageParametres(this.construireSections(), {
       quitter: () => this.fermerParametres(),
       annuler: () => this.annulerParametres(),
@@ -229,6 +278,15 @@ export class App {
       }
       if (cle === "journal.detail_octets") this.appliquerDetailOctets();
       if (cle === "journal.lignes_max") this.journal.definirMax(this.prefs.get<number>(cle));
+      if (cle === PREF_OBSOLETES) {
+        this.liste.mode = this.prefs.get<ModeObsoletes>(cle);
+        this.affichage.redessinerSelecteurs();
+      }
+      if (cle === PREF_BINI_TERMINUS) this.biniTerminusChange();
+      if (cle === PREF_DUREE || cle === PREF_VEILLE) {
+        this.pousserParametres();
+        this.majVeille();
+      }
     });
     this.affichage.montrerDetails(this.prefs.get<boolean>("disposition.details_techniques"));
     this.journal.definirMax(this.prefs.get<number>("journal.lignes_max"));
@@ -299,6 +357,7 @@ export class App {
         this.port.dispatchEvent(new Event("change"));
       },
       actualiserPorts: () => this.rafraichirPorts(),
+      choixTableau: () => this.creerChoixTableau(),
       liaison: () => (this.envoiSeul() ? "envoi_seul" : "relecture"),
       choisirLiaison: (v) => {
         this.liaisons[v].checked = true;
@@ -307,6 +366,7 @@ export class App {
       connecte: () => this.etat.connecte,
       testImpossible: () => (this.etat.connecte ? t("assistant.test.connecte", { port: this.etat.port ?? "" }) : this.etat.occupe ? t("assistant.test.occupe") : null),
       tester: () => this.testerLiaison(),
+      suiviActif: () => this.affichage.suivi.etat.actif,
       // en capture (toujours simulée) : montré pour vérifier sa mise en page,
       // jamais cliqué
       simulateurPropose: () => !this.d.simulateur || this.d.capture !== null,
@@ -332,8 +392,9 @@ export class App {
     this.assistant.ouvrir(etape);
   }
 
-  /** Test de l'assistant : la connexion de « Connecter » (jamais d'affichage
-   *  envoyé) ; résultat lu dans les messages du journal reçus jusqu'à l'état
+  /** Test de l'assistant : la connexion de « Connecter ». Un suivi en cours est
+   *  d'abord arrêté, sinon il enverrait son train : aucun affichage ne part.
+   *  Résultat lu dans les messages du journal reçus jusqu'à l'état
    *  « connecté, libre », publié après eux par le fil série. */
   private async testerLiaison(): Promise<ResultatTest> {
     const port = this.portChoisi();
@@ -341,6 +402,7 @@ export class App {
     this.espionJournal = (x) => vus.push(x);
     try {
       this.pousserParametres();
+      if (this.affichage.suivi.etat.actif) this.definirGare(await api.gareArreter());
       await api.connecter({ port, bauds: Number(this.baud.value), format: this.format.value, cible: "tableau", rts_emission: this.rts.checked });
       for (let i = 0; i < 60 && !(this.etat.connecte && !this.etat.occupe); i++) await new Promise((r) => window.setTimeout(r, 50));
     } catch (e) {
@@ -475,6 +537,19 @@ export class App {
     this.btAide.addEventListener("click", () => this.basculerAide());
     this.btAction.addEventListener("click", () => this.executerAction());
     this.badge.hidden = !this.d.simulateur;
+    const a = this.affichage;
+    info(this.btConnecter, () => t(this.etat.connecte ? "info.deconnecter" : this.trainALaConnexion() ? "info.connecter_suivi" : "info.connecter"));
+    info(this.btPorts, "info.ports");
+    // réglages figés port ouvert : la raison, comme sur un bouton
+    for (const w of [this.port, this.baud, this.format, this.rts]) info(w, () => (this.etat.connecte ? t("info.ports_connecte") : ""));
+    info(this.btReinit, "info.break");
+    info(this.btChercher, () => t(this.etat.recherche === "tableau" ? "info.arreter_recherche" : "info.chercher_tableau"));
+    info(a.btEffacer, "affichage.effacer_info");
+    info(a.btBini, () => `${t("affichage.bini_info", { textes: panneau().textesBini() })}\n${t("affichage.bini_tenue")}`);
+    info(a.btMaintenant, "info.maintenant");
+    info(a.btDetails, "info.details");
+    info(this.alerte, () => [...this.alertesCourantes.map(rendre), t("info.alerte")].join("\n"));
+    info(this.btAction, () => t(this.actionCourante === "reconnecter" && this.trainALaConnexion() ? "info.connecter_suivi" : this.actionCourante ? ACTIONS_INFO[this.actionCourante] : "info.aide"));
     // phase de capture : avant les contrôles (Ctrl+Entrée n'ouvre pas la
     // liste d'un sélecteur) et même si un contrôle arrête la propagation
     window.addEventListener("keydown", (e) => this.raccourci(e), true);
@@ -511,23 +586,25 @@ export class App {
 
   /** Raccourcis annoncés : aria-keyshortcuts et infobulle « action (touches) ». */
   private majRaccourcis(): void {
-    const boutons: [HTMLButtonElement, ActionRaccourci][] = [
-      [this.affichage.btAfficher, "envoyer"],
-      [this.affichage.btEtat, "lire"],
-      [this.btJournal, "journal"],
-      [this.btParametres, "parametres"],
-      [this.btAide, "aide"],
+    const boutons: [HTMLButtonElement, ActionRaccourci, SourceInfo][] = [
+      [this.affichage.btAfficher, "envoyer", "info.envoyer"],
+      [this.affichage.btEtat, "lire", "info.lire_etat"],
+      [this.btJournal, "journal", "info.journal"],
+      [this.btParametres, "parametres", "info.parametres"],
+      [this.btAide, "aide", "info.aide"],
     ];
-    for (const [b, a] of boutons) {
+    for (const [b, a, source] of boutons) {
       const r = RACCOURCIS[a];
       b.setAttribute("aria-keyshortcuts", r.aria);
-      b.title = t("raccourci.infobulle", { action: t(a === "aide" ? "aide.titre" : r.libelle), touches: t(r.touches) });
+      info(b, source, r.touches);
     }
   }
 
   /** Liste des raccourcis (aide « ? »). */
   private listeRaccourcis(): HTMLElement {
     const lignes = (Object.keys(RACCOURCIS) as ActionRaccourci[]).flatMap((a) => [h("dt", {}, t(RACCOURCIS[a].touches)), h("dd", {}, t(RACCOURCIS[a].libelle))]);
+    // dans la liste des palettes seulement : l'espace seule va à la recherche
+    lignes.push(h("dt", {}, t("raccourci.obsolete")), h("dd", {}, t("raccourci.action.obsolete")));
     return h("div", {}, h("h3", {}, t("raccourci.titre")), h("dl", { class: "raccourcis" }, ...lignes));
   }
 
@@ -549,9 +626,10 @@ export class App {
     this.verifier.addEventListener("change", () => this.majBoutons());
     this.maintenir.addEventListener("change", () => {
       this.pousserParametres();
+      this.majVeille();
       this.planifierSauvegarde();
     });
-    this.btReinit.addEventListener("click", () => void this.operation(api.reinitialiser()));
+    this.btReinit.addEventListener("click", () => void this.operation(api.reinitialiser().then(() => this.affichage.definirEnvoi(null))));
     this.btChercher.addEventListener("click", () => this.chercherTableau());
     this.langue.addEventListener("change", () => this.prefs.set("general.langue", this.langue.value));
     this.rts.addEventListener("change", () => this.majVerifie());
@@ -564,6 +642,13 @@ export class App {
       const lignes = cles.map((c) => ligne(c));
       return { id, titre, icone: ic, contenu: h("div", { class: "colonne" }, groupe(...lignes)), lignes, reinitialiser: () => p.reinitialiser(cles) };
     };
+    this.ligneVerifier.append(h("label", { class: "case", for: "verifier" }, this.verifier, this.fixe(h("span", {}), "parametres.verifier")), this.delai.element, this.fixe(h("span", {}), "commun.secondes"));
+    const biniTerminus = ligne(PREF_BINI_TERMINUS);
+    this.controleDuree = new ControleDuree(PREF_DUREE, sourcePreference(p, PREF_DUREE));
+    this.ligneDuree = ligne(PREF_DUREE, undefined, this.controleDuree.element);
+    this.ligneVeille = ligne(PREF_VEILLE);
+    const disposition = generique("disposition", "parametres.disposition", "layout_row_two", ["apparence.densite", "disposition.details_techniques", PREF_OBSOLETES]);
+    disposition.contenu.append(this.groupeObsoletes);
     const langue = ligne("general.langue", sourcePreference(p, "general.langue"), deroulante(this.langue));
     const dev = ligne("avance.mode_developpeur");
     const majAuto = ligne("mises_a_jour.au_demarrage");
@@ -612,9 +697,16 @@ export class App {
         h(
           "div",
           { class: "colonne" },
-          h("div", { class: "ligne serree" }, h("label", { class: "case", for: "verifier" }, this.verifier, this.fixe(h("span", {}), "parametres.verifier")), this.delai.element, this.fixe(h("span", {}), "commun.secondes")),
-          this.fixe(h("label", { class: "case", for: "maintenir" }, this.maintenir, this.fixe(h("span", {}), "parametres.maintenir")), "parametres.maintenir_aide", "title"),
+          this.ligneVerifier,
+          h(
+            "div",
+            { class: "colonne serree" },
+            this.fixe(h("label", { class: "case", for: "maintenir" }, this.maintenir, this.fixe(h("span", {}), "parametres.maintenir")), "parametres.maintenir_aide", "title"),
+            this.fixe(h("p", { class: "legende secondaire", id: "maintenir-effet" }), "parametres.maintenir_effet"),
+          ),
         ),
+        this.ligneDuree.element,
+        this.ligneVeille.element,
       ),
       h("div", { class: "groupe-parametres" }, this.fixe(h("h3", {}), "parametres.maintenance"), h("div", { class: "ligne" }, this.btReinit, this.btChercher)),
     );
@@ -627,7 +719,17 @@ export class App {
         lignes: [langue],
         reinitialiser: () => p.reinitialiser(["general.langue"]),
       },
-      { id: "connexion", titre: "parametres.connexion", icone: "plug_connected", contenu: connexion },
+      {
+        id: "panneau",
+        icone: "location",
+        titre: "panneau.titre",
+        contenu: h("div", { class: "colonne" }, h("div", { class: "groupe-parametres" }, this.choixTableau.element), groupe(biniTerminus)),
+        lignes: [biniTerminus],
+        reinitialiser: () => p.reinitialiser([PREF_BINI_TERMINUS]),
+        infoReinit: "info.param.section_panneau",
+        montree: () => void this.choixTableau.ouvrir(),
+      },
+      { id: "connexion", titre: "parametres.connexion", icone: "plug_connected", contenu: connexion, lignes: [this.ligneDuree, this.ligneVeille] },
       {
         id: "apparence",
         icone: "paint_brush",
@@ -638,7 +740,7 @@ export class App {
         cachee: () => this.pageApparence.fermer(),
       },
       generique("accessibilite", "parametres.accessibilite", "accessibility", ["apparence.taille_texte", "apparence.animations", "apparence.contraste_bordures"]),
-      generique("disposition", "parametres.disposition", "layout_row_two", ["apparence.densite", "disposition.details_techniques", "disposition.palettes_obsoletes"]),
+      disposition,
       {
         id: "journal",
         icone: "document_text",
@@ -684,6 +786,7 @@ export class App {
         h("p", { class: "secondaire selectionnable" }, build),
         ...(d.windows ? [h("p", { class: "secondaire selectionnable" }, t("apropos.windows", { version: d.windows }))] : []),
         ...(d.webview ? [h("p", { class: "secondaire selectionnable" }, t("apropos.webview", { version: d.webview }))] : []),
+        h("p", { class: "secondaire" }, t("apropos.horaire")),
         h("p", { class: "secondaire" }, t("apropos.mises_a_jour")),
       ),
       this.groupeLicences(),
@@ -692,15 +795,25 @@ export class App {
         { class: "groupe-parametres" },
         h("h3", {}, t("diagnostic.titre")),
         h("p", { class: "legende secondaire" }, t("diagnostic.aide")),
-        h("div", { class: "ligne" }, h("button", { type: "button", class: "bouton", onclick: () => void this.exporterDiagnostic() }, icone("arrow_download"), t("diagnostic.exporter"))),
+        h("div", { class: "ligne" }, info(h("button", { type: "button", class: "bouton", onclick: () => void this.exporterDiagnostic() }, icone("arrow_download"), t("diagnostic.exporter")), "info.diagnostic")),
       ),
     );
+  }
+
+  /** Préférences jointes au diagnostic, avec le tableau d'aujourd'hui : le Rust
+   *  l'enregistre lui-même, les préférences d'ici gardent celui du lancement. */
+  private prefsDuDiagnostic(): Record<string, unknown> {
+    const prefs = this.prefs.tout();
+    const { id, gare, voie, type, textes, bloque } = panneau().vue;
+    const [section = "", cle = ""] = (this.d.simulateur ? PREF_PANNEAU_SIMULATEUR : PREF_PANNEAU).split(".");
+    if (!bloque) (prefs[section] as Record<string, unknown>)[cle] = { id, gare, voie, type, textes } satisfies ChoixPanneau;
+    return prefs;
   }
 
   private async exporterDiagnostic(): Promise<void> {
     try {
       const lignes = this.journal.contenu().split("\n").filter((l) => l.length > 0);
-      const chemin = await api.exporterDiagnostic(lignes, this.prefs.tout(), this.reglagesActuels(), langue(), "flapflap-diagnostic.txt", t("diagnostic.exporter_titre"), t("diagnostic.filtre"));
+      const chemin = await api.exporterDiagnostic(lignes, this.prefsDuDiagnostic(), this.reglagesActuels(), langue(), "flapflap-diagnostic.txt", t("diagnostic.exporter_titre"), t("diagnostic.filtre"));
       if (chemin) this.parametres.signaler(t("diagnostic.exporte", { chemin }));
     } catch (e) {
       this.parametres.signaler(texteErreur(e));
@@ -711,6 +824,7 @@ export class App {
   /** À propos > Licences tierces, dans la visionneuse. */
   private groupeLicences(): HTMLElement {
     const bouton = h("button", { type: "button", class: "bouton", "data-document": "licences", onclick: () => ouvrirDocument(t("licences.titre"), this.licencesTierces()) }, icone("document_text"), h("span", {}, t("licences.titre")));
+    info(bouton, "info.licences");
     return h("div", { class: "groupe-parametres" }, h("h3", {}, t("licences.titre")), h("p", { class: "legende secondaire" }, t("licences.aide")), h("div", { class: "ligne" }, bouton));
   }
 
@@ -729,6 +843,7 @@ export class App {
   /** Général : relancer l'assistant de démarrage. */
   private groupeAssistant(): HTMLElement {
     const bouton = h("button", { type: "button", class: "bouton", onclick: () => this.ouvrirAssistant() }, this.fixe(h("span", {}), "assistant.relancer"));
+    info(bouton, "info.assistant.relancer");
     return h("div", { class: "groupe-parametres" }, this.fixe(h("h3", {}), "assistant.titre"), this.fixe(h("p", { class: "legende secondaire" }), "assistant.relancer.aide"), h("div", { class: "ligne" }, bouton));
   }
 
@@ -741,6 +856,7 @@ export class App {
       icone("arrow_clockwise"),
       this.fixe(h("span", {}), sim ? "simulateur.relancer.vers_materiel" : "simulateur.relancer.vers_simulateur"),
     );
+    info(bouton, sim ? "info.vers_materiel" : "info.vers_simulateur");
     return h(
       "div",
       { class: "groupe-parametres" },
@@ -755,6 +871,8 @@ export class App {
     const aide = this.fixe(h("p", { class: "legende secondaire" }), "parametres.transfert.aide");
     const exporter = h("button", { type: "button", class: "bouton", onclick: () => void this.exporterParametres() }, icone("arrow_download"), this.fixe(h("span", {}), "parametres.exporter"));
     const importer = h("button", { type: "button", class: "bouton", onclick: () => void this.importerParametres() }, icone("arrow_upload"), this.fixe(h("span", {}), "parametres.importer"));
+    info(exporter, "info.param.exporter");
+    info(importer, "info.param.importer");
     return h("div", { class: "groupe-parametres" }, titre, aide, h("div", { class: "ligne" }, exporter, importer));
   }
 
@@ -795,6 +913,7 @@ export class App {
     this.delai.definir(g.delai_verif);
     this.maintenir.checked = g.maintenir;
     this.pousserParametres();
+    this.majVeille();
     if (this.theme.value !== g.theme) void this.choisirTheme(g.theme);
     this.basculerJournal(g.journal_ouvert);
     this.planifierSauvegarde();
@@ -802,8 +921,9 @@ export class App {
     this.parametres.signaler(t("parametres.importe"));
   }
 
-  /** Section Confidentialité : ce qui est enregistré, et où ; la recherche de
-   *  mise à jour est le seul accès à Internet. */
+  /** Section Confidentialité : ce qui est enregistré, et où. Deux accès à
+   *  Internet, dits dans l'introduction : la recherche de mise à jour, et
+   *  l'horaire après un clic sur « Comme en gare ». */
   private majConfidentialite(): void {
     const chemin = (cle: CleTexte, c: string) => h("p", { class: "selectionnable" }, t(cle, { chemin: c }));
     this.confidentialite.replaceChildren(
@@ -811,11 +931,13 @@ export class App {
       chemin("confidentialite.reglages", this.d.chemin_reglages),
       chemin("confidentialite.preferences", this.d.chemin_preferences),
       chemin("confidentialite.protocole", this.d.chemin_protocole),
+      h("p", { class: "secondaire" }, t("confidentialite.modules")),
+      chemin("confidentialite.panneaux", this.d.chemin_panneaux),
       h("p", { class: "secondaire" }, t("confidentialite.journal")),
       h(
         "div",
         { class: "ligne" },
-        h("button", { type: "button", class: "bouton", onclick: () => void api.ouvrirDossierPalinc().catch((e) => this.log(messageErreur(e), "erreur")) }, icone("folder_open"), t("confidentialite.ouvrir")),
+        info(h("button", { type: "button", class: "bouton", onclick: () => void api.ouvrirDossierPalinc().catch((e) => this.log(messageErreur(e), "erreur")) }, icone("folder_open"), t("confidentialite.ouvrir")), "info.ouvrir_dossier"),
       ),
     );
   }
@@ -849,7 +971,7 @@ export class App {
         h(
           "div",
           { class: "ligne" },
-          h("button", { type: "button", class: "bouton", onclick: () => this.revenirAuxValeursVerifiees() }, t("verifie.revenir")),
+          info(h("button", { type: "button", class: "bouton", onclick: () => this.revenirAuxValeursVerifiees() }, t("verifie.revenir")), "info.verifie_revenir"),
           ...(verrouille ? [h("span", { class: "secondaire legende" }, t("verifie.connecte"))] : []),
         ),
       );
@@ -876,7 +998,9 @@ export class App {
     this.majResume();
   }
 
-  /** Paramètres de l'ouverture de la page : préférences, mode, journal. */
+  /** Remet les préférences, le mode et le journal de l'ouverture de la page.
+   *  Ni la gare, ni les palettes marquées à la main, ni la connexion : les
+   *  textes le disent (`info.param.annuler`, `parametres.annule`). */
   private annulerParametres(): void {
     const s = this.instantane;
     if (!s) return;
@@ -896,6 +1020,7 @@ export class App {
       titre: t("parametres.confirmer.titre"),
       message: t("parametres.confirmer.message"),
       action: t("parametres.tout_reinitialiser"),
+      info: "info.confirmer.reinitialiser",
       danger: true,
     });
     if (!ok) return;
@@ -909,6 +1034,7 @@ export class App {
 
   /** Textes fixes (au démarrage, puis au changement de langue au lot 3). */
   traduire(): void {
+    this.nommerPage();
     for (const { el, cle, attribut } of this.textes) {
       if (attribut) el.setAttribute(attribut, t(cle));
       else el.textContent = t(cle);
@@ -918,13 +1044,14 @@ export class App {
     this.badge.title = t("simulateur.info");
     this.activite.title = t("etat.occupe");
     this.btPorts.setAttribute("aria-label", t("ports.actualiser"));
-    this.btPorts.title = t("ports.actualiser");
     this.baud.setAttribute("aria-label", t("parametres.bauds"));
     this.format.setAttribute("aria-label", t("parametres.format"));
     this.delai.input.setAttribute("aria-label", t("parametres.delai"));
+    this.adresse.traduire();
+    this.delai.traduire();
+    this.controleDuree.traduire();
     this.btReinit.textContent = t("parametres.reinitialiser");
     this.aide.setAttribute("aria-label", t("aide.titre"));
-    this.alerte.title = t("journal.ouvrir");
     this.btAide.setAttribute("aria-label", t("aide.titre"));
     this.parametres.traduire();
     this.remplirLangues();
@@ -936,13 +1063,18 @@ export class App {
     this.vues.element.setAttribute("aria-label", t("vue.choix"));
     this.basculerJournal(this.journalOuvert);
     this.journal.traduire();
+    this.liste.traduire();
     this.affichage.traduire();
     this.modules.traduire();
+    this.choixTableau.traduire();
+    this.majObsoletes();
     this.majRaccourcis();
     this.assistant.traduire();
     this.maj.traduire();
     this.majResume();
     this.majBoutons();
+    retraduireInfos();
+    retraduireInfos(this.parametres.element);
   }
 
   // ================================================================== démarrage
@@ -953,23 +1085,30 @@ export class App {
     this.adresse.definir(r.adresse);
     this.delai.definir(r.delai_verif);
     this.maintenir.checked = r.maintenir;
+    this.majVeille();
     this.theme.value = r.theme;
     this.basculerJournal(r.journal_ouvert);
-    CHAMPS.forEach((c) => {
-      const pos = r.composition[c.cle];
-      this.affichage.selecteurs[c.cle].definir(pos ?? neutre(c.cle));
-    });
+    this.reprendreComposition();
     await Promise.all([
       api.surJournal((l) => this.log(l.message, l.niveau, l.heure)),
       api.surEtat((e) => this.majEtat(e)),
       api.surAlertes((a) => this.montrerAlertes(a)),
       api.surRelu((p) => this.affichage.mettreAJourRelu(p)),
+      api.surEnvoye((e) => this.affichage.definirEnvoi(e)),
+      api.surGare((e) => this.definirGare(e)),
       api.surProgression((a) => this.modules.definirProgression(a)),
       api.surMajProgression((p) => this.maj.progression(p)),
       api.surFermeture(() => void this.fermer()),
     ]);
     for (const e of this.d.erreurs_reglages) this.log(m("reglages.erreur", { chemin: this.d.chemin_reglages, erreur: e }), "alerte");
     for (const x of this.d.erreurs_preferences) this.log(m("preferences.erreur", { chemin: this.d.chemin_preferences, erreur: x }), "alerte");
+    for (const x of this.d.erreurs_panneaux) this.log(x, "alerte");
+    const { bloque } = panneau().vue;
+    if (bloque) {
+      this.log(bloque, "erreur");
+      // dit en entier à la place de l'aperçu, avec son bouton : pas deux fois
+      this.effacerStatut();
+    }
     void api.surAccent((a) => {
       this.accentSysteme = a;
       this.appliquerApparence();
@@ -977,6 +1116,7 @@ export class App {
     });
     this.appliquerDetailOctets();
     this.majEtat(await api.etatService());
+    this.definirGare(await api.gareEtat()); // page rechargée pendant un suivi
     this.montrerVue("affichage"); // au démarrage : toujours Affichage
     this.changerLiaison(false);
     await this.composer();
@@ -1020,7 +1160,7 @@ export class App {
     if (textes.length) {
       const plus = textes.length > 1 ? ` (+${textes.length - 1})` : "";
       this.alerte.replaceChildren(icone("warning", undefined, true), h("span", {}, t("etat.alerte", { texte: resumeAlerte(textes[0] ?? "") }) + plus));
-      this.alerte.title = textes.join("\n");
+      redecrire(this.alerte);
       this.alerte.hidden = false;
       this.statut.hidden = true;
     } else {
@@ -1039,7 +1179,10 @@ export class App {
     if (a === "actualiser_ports" && e.connecte) a = null; // liste des ports figée connecté
     this.actionCourante = a;
     this.btAction.hidden = a === null;
-    if (a) this.btAction.textContent = t(`action.${a}`);
+    if (a) {
+      this.btAction.textContent = t(`action.${a}`);
+      redecrire(this.btAction);
+    }
   }
 
   private executerAction(): void {
@@ -1049,6 +1192,9 @@ export class App {
         break;
       case "connexion":
         this.ouvrirParametres("connexion");
+        break;
+      case "panneau":
+        this.ouvrirParametres("panneau");
         break;
       case "reconnecter":
         void this.basculerConnexion();
@@ -1153,6 +1299,9 @@ export class App {
     this.affichage.definirRelecture(!this.envoiSeul());
     this.pousserParametres();
     this.majBoutons();
+    // la vérification et la recherche d'adresse interrogent le tableau
+    this.ligneVerifier.hidden = this.envoiSeul();
+    this.btChercher.hidden = this.envoiSeul();
     if (sauver) this.planifierSauvegarde();
   }
 
@@ -1163,8 +1312,25 @@ export class App {
   }
 
   pousserParametres(): void {
-    void api.parametres({ envoi_seul: this.envoiSeul(), maintenir: this.maintenir.checked, adresse: this.adresse.valeur() });
+    void api.parametres({
+      envoi_seul: this.envoiSeul(),
+      maintenir: this.maintenir.checked,
+      adresse: this.adresse.valeur(),
+      duree_min: this.prefs.get<number>(PREF_DUREE),
+      veille: this.prefs.get<Veille>(PREF_VEILLE),
+    });
     this.majResume();
+  }
+
+  /** Durée et veille : visibles seulement si elles s'appliquent. BINI impossible
+   *  avec ce tableau : grisé, et la ligne dit ce qui viendra à la place. */
+  private majVeille(): void {
+    const maintenir = this.maintenir.checked;
+    this.ligneDuree.montrer(maintenir);
+    this.ligneVeille.montrer(maintenir && this.prefs.get<number>(PREF_DUREE) > 0);
+    const raison = panneau().vue.raison_bini;
+    this.ligneVeille.griserValeur("bini", raison ? () => rendre(raison) : null);
+    this.ligneVeille.definirRemarque(!raison ? "" : this.prefs.get<Veille>(PREF_VEILLE) === "bini" ? t("veille.sans_bini", { raison: rendre(raison) }) : rendre(raison));
   }
 
   portChoisi(): string {
@@ -1194,7 +1360,12 @@ export class App {
     this.deconnexionDemandee = suivi.demandee;
     this.liaisonPerdue = suivi.perdue;
     this.etat = e;
-    if (deconnexion) this.appliquerProfil(); // réglages de la vue affichée
+    if (deconnexion) {
+      this.appliquerProfil(); // réglages de la vue affichée
+      // sans liaison, le contrôleur finit par se mettre au bleu : ce qui est
+      // au tableau n'est plus connu
+      this.affichage.definirEnvoi(null);
+    }
     this.majBoutons();
     this.assistant.etatChange();
     this.maj.etatChange();
@@ -1206,23 +1377,38 @@ export class App {
     const modules = e.connecte && e.cible !== null && e.cible !== "tableau" ? e.cible : null;
     const libre = !e.occupe;
     const a = this.affichage;
-    for (const b of [a.btAfficher, a.btEffacer, a.btEtat, this.btReinit]) b.disabled = !(tableau && libre);
-    a.definirAide(
-      !e.connecte ? t("affichage.aide_connecter")
-        : modules ? t("affichage.aide_modules")
-          : !libre ? t("etat.occupe")
-            : "",
-    );
-    this.verifier.disabled = this.envoiSeul();
-    this.delai.activer(!this.envoiSeul());
-    this.btChercher.disabled = !(tableau && !this.envoiSeul() && (libre || e.recherche === "tableau"));
+    const vue = panneau().vue;
+    const introuvable: SourceInfo | null = vue.bloque ? () => (vue.bloque ? rendre(vue.bloque) : "") : null;
+    const envoi: CleTexte | null = !e.connecte ? "affichage.aide_connecter" : modules ? "affichage.aide_modules" : !libre ? "etat.occupe" : null;
+    for (const b of [a.btAfficher, a.btEffacer, a.btEtat, this.btReinit]) griser(b, introuvable ?? envoi);
+    // sans palette BINI valable, la raison du tableau passe avant la liaison
+    const bini = vue.raison_bini;
+    griser(a.btBini, introuvable ?? (bini ? () => rendre(bini) : envoi));
+    const p = panneau();
+    const [heure, minute] = [p.premier("heure"), p.premier("minute")];
+    const maintenant = !!heure && !!minute && p.positionNombre(heure.cle, 0) !== null && p.positionNombre(minute.cle, 0) !== null;
+    griser(a.btMaintenant, maintenant ? null : "info.maintenant_impossible");
+    a.suivi.definirRaison(this.raisonGare());
+    a.suivi.definirRaisons(this.raisonsDuTableau(maintenant));
+    a.suivi.definirBini(this.prefs.get<boolean>(PREF_BINI_TERMINUS), bini);
+    a.suivi.definirVeille(e.veille ?? null);
+    this.majVeille();
+    a.definirAide(envoi ? t(envoi) : "", tableau ? "tableau" : modules ? "modules" : null);
+    this.delai.griser(this.envoiSeul() ? "relu.indisponible" : null);
+    griser(this.btChercher, introuvable ?? (tableau && (libre || e.recherche === "tableau") ? null : (envoi ?? "etat.occupe")));
     this.btChercher.textContent = e.recherche === "tableau" ? t("commun.arreter") : t("parametres.chercher");
-    this.modules.majBoutons(modules, libre, e.recherche === "modules");
+    this.modules.majBoutons(modules, libre, e.recherche === "modules", tableau);
     // l'accent marque l'action suivante : « Connecter », pas « Déconnecter » (V05)
     this.btConnecter.textContent = e.connecte ? t("liaison.deconnecter") : t("liaison.connecter");
     this.btConnecter.classList.toggle("accent", !e.connecte);
-    this.btConnecter.disabled = !libre;
-    for (const w of [this.port, this.btPorts, this.baud, this.format, this.rts]) w.disabled = e.connecte;
+    // un tableau introuvable n'empêche jamais de se déconnecter
+    griser(this.btConnecter, !libre ? "etat.occupe" : e.connecte ? null : introuvable);
+    for (const w of [this.port, this.baud, this.format, this.rts]) {
+      w.disabled = e.connecte;
+      redecrire(w);
+    }
+    griser(this.btPorts, e.connecte ? "info.ports_connecte" : null);
+    this.choixTableau.etatChange();
     for (const r of Object.values(this.liaisons)) r.disabled = this.vue !== "affichage";
     const etat = e.connecte ? "connecte" : this.liaisonPerdue ? "perdue" : "deconnecte";
     this.etatLiaison.dataset.etat = etat;
@@ -1259,10 +1445,238 @@ export class App {
     this.port.dispatchEvent(new Event("change"));
   }
 
+  // ================================================================== tableau choisi
+  private creerChoixTableau(): ChoixTableau {
+    return new ChoixTableau({
+      mesureur: this.mesureur,
+      lister: api.listerPanneaux,
+      apercu: api.apercuPanneau,
+      importer: (dossier) => api.importerCatalogue(t("panneau.importer_titre"), t("panneau.filtre"), dossier),
+      choisir: (c) => this.choisirPanneau(c),
+      connecte: () => this.etat.connecte,
+      occupe: () => this.etat.occupe,
+      adresse: () => String(this.adresse.valeur()).padStart(3, "0"),
+      dossier: this.d.chemin_panneaux,
+      messageErreur,
+    });
+  }
+
+  /** Change de tableau (déconnecté seulement : le Rust refuse sinon). Le Rust
+   *  enregistre lui-même le choix avant de répondre : un échec d'affichage ne
+   *  ramène donc pas l'ancien tableau au lancement suivant. */
+  async choisirPanneau(choix: ChoixPanneau): Promise<void> {
+    this.retenirComposition();
+    const vue = await api.choisirPanneau(choix);
+    const suivait = this.affichage.suivi.etat.actif;
+    this.appliquerPanneau(vue);
+    try {
+      // le Rust arrête l'ancien suivi à son prochain pas ; ne pas l'attendre
+      this.definirGare(await (suivait ? api.gareArreter() : api.gareEtat()));
+    } catch (e) {
+      this.log(messageErreur(e), "alerte");
+    }
+  }
+
+  /** Enregistre une valeur ; refusée, elle ne se perd pas en silence. */
+  private retenir(cle: string, valeur: unknown): void {
+    if (!this.prefs.set(cle, valeur)) this.log(m("preferences.refusee", { cle }), "alerte");
+  }
+
+  /** Aperçu, listes, relecture et composition passent à ce tableau. */
+  private appliquerPanneau(vue: PanneauVue): void {
+    fermerCalque();
+    changerPanneau(vue);
+    this.nommerPage();
+    this.affichage.changerPanneau();
+    this.modules.changerPanneau();
+    this.reprendreComposition();
+    this.majObsoletes();
+    this.majBoutons();
+    void this.composer();
+  }
+
+  /** Nom de la page, dit par les lecteurs d'écran (le titre de la fenêtre
+   *  vient du Rust). */
+  private nommerPage(): void {
+    const p = panneau();
+    document.title = p.vue.bloque ? t("fenetre.titre_sans_tableau") : `FLAPFLAP — ${p.nom()}`;
+  }
+
+  /** Garde la composition du tableau courant : celle de Sierre pour
+   *  reglages.json, les autres dans les préférences. */
+  private retenirComposition(): void {
+    const { vue, estSierre } = panneau();
+    if (vue.bloque) return;
+    const c = this.affichage.compositionEnregistree();
+    if (!c) return;
+    if (estSierre) this.compositionSierre = c;
+    else {
+      const toutes = Object.entries(this.prefs.get<Record<string, unknown>>(PREF_COMPOSITIONS)).filter(([id]) => id !== vue.id);
+      this.retenir(PREF_COMPOSITIONS, Object.fromEntries([...toutes.slice(1 - TABLEAUX_RETENUS), [vue.id, c]]));
+    }
+  }
+
+  private reprendreComposition(): void {
+    const { vue, estSierre } = panneau();
+    const autres = this.prefs.get<Record<string, Reglages["composition"]>>(PREF_COMPOSITIONS);
+    this.affichage.definirComposition((estSierre ? this.compositionSierre : autres[vue.id]) ?? {});
+  }
+
+  /** Ordre des modules ou nombre de palettes supposé : accord demandé avant le
+   *  premier envoi. Sans liaison (« Comme en gare » en aperçu), rien ne part :
+   *  la question le dit. */
+  private async ordreAccepte(): Promise<boolean> {
+    const vue = panneau().vue;
+    if (vue.ordre_confirme) return true;
+    if (this.questionOuverte) return false;
+    const params = { type_panneau: vue.type };
+    const envoie = this.etat.connecte && this.etat.cible === "tableau";
+    const message = vue.ordre_prouve ? [t("panneau.ordre.message_nombre", params)] : [t("panneau.ordre.message", params), t("panneau.ordre.positions")];
+    if (!envoie) message.push(t("panneau.ordre.plus_tard"));
+    this.questionOuverte = true;
+    const ok = await confirmer({
+      titre: t(vue.ordre_prouve ? "panneau.ordre.titre_nombre" : "panneau.ordre.titre"),
+      message: message.join("\n\n"),
+      action: t(envoie ? "panneau.ordre.confirmer" : "panneau.ordre.accepter"),
+      info: envoie ? "info.confirmer.ordre" : "info.accepter.ordre",
+    });
+    this.questionOuverte = false;
+    if (!ok) return false;
+    try {
+      await api.confirmerOrdre();
+    } catch (e) {
+      // sans cet accord, le Rust refuse l'envoi
+      this.log(messageErreur(e), "erreur");
+      return false;
+    }
+    vue.ordre_confirme = true;
+    const l = this.prefs.get<string[]>(PREF_ORDRES_CONFIRMES).filter((cle) => cle !== vue.cle_ordre);
+    this.retenir(PREF_ORDRES_CONFIRMES, [...l.slice(1 - TABLEAUX_RETENUS), vue.cle_ordre]);
+    return true;
+  }
+
+  // ------------------------------------------------ palettes obsolètes à la main
+  /** Case « obsolète » d'une palette : inverse son état. Une palette déjà
+   *  changée à la main revient à l'état d'origine. N'envoie rien au tableau,
+   *  sauf pendant « Comme en gare » : le Rust recompose le train affiché. */
+  async changerObsolete(cle: string, position: number): Promise<void> {
+    const p = panneau();
+    const nouvel = p.obsoletePerso(cle, position) !== null ? null : !p.obsolete(cle, position);
+    try {
+      this.obsoletesChangees(await api.definirObsolete(cle, position, nouvel));
+    } catch (e) {
+      this.log(messageErreur(e), "erreur");
+    }
+  }
+
+  async retablirObsoletes(): Promise<void> {
+    try {
+      this.obsoletesChangees(await api.retablirObsoletes());
+    } catch (e) {
+      this.log(messageErreur(e), "erreur");
+    }
+  }
+
+  private obsoletesChangees(vue: PanneauVue): void {
+    changerPanneau(vue);
+    const tous = Object.entries(this.prefs.get<Record<string, unknown>>(PREF_OBSOLETES_PERSO)).filter(([id]) => id !== vue.id);
+    const perso = vue.obsoletes_perso;
+    this.retenir(PREF_OBSOLETES_PERSO, Object.fromEntries(Object.keys(perso).length ? [...tous.slice(1 - TABLEAUX_RETENUS), [vue.id, perso]] : tous));
+    this.affichage.redessinerSelecteurs();
+    this.majObsoletes();
+    this.majBoutons(); // BINI n'emploie jamais une palette obsolète
+  }
+
+  /** Paramètres > Disposition : palettes changées à la main, s'il y en a. */
+  private majObsoletes(): void {
+    const n = panneau().changees;
+    this.groupeObsoletes.hidden = n === 0;
+    this.groupeObsoletes.toggleAttribute("data-absent", n === 0);
+    if (!n) return this.groupeObsoletes.replaceChildren();
+    const bouton = h("button", { type: "button", class: "bouton", onclick: () => void this.retablirObsoletes() }, icone("arrow_reset"), t("obsoletes.retablir"));
+    this.groupeObsoletes.replaceChildren(
+      h("h3", {}, t("obsoletes.titre")),
+      h("p", {}, t("obsoletes.changees", { n, panneau: panneau().nom() })),
+      h("div", { class: "ligne" }, info(bouton, "info.obsoletes_retablir")),
+    );
+  }
+
+  // ================================================================== Comme en gare
+  /** Pourquoi le suivi est impossible avec ce tableau (null : possible). */
+  private raisonGare(): SourceInfo | null {
+    const v = panneau().vue;
+    const bloque = v.bloque;
+    if (bloque) return () => rendre(bloque);
+    if (!v.textes) return "gare.erreur.sans_textes";
+    if (v.id_api === null) return "gare.erreur.sans_api";
+    return v.voie ? null : "gare.erreur.sans_voie";
+  }
+
+  /** Pourquoi des boutons restent grisés avec ce tableau, connecté ou non. Un
+   *  tableau introuvable le dit déjà à la place de toute la vue. */
+  private raisonsDuTableau(heureConnue: boolean): string[] {
+    const v = panneau().vue;
+    if (v.bloque) return [];
+    if (!v.textes) return [t("affichage.sans_textes")];
+    const gare = this.raisonGare();
+    return [
+      ...(v.raison_bini ? [rendre(v.raison_bini)] : []),
+      ...(gare ? [typeof gare === "function" ? gare() : t(gare)] : []),
+      ...(heureConnue || !v.modules.some((x) => x.fonction === "heure") ? [] : [t("info.maintenant_impossible")]),
+    ];
+  }
+
+  /** Suivi en aperçu : ouvrir le port du tableau envoie aussitôt son train. */
+  private trainALaConnexion(): boolean {
+    return this.affichage.suivi.etat.actif && this.cibleVue() === "tableau";
+  }
+
+  /** Démarre ou arrête. Le bandeau suit l'événement `gare`, jamais la réponse
+   *  de la commande : le Rust arrête aussi le suivi de lui-même (envoi à la
+   *  main, déconnexion, mise à jour). */
+  async basculerGare(): Promise<void> {
+    try {
+      if (this.affichage.suivi.etat.actif) {
+        await api.gareArreter();
+        return;
+      }
+      const voie = panneau().vue.voie;
+      if (!voie || !(await this.ordreAccepte())) return;
+      await api.gareDemarrer(voie, this.prefs.get<boolean>(PREF_BINI_TERMINUS));
+    } catch (e) {
+      this.log(messageErreur(e), "alerte");
+    }
+  }
+
+  /** `e` peut être incomplet : tout champ absent vaut « arrêté ». */
+  definirGare(e: Partial<EtatGare>): void {
+    this.affichage.definirGare({ ...GARE_ARRETEE, ...e });
+    redecrire(this.btConnecter);
+    redecrire(this.btAction);
+  }
+
+  private biniTerminusChange(): void {
+    const actif = this.prefs.get<boolean>(PREF_BINI_TERMINUS);
+    this.affichage.suivi.definirBini(actif, panneau().vue.raison_bini);
+    if (!this.affichage.suivi.etat.actif) return;
+    api.gareRegler(actif).catch((e: unknown) => this.log(messageErreur(e), "alerte"));
+  }
+
   // ================================================================== actions
   /** Une opération série : erreurs déjà écrites au journal par le Rust. */
   operation<R>(p: Promise<R>): Promise<R | undefined> {
     return p.catch(() => undefined);
+  }
+
+  /** Une action à la fois : un deuxième clic avant la réponse est ignoré. */
+  private async seule(nom: string, f: () => Promise<unknown>): Promise<void> {
+    if (this.enCours.has(nom)) return;
+    this.enCours.add(nom);
+    try {
+      await f();
+    } finally {
+      this.enCours.delete(nom);
+    }
   }
 
   async basculerConnexion(): Promise<void> {
@@ -1291,7 +1705,7 @@ export class App {
       this.affichage.definirErreur("");
       this.affichage.trame.value = tr.lisible;
       this.affichage.hexa.value = tr.hexa;
-      this.affichage.montrerComposition(positions);
+      this.affichage.montrerComposition();
       return true;
     } catch (e) {
       this.affichage.definirErreur(texteErreur(e));
@@ -1306,14 +1720,15 @@ export class App {
       this.log(m("affichage.impossible", { erreur: this.affichage.erreur.textContent ?? "" }), "erreur");
       return;
     }
+    if (!(await this.ordreAccepte())) return;
     const verifier = this.verifier.checked && !this.envoiSeul();
-    const positions = this.affichage.positions();
-    try {
-      await api.afficher(positions, verifier, this.delai.valeur());
-      this.affichage.dernierEnvoi = positions;
-    } catch {
-      // erreur déjà écrite au journal par le Rust
-    }
+    await this.operation(api.afficher(this.affichage.positions(), verifier, this.delai.valeur()));
+  }
+
+  /** Les palettes BINI du tableau, le reste au bleu ; la composition ne change
+   *  pas. Tenu jusqu'à « Mettre au BLEU », un autre envoi ou la déconnexion. */
+  async bini(): Promise<void> {
+    if (await this.ordreAccepte()) await this.operation(api.bini());
   }
 
   lireEtat(): Promise<void | undefined> {
@@ -1335,8 +1750,13 @@ export class App {
 
   maintenant(): void {
     const d = new Date();
-    this.affichage.selecteurs.heure.definir(d.getHours());
-    this.affichage.selecteurs.minute.choisir(positionMinute(d.getMinutes()));
+    const p = panneau();
+    const [heure, minute] = [p.premier("heure"), p.premier("minute")];
+    if (!heure || !minute) return;
+    const [ph, pm] = [p.positionNombre(heure.cle, d.getHours()), p.positionNombre(minute.cle, d.getMinutes())];
+    if (ph === null || pm === null) return;
+    this.affichage.selecteur(heure.cle).definir(ph);
+    this.affichage.selecteur(minute.cle).choisir(pm);
   }
 
   // ------------------------------------------------------------ modules
@@ -1346,7 +1766,7 @@ export class App {
     if (!r) return;
     if (r.maj.confirmer) {
       const titre = traduireMessage(r.maj.confirmer.titre);
-      const ok = await confirmer({ titre, message: traduireMessage(r.maj.confirmer.message), action: titre });
+      const ok = await confirmer({ titre, message: traduireMessage(r.maj.confirmer.message), action: titre, info: "info.confirmer.module" });
       if (!ok) return;
       r = await this.operation(api.palinc(action, this.modules.champs(true)));
       if (!r) return;
@@ -1358,7 +1778,7 @@ export class App {
     if (r.assistant.page !== pageAvant && !r.assistant.message) this.effacerStatut();
   }
 
-  private effacerStatut(): void {
+  effacerStatut(): void {
     this.statutTexte = m("etat.pret");
     this.statutNiveau = "info";
     this.rendreStatut();
@@ -1387,11 +1807,7 @@ export class App {
 
   // ================================================================== réglages
   reglagesActuels(): Reglages {
-    const composition: Record<string, number | null> = {};
-    for (const c of CHAMPS) {
-      const pos = this.affichage.selecteurs[c.cle].position;
-      composition[c.cle] = pos === neutre(c.cle) ? null : pos;
-    }
+    const composition = this.compositionSierre;
     return {
       version: K.version_reglages,
       port: this.portChoisi(),
@@ -1489,7 +1905,7 @@ export class App {
     void api.appliquerFenetre(calcul.couleurs.fond ?? "", calcul.barre).catch(() => undefined);
     // taille du texte changée : palettes des sélecteurs et aperçu redessinés
     if (this.affichage && echelleAvant !== document.documentElement.style.getPropertyValue("--echelle")) {
-      for (const s of Object.values(this.affichage.selecteurs)) s.dessiner();
+      this.affichage.redessinerSelecteurs();
       requestAnimationFrame(() => this.affichage.disposer());
     }
     this.pageApparence?.rafraichir();

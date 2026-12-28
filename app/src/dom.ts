@@ -37,6 +37,14 @@ export function append(parent: Node, children: Child[]): void {
   }
 }
 
+/** Clic d'un bouton qui envoie : le deuxième clic d'un double clic est ignoré.
+ *  `detail` compte les clics selon le délai de Windows ; 0 au clavier. */
+export function unClic(f: () => void): (e: MouseEvent) => void {
+  return (e) => {
+    if (e.detail < 2) f();
+  };
+}
+
 /** Coupure aux sauts de paragraphe (« \n\n ») : un <p> par paragraphe. */
 export function paragraphes(texte: string): HTMLParagraphElement[] {
   return texte.split("\n\n").map((p) => h("p", {}, typographie(p)));

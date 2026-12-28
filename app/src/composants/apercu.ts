@@ -1,17 +1,21 @@
-// Aperçu d'une face du tableau P5v(3), dessiné comme la liste de sérigraphie
-// (plaque de voie, disposition page 2, catégories page 3). Toile seule : le
-// titre est en HTML (figcaption), le fond autour du boîtier est transparent.
-// Redessiné à chaque changement de taille.
+// Aperçu d'une face du tableau courant (ou de celui qu'on s'apprête à choisir),
+// dessiné comme la liste de sérigraphie : plaque de voie, disposition, couleurs
+// des palettes. Toile seule : le titre est en HTML (figcaption), le fond autour
+// du boîtier est transparent. Redessiné à chaque changement de taille.
 
 import { h } from "../dom";
 import type { Mesureur } from "../palettes/ajuster";
 import { dessiner, planTableau, preparerCanvas } from "../palettes/rendu";
+import { panneau, type Panneau } from "../panneau";
 
 export class ApercuTableau {
   /** Zone de dessin (div.toile) ; le canvas la remplit. */
   readonly element: HTMLDivElement;
   readonly canvas: HTMLCanvasElement;
   positions: (number | null)[] | null = null;
+
+  /** Tableau dessiné ; null : le tableau courant. */
+  tableau: Panneau | null = null;
 
   constructor(private readonly mesureur: Mesureur) {
     this.canvas = h("canvas", { role: "img" });
@@ -36,6 +40,6 @@ export class ApercuTableau {
     const ctx = preparerCanvas(this.canvas, w, hh);
     if (!ctx) return;
     ctx.clearRect(0, 0, w, hh);
-    dessiner(ctx, planTableau(this.mesureur, w, hh, this.positions));
+    dessiner(ctx, planTableau(this.mesureur, w, hh, this.positions, this.tableau ?? panneau()));
   }
 }

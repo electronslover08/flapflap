@@ -14,12 +14,27 @@ export interface EtatService {
   occupe: boolean;
   recherche: Cible | null;
   simulateur: boolean;
+  /** Absent : ni compte, ni veille. */
+  veille?: EtatVeille | undefined;
 }
+
+/** Ce que montre le tableau quand la durée de l'affichage est écoulée. */
+export type Veille = "bleu" | "bini";
+
+/** `fin` : ms depuis 1970. `ensuite` : ce qui suivra vraiment ; `raison` :
+ *  pourquoi ce n'est pas BINI alors qu'il est choisi. */
+export type EtatVeille =
+  | { etat: "compte"; fin: number; ensuite: Veille; raison: Message | null }
+  | { etat: "en_veille"; montre: Veille; raison: Message | null };
 
 export interface Parametres {
   envoi_seul: boolean;
   maintenir: boolean;
   adresse: number;
+  /** affichage.duree_min : 0 = sans limite. */
+  duree_min: number;
+  /** affichage.veille */
+  veille: Veille;
 }
 
 export interface ParametresConnexion {
@@ -75,6 +90,164 @@ export interface AccentSysteme {
   sombre: string;
 }
 
+// ------------------------------------------------------------- tableau choisi
+export type EtatPanneau = "essaye" | "controle_sur_document" | "non_controle";
+export type FonctionModule = "heure" | "minute" | "retard" | "categorie" | "via" | "remarque" | "destination" | "autre";
+
+/** Tableau choisi, tel qu'il est enregistré (préférence panneau.choisi). */
+export interface ChoixPanneau {
+  id: string;
+  gare: string;
+  voie: string | null;
+  type: string;
+  /** Ses textes étaient connus au moment du choix : si son fichier manque
+   *  ensuite, l'application bloque au lieu de prendre le tableau sans textes du
+   *  même nom. */
+  textes: boolean;
+}
+
+/** Une ligne de la liste des tableaux. */
+export interface ResumePanneau {
+  id: string;
+  gare: string;
+  type: string;
+  /** null : voies inconnues. */
+  voies: string[] | null;
+  variante: string | null;
+  etat: EtatPanneau;
+  textes: boolean;
+  bini: boolean;
+  id_api: number | null;
+  /** Partie de la gare, et remarque de la liste publique (en français). */
+  lieu: string | null;
+  remarque: string | null;
+  /** Type non pris en charge : la raison (null : peut se choisir). */
+  refus: Message | null;
+}
+
+export interface ModuleVue {
+  cle: string;
+  nom: Message;
+  fonction: FonctionModule;
+  numero: number;
+  ligne: number;
+  x_mm: number;
+  y_mm: number;
+  largeur_mm: number;
+  hauteur_mm: number;
+  positions: number;
+  neutre: number;
+  /** Textes connus ; sinon les palettes se montrent par leur numéro. */
+  textes: boolean;
+}
+
+export interface PaletteVue {
+  position: number;
+  /** Position décrite par le tableau ; faux : son texte est inconnu. */
+  connue: boolean;
+  texte: string;
+  fond: string;
+  couleur_texte: string;
+  italique: boolean;
+  oeil: boolean;
+  zone_gauche: string | null;
+  /** Couleurs de la zone gauche (null ou absent : noir sur blanc). */
+  zone_gauche_fond?: string | null;
+  zone_gauche_texte?: string | null;
+  cartouche: string | null;
+}
+
+export interface PaletteVisee {
+  module: string;
+  position: number;
+}
+
+/** Le tableau tel que l'interface le dessine (Rust, panneau.rs). */
+export interface PanneauVue extends ResumePanneau {
+  nom: Message;
+  voie: string | null;
+  ordre_prouve: boolean;
+  /** Envoi permis sans question. Faux aussi pour un tableau sans textes dont
+   *  l'ordre est prouvé : son nombre de palettes est supposé. */
+  ordre_confirme: boolean;
+  /** Identifiant et empreinte de la disposition, retenus après un accord : une
+   *  disposition changée redemande l'accord. */
+  cle_ordre: string;
+  /** Programmation des modules permise (Sierre seulement). */
+  ecritures: boolean;
+  /** Tableau enregistré introuvable : toute opération est refusée. */
+  bloque: Message | null;
+  lignes: number;
+  sans_plaque: boolean;
+  places_vides: { ligne: number; x_mm: number; largeur_mm: number }[];
+  /** Dans l'ordre du message. */
+  modules: ModuleVue[];
+  palettes: Record<string, PaletteVue[]>;
+  /** État effectif : celui du tableau, puis les choix faits à la main. */
+  obsoletes: Record<string, number[]>;
+  /** Choix faits à la main : { module: { position: obsolète ? } }. */
+  obsoletes_perso: Record<string, Record<string, boolean>>;
+  bini_palettes: PaletteVisee[];
+  raison_bini: Message | null;
+  r4_attendu: string;
+}
+
+export interface ListePanneaux {
+  panneaux: ResumePanneau[];
+  /** Fichiers importés refusés, avec leurs raisons. */
+  erreurs: Message[];
+}
+
+export interface ImportCatalogue {
+  importes: string[];
+  refuses: Message[];
+}
+
+/** Dernier affichage parti vers le tableau (événement `envoye`). */
+export interface Envoi {
+  genre: "affichage" | "bini" | "bleu";
+  /** Envoyé par « Comme en gare ». */
+  suivi: boolean;
+  positions: number[];
+}
+
+// ------------------------------------------------------------- Comme en gare
+export type PhaseGare = "arret" | "chargement" | "train" | "terminus" | "aucun_train" | "hors_ligne";
+
+export interface TrainGare {
+  nom: string;
+  destination: string;
+  /** Heure prévue à l'horaire, « 22:28 ». */
+  heure: string;
+  /** Minutes ; null : pas de temps réel (ce n'est pas « à l'heure »). */
+  retard: number | null;
+  voie: string;
+  /** Non nulle si le train a changé de voie. */
+  voie_prevue: string | null;
+  supprime: boolean;
+  terminus: boolean;
+}
+
+export interface EtatGare {
+  actif: boolean;
+  phase: PhaseGare;
+  voie: string | null;
+  train: TrainGare | null;
+  /** Ce que le tableau montre, ou montrerait. */
+  positions: number[] | null;
+  /** Faux : aperçu seulement (tableau non connecté). */
+  envoye: boolean;
+  /** Textes sans palette : module laissé au bleu. */
+  manques: Message[];
+  obsoletes: PaletteVisee[];
+  /** Requêtes, en ms depuis 1970. */
+  derniere: number | null;
+  prochaine: number | null;
+  message: Message | null;
+  /** L'horloge du PC est fausse : dit en plus de `message`, n'arrête rien. */
+  horloge: Message | null;
+}
+
 export interface Demarrage {
   reglages: Reglages;
   erreurs_reglages: Message[];
@@ -93,6 +266,10 @@ export interface Demarrage {
   version: string;
   simulateur: boolean;
   capture: string | null;
+  panneau: PanneauVue;
+  /** Fichiers importés refusés, ou tableau enregistré introuvable. */
+  erreurs_panneaux: Message[];
+  chemin_panneaux: string;
 }
 
 export interface InfoPort {

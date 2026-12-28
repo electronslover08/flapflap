@@ -9,16 +9,22 @@ import type {
   AccentSysteme,
   ActionPalinc,
   Champs,
+  ChoixPanneau,
   Demarrage,
+  EtatGare,
   EtatService,
+  Envoi,
   Geometrie,
   Import,
+  ImportCatalogue,
   ImportParametres,
   InfoPort,
   LigneJournal,
+  ListePanneaux,
   MajDisponible,
   MajProgression,
   Message,
+  PanneauVue,
   Parametres,
   ParametresConnexion,
   Reglages,
@@ -41,13 +47,36 @@ export const api = {
   deconnecter: () => invoke<void>("deconnecter"),
   afficher: (positions: number[], verifier: boolean, delai: number) =>
     invoke<void>("afficher", { positions, verifier, delai }),
+  /** Tous les modules sur la palette bleue. */
   effacer: () => invoke<void>("effacer"),
+  /** Les palettes BINI du tableau courant, le reste au bleu. */
+  bini: () => invoke<void>("bini"),
   lireEtat: () => invoke<void>("lire_etat"),
   reinitialiser: () => invoke<void>("reinitialiser"),
   chercherTableau: () => invoke<number | null>("chercher_tableau"),
   arreterRecherche: () => invoke<void>("arreter_recherche"),
   chercherModules: () => invoke<ResultatModules>("chercher_modules"),
   palinc: (action: ActionPalinc, champs: Champs) => invoke<ResultatPalinc>("palinc", { action, champs }),
+
+  // tableau choisi : l'interface enregistre elle-même le choix (préférences)
+  listerPanneaux: () => invoke<ListePanneaux>("lister_panneaux"),
+  choisirPanneau: (choix: ChoixPanneau) => invoke<PanneauVue>("choisir_panneau", { choix }),
+  /** Vue d'un tableau, sans rien changer. */
+  apercuPanneau: (choix: ChoixPanneau) => invoke<PanneauVue>("apercu_panneau", { choix }),
+  confirmerOrdre: () => invoke<void>("confirmer_ordre"),
+  /** null : boîte de dialogue fermée. */
+  importerCatalogue: (titre: string, filtre: string, dossier: boolean) => invoke<ImportCatalogue | null>("importer_catalogue", { titre, filtre, dossier }),
+
+  /** Palette rendue obsolète ou valable à la main (null : état d'origine), pour
+   *  le tableau courant, même connecté ; n'envoie rien au tableau. */
+  definirObsolete: (module: string, position: number, obsolete: boolean | null) => invoke<PanneauVue>("definir_obsolete", { module, position, obsolete }),
+  retablirObsoletes: () => invoke<PanneauVue>("retablir_obsoletes"),
+
+  // « Comme en gare » : aucune requête avant gareDemarrer
+  gareDemarrer: (voie: string, biniTerminus: boolean) => invoke<EtatGare>("gare_demarrer", { voie, biniTerminus }),
+  gareRegler: (biniTerminus: boolean) => invoke<EtatGare>("gare_regler", { biniTerminus }),
+  gareArreter: () => invoke<EtatGare>("gare_arreter"),
+  gareEtat: () => invoke<EtatGare>("gare_etat"),
 
   enregistrerReglages: (reglages: Reglages) => invoke<void>("enregistrer_reglages", { reglages }),
   choisirTheme: (theme: Theme) => invoke<void>("choisir_theme", { theme }),
@@ -69,7 +98,7 @@ export const api = {
   majInstaller: () => invoke<void>("maj_installer"),
 
   // mode --simulateur et captures d'écran seulement (refusés sinon par le Rust)
-  simulateur: (action: "debrancher" | "mode_test" | "ecart" | "module_deregle") => invoke<void>("simulateur", { action }),
+  simulateur: (action: "debrancher" | "mode_test" | "ecart" | "module_deregle" | "autre_type") => invoke<void>("simulateur", { action }),
   exporterParametres: (preferences: Record<string, unknown>, reglages: Reglages, nomFichier: string, titre: string, filtre: string) =>
     invoke<string | null>("exporter_parametres", { preferences, reglages, nomFichier, titre, filtre }),
   importerParametres: (titre: string, filtre: string) => invoke<ImportParametres>("importer_parametres", { titre, filtre }),
@@ -86,6 +115,8 @@ export const api = {
   surAlertes: (f: (a: Message[]) => void): Promise<UnlistenFn> => listen<Message[]>("alertes", (e) => f(e.payload)),
   surRelu: (f: (p: (number | null)[] | null) => void): Promise<UnlistenFn> =>
     listen<(number | null)[] | null>("relu", (e) => f(e.payload)),
+  surEnvoye: (f: (e: Envoi) => void): Promise<UnlistenFn> => listen<Envoi>("envoye", (e) => f(e.payload)),
+  surGare: (f: (e: EtatGare) => void): Promise<UnlistenFn> => listen<EtatGare>("gare", (e) => f(e.payload)),
   surProgression: (f: (a: number | null) => void): Promise<UnlistenFn> =>
     listen<number | null>("progression", (e) => f(e.payload)),
   surMajProgression: (f: (p: MajProgression) => void): Promise<UnlistenFn> =>

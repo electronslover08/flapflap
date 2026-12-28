@@ -66,10 +66,17 @@ export function valide(d: DefReglage, v: unknown): boolean {
       const o = v as Record<string, unknown>;
       return typeof v === "object" && ["x", "y", "largeur", "hauteur"].every((k) => Number.isInteger(o[k])) && typeof o.agrandie === "boolean";
     }
-    // tableau choisi : { id, gare, voie | null, type }
+    // tableau choisi : { id, gare, voie | null, type, textes facultatif }
     case "panneau": {
       const o = objet(v);
-      return o !== null && idPanneau(o.id) && texteCourt(o.gare, 60) && texteCourt(o.type, 30) && (o.voie === null || texteCourt(o.voie, 10));
+      return (
+        o !== null &&
+        idPanneau(o.id) &&
+        texteCourt(o.gare, 60) &&
+        texteCourt(o.type, 30) &&
+        (o.voie === null || texteCourt(o.voie, 10)) &&
+        (o.textes === undefined || typeof o.textes === "boolean")
+      );
     }
     // compositions des autres tableaux : { id: { module: position | null } }
     case "compositions": {
@@ -81,8 +88,9 @@ export function valide(d: DefReglage, v: unknown): boolean {
       const o = objet(v);
       return o !== null && Object.keys(o).length <= (d.max ?? Infinity) && Object.entries(o).every(([id, c]) => idPanneau(id) && obsoletesValides(c));
     }
-    case "identifiants":
-      return Array.isArray(v) && v.length <= (d.max ?? Infinity) && v.every(idPanneau) && new Set(v).size === v.length;
+    // dispositions acceptées : `cle_ordre` des tableaux
+    case "cles_ordre":
+      return Array.isArray(v) && v.length <= (d.max ?? Infinity) && v.every(cleOrdre) && new Set(v).size === v.length;
     default:
       return false;
   }
@@ -92,8 +100,14 @@ function objet(v: unknown): Record<string, unknown> | null {
   return v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 }
 
+/** Sert de nom de fichier : jamais celui d'un périphérique de Windows. */
 function idPanneau(v: unknown): boolean {
-  return typeof v === "string" && /^[a-z0-9-]{1,60}$/.test(v);
+  return typeof v === "string" && /^(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[a-z0-9-]{1,60}$/.test(v);
+}
+
+/** `<identifiant>-<empreinte de la disposition>`, calculée par le Rust. */
+function cleOrdre(v: unknown): boolean {
+  return typeof v === "string" && /^.+-[0-9a-f]{16}$/.test(v) && idPanneau(v.slice(0, -17));
 }
 
 function texteCourt(v: unknown, max: number): boolean {
@@ -141,6 +155,9 @@ export class Preferences {
   private valeurs: Record<string, unknown>;
   private minuterie: number | undefined;
   private readonly abonnes = new Set<(cle: string) => void>();
+  /** Valeurs reçues mais refusées ici : leur défaut n'est pas un choix, il
+   *  n'est jamais envoyé (pour le tableau, ce serait Sierre). */
+  private readonly refusees = new Set<string>();
 
   constructor(
     initiales: unknown,
@@ -150,7 +167,9 @@ export class Preferences {
     // préférences déjà validées par le Rust ; on ne garde que les clés connues
     for (const d of DEFINITIONS) {
       const x = lire(initiales, d.cle);
-      if (x !== undefined && valide(d, x)) placer(this.valeurs, d.cle, x);
+      if (x === undefined) continue;
+      if (valide(d, x)) placer(this.valeurs, d.cle, x);
+      else this.refusees.add(d.cle);
     }
   }
 
@@ -163,7 +182,7 @@ export class Preferences {
   set(cle: string, valeur: unknown): boolean {
     const d = definition(cle);
     if (!d || !valide(d, valeur)) return false;
-    if (JSON.stringify(lire(this.valeurs, cle)) === JSON.stringify(valeur)) return true;
+    if (!this.refusees.delete(cle) && JSON.stringify(lire(this.valeurs, cle)) === JSON.stringify(valeur)) return true;
     placer(this.valeurs, cle, structuredClone(valeur));
     for (const f of this.abonnes) f(cle);
     this.planifier();
@@ -206,6 +225,8 @@ export class Preferences {
   async maintenant(): Promise<void> {
     window.clearTimeout(this.minuterie);
     this.minuterie = undefined;
-    await this.enregistrer(this.tout());
+    const v = this.tout();
+    for (const cle of this.refusees) placer(v, cle, undefined); // absente du JSON : inchangée dans le fichier
+    await this.enregistrer(v);
   }
 }

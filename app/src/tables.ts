@@ -39,6 +39,9 @@ interface Tables {
   champs: Champ[];
   palettes: Record<Cle, PaletteRendu[]>;
   entrees: Record<Cle, Entree[]>;
+  /** Positions qui ne sont plus valables (toujours dans les modules). */
+  obsoletes: Record<Cle, number[]>;
+  config_r4_attendue: string;
   couleurs: {
     bleu_cff: string;
     rouge_cff: string;

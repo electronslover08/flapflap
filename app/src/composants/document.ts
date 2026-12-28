@@ -4,6 +4,7 @@
 
 import { h } from "../dom";
 import { t } from "../i18n";
+import { info } from "./infobulle";
 
 let compteur = 0;
 
@@ -11,7 +12,7 @@ export function ouvrirDocument(titre: string, contenu: HTMLElement | Promise<HTM
   const id = `titre-document-${++compteur}`;
   // focalisable : les flèches et Page suivante font défiler le texte
   const corps = h("div", { class: "contenu document-corps", tabindex: "0", "aria-labelledby": id }, h("p", { class: "secondaire" }, t("document.chargement")));
-  const fermer = h("button", { type: "button", class: "bouton accent" }, t("commun.fermer"));
+  const fermer = info(h("button", { type: "button", class: "bouton accent" }, t("commun.fermer")), "info.fermer");
   const dialogue = h(
     "dialog",
     { class: "dialogue document", "aria-labelledby": id },

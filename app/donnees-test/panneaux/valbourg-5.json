@@ -1,0 +1,1403 @@
+{
+ "schema": 1,
+ "id": "valbourg-5",
+ "gare": "Valbourg",
+ "id_api": null,
+ "type": "P5(3)",
+ "voies": [
+  "5"
+ ],
+ "variante": null,
+ "etat": "controle_sur_document",
+ "ordre_prouve": false,
+ "r4_attendu": "4666666",
+ "modules": [
+  {
+   "cle": "heure",
+   "fonction": "heure",
+   "numero": 1,
+   "libelle": null,
+   "ligne": 0,
+   "x_mm": 0,
+   "largeur_mm": 150,
+   "positions": 40,
+   "table": "40",
+   "rang": 0,
+   "neutre": 39,
+   "palettes": {
+    "0": {
+     "texte": "0.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "1": {
+     "texte": "1.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "2": {
+     "texte": "2.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "3": {
+     "texte": "3.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "4": {
+     "texte": "4.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "5": {
+     "texte": "5.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "6": {
+     "texte": "6.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "7": {
+     "texte": "7.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "8": {
+     "texte": "8.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "9": {
+     "texte": "9.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "10": {
+     "texte": "10.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "11": {
+     "texte": "11.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "12": {
+     "texte": "12.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "13": {
+     "texte": "13.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "14": {
+     "texte": "14.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "15": {
+     "texte": "15.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "16": {
+     "texte": "16.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "17": {
+     "texte": "17.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "18": {
+     "texte": "18.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "19": {
+     "texte": "19.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "20": {
+     "texte": "20.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "21": {
+     "texte": "21.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "22": {
+     "texte": "22.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "23": {
+     "texte": "23.",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    }
+   },
+   "obsoletes": []
+  },
+  {
+   "cle": "minute",
+   "fonction": "minute",
+   "numero": 1,
+   "libelle": null,
+   "ligne": 0,
+   "x_mm": 162,
+   "largeur_mm": 150,
+   "positions": 62,
+   "table": "62",
+   "rang": 1,
+   "neutre": 61,
+   "palettes": {
+    "0": {
+     "texte": "00",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "1": {
+     "texte": "01",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "2": {
+     "texte": "02",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "3": {
+     "texte": "03",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "4": {
+     "texte": "04",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "5": {
+     "texte": "05",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "6": {
+     "texte": "06",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "7": {
+     "texte": "07",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "8": {
+     "texte": "08",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "9": {
+     "texte": "09",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "10": {
+     "texte": "10",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "11": {
+     "texte": "11",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "12": {
+     "texte": "12",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "13": {
+     "texte": "13",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "14": {
+     "texte": "14",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "15": {
+     "texte": "15",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "16": {
+     "texte": "16",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "17": {
+     "texte": "17",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "18": {
+     "texte": "18",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "19": {
+     "texte": "19",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "20": {
+     "texte": "20",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "21": {
+     "texte": "21",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "22": {
+     "texte": "22",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "23": {
+     "texte": "23",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "24": {
+     "texte": "24",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "25": {
+     "texte": "25",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "26": {
+     "texte": "26",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "27": {
+     "texte": "27",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "28": {
+     "texte": "28",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "29": {
+     "texte": "29",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "30": {
+     "texte": "30",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "31": {
+     "texte": "31",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "32": {
+     "texte": "32",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "33": {
+     "texte": "33",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "34": {
+     "texte": "34",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "35": {
+     "texte": "35",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "36": {
+     "texte": "36",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "37": {
+     "texte": "37",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "38": {
+     "texte": "38",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "39": {
+     "texte": "39",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "40": {
+     "texte": "40",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "41": {
+     "texte": "41",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "42": {
+     "texte": "42",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "43": {
+     "texte": "43",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "44": {
+     "texte": "44",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "45": {
+     "texte": "45",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "46": {
+     "texte": "46",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "47": {
+     "texte": "47",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "48": {
+     "texte": "48",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "49": {
+     "texte": "49",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "50": {
+     "texte": "50",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "51": {
+     "texte": "51",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "52": {
+     "texte": "52",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "53": {
+     "texte": "53",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "54": {
+     "texte": "54",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "55": {
+     "texte": "55",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "56": {
+     "texte": "56",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "57": {
+     "texte": "57",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "58": {
+     "texte": "58",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "59": {
+     "texte": "59",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    }
+   },
+   "obsoletes": []
+  },
+  {
+   "cle": "categorie",
+   "fonction": "categorie",
+   "numero": 1,
+   "libelle": null,
+   "ligne": 0,
+   "x_mm": 751,
+   "largeur_mm": 738,
+   "positions": 62,
+   "table": "62",
+   "rang": 2,
+   "neutre": 61,
+   "palettes": {
+    "0": {
+     "texte": "RZ",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "1": {
+     "texte": "Navette",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "2": {
+     "texte": "",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": "L 1",
+     "cartouche": null,
+     "zone_gauche_fond": "#00973b",
+     "zone_gauche_texte": "#ffffff"
+    },
+    "3": {
+     "texte": "",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": "L 2",
+     "cartouche": null,
+     "zone_gauche_fond": "#d61f26",
+     "zone_gauche_texte": "#ffffff"
+    },
+    "4": {
+     "texte": "",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": "L 3",
+     "cartouche": null,
+     "zone_gauche_fond": "#f39200",
+     "zone_gauche_texte": "#000000"
+    },
+    "5": {
+     "texte": "Train de nuit",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": true,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "6": {
+     "texte": "Navette bleue",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "7": {
+     "texte": "Train du marché",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    }
+   },
+   "obsoletes": [
+    6,
+    7
+   ]
+  },
+  {
+   "cle": "via1",
+   "fonction": "via",
+   "numero": 1,
+   "libelle": null,
+   "ligne": 1,
+   "x_mm": 0,
+   "largeur_mm": 738,
+   "positions": 62,
+   "table": "62",
+   "rang": 3,
+   "neutre": 61,
+   "palettes": {
+    "0": {
+     "texte": "via Montclair",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "1": {
+     "texte": "via Rivebelle",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "2": {
+     "texte": "via Hautepierre",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "3": {
+     "texte": "via Vieux-Moulin",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "4": {
+     "texte": "via Rochebrune",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "5": {
+     "texte": "via Belles-Eaux",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "6": {
+     "texte": "via Pont-du-Lac",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "7": {
+     "texte": "via Clairefontaine",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "8": {
+     "texte": "via Mont-Tilleul",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "9": {
+     "texte": "via Val-des-Ormes",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "10": {
+     "texte": "via Grandchêne",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "11": {
+     "texte": "via Les Sorbiers",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "12": {
+     "texte": "via Combe-Noire",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "13": {
+     "texte": "via Prés-Fleuris",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "14": {
+     "texte": "via Sainte-Avelaine",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "15": {
+     "texte": "via Port-Écluse",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    }
+   },
+   "obsoletes": [
+    4,
+    11
+   ]
+  },
+  {
+   "cle": "remarque",
+   "fonction": "remarque",
+   "numero": 1,
+   "libelle": null,
+   "ligne": 1,
+   "x_mm": 751,
+   "largeur_mm": 738,
+   "positions": 62,
+   "table": "62",
+   "rang": 4,
+   "neutre": 61,
+   "palettes": {
+    "0": {
+     "texte": "voitures en tête",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "1": {
+     "texte": "voitures en queue",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "2": {
+     "texte": "sans halte",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "3": {
+     "texte": "secteurs A-B",
+     "fond": "#ffffff",
+     "couleur_texte": "#000000",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    }
+   },
+   "obsoletes": [
+    1
+   ]
+  },
+  {
+   "cle": "via2",
+   "fonction": "via",
+   "numero": 2,
+   "libelle": null,
+   "ligne": 2,
+   "x_mm": 0,
+   "largeur_mm": 738,
+   "positions": 62,
+   "table": "62",
+   "rang": 5,
+   "neutre": 61,
+   "palettes": {
+    "0": {
+     "texte": "Accès interdit",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "1": {
+     "texte": "via Rochebrune",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "2": {
+     "texte": "via Belles-Eaux",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "3": {
+     "texte": "via Pont-du-Lac",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "4": {
+     "texte": "via Clairefontaine",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "5": {
+     "texte": "via Mont-Tilleul",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "6": {
+     "texte": "via Val-des-Ormes",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "7": {
+     "texte": "via Grandchêne",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "8": {
+     "texte": "via Les Sorbiers",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    }
+   },
+   "obsoletes": [
+    3
+   ]
+  },
+  {
+   "cle": "destination",
+   "fonction": "destination",
+   "numero": 1,
+   "libelle": null,
+   "ligne": 2,
+   "x_mm": 751,
+   "largeur_mm": 738,
+   "positions": 62,
+   "table": "62",
+   "rang": 6,
+   "neutre": 61,
+   "palettes": {
+    "0": {
+     "texte": "merci",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "1": {
+     "texte": "Montclair",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "2": {
+     "texte": "Rivebelle",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "3": {
+     "texte": "Hautepierre",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "4": {
+     "texte": "Vieux-Moulin",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "5": {
+     "texte": "Rochebrune",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "6": {
+     "texte": "Belles-Eaux",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "7": {
+     "texte": "Pont-du-Lac",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "8": {
+     "texte": "Clairefontaine",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "9": {
+     "texte": "Mont-Tilleul",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "10": {
+     "texte": "Val-des-Ormes",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "11": {
+     "texte": "Grandchêne",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "12": {
+     "texte": "Les Sorbiers",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "13": {
+     "texte": "Combe-Noire",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "14": {
+     "texte": "Prés-Fleuris",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "15": {
+     "texte": "Sainte-Avelaine",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    },
+    "16": {
+     "texte": "Port-Écluse",
+     "fond": "#2d327d",
+     "couleur_texte": "#ffffff",
+     "italique": false,
+     "oeil": false,
+     "zone_gauche": null,
+     "cartouche": null
+    }
+   },
+   "obsoletes": [
+    9,
+    13
+   ]
+  }
+ ],
+ "bini": [
+  {
+   "module": "via2",
+   "position": 0
+  },
+  {
+   "module": "destination",
+   "position": 0
+  }
+ ],
+ "source": {
+  "document": "tableau inventé pour les tests et les captures",
+  "pages": {}
+ }
+}

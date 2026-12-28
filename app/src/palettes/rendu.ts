@@ -12,15 +12,24 @@
 // montre l'objet réel. Le fond autour du boîtier est transparent (la page le
 // fournit) et les titres sont en HTML (décisions C9, K2) ; le module absent
 // est dessiné « @ » seul, neutre en langue (texte explicatif en HTML).
+//
+// La disposition (modules, lignes, hauteurs, places vides, plaque) et les
+// palettes sont celles du tableau donné, par défaut le tableau courant. Une
+// palette dont le texte est inconnu montre son numéro (« #12 ») sur un fond
+// gris : ce n'est pas un texte imprimé.
 
 import { ajuster, police, type Mesureur } from "./ajuster";
-import { CHAMPS, POSITION_ABSENTE, rendu, tables, type Cle } from "../tables";
+import { aDesSignes, planAvecSignes } from "./pictogrammes";
+import { panneau, type Panneau } from "../panneau";
+import { POSITION_ABSENTE, tables } from "../tables";
 
 export type Ordre =
   | { type: "rect"; x: number; y: number; w: number; h: number; fond: string; trait?: string; epaisseur?: number; hachure?: boolean }
   | { type: "ligne"; x1: number; y1: number; x2: number; y2: number; couleur: string; epaisseur: number }
   | { type: "texte"; x: number; y: number; texte: string; couleur: string; police: string; aligne: "center" | "left"; haut?: boolean }
-  | { type: "ovale"; cx: number; cy: number; rx: number; ry: number; couleur: string; plein: boolean };
+  | { type: "ovale"; cx: number; cy: number; rx: number; ry: number; couleur: string; plein: boolean }
+  /** Icône (tracé SVG dans un carré de 20 x 20), coin en haut à gauche. */
+  | { type: "picto"; x: number; y: number; cote: number; trace: string; couleur: string };
 
 const C = tables.couleurs;
 /** Pli horizontal d'une palette. */
@@ -28,6 +37,9 @@ const PLI = "#11131f";
 /** Module hors service (@). */
 const ABSENT_FOND = "#3a3a3a";
 const ABSENT_TEXTE = "#d0d0d0";
+/** Palette dont le texte n'est pas connu. */
+const INCONNU_FOND = "#4b5164";
+const INCONNU_TEXTE = "#e3e6ef";
 /** Cartouche « Lyria ». */
 const CARTOUCHE = "#8a8d93";
 /** Boîtier de l'aperçu (fia_gui.py, ApercuTableau). */
@@ -55,9 +67,14 @@ export function planPalette(
   y: number,
   w: number,
   h: number,
-  cle: Cle,
+  cle: string,
   pos: number | null,
+  p: Panneau = panneau(),
 ): Ordre[] {
+  const mod = p.module(cle);
+  // palette plus étroite que haute (une lettre) : texte centré, marges réduites
+  const lettre = mod.largeur_mm < mod.hauteur_mm;
+  const marge = lettre ? 1 : 4;
   if (pos === POSITION_ABSENTE) {
     // module mis hors service
     const a = ajuster(m, "@", w - 8, h, Math.max(7, ent(h * 0.5)), true);
@@ -66,7 +83,15 @@ export function planPalette(
       { type: "texte", x: x + w / 2, y: y + h / 2, texte: a.texte, couleur: ABSENT_TEXTE, police: a.police, aligne: "center" },
     ];
   }
-  const st = rendu(cle, pos);
+  const st = p.rendu(cle, pos);
+  if (st && !st.connue) {
+    const a = ajuster(m, `#${st.position}`, w - 2 * marge, h, Math.max(7, ent(h * 0.4)), false);
+    return [
+      { type: "rect", x, y, w, h, fond: INCONNU_FOND, trait: C.noir },
+      { type: "ligne", x1: x, y1: y + h / 2, x2: x + w, y2: y + h / 2, couleur: PLI, epaisseur: 1 },
+      { type: "texte", x: x + w / 2, y: y + h / 2, texte: a.texte, couleur: INCONNU_TEXTE, police: a.police, aligne: "center" },
+    ];
+  }
   const txt = st?.texte ?? "";
   const vide = !txt && !st?.zone_gauche;
   const ordres: Ordre[] = [
@@ -74,15 +99,18 @@ export function planPalette(
     { type: "ligne", x1: x, y1: y + h / 2, x2: x + w, y2: y + h / 2, couleur: PLI, epaisseur: 1 },
   ];
   if (vide || !st) return ordres;
-  let gauche = x + 4;
-  let droite = x + w - 4;
+  let gauche = x + marge;
+  let droite = x + w - marge;
   if (st.zone_gauche) {
-    // « R » noir sur blanc
-    const zw = h * 0.95;
-    ordres.push({ type: "rect", x: x + 3, y: y + 3, w: zw - 3, h: h - 6, fond: C.blanc });
+    // « R » noir sur blanc, ligne S dans sa couleur ; un texte long élargit la zone
+    let taille = Math.max(7, ent(h * 0.5));
+    const large = m.largeur(st.zone_gauche, police(taille, false)) + h * 0.3;
+    const zw = Math.min(Math.max(h * 0.95, large), w - 6);
+    while (taille > 7 && m.largeur(st.zone_gauche, police(taille, false)) > zw - 6) taille--;
+    ordres.push({ type: "rect", x: x + 3, y: y + 3, w: zw - 3, h: h - 6, fond: st.zone_gauche_fond ?? C.blanc });
     ordres.push({
-      type: "texte", x: x + zw / 2 + 1, y: y + h / 2, texte: st.zone_gauche, couleur: C.noir,
-      police: police(Math.max(7, ent(h * 0.5)), false), aligne: "center",
+      type: "texte", x: x + zw / 2 + 1, y: y + h / 2, texte: st.zone_gauche, couleur: st.zone_gauche_texte ?? C.noir,
+      police: police(taille, false), aligne: "center",
     });
     gauche = x + zw + 6;
   }
@@ -104,11 +132,20 @@ export function planPalette(
     });
     droite = droite - cw - 6;
   }
-  const dispo = Math.max(10, droite - gauche - 6);
+  const dispo = Math.max(10, droite - gauche - (lettre ? 0 : 6));
   // taille maximale ; la mesure réelle (ajuster) garantit que le texte tient
   const tailleMax = Math.max(7, ent(h * (st.italique ? 0.56 : 0.46)));
+  const centre = mod.fonction === "heure" || mod.fonction === "minute" || lettre;
+  if (aDesSignes(txt)) {
+    // pictogrammes écrits entre crochets dans le fichier d'un tableau
+    ordres.push(...planAvecSignes(m, txt, {
+      x: centre ? (gauche + droite) / 2 : gauche + 4, y: y + h / 2, largeur: dispo, hauteur: h, tailleMax,
+      italique: st.italique, couleur: st.couleur_texte, centre,
+    }));
+    return ordres;
+  }
   const a = ajuster(m, txt, dispo, h, tailleMax, st.italique);
-  if (cle === "heure" || cle === "minute") {
+  if (centre) {
     ordres.push({ type: "texte", x: (gauche + droite) / 2, y: y + h / 2, texte: a.texte, couleur: st.couleur_texte, police: a.police, aligne: "center" });
   } else {
     // textes et logos alignés à gauche, comme sur la liste de sérigraphie
@@ -119,21 +156,43 @@ export function planPalette(
 
 // ---------------------------------------------------------------- tableau
 const D = tables.disposition;
-/** Dimensions du boîtier (mm) : zone de la plaque, deux colonnes de modules, marges. */
-export const LARGEUR_MM = D.zone_gauche_mm + D.x_droite + D.largeur_738 + 40;
-export const HAUTEUR_MM = 3 * D.haut_module_mm + 2 * D.ecart_mm + 40;
-/** Rapport largeur / hauteur du boîtier (≈ 4,05). */
-export const RAPPORT = LARGEUR_MM / HAUTEUR_MM;
+/** Marge du boîtier autour des modules (mm, les deux côtés). */
+const CADRE_MM = 40;
+
+export interface Boitier {
+  largeur: number;
+  hauteur: number;
+  /** Zone de la plaque du numéro de voie (0 : pas de plaque). */
+  gauche: number;
+}
+
+/** Dimensions du boîtier (mm) : zone de la plaque, modules, marges. */
+export function boitier(p: Panneau = panneau()): Boitier {
+  const gauche = p.vue.sans_plaque ? 0 : D.zone_gauche_mm;
+  return {
+    largeur: gauche + Math.max(...p.modules.map((x) => x.x_mm + x.largeur_mm), ...p.vue.places_vides.map((v) => v.x_mm + v.largeur_mm)) + CADRE_MM,
+    hauteur: Math.max(...p.modules.map((x) => x.y_mm + x.hauteur_mm)) + CADRE_MM,
+    gauche,
+  };
+}
+
+/** Rapport largeur / hauteur du boîtier (≈ 4,05 à Sierre). */
+export function rapport(p: Panneau = panneau()): number {
+  const b = boitier(p);
+  return b.largeur / b.hauteur;
+}
 const MARGE = 1;
 
-/** Une face du tableau P5v(3), boîtier centré dans la zone, fond transparent
+/** Une face du tableau, boîtier centré dans la zone, fond transparent
  *  (positions dans l'ordre des modules ; null : inconnue). */
 export function planTableau(
   m: Mesureur,
   largeur: number,
   hauteur: number,
   positions: readonly (number | null)[] | null,
+  p: Panneau = panneau(),
 ): Ordre[] {
+  const { largeur: LARGEUR_MM, hauteur: HAUTEUR_MM, gauche } = boitier(p);
   const w = Math.max(largeur, 40);
   const h = Math.max(hauteur, 10);
   const s = Math.min((w - 2 * MARGE) / LARGEUR_MM, (h - 2 * MARGE) / HAUTEUR_MM);
@@ -142,29 +201,36 @@ export function planTableau(
   const ordres: Ordre[] = [
     { type: "rect", x: x0, y: y0, w: LARGEUR_MM * s, h: HAUTEUR_MM * s, fond: BOITIER, trait: BOITIER_BORD, epaisseur: 2 },
   ];
-  // plaque du numéro de voie (zone gauche)
-  const cx = x0 + (20 + D.zone_gauche_mm / 2) * s;
-  const cy = y0 + (HAUTEUR_MM * s) / 2;
-  const demi = (D.plaque_mm * s) / 2;
-  ordres.push({ type: "rect", x: cx - demi, y: cy - demi, w: 2 * demi, h: 2 * demi, fond: PLAQUE, trait: PLAQUE_BORD, epaisseur: 2 });
-  ordres.push({
-    type: "texte", x: cx, y: cy, texte: D.numero_voie, couleur: C.noir,
-    police: police(Math.max(8, ent(D.plaque_mm * s * 0.55)), false), aligne: "center",
-  });
-  // séparation zone gauche / modules
-  const xs = x0 + (20 + D.zone_gauche_mm) * s;
-  ordres.push({ type: "ligne", x1: xs, y1: y0 + 8 * s, x2: xs, y2: y0 + (HAUTEUR_MM - 8) * s, couleur: BOITIER_BORD, epaisseur: 2 });
-  const xm = xs + 10 * s; // origine de la zone des modules
+  let xm = x0 + (CADRE_MM / 2) * s; // origine de la zone des modules
+  if (gauche) {
+    // plaque du numéro de voie (zone gauche) ; vide si la voie n'est pas connue
+    const cx = x0 + (20 + gauche / 2) * s;
+    const cy = y0 + (HAUTEUR_MM * s) / 2;
+    const demi = (D.plaque_mm * s) / 2;
+    ordres.push({ type: "rect", x: cx - demi, y: cy - demi, w: 2 * demi, h: 2 * demi, fond: PLAQUE, trait: PLAQUE_BORD, epaisseur: 2 });
+    const voie = p.vue.voie ?? "";
+    if (voie) {
+      let taille = Math.max(8, ent(D.plaque_mm * s * 0.55));
+      while (taille > 6 && m.largeur(voie, police(taille, false)) > 1.8 * demi) taille--;
+      ordres.push({ type: "texte", x: cx, y: cy, texte: voie, couleur: C.noir, police: police(taille, false), aligne: "center" });
+    }
+    // séparation zone gauche / modules
+    const xs = x0 + (20 + gauche) * s;
+    ordres.push({ type: "ligne", x1: xs, y1: y0 + 8 * s, x2: xs, y2: y0 + (HAUTEUR_MM - 8) * s, couleur: BOITIER_BORD, epaisseur: 2 });
+    xm = xs + 10 * s;
+  }
   const ym = y0 + 20 * s;
-  // bande fixe entre minute et retard (ligne 1)
-  const [a, b] = D.cache_ligne1;
-  ordres.push({ type: "rect", x: xm + a * s, y: ym, w: (b - a) * s, h: D.haut_module_mm * s, fond: BANDE_FIXE });
-  CHAMPS.forEach((c, i) => {
-    const [ligne, x, l] = D.modules[c.cle];
-    const gx = xm + x * s;
-    const gy = ym + ligne * (D.haut_module_mm + D.ecart_mm) * s;
+  // places fermées par une bande fixe (à Sierre, entre minute et retard)
+  for (const v of p.vue.places_vides) {
+    const ligne = p.modules.filter((x) => x.ligne === v.ligne);
+    if (!ligne.length) continue;
+    const haut = Math.min(...ligne.map((x) => x.y_mm));
+    const bas = Math.max(...ligne.map((x) => x.y_mm + x.hauteur_mm));
+    ordres.push({ type: "rect", x: xm + v.x_mm * s, y: ym + haut * s, w: v.largeur_mm * s, h: (bas - haut) * s, fond: BANDE_FIXE });
+  }
+  p.modules.forEach((c, i) => {
     const pos = positions ? (positions[i] ?? null) : null;
-    ordres.push(...planPalette(m, gx, gy, l * s, D.haut_module_mm * s, c.cle, pos));
+    ordres.push(...planPalette(m, xm + c.x_mm * s, ym + c.y_mm * s, c.largeur_mm * s, c.hauteur_mm * s, c.cle, pos, p));
   });
   return ordres;
 }
@@ -185,6 +251,14 @@ function hachure(ctx: CanvasRenderingContext2D): CanvasPattern | string {
   g.stroke();
   motif = ctx.createPattern(c, "repeat");
   return motif ?? ABSENT_FOND;
+}
+
+const chemins = new Map<string, Path2D>();
+
+function chemin(trace: string): Path2D {
+  let c = chemins.get(trace);
+  if (!c) chemins.set(trace, (c = new Path2D(trace)));
+  return c;
 }
 
 /** Exécute des ordres de dessin (coordonnées en px CSS). */
@@ -223,6 +297,14 @@ export function dessiner(ctx: CanvasRenderingContext2D, ordres: readonly Ordre[]
           ctx.lineWidth = 2;
           ctx.stroke();
         }
+        break;
+      case "picto":
+        ctx.save();
+        ctx.translate(o.x, o.y);
+        ctx.scale(o.cote / 20, o.cote / 20);
+        ctx.fillStyle = o.couleur;
+        ctx.fill(chemin(o.trace));
+        ctx.restore();
         break;
       case "texte": {
         ctx.font = o.police;

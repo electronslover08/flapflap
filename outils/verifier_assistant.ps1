@@ -1,13 +1,16 @@
 ﻿<#
 verifier_assistant.ps1 - Vérifie sur la vraie fenêtre que passer l'assistant de
-démarrage (touche Échap) n'écrit que la préférence
-general.assistant_fait : reglages.json (partagé avec Python) reste identique à
-l'octet près. Mode --simulateur, dossier temporaire (réglages réels intacts).
+démarrage (touche Échap, à l'étape 1 puis à l'étape 2 « Ta gare et ton
+tableau ») n'écrit que la préférence general.assistant_fait : reglages.json
+(partagé avec Python) reste identique à l'octet près, et le tableau reste
+celui de Sierre, valeur par défaut. Mode --simulateur, dossier temporaire
+(réglages réels intacts).
 
     powershell -ExecutionPolicy Bypass -File outils\verifier_assistant.ps1
         [-Exe app\target\release\FlapFlap.exe]
 
-Ne pas toucher clavier ni souris pendant ~20 s. Code de sortie 0 si conforme.
+Ne pas toucher clavier ni souris pendant ~30 s ; le script s'arrête sans rien
+taper si la fenêtre n'est pas au premier plan. Code de sortie 0 si conforme.
 #>
 param([string]$Exe = "")
 
@@ -49,10 +52,26 @@ function Verifier([string]$nom, [bool]$ok, [string]$detail) {
     if (-not $ok) { $echecs.Add("$nom : $detail") }
 }
 
-# Un passage : assistant ouvert (scénario de capture), puis fermé par la
-# touche $vk (0x1B Échap ; « Passer » et « Commencer » ferment le dialogue
-# par le même chemin, testé par Vitest).
-function Passer([string]$nom, [int]$vk) {
+# Frappes envoyées à la fenêtre $hwnd, jamais à une autre : le premier plan est
+# vérifié avant chaque touche.
+function Envoyer([IntPtr]$hwnd, [int[]]$touches) {
+    if ([Assistant]::GetForegroundWindow() -ne $hwnd) {
+        [Assistant]::mouse_event(0x0001, 0, 0, 0, [UIntPtr]::Zero)
+        [void][Assistant]::SetForegroundWindow($hwnd)
+        Start-Sleep -Milliseconds 400
+    }
+    foreach ($vk in $touches) {
+        if ([Assistant]::GetForegroundWindow() -ne $hwnd) { throw "fenêtre pas au premier plan : rien n'est tapé" }
+        [Assistant]::keybd_event([byte]$vk, [byte][Assistant]::MapVirtualKey([uint32]$vk, 0), 0, [UIntPtr]::Zero)
+        [Assistant]::keybd_event([byte]$vk, [byte][Assistant]::MapVirtualKey([uint32]$vk, 0), 2, [UIntPtr]::Zero)
+        Start-Sleep -Milliseconds 250
+    }
+}
+
+# Un passage : assistant ouvert (scénario de capture), touches $avancer
+# jusqu'à l'étape $etape, puis fermé par la touche $vk (0x1B Échap ; « Passer »
+# et « Commencer » ferment le dialogue par le même chemin, testé par Vitest).
+function Passer([string]$nom, [int]$vk, [int[]]$avancer = @(), [string]$etape = "accueil") {
     $temp = Join-Path ([IO.Path]::GetTempPath()) ("flapflap-assistant-" + [Guid]::NewGuid())
     New-Item -ItemType Directory -Force $temp | Out-Null
     $reglages = Join-Path $temp "reglages.json"
@@ -74,13 +93,17 @@ function Passer([string]$nom, [int]$vk) {
         }
         Verifier "$nom : assistant ouvert" ($t.assistant -eq "accueil") "étape $($t.assistant)"
         Verifier "$nom : préférences pas encore écrites" (-not (Test-Path $prefs)) ""
-        if ([Assistant]::GetForegroundWindow() -ne $hwnd) {
-            [Assistant]::mouse_event(0x0001, 0, 0, 0, [UIntPtr]::Zero)
-            [void][Assistant]::SetForegroundWindow($hwnd)
-            Start-Sleep -Milliseconds 400
+        if ($avancer.Count) {
+            Envoyer $hwnd $avancer
+            for ($i = 0; $i -lt 20; $i++) {
+                Start-Sleep -Milliseconds 250
+                try { $t = Get-Content -Raw -Encoding utf8 $temoinFichier | ConvertFrom-Json } catch {}
+                if ($t.assistant -eq $etape) { break }
+            }
+            Verifier "$nom : étape atteinte au clavier" ($t.assistant -eq $etape) "étape $($t.assistant)"
+            Verifier "$nom : toujours rien d'écrit" (-not (Test-Path $prefs)) ""
         }
-        [Assistant]::keybd_event([byte]$vk, [byte][Assistant]::MapVirtualKey([uint32]$vk, 0), 0, [UIntPtr]::Zero)
-        [Assistant]::keybd_event([byte]$vk, [byte][Assistant]::MapVirtualKey([uint32]$vk, 0), 2, [UIntPtr]::Zero)
+        Envoyer $hwnd @($vk)
         $ferme = $false
         for ($i = 0; $i -lt 20; $i++) {
             Start-Sleep -Milliseconds 250
@@ -92,6 +115,7 @@ function Passer([string]$nom, [int]$vk) {
         if (Test-Path $prefs) {
             $json = Get-Content -Raw -Encoding utf8 $prefs | ConvertFrom-Json
             Verifier "$nom : general.assistant_fait = true" ($json.general.assistant_fait -eq $true) ($json.general | ConvertTo-Json -Compress)
+            Verifier "$nom : tableau inchangé (Sierre, par défaut)" ($json.panneau.choisi.id -eq "sierre-voie-3") "panneau.choisi $($json.panneau.choisi.id)"
             $cles = @($json.PSObject.Properties.Name | Where-Object { $_ -ne "schema_version" })
             $autres = @($json.general.PSObject.Properties.Name | Where-Object { $_ -ne "assistant_fait" })
             Write-Host ("    preferences.json : sections {0} ; général : {1}" -f ($cles -join ", "), $(if ($autres.Count) { $autres -join ", " } else { "rien d'autre" }))
@@ -106,6 +130,8 @@ function Passer([string]$nom, [int]$vk) {
 }
 
 Passer "Échap" 0x1B
+# Tab x 6 depuis le titre : langue, mode, mises à jour, simulateur, « Passer », « Suivant »
+Passer "Étape 2" 0x1B @(0x09, 0x09, 0x09, 0x09, 0x09, 0x09, 0x0D) "panneau"
 
 # Premier lancement sur le VRAI matériel (sans --simulateur ni --capture,
 # dossier temporaire, aucun port enregistré) : l'assistant s'ouvre seul ;
@@ -124,19 +150,10 @@ function Relancer {
         for ($i = 0; $i -lt 300 -and $hwnd -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 100; $hwnd = [Assistant]::Trouver([uint32]$p.Id, "FLAPFLAP") }
         if ($hwnd -eq [IntPtr]::Zero) { throw "fenêtre introuvable" }
         Start-Sleep -Seconds 3   # initialisation (ports listés) puis assistant
-        if ([Assistant]::GetForegroundWindow() -ne $hwnd) {
-            [Assistant]::mouse_event(0x0001, 0, 0, 0, [UIntPtr]::Zero)
-            [void][Assistant]::SetForegroundWindow($hwnd)
-            Start-Sleep -Milliseconds 400
-        }
-        foreach ($vk in @(0x09, 0x09, 0x09, 0x09, 0x0D)) {
-            [Assistant]::keybd_event([byte]$vk, [byte][Assistant]::MapVirtualKey([uint32]$vk, 0), 0, [UIntPtr]::Zero)
-            [Assistant]::keybd_event([byte]$vk, [byte][Assistant]::MapVirtualKey([uint32]$vk, 0), 2, [UIntPtr]::Zero)
-            Start-Sleep -Milliseconds 250
-        }
+        Envoyer $hwnd @(0x09, 0x09, 0x09, 0x09, 0x0D)
         for ($i = 0; $i -lt 40 -and -not $p.HasExited; $i++) { Start-Sleep -Milliseconds 250 }
         Verifier "réel : processus fermé après la relance" $p.HasExited ""
-        $nouveau = Get-CimInstance Win32_Process -Filter "Name = 'FlapFlap.exe'" | Where-Object { $_.ProcessId -ne $p.Id -and $_.CommandLine -like "*--simulateur*" -and $_.CommandLine -like "*$temp*" }
+        $nouveau = Get-CimInstance Win32_Process -Filter "Name = '$(Split-Path -Leaf $Exe)'" | Where-Object { $_.ProcessId -ne $p.Id -and $_.CommandLine -like "*--simulateur*" -and $_.CommandLine -like "*$temp*" }
         Verifier "réel : relancé avec --simulateur" ($null -ne $nouveau) $(if ($nouveau) { "arguments : " + ($nouveau.CommandLine -replace '^"[^"]*"\s*', '') } else { "aucun processus" })
         if (Test-Path (Join-Path $temp "preferences.json")) {
             $json = Get-Content -Raw -Encoding utf8 (Join-Path $temp "preferences.json") | ConvertFrom-Json

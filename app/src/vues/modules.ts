@@ -8,10 +8,12 @@
 // gardés : les messages de l'assistant y renvoient.
 
 import { deroulante, h, icone } from "../dom";
+import { griser, info, redecrire, type SourceInfo } from "../composants/infobulle";
 import { champNombre, type ChampNombre } from "../composants/nombre";
-import { t, traduireMessage, traduireParam, type Cle as CleTexte, type MessageCle, type ParamMessage } from "../i18n";
-import { CHAMPS, libelle, tables, textePosition, type Champ } from "../tables";
-import type { ActionPalinc, Assistant, Champs, Cible, LigneModule, Maj, ResultatModules, ValeursProtocole } from "../types";
+import { rendre, t, traduireMessage, traduireParam, type Cle as CleTexte, type MessageCle, type ParamMessage } from "../i18n";
+import { panneau } from "../panneau";
+import { tables } from "../tables";
+import type { ActionPalinc, Assistant, Champs, Cible, LigneModule, Maj, ModuleVue, ResultatModules, ValeursProtocole } from "../types";
 
 const P = tables.palinc;
 
@@ -27,7 +29,12 @@ export interface ActionsModules {
 }
 
 type Page = 0 | 1 | 2 | 3 | 4 | 5;
+/** Ce que fait « Suivant », étape par étape. */
+const SUIVANT: Readonly<Record<number, CleTexte>> = { 1: "info.palinc.suivant_1", 2: "info.palinc.suivant_2", 3: "info.palinc.suivant_3", 4: "info.palinc.suivant_4" };
 const RANG: Record<Page, number> = { 0: 1, 1: 2, 2: 2, 3: 3, 4: 4, 5: 5 };
+
+/** Au-delà, un « grand » module (case 3 de Palinc_Test), en mm. */
+const GRAND_MM = 180;
 
 /** Lectures de Palinc_Test permises à l'unité (vérifiées aussi par le Rust). */
 const LECTURES = ["90", "91", "94", "99", "9A", "9B", "9C", "9D", "9E", "9F"] as const;
@@ -95,13 +102,16 @@ export class VueModules {
   readonly navigation: Record<"precedent" | "suivant" | "redemarrer" | "demarrer" | "protocoler" | "nePasProtocoler", HTMLButtonElement>;
   // colonne de droite
   readonly champModule: HTMLSelectElement;
+  /** Écritures bloquées : dit en clair, pas seulement au survol des boutons. */
+  private readonly texteBloque = h("span", {});
+  private readonly noteBloque = h("p", { class: "note-suivi", "data-niveau": "alerte", hidden: true }, icone("warning", undefined, true), this.texteBloque);
   readonly moduleSierre = h("span", { class: "secondaire legende info-module" });
   readonly corpsTable = h("tbody", {});
   readonly infoModule = h("p", { class: "mono selectionnable info-module" });
   /** Dernière lecture du module et types de la table, gardés en codes (langue). */
   private info: MessageCle | null = null;
   private readonly types = new Map<number, ParamMessage>();
-  /** Par le contrôleur seulement : type et adresse prévus à Sierre. */
+  /** Par le contrôleur seulement : type et adresse prévus par le tableau. */
   readonly btReparer: HTMLButtonElement;
   private readonly reparation: HTMLElement;
   /** Autres fonctions de Palinc_Test, par le contrôleur seulement. */
@@ -130,7 +140,7 @@ export class VueModules {
     };
     const texte = (cle: CleTexte, classe = "texte") => fixe(h("span", { class: classe }), cle);
     const libelleDe = (pour: string, cle: CleTexte) => fixe(h("label", { class: "texte", for: pour }), cle);
-    const bouton = (cle: CleTexte, action: () => void, classe = "bouton") => fixe(h("button", { type: "button", class: classe, onclick: action }), cle);
+    const bouton = (cle: CleTexte, action: () => void, aide: SourceInfo, classe = "bouton") => info(fixe(h("button", { type: "button", class: classe, onclick: action }), cle), aide);
     const pal = (action: ActionPalinc) => () => a.palinc(action);
     const valeur = (...enfants: (Node | string)[]) => h("span", { class: "valeur ligne" }, ...enfants);
 
@@ -163,10 +173,10 @@ export class VueModules {
     this.radiosPositions = P.nb_positions.map((n) =>
       h("input", { type: "radio", name: "mod-positions", value: n, id: `mod-pos-${n}`, checked: n === "62", onchange: () => this.majLimites() }),
     );
-    this.btChercher = bouton("palinc.rechercher", a.chercher);
+    this.btChercher = bouton("palinc.rechercher", a.chercher, () => t(this.enRecherche ? "info.arreter_recherche" : "info.palinc.rechercher"));
     this.btLire = h("button", { type: "button", class: "bouton", onclick: pal("lire") });
-    fixe(this.btLire, "palinc.lire");
-    this.btStep = h("button", { type: "button", class: "bouton", onclick: pal("pas") }, "STEP");
+    fixe(info(this.btLire, "info.palinc.lire"), "palinc.lire");
+    this.btStep = info(h("button", { type: "button", class: "bouton", onclick: pal("pas") }, "STEP"), "info.palinc.pas");
     this.brancher = texte("palinc.p01.e1", "seule");
     this.ligneCavalier = h("div", { class: "seule" }, h("label", { class: "case", for: this.cavalier.id }, this.cavalier, fixe(h("span", {}), "palinc.cavalier")));
     this.cavalier.addEventListener("change", () => this.majCavalier());
@@ -193,8 +203,8 @@ export class VueModules {
     const page02 = h("div", { class: "etapes" }, texte("palinc.p02.e1", "seule"), texte("palinc.p02.e2", "seule"));
 
     // ------------------------------------------------------------ 03
-    this.btTourner = bouton("palinc.tourner", pal("tourner"));
-    this.btStep3 = h("button", { type: "button", class: "bouton", onclick: pal("pas") }, "STEP");
+    this.btTourner = bouton("palinc.tourner", pal("tourner"), "info.palinc.tourner");
+    this.btStep3 = info(h("button", { type: "button", class: "bouton", onclick: pal("pas") }, "STEP"), "info.palinc.pas");
     const l3 = texte("palinc.p03.e3");
     const b3 = valeur(this.btStep3);
     const l4 = texte("palinc.p03.e4", "seule");
@@ -211,8 +221,8 @@ export class VueModules {
     );
 
     // ------------------------------------------------------------ 04
-    this.btPulse1 = h("button", { type: "button", class: "bouton", onclick: pal("pulse1") }, "PULSE");
-    this.btPulse2 = h("button", { type: "button", class: "bouton", onclick: pal("pulse2") }, "PULSE");
+    this.btPulse1 = info(h("button", { type: "button", class: "bouton", onclick: pal("pulse1") }, "PULSE"), "info.palinc.pulse");
+    this.btPulse2 = info(h("button", { type: "button", class: "bouton", onclick: pal("pulse2") }, "PULSE"), "info.palinc.pulse");
     this.etiquette.style.color = tables.couleurs.noir;
     this.etiquette.style.backgroundColor = tables.couleurs.jaune_etiquette;
     const s4 = [
@@ -244,7 +254,7 @@ export class VueModules {
       page05.append(libelleDe(champ.id, `palinc.protocole.${cle}` as CleTexte), valeur(champ));
     }
     this.remarque = h("select", { class: "champ large", id: "proto-remarque" }, ...P.remarques_protocole.map((r) => h("option", { value: r }, r)));
-    const dossier = bouton("palinc.ouvrir_dossier", a.ouvrirDossier);
+    const dossier = bouton("palinc.ouvrir_dossier", a.ouvrirDossier, "info.ouvrir_dossier");
     dossier.prepend(icone("folder_open"));
     page05.append(
       libelleDe("proto-remarque", "palinc.protocole.remarque"),
@@ -254,18 +264,18 @@ export class VueModules {
 
     this.pages = { 0: page00, 1: page01, 2: page02, 3: page03, 4: page04, 5: page05 };
     this.navigation = {
-      redemarrer: bouton("palinc.redemarrer", pal("redemarrer"), "bouton gauche"),
-      nePasProtocoler: bouton("palinc.ne_pas_protocoler", pal("ne_pas_protocoler")),
-      precedent: bouton("palinc.precedent", pal("precedent")),
-      suivant: bouton("palinc.suivant", pal("suivant"), "bouton accent"),
-      demarrer: bouton("palinc.demarrer", a.demarrer, "bouton accent"),
-      protocoler: bouton("palinc.protocoler", pal("protocoler"), "bouton accent"),
+      redemarrer: bouton("palinc.redemarrer", pal("redemarrer"), () => t(this.assistant.page === 4 && this.assistant.calib_validee ? "info.palinc.redemarrer_fin" : "info.palinc.redemarrer"), "bouton gauche"),
+      nePasProtocoler: bouton("palinc.ne_pas_protocoler", pal("ne_pas_protocoler"), "info.palinc.ne_pas_protocoler"),
+      precedent: bouton("palinc.precedent", pal("precedent"), "info.palinc.precedent"),
+      suivant: bouton("palinc.suivant", pal("suivant"), () => t(SUIVANT[this.assistant.page] ?? "info.palinc.suivant_1"), "bouton accent"),
+      demarrer: bouton("palinc.demarrer", a.demarrer, "info.palinc.demarrer", "bouton accent"),
+      protocoler: bouton("palinc.protocoler", pal("protocoler"), "info.palinc.protocoler", "bouton accent"),
     };
 
     const assistant = h(
       "section",
       { class: "assistant", "aria-labelledby": "titre-palinc" },
-      h("div", { class: "assistant-titre" }, this.titre, this.sousTitre),
+      h("div", { class: "assistant-titre" }, this.titre, this.sousTitre, this.noteBloque),
       ...Object.values(this.pages),
       this.message,
       h("div", { class: "navigation" }, ...Object.values(this.navigation)),
@@ -274,24 +284,23 @@ export class VueModules {
     // ------------------------------------------------------------ colonne de droite
     this.champModule = h(
       "select",
-      { class: "champ moyen", id: "mod-sierre", onchange: () => this.choisirModuleSierre() },
-      h("option", { value: "" }),
-      ...CHAMPS.map((c) => h("option", { value: c.cle })),
+      { class: "champ moyen", id: "mod-sierre", onchange: () => this.choisirModule() },
     );
+    this.remplirModules();
     this.posEssai = champNombre({ mini: 0, maxi: 79, defaut: 0, id: "mod-pos-essai", auChangement: () => this.majTextes() });
-    this.btAller = bouton("palinc.aller", pal("aller"));
-    this.btZero = bouton("palinc.zero", pal("zero"));
+    this.btAller = bouton("palinc.aller", pal("aller"), "info.palinc.aller");
+    this.btZero = bouton("palinc.zero", pal("zero"), "info.palinc.zero");
     for (const cle of ["palinc.table.adresse", "palinc.table.type", "palinc.table.position"] as const) this.entetes.push(fixe(h("th", {}), cle));
     const table = h("table", { class: "table" }, h("thead", {}, h("tr", {}, ...this.entetes)), this.corpsTable);
     fixe(table, "palinc.trouves_nom", "aria-label");
-    this.btReparer = bouton("palinc.reparer", pal("reparer"));
-    this.reparation = h("div", { class: "colonne" }, h("div", { class: "ligne" }, this.btReparer), texte("palinc.reparer_aide", "secondaire legende"));
-    this.btSauvegarder = bouton("palinc.sauvegarder", pal("sauvegarder"));
-    this.btRestaurer = bouton("palinc.restaurer", pal("restaurer"));
+    this.btReparer = bouton("palinc.reparer", pal("reparer"), "info.palinc.reparer");
+    this.reparation = h("div", { class: "colonne reparation" }, this.btReparer, texte("palinc.reparer_aide", "secondaire legende"));
+    this.btSauvegarder = bouton("palinc.sauvegarder", pal("sauvegarder"), "info.palinc.sauvegarder");
+    this.btRestaurer = bouton("palinc.restaurer", pal("restaurer"), "info.palinc.restaurer");
     // pendant le test, le même bouton l'arrête (comme une recherche)
-    this.btTester = h("button", { type: "button", class: "bouton", onclick: () => (this.enRecherche ? a.chercher() : a.palinc("tester")) });
-    this.btTable = bouton("palinc.table_calculee", pal("table_calculee"));
-    this.btLireBrut = bouton("palinc.lecture_envoyer", pal("lire_brut"));
+    this.btTester = info(h("button", { type: "button", class: "bouton", onclick: () => (this.enRecherche ? a.chercher() : a.palinc("tester")) }), () => t(this.enRecherche ? "info.palinc.tester_arreter" : "info.palinc.tester"));
+    this.btTable = bouton("palinc.table_calculee", pal("table_calculee"), "info.palinc.table_calculee");
+    this.btLireBrut = bouton("palinc.lecture_envoyer", pal("lire_brut"), "info.palinc.lecture");
     this.paletteVisible = champNombre({ mini: 0, maxi: 79, defaut: 0, id: "mod-palette-visible" });
     this.elementCalib = champNombre({ mini: 0, maxi: 79, defaut: 0, id: "mod-element" });
     this.elementCalib.element.hidden = true;
@@ -303,7 +312,7 @@ export class VueModules {
     this.autres = h(
       "details",
       { class: "details autres" },
-      h("summary", {}, icone("chevron_right", undefined, true), fixe(h("span", {}), "palinc.autres")),
+      info(h("summary", {}, icone("chevron_right", undefined, true), fixe(h("span", {}), "palinc.autres")), "info.palinc.autres"),
       h(
         "div",
         { class: "etapes" },
@@ -314,18 +323,25 @@ export class VueModules {
         valeur(deroulante(this.commande), this.elementCalib.element, this.btLireBrut),
       ),
     );
+    const liste = h("div", { class: "liste-modules" }, table);
+    // la liste raccourcit quand la place manque : la ligne choisie reste visible
+    new ResizeObserver(() => {
+      const tr = this.corpsTable.querySelector<HTMLTableRowElement>('tr[aria-selected="true"]');
+      if (!tr) return;
+      const bas = tr.offsetTop + tr.offsetHeight;
+      if (bas > liste.scrollTop + liste.clientHeight) liste.scrollTop = bas - liste.clientHeight;
+    }).observe(liste);
     const cote = h(
       "section",
       { class: "cote", "aria-labelledby": "titre-cote" },
       h("h2", { id: "titre-cote" }, fixe(h("label", { for: "mod-sierre" }), "palinc.module_sierre")),
-      h("div", { class: "colonne" }, deroulante(this.champModule), this.moduleSierre),
+      h("div", { class: "colonne choix-module" }, deroulante(this.champModule), this.moduleSierre),
       fixe(h("h2", {}), "palinc.trouves"),
-      h("div", { class: "liste-modules" }, table),
+      liste,
       this.infoModule,
       this.reparation,
       h("h2", {}, fixe(h("label", { for: "mod-pos-essai" }), "palinc.essai")),
-      h("div", { class: "ligne" }, this.posEssai.element, this.btAller, this.btZero),
-      this.texteEssai,
+      h("div", { class: "ligne" }, this.posEssai.element, this.btAller, this.btZero, this.texteEssai),
     );
     this.viderTable();
 
@@ -355,16 +371,12 @@ export class VueModules {
       else el.textContent = t(cle);
     }
     this.btLire.setAttribute("aria-label", t("palinc.lire_nom"));
+    for (const n of [this.posEssai, this.paletteVisible, this.elementCalib]) n.traduire();
     this.posEssai.input.setAttribute("aria-label", t("palinc.position"));
     this.elementCalib.input.setAttribute("aria-label", t("palinc.element"));
     this.btTester.textContent = t(this.enRecherche ? "commun.arreter" : "palinc.tester");
-    const options = this.champModule.options;
-    if (options[0]) options[0].textContent = t("palinc.aucun");
-    CHAMPS.forEach((c, i) => {
-      const o = options[i + 1];
-      if (o) o.textContent = libelle(c.cle);
-    });
-    this.choisirModuleSierre();
+    this.nommerModules();
+    this.choisirModule();
     this.viderTableSiVide();
     if (this.info) this.infoModule.textContent = traduireMessage(this.info);
     for (const [adresse, type] of this.types) {
@@ -373,6 +385,25 @@ export class VueModules {
     }
     this.majChemin();
     this.rendre(this.assistant);
+  }
+
+  /** Modules du tableau courant, dans l'ordre du message. */
+  private remplirModules(): void {
+    this.champModule.replaceChildren(h("option", { value: "" }), ...panneau().modules.map((c) => h("option", { value: c.cle })));
+  }
+
+  private nommerModules(): void {
+    [...this.champModule.options].forEach((o, i) => {
+      const c = panneau().modules[i - 1];
+      o.textContent = c ? rendre(c.nom) : t("palinc.aucun");
+    });
+  }
+
+  /** Autre tableau choisi : ses modules, leurs textes et leurs tailles. */
+  changerPanneau(): void {
+    this.remplirModules();
+    this.nommerModules();
+    this.choisirModule();
   }
 
   /** Liaison choisie à l'étape 00 (par défaut : à travers le contrôleur). */
@@ -484,16 +515,16 @@ export class VueModules {
     this.etiquette.textContent = this.adresse.value;
   }
 
-  private champSierre(): Champ | undefined {
-    return CHAMPS.find((c) => c.cle === this.champModule.value);
+  private moduleChoisi(): ModuleVue | undefined {
+    return panneau().modules.find((c) => c.cle === this.champModule.value);
   }
 
-  /** Texte imprimé sur la palette n° valeur du module de Sierre choisi. */
+  /** Texte imprimé sur la palette n° valeur du module choisi. */
   private textePour(valeur: string): string {
-    const c = this.champSierre();
+    const c = this.moduleChoisi();
     const pos = Number.parseInt(valeur, 10);
     if (!c || Number.isNaN(pos)) return "";
-    if (pos >= 0 && pos < c.positions) return `« ${textePosition(c.cle, pos)} »`;
+    if (pos >= 0 && pos < c.positions) return `« ${panneau().texte(c.cle, pos)} »`;
     return t("palinc.hors_plage", { maxi: c.positions - 1 });
   }
 
@@ -502,18 +533,18 @@ export class VueModules {
     this.texteCalib.textContent = this.textePour(this.posCalib.value);
   }
 
-  /** Préremplit les cases 3 et 4 d'après le module choisi (tableau de Sierre). */
-  private choisirModuleSierre(): void {
-    const c = this.champSierre();
+  /** Préremplit les cases 3 et 4 d'après le module choisi (tableau courant). */
+  private choisirModule(): void {
+    const c = this.moduleChoisi();
     if (!c) this.moduleSierre.textContent = "";
     else {
-      const grand = P.grands_sierre.includes(c.cle);
+      const grand = c.largeur_mm > GRAND_MM;
       if (this.nbPositions() !== String(c.positions)) this.definirNbPositions(String(c.positions));
       if (this.grand.checked !== grand) {
         this.grand.checked = grand;
         this.grand.dispatchEvent(new Event("change"));
       }
-      const rang = CHAMPS.indexOf(c);
+      const rang = panneau().modules.indexOf(c);
       this.moduleSierre.textContent = t(grand ? "palinc.module_grand" : "palinc.module_petit", { positions: c.positions, rang });
     }
     this.majTextes();
@@ -543,6 +574,7 @@ export class VueModules {
     for (const b of Object.values(n)) b.hidden = !visibles[page]?.includes(b);
     // calibration terminée (04) : « Redémarrer » devient l'action suivante
     n.redemarrer.classList.toggle("accent", page === 4 && a.calib_validee);
+    for (const b of [n.redemarrer, n.suivant]) redecrire(b);
     this.majLimites();
   }
 
@@ -572,23 +604,35 @@ export class VueModules {
     this.majTextes();
   }
 
-  /** `cible` : liaison ouverte avec les modules, null sinon. Réparer et les
-   *  autres fonctions n'existent que par le contrôleur. */
-  majBoutons(cible: CheminModules | null, libre: boolean, recherche: boolean): void {
-    const modules = cible !== null;
-    for (const b of [this.btLire, this.btAller, this.btStep, this.btTourner, this.btStep3, this.btPulse1, this.btPulse2, this.btZero]) {
-      b.disabled = !(modules && libre);
-    }
-    const cotapi = cible === "modules_cotapi";
-    for (const b of [this.btReparer, this.btSauvegarder, this.btRestaurer, this.btTable, this.btLireBrut]) b.disabled = !(cotapi && libre);
+  /** `cible` : liaison ouverte avec les modules, null sinon ; `tableau` : le
+   *  port est ouvert pour l'affichage. Réparer et les autres fonctions
+   *  n'existent que par le contrôleur. Un tableau sans plan d'adressage prouvé
+   *  refuse toute écriture dans les modules (`ecritures`). */
+  majBoutons(cible: CheminModules | null, libre: boolean, recherche: boolean, tableau = false): void {
+    const vue = panneau().vue;
     this.enRecherche = recherche;
-    this.btTester.disabled = !(cotapi && (libre || recherche));
+    this.noteBloque.hidden = vue.ecritures && !vue.bloque;
+    this.texteBloque.textContent = vue.bloque ? rendre(vue.bloque) : t("panneau.ecriture_bloquee");
+    const bloque: SourceInfo | null = vue.bloque ? () => (vue.bloque ? rendre(vue.bloque) : "") : null;
+    const liaison: SourceInfo | null = bloque ?? (cible === null ? (tableau ? "info.palinc.tableau_connecte" : "info.palinc.non_connecte") : null);
+    const raison: SourceInfo | null = liaison ?? (libre ? null : "etat.occupe");
+    const bloquee: SourceInfo | null = bloque ?? (vue.ecritures ? null : "panneau.ecriture_bloquee");
+    // par le contrôleur seulement (cachés en direct)
+    const cotapi: SourceInfo | null = liaison ?? (cible === "modules_cotapi" ? null : "info.palinc.non_connecte");
+    for (const b of [this.btLire, this.btAller, this.btTourner]) griser(b, raison);
+    for (const b of [this.btStep, this.btStep3, this.btPulse1, this.btPulse2, this.btZero]) griser(b, bloquee ?? raison);
+    for (const b of [this.btSauvegarder, this.btLireBrut]) griser(b, cotapi ?? raison);
+    for (const b of [this.btReparer, this.btRestaurer, this.btTable]) griser(b, bloquee ?? cotapi ?? raison);
+    griser(this.btTester, cotapi ?? (recherche ? null : raison));
     this.btTester.textContent = t(recherche ? "commun.arreter" : "palinc.tester");
-    for (const r of Object.values(this.chemins)) r.disabled = modules || !libre;
-    this.posEssai.activer(true);
-    this.btChercher.disabled = !(modules && (libre || recherche));
+    for (const r of Object.values(this.chemins)) r.disabled = cible !== null || !libre;
+    this.posEssai.griser(null);
+    griser(this.btChercher, recherche ? liaison : raison);
     this.btChercher.textContent = recherche ? t("commun.arreter") : t("palinc.rechercher");
-    for (const b of Object.values(this.navigation)) b.disabled = !libre;
+    const occupe: SourceInfo | null = libre ? null : "etat.occupe";
+    for (const b of Object.values(this.navigation)) griser(b, occupe);
+    griser(this.navigation.demarrer, bloque ?? occupe);
+    griser(this.navigation.suivant, bloque ?? (vue.ecritures ? occupe : "panneau.ecriture_bloquee"));
   }
 
   definirProgression(adresse: number | null): void {

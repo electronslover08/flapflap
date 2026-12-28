@@ -11,6 +11,7 @@
 import { deroulante, h, icone, option } from "../dom";
 import { contrasteAffiche, estHex } from "../apparence/couleur";
 import { CONTRASTES, GROUPE_DE, GROUPES, JEUX_FOURNIS, NOMS_JETONS, TEINTES, echecsContraste, jeuParId, type AccentSysteme, type Calcul, type Jeu, type Mode } from "../apparence/theme";
+import { info } from "../composants/infobulle";
 import { Segmente } from "../composants/segmente";
 import { locale, t, texte, traduireMessage, type Cle } from "../i18n";
 import type { Preferences } from "../preferences";
@@ -71,9 +72,9 @@ export class PageApparence {
     const p = c.prefs;
     this.mode = new Segmente<Theme>(
       [
-        { valeur: "system", texte: t("theme.system") },
-        { valeur: "light", texte: t("theme.light") },
-        { valeur: "dark", texte: t("theme.dark") },
+        { valeur: "system", texte: t("theme.system"), info: "info.theme.system" },
+        { valeur: "light", texte: t("theme.light"), info: "info.theme.light" },
+        { valeur: "dark", texte: t("theme.dark"), info: "info.theme.dark" },
       ],
       c.theme(),
       t("apparence.mode"),
@@ -84,9 +85,9 @@ export class PageApparence {
     const radio = (v: string) => h("input", { type: "radio", name: "app-accent", id: `app-accent-${v}`, value: v, onchange: () => this.choisirAccent(v) });
     this.radiosAccent = { jeu: radio("jeu"), systeme: radio("systeme"), perso: radio("perso") };
     this.teintes = TEINTES.map((hex) => {
-      const b = h("button", { type: "button", class: "teinte", "data-couleur": hex, title: hex, "aria-label": t("apparence.teinte", { couleur: hex }), onclick: () => p.set("apparence.accent", hex) });
+      const b = h("button", { type: "button", class: "teinte", "data-couleur": hex, "aria-label": t("apparence.teinte", { couleur: hex }), onclick: () => p.set("apparence.accent", hex) });
       b.style.backgroundColor = hex;
-      return b;
+      return info(b, "info.teinte");
     });
     this.couleurLibre.addEventListener("input", () => p.set("apparence.accent", this.couleurLibre.value));
     this.hexLibre.addEventListener("change", () => {
@@ -127,8 +128,8 @@ export class PageApparence {
           { class: "ligne" },
           h("label", { for: "app-base" }, t("apparence.perso.base")),
           deroulante(this.base),
-          h("button", { type: "button", class: "bouton", onclick: () => this.creerJeu() }, icone("add"), t("apparence.perso.creer")),
-          h("button", { type: "button", class: "bouton", onclick: () => void this.importerJeu() }, icone("arrow_upload"), t("apparence.perso.importer")),
+          info(h("button", { type: "button", class: "bouton", onclick: () => this.creerJeu() }, icone("add"), t("apparence.perso.creer")), "info.jeu.creer"),
+          info(h("button", { type: "button", class: "bouton", onclick: () => void this.importerJeu() }, icone("arrow_upload"), t("apparence.perso.importer")), "info.jeu.importer"),
         ),
         this.retour,
       ),
@@ -221,9 +222,9 @@ export class PageApparence {
               "div",
               { class: "jeu-perso" },
               h("span", { class: "espace" }, nomJeu(j), " ", h("span", { class: "secondaire" }, `(${t(j.mode === "clair" ? "apparence.mode.clair" : "apparence.mode.sombre")})`)),
-              h("button", { type: "button", class: "bouton petit", onclick: () => this.editeur.ouvrir(j) }, t("apparence.perso.modifier")),
-              h("button", { type: "button", class: "bouton petit", onclick: () => void this.c.exporter(j) }, icone("arrow_download", undefined, true), t("apparence.perso.exporter")),
-              h("button", { type: "button", class: "bouton petit", onclick: () => this.supprimerJeu(j) }, t("apparence.perso.supprimer")),
+              info(h("button", { type: "button", class: "bouton petit", onclick: () => this.editeur.ouvrir(j) }, t("apparence.perso.modifier")), "info.jeu.modifier"),
+              info(h("button", { type: "button", class: "bouton petit", onclick: () => void this.c.exporter(j) }, icone("arrow_download", undefined, true), t("apparence.perso.exporter")), "info.jeu.exporter"),
+              info(h("button", { type: "button", class: "bouton petit", onclick: () => this.supprimerJeu(j) }, t("apparence.perso.supprimer")), "info.jeu.supprimer"),
             ),
           )
         : [h("p", { class: "secondaire" }, t("apparence.perso.aucun"))]),
@@ -251,7 +252,7 @@ export class PageApparence {
             minimum: nombre(e.minimum),
           }),
           e.correction && calcul.jeu.nom !== undefined
-            ? h("button", { type: "button", class: "bouton petit", onclick: () => this.corriger(calcul.jeu, e.avant, e.correction ?? "") }, t("apparence.contrastes.corriger", { couleur: e.correction }))
+            ? info(h("button", { type: "button", class: "bouton petit", onclick: () => this.corriger(calcul.jeu, e.avant, e.correction ?? "") }, t("apparence.contrastes.corriger", { couleur: e.correction })), "info.jeu.corriger")
             : h("span", { class: "secondaire" }, e.correction ? t("apparence.contrastes.copie") : ""),
         ),
       ),
@@ -325,9 +326,9 @@ function apercuApparence(): HTMLElement {
     h(
       "div",
       { class: "ligne" },
-      h("button", { type: "button", class: "bouton accent", tabIndex: -1 }, t("apparence.apercu.accent")),
-      h("button", { type: "button", class: "bouton", tabIndex: -1 }, t("apparence.apercu.bouton")),
-      h("button", { type: "button", class: "bouton", disabled: true, tabIndex: -1 }, t("apparence.apercu.desactive")),
+      info(h("button", { type: "button", class: "bouton accent", tabIndex: -1 }, t("apparence.apercu.accent")), "info.exemple"),
+      info(h("button", { type: "button", class: "bouton", tabIndex: -1 }, t("apparence.apercu.bouton")), "info.exemple"),
+      info(h("button", { type: "button", class: "bouton", disabled: true, tabIndex: -1 }, t("apparence.apercu.desactive")), "info.exemple"),
     ),
     h("input", { class: "champ", value: t("apparence.apercu.champ"), tabIndex: -1, "aria-label": t("apparence.apercu.champ") }),
     h(
@@ -375,8 +376,8 @@ class EditeurJeu {
     this.modeJeu = new Segmente<Mode>(
       [
         // libellés de bouton (majuscule) : « (clair) » reste pour les listes
-        { valeur: "clair", texte: t("theme.light") },
-        { valeur: "sombre", texte: t("theme.dark") },
+        { valeur: "clair", texte: t("theme.light"), info: "info.jeu.mode_clair" },
+        { valeur: "sombre", texte: t("theme.dark"), info: "info.jeu.mode_sombre" },
       ],
       "clair",
       t("apparence.perso.mode"),
@@ -399,10 +400,10 @@ class EditeurJeu {
       h(
         "div",
         { class: "pied" },
-        h("button", { type: "button", class: "bouton", onclick: () => this.retablirTout() }, icone("arrow_reset"), t("apparence.perso.tout_retablir")),
+        info(h("button", { type: "button", class: "bouton", onclick: () => this.retablirTout() }, icone("arrow_reset"), t("apparence.perso.tout_retablir")), "info.jeu.tout_retablir"),
         h("span", { class: "espace" }),
-        h("button", { type: "button", class: "bouton", onclick: () => this.fermer(false) }, t("commun.annuler")),
-        h("button", { type: "button", class: "bouton accent", onclick: () => this.fermer(true) }, t("commun.enregistrer")),
+        info(h("button", { type: "button", class: "bouton", onclick: () => this.fermer(false) }, t("commun.annuler")), "info.jeu.annuler"),
+        info(h("button", { type: "button", class: "bouton accent", onclick: () => this.fermer(true) }, t("commun.enregistrer")), "info.jeu.enregistrer"),
       ),
     );
   }
@@ -482,7 +483,8 @@ class EditeurJeu {
     };
     couleur.addEventListener("input", () => definir(couleur.value));
     hex.addEventListener("change", () => definir(hex.value.trim()));
-    const retablir = h("button", { type: "button", class: "bouton petit carre", title: t("apparence.perso.retablir"), "aria-label": t("apparence.perso.retablir"), onclick: () => definir(this.base?.couleurs[n] ?? valeur) }, icone("arrow_reset", undefined, true));
+    const retablir = h("button", { type: "button", class: "bouton petit carre", "aria-label": t("apparence.perso.retablir"), onclick: () => definir(this.base?.couleurs[n] ?? valeur) }, icone("arrow_reset", undefined, true));
+    info(retablir, "info.jeu.retablir");
     return h("div", { class: "ligne serree jeton" }, h("span", { class: "nom-jeton" }, texte(`jeton.${n}`)), couleur, hex, badge, retablir);
   }
 

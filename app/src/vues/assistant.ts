@@ -13,9 +13,12 @@
 // messages du journal reçus pendant la connexion (le service répond « Rien »
 // même sans réponse du tableau).
 
+import type { ChoixTableau } from "../composants/choix_panneau";
+import { griser, info, retraduireInfos } from "../composants/infobulle";
 import { Segmente } from "../composants/segmente";
 import { deroulante, h, icone, option, paragraphes, type Icone } from "../dom";
 import { rendre, t, type Cle, type Texte } from "../i18n";
+import { panneau } from "../panneau";
 import type { Liaison, Theme } from "../types";
 
 export interface ResultatTest {
@@ -35,6 +38,8 @@ export interface ActionsAssistant {
   port(): string;
   choisirPort(v: string): void;
   actualiserPorts(): Promise<void>;
+  /** Choix de la gare et du tableau (le même que dans Paramètres). */
+  choixTableau(): ChoixTableau;
   liaison(): Liaison;
   choisirLiaison(v: Liaison): void;
   /** Port ouvert : liste des ports et actualisation verrouillées (comme dans
@@ -47,6 +52,8 @@ export interface ActionsAssistant {
   /** null : test possible ; sinon pourquoi (déjà connecté, opération en cours). */
   testImpossible(): string | null;
   tester(): Promise<ResultatTest>;
+  /** « Comme en gare » en cours : le test l'arrête, l'étape le dit. */
+  suiviActif(): boolean;
   /** Relance avec le simulateur proposée (vrai matériel, hors capture). */
   simulateurPropose(): boolean;
   essayerSimulateur(): void;
@@ -78,10 +85,13 @@ export class Assistant {
   private enTest = false;
   /** Étape Connexion affichée : bouton de test et message à jour. */
   private majTest: (() => void) | null = null;
+  /** Étape « Ta gare et ton tableau » : créée une fois, la recherche reste. */
+  private tableau: ChoixTableau | null = null;
 
   constructor(private readonly a: ActionsAssistant) {
     this.etapes = [
       { id: "accueil", titre: "assistant.accueil.titre", contenu: () => this.accueil() },
+      { id: "panneau", titre: "assistant.panneau.titre", contenu: () => this.choixTableau() },
       { id: "securite", titre: "assistant.securite.titre", contenu: () => h("div", { class: "colonne texte-long" }, ...paragraphes(t("assistant.securite.texte"))) },
       { id: "connexion", titre: "assistant.connexion.titre", contenu: () => this.connexion() },
       { id: "fin", titre: "assistant.fin.titre", contenu: () => this.fin() },
@@ -92,6 +102,9 @@ export class Assistant {
       h("div", { class: "contenu" }, h("div", { class: "colonne serree" }, this.numero, this.titre), this.corps),
       h("div", { class: "pied" }, this.btPasser, h("span", { class: "espace" }), this.btPrecedent, this.btSuivant),
     );
+    info(this.btPasser, "info.assistant.passer");
+    info(this.btPrecedent, "info.assistant.precedent");
+    info(this.btSuivant, () => t(this.index === this.etapes.length - 1 ? "info.assistant.terminer" : "info.assistant.suivant"));
     this.btPasser.addEventListener("click", () => this.element.close());
     this.btPrecedent.addEventListener("click", () => this.aller(this.index - 1));
     this.btSuivant.addEventListener("click", () => {
@@ -129,6 +142,7 @@ export class Assistant {
   /** État du fil série changé (connexion, opération finie) : test possible ? */
   etatChange(): void {
     if (this.element.open && this.etape() === "connexion") this.majTest?.();
+    this.tableau?.etatChange();
   }
 
   /** Étape courante (captures, tests). */
@@ -153,6 +167,7 @@ export class Assistant {
     this.btPrecedent.textContent = t("assistant.precedent");
     this.btPrecedent.hidden = this.index === 0;
     this.btSuivant.textContent = t(dernier ? "assistant.terminer" : "assistant.suivant");
+    retraduireInfos(this.element);
     // titre de l'étape annoncé par les lecteurs d'écran (focus programmatique)
     if (focus) this.titre.focus();
   }
@@ -168,7 +183,7 @@ export class Assistant {
     langue.value = this.a.langue();
     langue.addEventListener("change", () => this.a.choisirLangue(langue.value));
     const mode = new Segmente<Theme>(
-      THEMES.map((v) => ({ valeur: v, texte: t(`theme.${v}`) })),
+      THEMES.map((v) => ({ valeur: v, texte: t(`theme.${v}`), info: `info.theme.${v}` as const })),
       this.a.theme(),
       t("apparence.mode"),
       (v) => this.a.choisirTheme(v),
@@ -198,6 +213,13 @@ export class Assistant {
     );
   }
 
+  private choixTableau(): HTMLElement {
+    const c = (this.tableau ??= this.a.choixTableau());
+    c.traduire();
+    void c.ouvrir();
+    return h("div", { class: "colonne" }, h("p", {}, t("assistant.panneau.texte")), c.element);
+  }
+
   private connexion(): HTMLElement {
     const port = h("select", { class: "champ", id: "assistant-port" });
     const remplir = () => {
@@ -207,7 +229,8 @@ export class Assistant {
     };
     remplir();
     port.addEventListener("change", () => this.a.choisirPort(port.value));
-    const actualiser = h("button", { type: "button", class: "bouton carre", title: t("ports.actualiser"), "aria-label": t("ports.actualiser") }, icone("arrow_sync"));
+    const actualiser = h("button", { type: "button", class: "bouton carre", "aria-label": t("ports.actualiser") }, icone("arrow_sync"));
+    info(actualiser, "info.ports");
     actualiser.addEventListener("click", () => void this.a.actualiserPorts().then(remplir));
     const choix = (v: Liaison, libelle: Cle, aide: Cle) => {
       const r = h("input", { type: "radio", name: "assistant-liaison", id: `assistant-${v}`, value: v });
@@ -225,10 +248,12 @@ export class Assistant {
     // résultat : message (InfoBar) aux contrastes contrôlés (texte sur *-fond)
     const statut = h("div", { class: "statut-test", role: "status" });
     const tester = h("button", { type: "button", class: "bouton", id: "assistant-tester" }, icone("plug_connected"), h("span", {}, t("assistant.tester")));
+    info(tester, "info.assistant.tester");
     const majTest = () => {
       const raison = this.enTest ? null : this.a.testImpossible();
-      tester.disabled = this.enTest || raison !== null;
-      port.disabled = actualiser.disabled = this.enTest || this.a.connecte();
+      griser(tester, this.enTest ? "assistant.test.en_cours" : raison !== null ? () => raison : null);
+      port.disabled = this.enTest || this.a.connecte();
+      griser(actualiser, this.enTest ? "assistant.test.en_cours" : this.a.connecte() ? "info.ports_connecte" : null);
       if (!port.disabled && port.value !== this.a.port()) remplir();
       const r = this.resultat;
       const [niveau, ic, texte]: [string, Icone, string] = this.enTest
@@ -269,7 +294,7 @@ export class Assistant {
           choix("relecture", "liaison.relecture", "assistant.liaison.relecture.aide"),
         ),
       ),
-      h("div", { class: "colonne serree" }, h("div", { class: "ligne" }, tester), h("p", { class: "legende secondaire" }, t("assistant.test.aide")), statut),
+      h("div", { class: "colonne serree" }, h("div", { class: "ligne" }, tester), h("p", { class: "legende secondaire" }, t("assistant.test.aide"), this.a.suiviActif() ? ` ${t("assistant.test.suivi")}` : null), statut),
     );
   }
 
@@ -278,6 +303,7 @@ export class Assistant {
   private offreSimulateur(): HTMLElement[] {
     if (!this.a.simulateurPropose()) return [];
     const bouton = h("button", { type: "button", class: "bouton" }, t("assistant.simulateur.bouton"));
+    info(bouton, "info.vers_simulateur");
     bouton.addEventListener("click", () => {
       this.versSimulateur = true;
       this.element.close();
@@ -291,6 +317,7 @@ export class Assistant {
     return h(
       "div",
       { class: "colonne texte-long" },
+      h("p", { class: "selectionnable" }, panneau().vue.bloque ? t("panneau.choisir_gare") : t("panneau.actuel", { panneau: panneau().nom() })),
       h("p", { class: "selectionnable" }, t("assistant.fin.resume", { port: this.a.port() || t("ports.aucun_port"), liaison })),
       ...paragraphes(t("assistant.fin.texte")),
     );

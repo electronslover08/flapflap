@@ -6,6 +6,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PSEUDO, definirLangue, m } from "./i18n";
 import type { Liaison, Theme } from "./types";
+import type { ChoixTableau } from "./composants/choix_panneau";
 import { Assistant, type ActionsAssistant, type ResultatTest } from "./vues/assistant";
 
 function actions(sur: Partial<ActionsAssistant> = {}): ActionsAssistant & { journal: string[] } {
@@ -30,6 +31,8 @@ function actions(sur: Partial<ActionsAssistant> = {}): ActionsAssistant & { jour
       journal.push(`port ${v}`);
     },
     actualiserPorts: () => Promise.resolve(),
+    // testé à part (choix_panneau.test.ts)
+    choixTableau: () => ({ element: document.createElement("div"), traduire: () => undefined, ouvrir: () => Promise.resolve(), etatChange: () => undefined }) as unknown as ChoixTableau,
     liaison: () => liaison,
     choisirLiaison: (v) => {
       liaison = v;
@@ -40,6 +43,7 @@ function actions(sur: Partial<ActionsAssistant> = {}): ActionsAssistant & { jour
     connecte: () => false,
     testImpossible: () => null,
     tester: () => Promise.resolve<ResultatTest>({ niveau: "ok", texte: m("assistant.test.ouvert", { port }) }),
+    suiviActif: () => false,
     simulateurPropose: () => true,
     essayerSimulateur: () => journal.push("simulateur"),
     fait: () => journal.push("fait"),
@@ -55,18 +59,18 @@ describe("assistant de démarrage", () => {
     document.body.replaceChildren();
   });
 
-  it("quatre étapes, sans conditions à accepter ; Commencer : « fait »", () => {
+  it("cinq étapes, sans conditions à accepter ; Commencer : « fait »", () => {
     const x = actions();
     const a = new Assistant(x);
     a.ouvrir();
     expect(a.ouverte()).toBe(true);
     expect(a.etape()).toBe("accueil");
     expect(bouton(a, "Précédent")).toBeUndefined();
-    for (const e of ["securite", "connexion", "fin"]) {
+    for (const e of ["panneau", "securite", "connexion", "fin"]) {
       bouton(a, "Suivant")?.click();
       expect(a.etape()).toBe(e);
     }
-    expect(a.element.textContent).toContain("Étape 4 sur 4");
+    expect(a.element.textContent).toContain("Étape 5 sur 5");
     expect(bouton(a, "Passer l'assistant")).toBeUndefined();
     bouton(a, "Précédent")?.click();
     expect(a.etape()).toBe("connexion");
@@ -154,7 +158,7 @@ describe("assistant de démarrage", () => {
     definirLangue("de");
     a.traduire();
     expect(a.element.textContent).toContain("Sicherheit und Hardware");
-    expect(a.element.textContent).toContain("Schritt 2 von 4");
+    expect(a.element.textContent).toContain("Schritt 3 von 5");
     expect(a.etape()).toBe("securite");
   });
 

@@ -11,6 +11,7 @@
 //   journal ; demandée par le bouton, son erreur s'affiche dans la carte.
 
 import { h, icone, paragraphes, type Icone } from "./dom";
+import { griser, info, type SourceInfo } from "./composants/infobulle";
 import { langue, m, rendre, t, type Texte } from "./i18n";
 import type { MajDisponible, MajProgression, Niveau } from "./types";
 
@@ -132,7 +133,7 @@ export class MisesAJour {
   etatChange(): void {
     const raison = this.a.empechement();
     for (const x of this.installables) {
-      x.bouton.disabled = raison !== null;
+      griser(x.bouton, raison ? () => rendre(raison) : null);
       x.raison.textContent = raison ? rendre(raison) : t("maj.installer_aide");
     }
   }
@@ -161,12 +162,12 @@ export class MisesAJour {
     this.majBarres();
   }
 
-  private bouton(texte: string, action: () => void, accent = false): HTMLButtonElement {
-    return h("button", { type: "button", class: accent ? "bouton accent" : "bouton", onclick: action }, texte);
+  private bouton(texte: string, aide: SourceInfo, action: () => void, accent = false): HTMLButtonElement {
+    return info(h("button", { type: "button", class: accent ? "bouton accent" : "bouton", onclick: action }, texte), aide);
   }
 
   private btInstaller(raison: HTMLElement): HTMLButtonElement {
-    const bouton = this.bouton(t("maj.installer"), () => void this.installer(), true);
+    const bouton = this.bouton(t("maj.installer"), "info.maj.installer", () => void this.installer(), true);
     this.installables.push({ bouton, raison });
     return bouton;
   }
@@ -196,7 +197,7 @@ export class MisesAJour {
     const notes = this.etat.maj?.notes.trim();
     if (!notes) return [];
     // écrites en français dans chaque version publiée
-    return [h("details", { class: "nouveautes" }, h("summary", {}, t("maj.nouveautes")), h("div", { class: "colonne texte-long selectionnable", lang: "fr" }, ...paragraphes(notes)))];
+    return [h("details", { class: "nouveautes" }, info(h("summary", {}, t("maj.nouveautes")), "info.maj.nouveautes"), h("div", { class: "colonne texte-long selectionnable", lang: "fr" }, ...paragraphes(notes)))];
   }
 
   private erreur(): HTMLElement[] {
@@ -222,14 +223,14 @@ export class MisesAJour {
         "arrow_download",
         corps(h("p", { class: "fort" }, t("maj.disponible", { version: maj.version, actuelle: this.a.version })), raison, ...this.notes(), ...this.erreur()),
         this.btInstaller(raison),
-        this.bouton(t("maj.plus_tard"), () => this.montrer({ reporte: true })),
+        this.bouton(t("maj.plus_tard"), "info.maj.plus_tard", () => this.montrer({ reporte: true })),
       );
     } else if (question) {
       poser(
         "question_circle",
         corps(h("p", { class: "fort" }, t("maj.question")), h("p", { class: "legende secondaire" }, t("maj.question.aide"))),
-        this.bouton(t("maj.accepter"), () => this.repondre(true), true),
-        this.bouton(t("maj.refuser"), () => this.repondre(false)),
+        this.bouton(t("maj.accepter"), "info.maj.accepter", () => this.repondre(true), true),
+        this.bouton(t("maj.refuser"), "info.maj.refuser", () => this.repondre(false)),
       );
     } else {
       this.bandeau.replaceChildren();
@@ -246,8 +247,8 @@ export class MisesAJour {
   private rendreCarte(): void {
     const { phase, maj, erreur } = this.etat;
     const contenu: HTMLElement[] = [h("h3", {}, t("maj.titre")), h("p", { class: "selectionnable" }, t("maj.installee", { version: this.a.version }))];
-    const chercher = this.bouton(t("maj.chercher"), () => void this.chercher());
-    chercher.disabled = this.a.horsLigne || phase === "recherche";
+    const chercher = this.bouton(t("maj.chercher"), "info.maj.chercher", () => void this.chercher());
+    griser(chercher, this.a.horsLigne ? "maj.erreur.simulateur" : phase === "recherche" ? "info.maj.recherche" : null);
     if (this.a.horsLigne && phase === "repos") contenu.push(h("p", { class: "legende secondaire" }, t("maj.erreur.simulateur")));
     if (phase === "telechargement") contenu.push(h("p", {}, t("maj.telechargement", { version: maj?.version ?? "" })), this.barre());
     else if (phase === "installation") contenu.push(h("p", {}, t("maj.installation", { version: maj?.version ?? "" })));

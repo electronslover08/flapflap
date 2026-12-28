@@ -120,14 +120,14 @@ describe("page", () => {
 
 describe("dialogue de confirmation", () => {
   it("modal, focus sur « Annuler », réponse selon le bouton", async () => {
-    const r1 = confirmer({ titre: "T", message: "a\n\nb", action: "Effacer", danger: true });
+    const r1 = confirmer({ titre: "T", message: "a\n\nb", action: "Effacer", info: "info.vider_journal", danger: true });
     const d = document.querySelector("dialog");
     expect(d?.open).toBe(true);
     expect(d?.querySelectorAll("#texte-confirmation p")).toHaveLength(2);
     expect(document.activeElement?.textContent).toBe("Annuler");
     (document.activeElement as HTMLButtonElement).click();
     expect(await r1).toBe(false);
-    const r2 = confirmer({ titre: "T", message: "m", action: "Effacer" });
+    const r2 = confirmer({ titre: "T", message: "m", action: "Effacer", info: "info.vider_journal" });
     [...document.querySelectorAll<HTMLButtonElement>("dialog button")].find((b) => b.textContent === "Effacer")?.click();
     expect(await r2).toBe(true);
     expect(document.querySelector("dialog")).toBeNull();

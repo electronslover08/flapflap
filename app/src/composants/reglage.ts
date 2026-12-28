@@ -8,6 +8,7 @@
 import { deroulante, h, icone, option } from "../dom";
 import { existe, texte, t } from "../i18n";
 import { definition, type Preferences } from "../preferences";
+import { info, type SourceInfo } from "./infobulle";
 import { Segmente } from "./segmente";
 
 /** Où lire et écrire la valeur : une préférence, ou une valeur de l'App
@@ -37,6 +38,8 @@ export class LigneReglage {
   private readonly nom = h("span", {});
   private readonly modifie = h("span", { class: "badge badge-modifie", hidden: true });
   private readonly aide = h("p", { class: "legende secondaire" });
+  /** Ce qui se passera vraiment, si ce n'est pas ce qui est choisi. */
+  private readonly remarque = h("p", { class: "legende remarque-parametre", hidden: true });
   private readonly retablir = h("button", { type: "button", class: "bouton discret carre petit", hidden: true }, icone("arrow_reset", undefined, true));
   private readonly controle: HTMLElement;
   private segmente: Segmente<string> | null = null;
@@ -58,7 +61,7 @@ export class LigneReglage {
     this.element = h(
       "div",
       { class: "ligne-parametre", "data-cle": cle },
-      h("div", { class: "texte-parametre" }, this.libelle, this.aide),
+      h("div", { class: "texte-parametre" }, this.libelle, this.aide, this.remarque),
       h("div", { class: "controle-parametre" }, this.controle, this.retablir),
     );
     this.desabonner = this.source.abonner(() => this.rafraichir());
@@ -72,12 +75,12 @@ export class LigneReglage {
     if (d?.type === "booleen" || (!d && typeof this.source.defaut === "boolean")) {
       const input = h("input", { type: "checkbox", role: "switch", class: "interrupteur", id, onchange: () => ecrire(input.checked) });
       this.champ = input;
-      return input;
+      return h("span", { class: "case" }, input);
     }
     if (d?.type === "choix" && d.valeurs && d.valeurs.length <= 4) {
       const numerique = typeof d.valeurs[0] === "number";
       this.segmente = new Segmente<string>(
-        d.valeurs.map((v) => ({ valeur: String(v), texte: this.texteValeur(v) })),
+        d.valeurs.map((v) => ({ valeur: String(v), texte: this.texteValeur(v), info: () => existe(`info.${this.cle}.${String(v)}`) ? texte(`info.${this.cle}.${String(v)}`) : texte(`info.${this.cle}`, { valeur: String(v) }) })),
         String(this.source.lire()),
         "",
         (v) => ecrire(numerique ? Number(v) : v),
@@ -87,6 +90,22 @@ export class LigneReglage {
     const select = h("select", { class: "champ", id, onchange: () => ecrire(d?.type === "entier" ? Number(select.value) : select.value) });
     this.champ = select;
     return deroulante(select);
+  }
+
+  /** Valeur impossible pour l'instant : grisée avec sa raison (null : possible). */
+  griserValeur(valeur: string, raison: SourceInfo | null): void {
+    this.segmente?.griser(valeur, raison);
+  }
+
+  definirRemarque(texte: string): void {
+    this.remarque.textContent = texte;
+    this.remarque.hidden = !texte;
+  }
+
+  /** Réglage lié à une option : absent sans elle, recherche comprise. */
+  montrer(visible: boolean): void {
+    this.element.toggleAttribute("data-absent", !visible);
+    this.element.hidden = !visible;
   }
 
   /** Texte d'une valeur : reglage.<clé>.<valeur>, sinon la valeur elle-même. */
@@ -129,7 +148,7 @@ export class LigneReglage {
     const defaut =
       typeof this.source.defaut === "boolean" ? t(this.source.defaut ? "commun.active" : "commun.desactive") : this.texteValeur(this.source.defaut);
     this.retablir.setAttribute("aria-label", t("parametres.retablir", { valeur: defaut }));
-    this.retablir.title = t("parametres.retablir", { valeur: defaut });
+    info(this.retablir, "info.param.retablir");
     const d = definition(this.cle);
     if (this.segmente && d?.valeurs) {
       this.segmente.renommer(Object.fromEntries(d.valeurs.map((v) => [String(v), this.texteValeur(v)])));

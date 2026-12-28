@@ -93,6 +93,26 @@
   max-width: 100%;
 }
 
+.tableau-introuvable {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--e-3);
+  min-height: calc(220px * var(--echelle));
+  padding: var(--e-4);
+  text-align: center;
+  border: 1px dashed var(--c-bordure-controle);
+  border-radius: var(--r-controle);
+}
+
+.tableau-introuvable > .icone {
+  color: var(--c-erreur);
+}
+
+.tableau-introuvable > p {
+  max-width: 60ch;
+}
+
 .zone-apercus:not(.deux) figcaption {
   display: none;
 }
@@ -193,12 +213,169 @@
   max-width: calc(1040px * var(--echelle));
 }
 
-.aide-actions {
+/* Sous les actions principales : aide, « Au tableau : … » et « Comme en gare ».
+   Au repos, une hauteur de bouton. Pendant le suivi, le bandeau pousse la
+   grille vers le bas : ni l'aperçu ni les actions ne bougent. */
+.ligne-suivi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--e-05) var(--e-4);
+  min-height: var(--h-controle);
+  align-items: center;
+}
+
+/* le temps d'une mesure (vues/affichage.ts) */
+.ligne-suivi.au-repos {
+  height: var(--h-controle);
+  overflow: hidden;
+}
+
+.ligne-suivi > .principal,
+.ligne-suivi .annonce {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-05) var(--e-3);
+}
+
+.ligne-suivi > .principal {
+  min-height: var(--h-controle);
   color: var(--c-texte-2);
 }
 
-/* Sélecteurs rangés comme les modules du tableau : ligne 1 heure, minute,
-   retard | catégorie ; ligne 2 via 1 | remarque ; ligne 3 via 2 | destination. */
+.ligne-suivi > .bouton {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.ligne-suivi > .case {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: var(--h-controle);
+}
+
+/* Le suivi en deux rangées : le train et les commandes, puis le reste sur
+   toute la largeur, à la suite. */
+.ligne-suivi[data-actif] {
+  padding-left: var(--e-3);
+  box-shadow: inset 3px 0 0 var(--c-accent);
+}
+
+.ligne-suivi[data-actif] > .principal {
+  color: var(--c-texte);
+}
+
+.fort {
+  font-weight: var(--g-fort);
+}
+
+.etat-train {
+  color: var(--c-texte-2);
+}
+
+.etat-train[data-genre="ok"] {
+  color: var(--c-succes);
+}
+
+.etat-train[data-genre="alerte"] {
+  color: var(--c-alerte);
+}
+
+.etat-train[data-genre="erreur"] {
+  color: var(--c-erreur);
+}
+
+/* Horloge du PC fausse : sa propre rangée, au-dessus du reste. */
+.horloge-suivi {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.horloge-suivi:empty {
+  display: none;
+}
+
+.details-suivi {
+  display: flex;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-05) var(--e-4);
+}
+
+.details-suivi .note-suivi,
+.horloge-suivi .note-suivi {
+  font-size: var(--t-legende);
+  line-height: var(--l-legende);
+}
+
+.details-suivi .note-suivi > .icone,
+.horloge-suivi .note-suivi > .icone {
+  margin-top: 0;
+}
+
+.details-suivi:empty {
+  display: none;
+}
+
+/* « Affiché jusqu'à 14:45, puis BINI », puis « Au tableau : … » à la suite, dans
+   le même fil de texte : une ligne de moins quand la place manque. */
+.ligne-suivi[data-veille] > .principal {
+  display: block;
+  align-content: center;
+}
+
+.ligne-suivi[data-veille] .annonce {
+  display: inline;
+}
+
+.veille-tableau {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  margin-inline-end: var(--e-3);
+  color: var(--c-texte);
+  vertical-align: bottom;
+}
+
+/* vide, la zone annoncée reste dans la page, mais sans place ni écart */
+.veille-tableau:empty,
+.ligne-suivi .annonce:empty {
+  position: absolute;
+}
+
+.veille-tableau > .icone {
+  color: var(--c-texte-2);
+}
+
+/* Remarque courte : petite icône et texte. */
+.note-suivi {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+}
+
+.note-suivi > .icone {
+  margin-top: calc((var(--l-corps) - var(--icone-petite)) / 2);
+  color: var(--c-texte-2);
+}
+
+.note-suivi[data-niveau="succes"] > .icone {
+  color: var(--c-succes);
+}
+
+.note-suivi[data-niveau="alerte"] > .icone {
+  color: var(--c-alerte);
+}
+
+.note-suivi[data-niveau="erreur"] > .icone {
+  color: var(--c-erreur);
+}
+
+/* Sélecteurs rangés comme les modules du tableau (vues/grille.ts) : deux pistes
+   par colonne du tableau, le libellé et les sélecteurs. À Sierre : heure,
+   minute, retard | catégorie ; via 1 | remarque ; via 2 | destination. */
 .grille-compo {
   display: grid;
   grid-template-columns: max-content max-content max-content max-content;
@@ -207,8 +384,44 @@
   justify-content: start;
 }
 
-.grille-compo > label {
+.grille-compo[data-colonnes="1"] {
+  grid-template-columns: max-content max-content;
+}
+
+.grille-compo[data-colonnes="3"] {
+  grid-template-columns: repeat(6, max-content);
+}
+
+.grille-compo > label,
+.grille-compo > .nom-cellule {
   white-space: nowrap;
+}
+
+/* Pendant le suivi, les notes du bandeau (deux rangées) ne poussent pas la
+   dernière rangée hors d'une fenêtre de 1100 x 700. */
+.ligne-suivi[data-actif]:not(.au-repos) ~ .grille-compo {
+  row-gap: calc(6px * var(--echelle));
+  margin-top: calc(-1 * var(--e-1));
+}
+
+/* Une rangée de plus pour l'horloge : la place vient des écarts, en grand
+   texte aussi (125 %, allemand). */
+.ligne-suivi[data-actif][data-horloge]:not(.au-repos) {
+  row-gap: 0;
+}
+
+.ligne-suivi[data-actif][data-horloge]:not(.au-repos) ~ .grille-compo {
+  row-gap: calc(2px * var(--echelle));
+  margin-top: calc(-1 * var(--e-2));
+}
+
+/* Rangée de petits modules (lettres) : toute la largeur de la grille, sans
+   l'élargir. */
+.grille-compo > .rangee {
+  grid-column: 2 / -1;
+  flex-wrap: wrap;
+  width: 0;
+  min-width: 100%;
 }
 
 .grille-compo .cellule {
@@ -228,10 +441,19 @@
   grid-template-columns: max-content max-content;
 }
 
+.grille-compo.etroite > .sans-module {
+  display: none;
+}
+
 /* ------------------------------------------------------------ vue Modules */
+/* conteneur : la colonne de droite se mesure à la hauteur visible (100cqh) */
+#vue-modules {
+  container: modules / size;
+}
+
 .modules {
   display: grid;
-  grid-template-columns: minmax(0, 800px) minmax(300px, 400px);
+  grid-template-columns: minmax(0, 800px) minmax(300px, calc(400px * min(var(--echelle), 1.05)));
   gap: var(--e-4) var(--e-8);
   align-items: start;
   justify-content: start;
@@ -322,15 +544,22 @@
   margin-right: auto;
 }
 
+/* jamais plus haute que la partie visible : c'est la liste des modules qui
+   cède la place et défile, « Réparer » et « Essai » restent à l'écran */
 .cote {
   display: flex;
   flex-direction: column;
   gap: var(--e-2);
   min-width: 0;
+  max-height: 100cqh;
+}
+
+.cote > * {
+  flex: none;
 }
 
 .cote h2 {
-  margin-top: var(--e-3);
+  margin-top: var(--e-2);
   font-size: var(--t-corps);
 }
 
@@ -338,14 +567,64 @@
   margin-top: 0;
 }
 
+/* à 1100 x 700, la colonne entière tient jusqu'à « Essai » : lignes un peu
+   serrées, explication à côté du bouton « Réparer » */
+.cote .table td {
+  padding-block: calc(var(--e-1) - 2px);
+}
+
+.cote .table :is(th, td) {
+  padding-inline: calc(var(--e-2) - 1px);
+}
+
+.colonne.reparation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--e-3);
+  align-items: center;
+}
+
+.cote > .liste-modules {
+  flex: 0 1 auto;
+}
+
 .liste-modules {
   min-height: 120px;
   /* huit modules et l'en-tête : un module égaré arrive en dernière ligne */
-  max-height: 264px;
+  max-height: calc(264px * var(--echelle));
   overflow: auto;
+  /* la ligne d'en-tête, fixe, ne cache pas la ligne atteinte au clavier */
+  scroll-padding-top: calc(var(--h-controle) + var(--e-1));
   background: var(--c-surface);
   border: 1px solid var(--c-bordure);
   border-radius: var(--r-controle);
+}
+
+/* Texte agrandi dans une petite fenêtre : rien ne rapetisse, tout se serre.
+   L'explication de « Réparer » reste dans la description au survol. */
+@container modules (max-height: 35em) {
+  .cote {
+    gap: var(--e-1);
+  }
+
+  .cote .table td {
+    padding-block: 1px;
+  }
+
+  .colonne.choix-module {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--e-3);
+    align-items: center;
+  }
+
+  .colonne.reparation {
+    margin-top: var(--e-1);
+  }
+
+  .reparation > .legende {
+    display: none;
+  }
 }
 
 /* Fonctions rares, repliées sous l'assistant, où la hauteur reste libre */
@@ -485,6 +764,10 @@
   gap: var(--e-2);
 }
 
+.remarque-parametre {
+  color: var(--c-alerte);
+}
+
 .controle-parametre {
   display: flex;
   align-items: center;
@@ -535,6 +818,120 @@
 
 .grille > .suite {
   grid-column: 2;
+}
+
+/* ------------------------------------------------------------ choix du tableau */
+.choix-tableau {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--e-4);
+}
+
+.tableau-actuel {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  font-weight: var(--g-fort);
+}
+
+.tableau-actuel > .icone {
+  color: var(--c-accent-texte);
+}
+
+.tableau-actuel[data-bloque],
+.tableau-actuel[data-bloque] > .icone {
+  color: var(--c-erreur);
+}
+
+.corps-choix {
+  display: grid;
+  grid-template-columns: minmax(180px, calc(210px * var(--echelle))) minmax(0, 1fr);
+  gap: var(--e-4);
+  align-items: start;
+}
+
+.colonne-gares > .champ,
+.colonne-gares > .liste-gares {
+  align-self: stretch;
+}
+
+.liste-gares {
+  height: calc(300px * var(--echelle));
+  padding: var(--e-05);
+  overflow-y: auto;
+  position: relative;
+  background: var(--c-surface);
+  border: 1px solid var(--c-bordure);
+  border-radius: var(--r-controle);
+}
+
+.option-gare {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--h-controle);
+  padding: var(--e-05) var(--e-2);
+  border-radius: var(--r-controle);
+}
+
+.option-gare:hover {
+  background: var(--c-surface-survol);
+}
+
+.option-gare[aria-selected="true"],
+.option-gare[aria-selected="true"] .secondaire {
+  color: var(--c-selection-texte);
+  background: var(--c-selection-fond);
+}
+
+.details-tableau,
+.details-tableau > .colonne {
+  align-self: stretch;
+  min-width: 0;
+}
+
+.details-tableau > .colonne > .colonne {
+  align-self: stretch;
+}
+
+.details-tableau h3 {
+  font-size: var(--t-corps-grand);
+  line-height: var(--l-corps-grand);
+}
+
+.choix-vide {
+  max-width: 48ch;
+}
+
+.toile-choix {
+  position: relative;
+  align-self: center;
+  width: 100%;
+  max-width: calc(170px * var(--echelle) * var(--forme));
+  aspect-ratio: var(--forme);
+}
+
+.toile-choix canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.choix-tableau .separe {
+  align-self: stretch;
+  padding-top: var(--e-3);
+  border-top: 1px solid var(--c-separateur);
+}
+
+.choix-tableau .message {
+  align-self: stretch;
+}
+
+.choix-tableau .message ul {
+  margin: var(--e-1) 0 0;
+  padding-left: var(--e-4);
+  overflow-wrap: anywhere;
 }
 
 /* ------------------------------------------------------------ aide */

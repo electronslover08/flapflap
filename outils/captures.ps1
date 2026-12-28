@@ -19,6 +19,14 @@ pas au scénario (clic extérieur pendant la capture) est refaite (2 essais de
 plus), et les textes coupés sont listés (contrainte 8 : aucun texte tronqué).
 La souris est écartée de la fenêtre pendant la capture.
 
+Repères du mode d'emploi (guide-journal, guide-modules-choisi) : l'interface
+donne la place de chaque élément à numéroter ; elle est écrite à côté de
+l'image, dans <nom>.json, sous « reperes » : { clé : [x, y, largeur, hauteur] }
+en pixels de l'image (barre de titre comprise).
+
+Dossier temporaire sous C:\Users\Public : son chemin est visible à l'écran
+(sauvegardes, aide, confidentialité) et ne doit pas montrer de nom de compte.
+
 -Jeux, -Langues, -Texte : écrits dans preferences.json (lots 2 à 4) ; une
 valeur par défaut (windows, fr, 100) n'ajoute rien au nom du fichier.
 #>
@@ -42,7 +50,14 @@ $TousLesScenarios = @("affichage", "journal", "relecture", "relecture-ecart", "o
     "alerte", "liste", "liste-fermee", "parametres", "aide", "focus", "modules-00", "modules-01", "modules-03",
     "modules-04", "modules-05", "apparence", "apparence-editeur", "journal-langue", "modules-langue",
     "parametres-ecart", "parametres-accessibilite", "parametres-recherche", "parametres-confirmation", "parametres-langue",
-    "apropos", "maj-question", "maj-disponible", "maj-telechargement", "parametres-maj", "avance-simulateur", "licences", "assistant-accueil", "assistant-securite", "assistant-connexion", "assistant-test", "assistant-alerte", "assistant-silence", "assistant-fin")
+    "apropos", "maj-question", "maj-disponible", "maj-telechargement", "parametres-maj", "avance-simulateur", "licences", "assistant-accueil", "assistant-panneau", "assistant-securite", "assistant-connexion", "assistant-test", "assistant-alerte", "assistant-silence", "assistant-fin",
+    "bini", "bini-obsolete", "comme-en-gare", "gare-a-l-heure", "gare-retard", "gare-supprime", "gare-change-de-voie", "gare-terminus",
+    "gare-aucun-train", "gare-hors-ligne", "gare-horloge", "gare-hors-ligne-horloge", "gare-apercu", "duree-affichage", "duree-au-tableau", "veille-tableau", "parametres-veille", "obsoletes-afficher", "obsoletes-signaler", "obsoletes-cacher", "obsoletes-montrees",
+    "obsoletes-perso", "obsoletes-retablir", "panneau-choix", "panneau-plusieurs", "panneau-refuse", "panneau-importe", "panneau-introuvable",
+    "valbourg", "valbourg-ordre", "valbourg-liste", "valbourg-modules",
+    "tableau-p5v-3", "tableau-pf5v-3", "tableau-p5v-2", "tableau-p5-3", "tableau-p5-2", "tableau-p4v-3", "tableau-pf4-3-v", "tableau-p4v-2",
+    "tableau-pf4-2-v", "tableau-p4v-4", "tableau-p4-3", "tableau-p3v-2", "tableau-p3v-2-double", "tableau-p3-2", "tableau-p3ev-3",
+    "tableau-p2-3", "tableau-p2v-3", "tableau-pa5-3")
 # listes passées « a,b » depuis une autre console : découpées ici
 $Scenarios = $Scenarios -split ","
 if ($Scenarios -contains "tous") { $Scenarios = $TousLesScenarios }
@@ -60,6 +75,8 @@ public static class Fenetre {
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint f);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);
+    [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
+    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT r, int t);
@@ -90,7 +107,8 @@ $Exe = (Resolve-Path $Exe).Path
 # lancées en parallèle (plusieurs fois ce script) attendaient jusqu'à 60 s
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--disable-features=CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
 New-Item -ItemType Directory -Force $Sortie | Out-Null
-$temp = Join-Path ([IO.Path]::GetTempPath()) ("flapflap-captures-" + [Guid]::NewGuid())
+$racineTemp = Join-Path $env:PUBLIC "FlapFlap-captures"
+$temp = Join-Path $racineTemp ([Guid]::NewGuid().ToString("N").Substring(0, 8))
 New-Item -ItemType Directory -Force $temp | Out-Null
 $anomalies = New-Object System.Collections.Generic.List[string]
 
@@ -126,6 +144,16 @@ function Capturer([string]$scenario, [string]$theme, [string]$taille, [string]$j
     # pseudo-langue demande le mode développeur
     if ($langue -ne "fr") { $prefs.general = @{ langue = $langue } }
     if ($langue -eq "pseudo") { $prefs.avance = @{ mode_developpeur = $true } }
+    # tableau importé (textes connus) dont le fichier n'existe plus
+    if ($scenario -eq "panneau-introuvable") { $prefs.panneau = @{ choisi_simulateur = @{ id = "valbourg-9"; gare = "Valbourg"; voie = "9"; type = "P5(3)"; textes = $true } } }
+    # aucun tableau choisi (identifiant de app/src/panneau.ts, ID_A_CHOISIR)
+    if ($scenario -eq "guide-panneau-aucun") { $prefs.panneau = @{ choisi_simulateur = @{ id = "choix-a-refaire"; gare = "?"; voie = $null; type = "?"; textes = $false } } }
+    # tableaux inventés, lus comme un catalogue importé (dossier des réglages)
+    if ($scenario -like "valbourg*" -or $scenario -eq "panneau-importe") {
+        $importes = Join-Path $temp "panneaux"
+        New-Item -ItemType Directory -Force $importes | Out-Null
+        Copy-Item (Join-Path $PSScriptRoot "..\app\donnees-test\panneaux\*.json") $importes
+    }
     $prefs | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 (Join-Path $temp "preferences.json")
 
     $p = Start-Process -FilePath $Exe -PassThru `
@@ -166,18 +194,39 @@ function Capturer([string]$scenario, [string]$theme, [string]$taille, [string]$j
         [void][Fenetre]::GetWindowRect($hwnd, [ref]$w0)
         $ox = $r.L - $w0.L; $oy = $r.T - $w0.T
         $bw = $w0.R - $w0.L; $bh = $w0.B - $w0.T
-        # 24 bits : PrintWindow n'écrit pas la couche alpha (image noire en PNG)
-        $bmp = New-Object System.Drawing.Bitmap $bw, $bh, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
-        $g = [System.Drawing.Graphics]::FromImage($bmp)
-        $hdc = $g.GetHdc()
-        $ok = [Fenetre]::PrintWindow($hwnd, $hdc, 2)   # PW_RENDERFULLCONTENT
-        $g.ReleaseHdc($hdc)
-        $g.Dispose()
-        if (-not $ok) { throw "PrintWindow a échoué ($scenario)" }
+        # WebView2 peut livrer une image à moitié repeinte : on photographie
+        # jusqu'à deux images identiques de suite (6 au plus : un curseur
+        # clignotant change à chaque fois)
+        $avant = ""
+        for ($k = 0; $k -lt 6; $k++) {
+            # 24 bits : PrintWindow n'écrit pas la couche alpha (image noire en PNG)
+            $bmp = New-Object System.Drawing.Bitmap $bw, $bh, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $hdc = $g.GetHdc()
+            $ok = [Fenetre]::PrintWindow($hwnd, $hdc, 2)   # PW_RENDERFULLCONTENT
+            $g.ReleaseHdc($hdc)
+            $g.Dispose()
+            if (-not $ok) { throw "PrintWindow a échoué ($scenario)" }
+            $flux = New-Object IO.MemoryStream
+            $bmp.Save($flux, [System.Drawing.Imaging.ImageFormat]::Bmp)
+            $flux.Position = 0
+            $empreinte = (Get-FileHash -InputStream $flux -Algorithm MD5).Hash
+            $flux.Dispose()
+            if ($empreinte -eq $avant) { break }
+            $avant = $empreinte
+            if ($k -lt 5) { $bmp.Dispose(); Start-Sleep -Milliseconds 400 }
+        }
         $temoin = if (Test-Path $temoinFichier) { Get-Content -Raw -Encoding utf8 $temoinFichier | ConvertFrom-Json } else { $null }
         $visible = $bmp.Clone((New-Object System.Drawing.Rectangle $ox, $oy, ($r.R - $r.L), ($r.B - $r.T)), $bmp.PixelFormat)
         $visible.Save($nom, [System.Drawing.Imaging.ImageFormat]::Png)
         $visible.Dispose(); $bmp.Dispose()
+        if ($temoin.reperes) {
+            $o = New-Object Fenetre+POINT
+            [void][Fenetre]::ClientToScreen($hwnd, [ref]$o)
+            $places = [ordered]@{}
+            foreach ($x in $temoin.reperes.PSObject.Properties) { $places[$x.Name] = @(($x.Value[0] + $o.X - $r.L), ($x.Value[1] + $o.Y - $r.T), $x.Value[2], $x.Value[3]) }
+            [IO.File]::WriteAllText([IO.Path]::ChangeExtension($nom, ".json"), (@{ reperes = $places } | ConvertTo-Json -Depth 4))
+        }
         "{0}  ({1} x {2})" -f $nom, ($r.R - $r.L), ($r.B - $r.T) | Write-Host
         return $temoin
     }
@@ -225,6 +274,8 @@ try {
 }
 finally {
     Remove-Item -Recurse -Force $temp -ErrorAction SilentlyContinue
+    # dossier commun aux séries lancées en parallèle : retiré par la dernière
+    if ((Test-Path $racineTemp) -and -not (Get-ChildItem $racineTemp)) { Remove-Item $racineTemp }
 }
 
 if ($anomalies.Count) {

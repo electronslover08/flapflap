@@ -4,13 +4,17 @@
 
 import { h, icone } from "../dom";
 import { t } from "../i18n";
+import { griser, info, type SourceInfo } from "./infobulle";
 
 export interface ChampNombre {
   element: HTMLElement;
   input: HTMLInputElement;
   valeur(): number;
   definir(v: number): void;
-  activer(actif: boolean): void;
+  /** Grise le champ et ses boutons avec la raison, ou les rend utilisables. */
+  griser(raison: SourceInfo | null): void;
+  /** Noms des boutons − et + (changement de langue). */
+  traduire(): void;
 }
 
 export function champNombre(options: {
@@ -51,8 +55,8 @@ export function champNombre(options: {
     input.value = format(Math.min(maxi, Math.max(mini, lire() + delta)));
     normaliser();
   };
-  const moins = h("button", { type: "button", tabIndex: -1, "aria-label": t("nombre.moins"), onclick: () => pas(-1) }, icone("subtract", undefined, true));
-  const plus = h("button", { type: "button", tabIndex: -1, "aria-label": t("nombre.plus"), onclick: () => pas(1) }, icone("add", undefined, true));
+  const moins = h("button", { type: "button", tabIndex: -1, onclick: () => pas(-1) }, icone("subtract", undefined, true));
+  const plus = h("button", { type: "button", tabIndex: -1, onclick: () => pas(1) }, icone("add", undefined, true));
   input.addEventListener("blur", normaliser);
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter") normaliser();
@@ -64,6 +68,13 @@ export function champNombre(options: {
       pas(-1);
     }
   });
+  info(moins, "info.moins");
+  info(plus, "info.plus");
+  const traduire = () => {
+    moins.setAttribute("aria-label", t("nombre.moins"));
+    plus.setAttribute("aria-label", t("nombre.plus"));
+  };
+  traduire();
   const element = h("span", { class: "nombre" }, input, moins, plus);
   return {
     element,
@@ -73,10 +84,11 @@ export function champNombre(options: {
       derniere = Math.min(maxi, Math.max(mini, v));
       input.value = format(derniere);
     },
-    activer(actif) {
-      input.disabled = !actif;
-      moins.disabled = !actif;
-      plus.disabled = !actif;
+    griser(raison) {
+      input.disabled = raison !== null;
+      griser(moins, raison);
+      griser(plus, raison);
     },
+    traduire,
   };
 }

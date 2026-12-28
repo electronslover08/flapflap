@@ -1,13 +1,15 @@
 // Page Paramètres (lot 4) : remplace le panneau de 400 px. Navigation des
 // sections à gauche, contenu à droite (une section à la fois), recherche dans
-// toutes les sections, « Annuler les modifications » (état de l'ouverture),
+// toutes les sections, « Annuler les modifications » (préférences de l'ouverture ;
+// ni la gare, ni la connexion),
 // « Tout réinitialiser » (confirmation), « Réinitialiser la section ».
 // Les sections sont fournies par l'App : contrôles existants déplacés (jamais
 // recréés), lignes de réglage tirées du schéma, page Apparence intégrée.
 
 import type { LigneReglage } from "../composants/reglage";
 import { h, icone, type Icone } from "../dom";
-import { t, type Cle } from "../i18n";
+import { t, texte, type Cle } from "../i18n";
+import { info } from "../composants/infobulle";
 
 export interface SectionParametres {
   id: string;
@@ -19,6 +21,8 @@ export interface SectionParametres {
   lignes?: LigneReglage[];
   /** Bouton « Réinitialiser la section » s'il est fourni. */
   reinitialiser?: () => void;
+  /** Sa description, si la section montre plus que ce que le bouton remet. */
+  infoReinit?: Cle;
   /** Appelés quand la section devient visible / cachée (page Apparence). */
   montree?: () => void;
   cachee?: () => void;
@@ -65,13 +69,18 @@ export class PageParametres {
     this.btRetour.addEventListener("click", () => this.actions.quitter());
     this.btAnnuler.addEventListener("click", () => this.actions.annuler());
     this.btTout.addEventListener("click", () => this.actions.toutReinitialiser());
+    info(this.btRetour, "info.retour");
+    info(this.btAnnuler, "info.param.annuler");
+    info(this.btTout, "info.param.tout");
     this.recherche.addEventListener("input", () => this.filtrer());
     for (const s of sections) {
       const b = h("button", { type: "button", class: "bouton discret onglet-section", "data-section": s.id, onclick: () => this.montrer(s.id, true) });
+      info(b, () => texte(`info.section.${s.id}`));
       this.boutons.set(s.id, b);
       this.nav.append(b);
       const titre = h("h2", { class: "sous-titre espace", id: `section-${s.id}` });
       const btReinit = s.reinitialiser ? h("button", { type: "button", class: "bouton petit", onclick: () => s.reinitialiser?.() }) : null;
+      if (btReinit) info(btReinit, s.infoReinit ?? "info.param.section");
       const entete = h("div", { class: "ligne entete-parametres" }, titre, ...(btReinit ? [btReinit] : []));
       const bloc = h("section", { class: "section-parametres", "data-section": s.id, "aria-labelledby": `section-${s.id}`, hidden: true }, entete, s.contenu);
       this.blocs.set(s.id, { section: s, bloc, titre, btReinit });
@@ -161,7 +170,8 @@ export class PageParametres {
     const q = normal(this.recherche.value.trim());
     let trouves = 0;
     for (const [sid, b] of this.blocs) {
-      const blocs = [...b.bloc.querySelectorAll<HTMLElement>(".ligne-parametre, .groupe-parametres, .section-reglages, .carte-verifiee")];
+      // « data-absent » : bloc lié à une option inactive, la recherche ne le montre pas
+      const blocs = [...b.bloc.querySelectorAll<HTMLElement>(".ligne-parametre, .groupe-parametres, .section-reglages, .carte-verifiee")].filter((x) => !x.matches("[data-absent]"));
       if (!q) {
         for (const x of blocs) x.hidden = false;
         b.bloc.hidden = sid !== this.active;
@@ -169,14 +179,20 @@ export class PageParametres {
       }
       const lignes = new Map((b.section.lignes ?? []).map((l) => [l.element, l]));
       let ici = normal(t(b.section.titre)).includes(q);
-      // feuilles d'abord (lignes), puis les groupes qui n'en contiennent pas
+      // feuilles d'abord : les lignes, et les groupes qui n'en contiennent pas
       for (const x of blocs) {
         if (x.querySelector(".ligne-parametre")) continue;
         const texte = lignes.get(x)?.recherche() ?? x.textContent ?? "";
         x.hidden = !ici && !normal(texte).includes(q);
       }
       for (const x of blocs) {
-        if (x.querySelector(".ligne-parametre")) x.hidden = !ici && ![...x.querySelectorAll<HTMLElement>(".ligne-parametre")].some((l) => !l.hidden);
+        const dedans = [...x.querySelectorAll<HTMLElement>(".ligne-parametre")];
+        if (!dedans.length) continue;
+        // contrôles du groupe hors de ses lignes : trouvés, ils le montrent entier
+        const propre = [...x.children].filter((y) => !y.matches(".ligne-parametre") && !y.querySelector(".ligne-parametre"));
+        const entier = ici || propre.some((y) => normal(y.textContent ?? "").includes(q));
+        if (entier) for (const l of dedans) l.hidden = l.matches("[data-absent]");
+        x.hidden = !entier && !dedans.some((l) => !l.hidden);
       }
       ici ||= blocs.some((x) => !x.hidden);
       b.bloc.hidden = !ici;

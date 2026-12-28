@@ -154,11 +154,15 @@ pub struct Parametres {
     /// Ce qui suit (préférence `affichage.veille`).
     #[serde(default)]
     pub veille: Veille,
+    /// « Vérifier après » : secondes avant de relire ce que montre le tableau
+    /// après BINI, le bleu ou un train du suivi. `None` : pas de relecture.
+    #[serde(default)]
+    pub verification: Option<u32>,
 }
 
 impl Default for Parametres {
     fn default() -> Self {
-        Parametres { envoi_seul: true, maintenir: true, adresse: ADRESSE_DEFAUT, duree_min: 0, veille: Veille::Bleu }
+        Parametres { envoi_seul: true, maintenir: true, adresse: ADRESSE_DEFAUT, duree_min: 0, veille: Veille::Bleu, verification: None }
     }
 }
 
@@ -570,6 +574,7 @@ impl Service {
             derniere_trame: None,
             tenue: Tenue::Aucune,
             prochain_maintien: None,
+            relecture: None,
             montre: None,
             dialogue: None,
             suivi_en_route: false,
@@ -903,6 +908,9 @@ struct Fil {
     /// Pourquoi `derniere_trame` est renvoyée sans tenir compte du réglage.
     tenue: Tenue,
     prochain_maintien: Option<Duration>,
+    /// Quand relire le dernier envoi, et à quelle adresse. Un nouvel envoi la
+    /// remplace ; en attendant, le port et les boutons restent libres.
+    relecture: Option<(Duration, u8)>,
     /// Dernier envoi de cette liaison, et son adresse ; `None` : rien, ce que
     /// montre le tableau vient d'avant.
     montre: Option<(GenreEnvoi, u8)>,
@@ -1220,6 +1228,7 @@ impl Fil {
         self.montre = Some((genre, adresse));
         self.dialogue = Some((self.cfg.horloge.maintenant(), adresse));
         self.suivi_en_route = suivi;
+        self.relecture = None;
         (self.compte, self.en_veille) = (None, None);
         self.tenue = match genre {
             GenreEnvoi::Bini => Tenue::Bini,
@@ -1236,7 +1245,30 @@ impl Fil {
         if std::mem::replace(&mut self.tenue, Tenue::Aucune) != Tenue::Aucune || compte {
             self.derniere_trame = None;
         }
-        (self.montre, self.en_veille) = (None, None);
+        (self.montre, self.en_veille, self.relecture) = (None, None, None);
+    }
+
+    /// « Vérifier après » pour un envoi qui ne retient pas le port en attendant.
+    fn prevoir_relecture(&mut self, adresse: u8) {
+        let p = self.partage.parametres();
+        let Some(delai) = p.verification.filter(|_| !p.envoi_seul) else { return };
+        let delai = delai.clamp(DELAI_VERIF_MIN, DELAI_VERIF_MAX);
+        self.journal(msg!("service.verification", delai = delai.to_string()), Niveau::Info);
+        self.relecture = Some((self.cfg.horloge.maintenant() + Duration::from_secs(delai as u64), adresse));
+    }
+
+    /// Relit le tableau et dit si toutes les palettes sont en place (R1).
+    fn controler(&mut self, adresse: u8) -> Result<(), Echec> {
+        let Some(reps) = self.questionner_journal(adresse, "S0R1R2")? else { return Ok(()) };
+        if reps.len() >= 2 {
+            let r1 = lignes_readback_de(self.partage.panneau().modules.len(), &reps[1], "R1");
+            if r1.first().is_some_and(|l| l.chars().all(|c| c == '0')) {
+                self.journal(msg!("service.palettes_en_place"), Niveau::Ok);
+            } else {
+                self.journal(msg!("service.palette_mal_placee"), Niveau::Alerte);
+            }
+        }
+        Ok(())
     }
 
     fn afficher(&mut self, positions: Vec<i32>, verifier: bool, delai: u32, suivi: bool) -> Result<Resultat, Echec> {
@@ -1264,16 +1296,9 @@ impl Fil {
             let delai = delai.clamp(DELAI_VERIF_MIN, DELAI_VERIF_MAX);
             self.journal(msg!("service.verification", delai = delai.to_string()), Niveau::Info);
             self.cfg.horloge.attendre(Duration::from_secs(delai as u64));
-            if let Some(reps) = self.questionner_journal(adresse, "S0R1R2")? {
-                if reps.len() >= 2 {
-                    let r1 = lignes_readback_de(panneau.modules.len(), &reps[1], "R1");
-                    if r1.first().is_some_and(|l| l.chars().all(|c| c == '0')) {
-                        self.journal(msg!("service.palettes_en_place"), Niveau::Ok);
-                    } else {
-                        self.journal(msg!("service.palette_mal_placee"), Niveau::Alerte);
-                    }
-                }
-            }
+            self.controler(adresse)?;
+        } else if suivi {
+            self.prevoir_relecture(adresse);
         }
         self.planifier_maintien();
         self.relancer_compte();
@@ -1292,6 +1317,7 @@ impl Fil {
         let ancienne = self.tenue;
         self.retenir(trame, adresse, GenreEnvoi::Bleu, suivi, positions);
         self.journal(msg!("service.neutre"), Niveau::Ok);
+        self.prevoir_relecture(adresse);
         // seul, le bleu n'a pas besoin de maintien : c'est le repos du contrôleur
         if ancienne != self.tenue {
             self.planifier_maintien();
@@ -1317,6 +1343,7 @@ impl Fil {
         self.liaison()?.envoyer(&trame)?;
         self.journal(msg!("service.bini", textes = panneau.textes(&positions)), Niveau::Ok);
         self.retenir(trame, adresse, GenreEnvoi::Bini, suivi, positions);
+        self.prevoir_relecture(adresse);
         self.planifier_maintien();
         Ok(Resultat::Rien)
     }
@@ -1630,11 +1657,13 @@ impl Fil {
         let maintenant = self.cfg.horloge.maintenant();
         let reste = |t: Duration| t.saturating_sub(maintenant);
         let maintien = self.prochain_maintien.map(reste);
-        let Some(compte) = self.compte.map(|c| reste(c.fin)) else { return maintien };
-        if compte.is_zero() && self.partage.occupe.load(Ordering::Acquire) {
+        let relecture = self.relecture.map(|(t, _)| reste(t));
+        let compte = self.compte.map(|c| reste(c.fin));
+        let echue = [compte, relecture].into_iter().flatten().any(|d| d.is_zero());
+        if echue && self.partage.occupe.load(Ordering::Acquire) {
             return Some(CEDER);
         }
-        Some(maintien.map_or(compte, |m| m.min(compte)).min(RELECTURE_HEURE))
+        [maintien, relecture, compte.map(|c| c.min(RELECTURE_HEURE))].into_iter().flatten().min()
     }
 
     /// L'échéance de la durée d'abord : un affichage périmé n'est jamais renvoyé.
@@ -1643,6 +1672,7 @@ impl Fil {
             Some(c) if self.cfg.horloge.maintenant() >= c.fin => self.mettre_en_veille(c.adresse),
             _ => {
                 self.corriger_heure();
+                self.relire_envoi();
                 self.verifier_maintien();
             }
         }
@@ -1820,20 +1850,39 @@ impl Fil {
         if !self.a_maintenir(p) || !matches!(self.connexion, Some(Connexion::Tableau(_))) {
             return;
         }
+        self.entretenir(|fil| fil.maintenir(p), |erreur| msg!("service.maintien_erreur", erreur = erreur));
+        self.planifier_maintien();
+    }
+
+    /// Travail du fil lui-même, entre deux opérations. Faux : une opération
+    /// attend son tour, elle passe d'abord.
+    fn entretenir(&mut self, travail: impl FnOnce(&mut Fil) -> Result<(), Echec>, panne: impl FnOnce(Msg) -> Msg) -> bool {
         let partage = Arc::clone(&self.partage);
         let _entretien = verrou(&partage.entretien);
         if self.partage.occupe.swap(true, Ordering::AcqRel) {
-            self.planifier_maintien(); // une opération attend son tour
-            return;
+            return false;
         }
         self.partage.publier(|e| e.occupe = true);
-        if let Err(Echec::Io(e)) = self.maintenir(p) {
-            self.journal(msg!("service.maintien_erreur", erreur = depuis_io(&e)), Niveau::Erreur);
+        if let Err(Echec::Io(e)) = travail(self) {
+            self.journal(panne(depuis_io(&e)), Niveau::Erreur);
             self.perte_liaison();
         }
         self.partage.occupe.store(false, Ordering::Release);
         self.partage.publier(|e| e.occupe = false);
-        self.planifier_maintien();
+        true
+    }
+
+    /// Échéance de « Vérifier après » : le dernier envoi est relu, une fois.
+    fn relire_envoi(&mut self) {
+        let Some((_, adresse)) = self.relecture.filter(|(t, _)| self.cfg.horloge.maintenant() >= *t) else { return };
+        if self.partage.parametres().envoi_seul || !matches!(self.connexion, Some(Connexion::Tableau(_))) {
+            self.relecture = None; // réglage changé entre-temps
+            return;
+        }
+        let nom = Operation::LireEtat.nom();
+        if self.entretenir(|fil| fil.controler(adresse), |erreur| msg!("service.erreur_operation", operation = nom, erreur = erreur)) {
+            self.relecture = None;
+        }
     }
 
     fn maintenir(&mut self, p: Parametres) -> Result<(), Echec> {

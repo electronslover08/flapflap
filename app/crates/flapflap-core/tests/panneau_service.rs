@@ -1761,3 +1761,115 @@ fn forme_des_reglages_et_de_l_etat() {
         json!({ "etat": "en_veille", "montre": "bleu", "raison": { "cle": "affichage.bini_absent" } })
     );
 }
+
+// ------------------------------------------- relecture après BINI, bleu, suivi
+impl Banc {
+    fn verifier_apres(&self, envoi_seul: bool, verification: Option<u32>) {
+        self.service.parametres(Parametres { envoi_seul, maintenir: false, verification, ..Parametres::default() });
+        self.vider();
+    }
+    fn relus(&self) -> Vec<Option<Vec<Option<i32>>>> {
+        self.sortie.relus.lock().unwrap().clone()
+    }
+    fn dernier_envoi(&self) -> Vec<i32> {
+        self.sortie.envois.lock().unwrap().last().unwrap().positions.clone()
+    }
+}
+
+/// BINI, le bleu et un train du suivi sont relus après « Vérifier après »,
+/// comme « Envoyer » ; en attendant, le port reste libre.
+#[test]
+fn bini_bleu_et_suivi_relus_apres_le_delai() {
+    let b = banc();
+    b.verifier_apres(false, Some(12));
+    b.ouvrir(Cible::Tableau).unwrap();
+    let suivi = |op: Operation| b.service.executer_suivi(op, b.service.jeton()).unwrap();
+    let envois: [&dyn Fn(); 5] = [
+        &|| b.faire(Operation::Bini),
+        &|| b.faire(Operation::Effacer),
+        &|| drop(suivi(afficher(&DEPART))),
+        &|| drop(suivi(Operation::Bini)),
+        &|| drop(suivi(Operation::Effacer)),
+    ];
+    for (i, envoyer) in envois.iter().enumerate() {
+        let avant = b.horloge.maintenant();
+        envoyer();
+        // rien n'attend : l'envoi rend la main bien avant le délai
+        assert!(b.horloge.maintenant() - avant < Duration::from_secs(5), "envoi {i}");
+        assert!(!b.service.etat().occupe);
+        b.passer(Duration::from_secs(6));
+        assert_eq!(b.relus().len(), i, "envoi {i} : relu trop tôt");
+        b.passer(Duration::from_secs(6));
+        let attendu: Vec<Option<i32>> = b.dernier_envoi().into_iter().map(Some).collect();
+        assert_eq!(b.relus().len(), i + 1, "envoi {i} : pas relu");
+        assert_eq!(b.relus().last().unwrap().as_ref(), Some(&attendu), "envoi {i}");
+        assert!(!b.service.etat().occupe);
+        // une fois, pas toutes les 12 secondes
+        b.passer(Duration::from_secs(60));
+        assert_eq!(b.relus().len(), i + 1);
+    }
+    assert_eq!(b.journal().matches("Toutes les palettes sont en place.").count(), 5);
+}
+
+/// Deux envois de suite : seul le dernier est relu, après son propre délai.
+#[test]
+fn un_nouvel_envoi_remplace_la_relecture_prevue() {
+    let b = banc();
+    b.verifier_apres(false, Some(12));
+    b.ouvrir(Cible::Tableau).unwrap();
+    b.faire(Operation::Bini);
+    b.passer(Duration::from_secs(8));
+    b.faire(Operation::Effacer);
+    b.passer(Duration::from_secs(8));
+    assert_eq!(b.relus().len(), 0);
+    b.passer(Duration::from_secs(4));
+    let bleu: Vec<Option<i32>> = b.dernier_envoi().into_iter().map(Some).collect();
+    assert_eq!(b.relus(), [Some(bleu)]);
+}
+
+/// La veille envoie le bleu ou BINI toute seule : elle est relue aussi.
+#[test]
+fn la_veille_est_relue() {
+    let b = banc();
+    b.service.parametres(Parametres { envoi_seul: false, duree_min: 1, veille: Veille::Bini, verification: Some(12), ..Parametres::default() });
+    b.ouvrir(Cible::Tableau).unwrap();
+    b.faire(afficher(&DEPART));
+    b.passer(UNE_MINUTE);
+    assert_eq!(b.envois().last(), Some(&(GenreEnvoi::Bini, false)));
+    b.passer(Duration::from_secs(12));
+    let bini: Vec<Option<i32>> = b.dernier_envoi().into_iter().map(Some).collect();
+    assert_eq!(b.relus(), [Some(bini)]);
+}
+
+/// Jamais de question en « envoi seul », ni « Vérifier après » décoché, ni après
+/// une déconnexion ; un envoi à la main garde son propre réglage.
+#[test]
+fn pas_de_relecture_sans_l_avoir_demandee() {
+    for (envoi_seul, verification) in [(true, Some(12)), (false, None)] {
+        let b = banc();
+        b.verifier_apres(envoi_seul, verification);
+        b.ouvrir(Cible::Tableau).unwrap();
+        for op in [Operation::Bini, Operation::Effacer] {
+            b.faire(op);
+            b.passer(UNE_MINUTE);
+        }
+        assert_eq!((b.relus().len(), envoi_seul && b.questions() > 0), (0, false));
+    }
+    let b = banc();
+    b.verifier_apres(false, Some(12));
+    b.ouvrir(Cible::Tableau).unwrap();
+    b.faire(afficher(&DEPART));
+    b.passer(UNE_MINUTE);
+    assert_eq!(b.relus().len(), 0);
+    // réglage passé en « envoi seul » pendant l'attente
+    b.faire(Operation::Bini);
+    b.verifier_apres(true, Some(12));
+    b.passer(UNE_MINUTE);
+    assert_eq!(b.relus().len(), 0);
+    b.verifier_apres(false, Some(12));
+    b.faire(Operation::Bini);
+    b.faire(Operation::Deconnecter);
+    b.ouvrir(Cible::Tableau).unwrap();
+    b.passer(UNE_MINUTE);
+    assert_eq!(b.relus().len(), 0);
+}

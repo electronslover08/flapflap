@@ -557,7 +557,7 @@ impl Moteur {
         }
         let Some(session) = self.session.as_ref().filter(|_| !liaison.occupe) else { return (false, None) };
         let operation = match affichage.1 {
-            // sans relecture : elle occuperait le port à chaque train
+            // le service relit plus tard (`verification`), sans retenir le port
             GenreEnvoi::Affichage => Operation::Afficher { positions: affichage.2.clone(), verifier: false, delai: 0 },
             GenreEnvoi::Bini => Operation::Bini,
             GenreEnvoi::Bleu => Operation::Effacer,

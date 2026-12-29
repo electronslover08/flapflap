@@ -72,7 +72,7 @@ def tables() -> dict:
             "cache_ligne1": list(G.CACHE_LIGNE1),
             "largeur_738": G.LARGEUR_738, "x_droite": G.X_DROITE,
             "zone_gauche_mm": G.ZONE_GAUCHE_MM, "numero_voie": G.NUMERO_VOIE,
-            "plaque_mm": G.PLAQUE_MM, "haut_module_mm": G.HAUT_MODULE_MM,
+            "mot_voie": G.MOT_VOIE, "plaque_mm": G.PLAQUE_MM, "haut_module_mm": G.HAUT_MODULE_MM,
             "ecart_mm": G.ECART_MM,
             "haut_palette_bouton": G.HAUT_PALETTE_BOUTON,
             "haut_palette_liste": G.HAUT_PALETTE_LISTE,

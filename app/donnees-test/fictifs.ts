@@ -39,7 +39,7 @@ export function vueSansTextes(type: string, sur: Partial<PanneauVue> = {}): Pann
   });
   return {
     id: "montclair-1", gare: "Montclair", type, voies: ["1"], variante: null, etat: "non_controle", textes: false, bini: false,
-    id_api: null, lieu: null, remarque: null, refus: null, nom: m("panneau.nom", { gare: "Montclair", voie: "1" }), voie: "1",
+    id_api: null, lieu: null, remarque: null, refus: null, nom: m("panneau.nom", { gare: "Montclair", voie: "1" }), voie: "1", mot_voie: null,
     ordre_prouve: x.ordre_prouve, ordre_confirme: false, cle_ordre: "montclair-1-00000000000000e5", ecritures: false, bloque: null, lignes: x.lignes, sans_plaque: x.sans_plaque,
     places_vides: x.places_vides ?? [], modules,
     palettes: Object.fromEntries(modules.map((d) => [d.cle, Array.from({ length: d.positions }, (_, i) => vide(i))])),

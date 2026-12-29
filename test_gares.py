@@ -49,10 +49,19 @@ class TestGares(unittest.TestCase):
             if g["id_api"] is not None:
                 self.assertTrue(8500000 <= g["id_api"] < 8600000, g["gare"])
 
+    def test_mot_de_la_plaque(self):
+        mots = {g["gare"]: g.get("mot_voie") for g in self.gares}
+        # pas confirmé : la plaque reste sans mot
+        self.assertEqual([g for g, m in mots.items() if m is None], ["Bellinzona", "Biel/Bienne", "Lugano"])
+        for gare, mot in (("Sierre/Siders", "Voie"), ("Fribourg", "Voie"), ("Murten/Morat", "Gleis"),
+                          ("Leuk", "Gleis"), ("Olten", "Gleis")):
+            self.assertEqual(mots[gare], mot, gare)
+
     def test_types_connus_et_voies(self):
         for g in self.gares:
             self.assertTrue(g["panneaux"], g["gare"])
-            self.assertLessEqual(set(g), {"gare", "id_api", "panneaux", "remarque"})
+            self.assertLessEqual(set(g), {"gare", "id_api", "panneaux", "remarque", "mot_voie"})
+            self.assertIn(g.get("mot_voie", "Voie"), ("Voie", "Gleis", "Binario"), g["gare"])
             for p in g["panneaux"]:
                 self.assertIn(p["type"], self.types, g["gare"])
                 self.assertLessEqual(set(p), {"id", "type", "voies", "lieu"})

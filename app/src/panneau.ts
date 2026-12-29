@@ -194,6 +194,7 @@ export function vueSierre(): PanneauVue {
     type: "P5v(3)",
     voies: [voie],
     voie,
+    mot_voie: D.mot_voie,
     variante: null,
     etat: "essaye",
     textes: true,

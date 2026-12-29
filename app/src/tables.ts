@@ -59,7 +59,23 @@ interface Tables {
     x_droite: number;
     zone_gauche_mm: number;
     numero_voie: string;
-    plaque_mm: number;
+    /** Mot écrit sur la plaque de Sierre. */
+    mot_voie: string;
+    /** Plaque du numéro de voie (mm), depuis le coin haut gauche du cadre
+     *  (fia_gui.py, PLAQUE_MM). */
+    plaque_mm: {
+      cote: number;
+      trait: number;
+      rayon: number;
+      /** Haut du cadre, sous le haut de la première rangée. */
+      sous_module: number;
+      mot_corps: number;
+      mot_x: number;
+      mot_base: number;
+      numero_corps: number;
+      numero_base: number;
+      numero_large: number;
+    };
     haut_module_mm: number;
     ecart_mm: number;
     haut_palette_bouton: number;

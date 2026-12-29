@@ -186,6 +186,49 @@ fn fichier_valable() {
     assert_eq!((q.raison_bini().unwrap().cle.as_str(), q.positions_bini()), ("affichage.bini_absent", None));
 }
 
+/// Le mot de la plaque vient de la gare ; sans preuve, il n'y en a pas.
+#[test]
+fn mot_de_la_plaque_de_voie() {
+    let mot = |p: &Panneau| p.vue(true, None).mot_voie;
+    assert_eq!(mot(Panneau::sierre()).as_deref(), Some("Voie"));
+    // voies 1 et 2 de Sierre : même gare, même mot (gares.json)
+    assert_eq!(mot(&Panneau::generique("P5v(3)", "Sierre/Siders", Some("2")).unwrap()).as_deref(), Some("Voie"));
+    assert_eq!(mot(&Panneau::generique("P5v(2)", "Visp", Some("1")).unwrap()).as_deref(), Some("Gleis"));
+    assert_eq!(mot(&Panneau::generique("P5v(3)", "Sion", Some("1")).unwrap()).as_deref(), Some("Voie"));
+    // gare bilingue, mot pas confirmé : la plaque reste sans mot
+    assert_eq!(mot(&Panneau::generique("P5v(3)", "Biel/Bienne", Some("1")).unwrap()), None);
+    assert_eq!(mot(&lire(&valbourg())), None);
+}
+
+/// Une autre gare a peut-être vraiment deux faces : ses relectures restent
+/// montrées et contrôlées en entier. Lignes de la 0.8.2, mot pour mot.
+#[test]
+fn deux_faces_ailleurs_qu_a_sierre() {
+    let p = lire(&valbourg());
+    let textes = |q: &str, r: &str| p.formater_reponses(&[q.into()], &[r.into()]).iter().map(ToString::to_string).collect::<Vec<_>>();
+    let n = p.modules.len();
+    let (zeros, uns, bleu, vide) = ("0".repeat(n), "1".repeat(n), " ".repeat(n), "`".repeat(n));
+    assert_eq!(textes("S0", "S0H"), ["  S0 = 'H' : AD : au moins une palette mal positionnée"]);
+    assert_eq!(
+        textes("R1", &format!("{zeros}\n{uns}")),
+        [
+            "  R1 (0 = palette OK, 1 = mal positionnée) :".to_owned(),
+            format!("    Face 1 : « {zeros} »"),
+            format!("    Face 2 : « {uns} »"),
+            "    -> face 1 juste ; l'erreur de la face 2 est normale si ce tableau n'a qu'une face.".into(),
+        ]
+    );
+    let r2 = textes("R2", &format!("{bleu}\n{vide}"));
+    assert_eq!(r2.len(), 1 + 1 + n + 2);
+    assert_eq!(r2[1], format!("  Face 1 : codes « {bleu} »"));
+    assert_eq!(r2[n + 2..], [format!("  Face 2 : codes « {vide} »"), "    (aucun module sur cette face)".into()]);
+    let r4 = p.r4_attendu();
+    let lignes = textes("R4", &format!("{r4}\n{r4}"));
+    assert!(lignes[1].starts_with("    Face 1 : ") && lignes[2].starts_with("    Face 2 : "), "{lignes:?}");
+    assert_eq!(lignes[3], "    -> contrôleur configuré pour 2 faces ; seule la face 1 est envoyée.");
+    assert_eq!(textes("R4", &r4)[2], "    -> contrôleur configuré pour 1 face.");
+}
+
 /// Zone gauche, texte et cartouche forment un seul texte : une palette peut
 /// n'avoir que sa zone gauche.
 #[test]

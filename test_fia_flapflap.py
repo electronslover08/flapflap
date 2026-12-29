@@ -109,9 +109,15 @@ class TestCodage(unittest.TestCase):
         # '@' (module absent) est un code autorisé
         self.assertEqual(F.message_affichage(10, ["HF     @"]),
                          b"\x01\x12010\x02\x0cHF     @\x04")
-        # R4 sur 2 lignes : signalé, sans conseil d'envoyer une face 2
-        txt = "\n".join(F.formater_reponses(["R4"], ["46466666\n46466666"]))
-        self.assertIn("seule la face 1 est envoyée", txt)
+        # deux lignes : la deuxième n'est ni lue ni citée (29.12.2026)
+        qs, reps = ["S0", "R1", "R2", "R3", "R4"], ["S0H", "00000000", "U]&*:+2.", "U]&*:+2.", "46466666"]
+        deux = ["S0H", "00000000\n11111111", "U]&*:+2.\n````````", "U]&*:+2.\n        ", "46466666\n46466666"]
+        lignes = F.formater_reponses(qs, deux)
+        self.assertEqual(lignes, F.formater_reponses(qs, reps))
+        self.assertNotIn("face", "\n".join(lignes).lower())
+        # AD, toujours levé à Sierre, n'est plus signalé ; les autres bits restent
+        self.assertEqual(lignes[0], "  S0 = 'H' : OK")
+        self.assertIn("PF", F.formater_reponses(["S0"], ["S0J"])[0])
 
 
 class TestTrames(unittest.TestCase):
@@ -139,7 +145,11 @@ class TestTrames(unittest.TestCase):
         self.assertTrue(v("R1", "22222222\n22222222"))   # vrai tableau, avant le 1er affichage
         self.assertFalse(v("R1", "00000003"))
         self.assertTrue(v("R2", "U]&*:+2.\n````````"))   # vrai tableau, 24.12.2026
-        self.assertFalse(v("R3", "ABC`EFGH"))
+        self.assertTrue(v("R3", "ABC`EFG}"))             # code inattendu : montré, pas refusé
+        self.assertFalse(v("R3", "ABC\x7fEFGH"))
+        # deuxième ligne : son contenu ne compte pas, sa longueur oui (octet perdu)
+        self.assertTrue(v("R1", "00000000\n\x01~zz````"))
+        self.assertFalse(v("R1", "00000000\n1111111"))
         self.assertTrue(v("R2", 'O" 20 7;', 8))
         self.assertFalse(v("R2", 'O" 20 7', 8))
         self.assertFalse(v("R2", "O\x01 20 7;"))
@@ -157,8 +167,9 @@ class TestTrames(unittest.TestCase):
         self.assertEqual(F.position_depuis_code(62, "&"), 5)
         txt = "\n".join(F.formater_reponses(["R2", "R1"], [reps[0], "00000000\n11111111"]))
         self.assertNotIn("code inconnu", txt)
-        self.assertIn("(aucun module sur cette face)", txt)
-        self.assertIn("la face 2 n'existe pas à Sierre", txt)
+        self.assertNotIn("face", txt.lower())
+        self.assertIn("(aucun module relu)", "\n".join(F.formater_reponses(["R2"], ["````````"])))
+        self.assertIn("pas relu", "\n".join(F.formater_reponses(["R2"], ["U]&`:+2."])))
         self.assertIn("2 = pas encore contrôlée", "\n".join(F.formater_reponses(["R1"], ["22222222"])))
 
     def test_message_questions(self):

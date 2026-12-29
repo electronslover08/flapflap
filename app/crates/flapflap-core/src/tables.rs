@@ -209,6 +209,8 @@ pub struct Disposition {
     pub cache_ligne1: (u32, u32),
     pub haut_module_mm: u32,
     pub ecart_mm: u32,
+    /// Mot écrit sur la plaque de voie.
+    pub mot_voie: String,
 }
 
 #[derive(Debug, Deserialize)]

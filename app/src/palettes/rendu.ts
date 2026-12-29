@@ -26,7 +26,9 @@ import { POSITION_ABSENTE, tables } from "../tables";
 export type Ordre =
   | { type: "rect"; x: number; y: number; w: number; h: number; fond: string; trait?: string; epaisseur?: number; hachure?: boolean }
   | { type: "ligne"; x1: number; y1: number; x2: number; y2: number; couleur: string; epaisseur: number }
-  | { type: "texte"; x: number; y: number; texte: string; couleur: string; police: string; aligne: "center" | "left"; haut?: boolean }
+  | { type: "texte"; x: number; y: number; texte: string; couleur: string; police: string; aligne: "center" | "left"; haut?: boolean; /** y : ligne de base. */ base?: boolean }
+  /** Cadre arrondi, sans fond : dimensions et rayon extérieurs. */
+  | { type: "cadre"; x: number; y: number; w: number; h: number; rayon: number; couleur: string; epaisseur: number }
   | { type: "ovale"; cx: number; cy: number; rx: number; ry: number; couleur: string; plein: boolean }
   /** Icône (tracé SVG dans un carré de 20 x 20), coin en haut à gauche. */
   | { type: "picto"; x: number; y: number; cote: number; trace: string; couleur: string };
@@ -46,8 +48,6 @@ const CARTOUCHE = "#8a8d93";
 const BOITIER = "#0d0e11";
 const BOITIER_BORD = "#3a3d45";
 const BANDE_FIXE = "#25272e";
-const PLAQUE = "#f4f4f4";
-const PLAQUE_BORD = "#9aa0b5";
 
 const ent = Math.trunc;
 
@@ -222,6 +222,25 @@ export function geometrie(largeur: number, hauteur: number, p: Panneau = panneau
   return { boitier: zone, s, sx, xm, ym, modules: p.modules.map((c) => ({ x: xm + c.x_mm * sx, y: ym + c.y_mm * s, w: c.largeur_mm * sx, h: c.hauteur_mm * s })) };
 }
 
+/** Zone gauche : fond bleu, cadre blanc arrondi, mot de la gare et numéro de voie.
+ *  Mot ou numéro inconnu : sa place reste vide. `s` : px par mm. */
+function planPlaque(m: Mesureur, zone: Zone, s: number, mot: string | null, voie: string | null): Ordre[] {
+  const P = D.plaque_mm;
+  const x = zone.x + (zone.w - P.cote * s) / 2;
+  const y = zone.y + P.sous_module * s;
+  const gras = (corps: number) => `bold ${(corps * s).toFixed(2)}px Arial, Helvetica, sans-serif`;
+  const ordres: Ordre[] = [
+    { type: "rect", ...zone, fond: C.bleu_cff },
+    { type: "cadre", x, y, w: P.cote * s, h: P.cote * s, rayon: P.rayon * s, couleur: C.blanc, epaisseur: Math.max(1, P.trait * s) },
+  ];
+  if (mot) ordres.push({ type: "texte", x: x + P.mot_x * s, y: y + P.mot_base * s, texte: mot, couleur: C.blanc, police: gras(P.mot_corps), aligne: "left", base: true });
+  if (voie) {
+    const corps = P.numero_corps * Math.min(1, (P.numero_large * s) / m.largeur(voie, gras(P.numero_corps)));
+    ordres.push({ type: "texte", x: x + (P.cote * s) / 2, y: y + P.numero_base * s, texte: voie, couleur: C.blanc, police: gras(corps), aligne: "center", base: true });
+  }
+  return ordres;
+}
+
 /** Une face du tableau, fond transparent (positions dans l'ordre des modules ;
  *  null : inconnue). */
 export function planTableau(
@@ -239,17 +258,9 @@ export function planTableau(
     { type: "rect", x: x0, y: y0, w: b.w, h: b.h, fond: BOITIER, trait: BOITIER_BORD, epaisseur: 2 },
   ];
   if (gauche) {
-    // plaque du numéro de voie (zone gauche) ; vide si la voie n'est pas connue
-    const cx = x0 + (20 + gauche / 2) * s;
-    const cy = y0 + (HAUTEUR_MM * s) / 2;
-    const demi = (D.plaque_mm * s) / 2;
-    ordres.push({ type: "rect", x: cx - demi, y: cy - demi, w: 2 * demi, h: 2 * demi, fond: PLAQUE, trait: PLAQUE_BORD, epaisseur: 2 });
-    const voie = p.vue.voie ?? "";
-    if (voie) {
-      let taille = Math.max(8, ent(D.plaque_mm * s * 0.55));
-      while (taille > 6 && m.largeur(voie, police(taille, false)) > 1.8 * demi) taille--;
-      ordres.push({ type: "texte", x: cx, y: cy, texte: voie, couleur: C.noir, police: police(taille, false), aligne: "center" });
-    }
+    // plaque du numéro de voie, sur la hauteur des modules
+    const zone = { x: x0 + 20 * s, y: ym, w: gauche * s, h: (HAUTEUR_MM - CADRE_MM) * s };
+    ordres.push(...planPlaque(m, zone, s, p.vue.mot_voie, p.vue.voie));
     // séparation zone gauche / modules
     const xs = x0 + (20 + gauche) * s;
     ordres.push({ type: "ligne", x1: xs, y1: y0 + 8 * s, x2: xs, y2: y0 + (HAUTEUR_MM - 8) * s, couleur: BOITIER_BORD, epaisseur: 2 });
@@ -313,6 +324,15 @@ export function dessiner(ctx: CanvasRenderingContext2D, ordres: readonly Ordre[]
           ctx.strokeRect(o.x + 0.5, o.y + 0.5, o.w - 1, o.h - 1);
         }
         break;
+      case "cadre": {
+        const e = o.epaisseur; // le trait est dessiné à cheval sur son milieu
+        ctx.strokeStyle = o.couleur;
+        ctx.lineWidth = e;
+        ctx.beginPath();
+        ctx.roundRect(o.x + e / 2, o.y + e / 2, o.w - e, o.h - e, Math.max(0, o.rayon - e / 2));
+        ctx.stroke();
+        break;
+      }
       case "ligne":
         ctx.strokeStyle = o.couleur;
         ctx.lineWidth = o.epaisseur;
@@ -349,6 +369,11 @@ export function dessiner(ctx: CanvasRenderingContext2D, ordres: readonly Ordre[]
         if (o.haut) {
           ctx.textBaseline = "top";
           lignes.forEach((l, i) => ctx.fillText(l, o.x, o.y + i * 16));
+          break;
+        }
+        if (o.base) {
+          ctx.textBaseline = "alphabetic";
+          ctx.fillText(o.texte, o.x, o.y);
           break;
         }
         // bloc centré verticalement sur y, comme Tk (anchor « w » ou centre)

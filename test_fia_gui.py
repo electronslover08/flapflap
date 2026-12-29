@@ -15,6 +15,7 @@ import sys
 import tempfile
 import time
 import tkinter as tk
+import tkinter.font as tkfont
 import unittest
 from types import SimpleNamespace
 
@@ -601,6 +602,28 @@ class TestInterface(unittest.TestCase):
         self.assertEqual(b.selecteurs["destination"].position, 61)  # neutre
         b.quitter()                                      # réécrit un fichier valide
         self.assertEqual(G.charger_reglages(self.fichier)[1], [])
+
+    def test_plaque_de_voie(self):
+        """Cotes mesurées à Sierre, comme rendu.ts (rendu.test.ts)."""
+        a = self.app.apercu
+        textes = {}
+        for i in a.find_all():
+            if a.type(i) == "text" and a.itemcget(i, "text") in ("Voie", a.voie):
+                textes[a.itemcget(i, "text")] = i
+        self.assertEqual(set(textes), {"Voie", "3"})
+        cadre, = [i for i in a.find_all() if a.type(i) == "polygon" and a.itemcget(i, "outline") == G.BLANC]
+        xs, ys = a.coords(cadre)[::2], a.coords(cadre)[1::2]
+        p = G.PLAQUE_MM
+        s = (max(xs) - min(xs)) / (p["cote"] - p["trait"])      # px par mm
+        self.assertAlmostEqual((max(ys) - min(ys)) / s, p["cote"] - p["trait"], places=3)
+        gauche, haut = min(xs) - p["trait"] / 2 * s, min(ys) - p["trait"] / 2 * s
+        for texte, x, base in (("Voie", 33, 48.5), ("3", 113, 195.5)):
+            tx, ty = a.coords(textes[texte])
+            police = tkfont.Font(root=a, font=a.itemcget(textes[texte], "font"))
+            self.assertAlmostEqual((tx - gauche) / s, x, places=3)
+            self.assertAlmostEqual((ty + police.metrics("ascent") - haut) / s, base, places=3)
+            self.assertEqual(a.itemcget(textes[texte], "fill"), G.BLANC)
+        self.assertEqual(a.itemcget(textes["3"], "anchor"), "n")
 
 
 @unittest.skipUnless(hasattr(os, "openpty") and tty is not None, "pty indisponible (Windows)")

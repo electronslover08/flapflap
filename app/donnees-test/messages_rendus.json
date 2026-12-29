@@ -342,7 +342,7 @@
   },
   {
     "message": {
-      "cle": "cotapi.r4.face",
+      "cle": "cotapi.r4.codes",
       "params": {
         "codes": "46466666",
         "details": {
@@ -373,17 +373,10 @@
             }
           ],
           "sep": "liste.virgule"
-        },
-        "face": "1"
+        }
       }
     },
-    "rendu": "    Face 1 : « 46466666 »  (40 pos., 62 pos., 40 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos.)"
-  },
-  {
-    "message": {
-      "cle": "cotapi.r4.une_face"
-    },
-    "rendu": "    -> contrôleur configuré pour 1 face."
+    "rendu": "    « 46466666 »  (40 pos., 62 pos., 40 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos.)"
   },
   {
     "message": {
@@ -477,19 +470,36 @@
   },
   {
     "message": {
+      "cle": "octets.envoi",
+      "params": {
+        "trame": "<SOH><DC2>020<DC3>R3<EOT>"
+      }
+    },
+    "rendu": "  -> <SOH><DC2>020<DC3>R3<EOT>"
+  },
+  {
+    "message": {
+      "cle": "octets.hexa",
+      "params": {
+        "octets": "01 12 30 32 30 13 52 33 04"
+      }
+    },
+    "rendu": "     01 12 30 32 30 13 52 33 04"
+  },
+  {
+    "message": {
       "cle": "cotapi.r1.titre"
     },
     "rendu": "  R1 (0 = palette OK, 1 = mal positionnée) :"
   },
   {
     "message": {
-      "cle": "cotapi.r1.face",
+      "cle": "cotapi.r1.codes",
       "params": {
-        "codes": "00000000",
-        "face": "1"
+        "codes": "00000000"
       }
     },
-    "rendu": "    Face 1 : « 00000000 »"
+    "rendu": "    « 00000000 »"
   },
   {
     "message": {
@@ -499,13 +509,12 @@
   },
   {
     "message": {
-      "cle": "cotapi.r2.face",
+      "cle": "cotapi.r2.codes",
       "params": {
-        "codes": "O\" %0/)-",
-        "face": "1"
+        "codes": "O\" %0/)-"
       }
     },
-    "rendu": "  Face 1 : codes « O\" %0/)- »"
+    "rendu": "    codes « O\" %0/)- »"
   },
   {
     "message": {
@@ -623,6 +632,12 @@
   },
   {
     "message": {
+      "cle": "cotapi.r3.titre"
+    },
+    "rendu": "  R3 (codes reçus du PC et mémorisés) :"
+  },
+  {
+    "message": {
       "cle": "service.palettes_en_place"
     },
     "rendu": "Toutes les palettes sont en place."
@@ -665,24 +680,6 @@
   },
   {
     "message": {
-      "cle": "octets.envoi",
-      "params": {
-        "trame": "<SOH><DC2>020<DC3>R3<EOT>"
-      }
-    },
-    "rendu": "  -> <SOH><DC2>020<DC3>R3<EOT>"
-  },
-  {
-    "message": {
-      "cle": "octets.hexa",
-      "params": {
-        "octets": "01 12 30 32 30 13 52 33 04"
-      }
-    },
-    "rendu": "     01 12 30 32 30 13 52 33 04"
-  },
-  {
-    "message": {
       "cle": "cotapi.status",
       "params": {
         "caractere": "@",
@@ -698,12 +695,6 @@
       }
     },
     "rendu": "  S2 = '@' : toutes sorties OFF"
-  },
-  {
-    "message": {
-      "cle": "cotapi.r3.titre"
-    },
-    "rendu": "  R3 (codes reçus du PC et mémorisés) :"
   },
   {
     "message": {
@@ -3844,9 +3835,6 @@
               "cle": "cotapi.s0.et"
             },
             {
-              "cle": "cotapi.s0.ad"
-            },
-            {
               "cle": "cotapi.s0.lc"
             },
             {
@@ -3861,7 +3849,7 @@
         "question": "S0"
       }
     },
-    "rendu": "  S0 = '_' : ET : erreur de transmission (voir S1) ; AD : au moins une palette mal positionnée ; LC : tableau en mode LOCAL/TEST -> le texte envoyé est IGNORÉ ; PF : redémarrage (mise sous tension ou BREAK) ; TO : plus de dialogue depuis 8 min -> tableau mis au neutre"
+    "rendu": "  S0 = '_' : ET : erreur de transmission (voir S1) ; LC : tableau en mode LOCAL/TEST -> le texte envoyé est IGNORÉ ; PF : redémarrage (mise sous tension ou BREAK) ; TO : plus de dialogue depuis 8 min -> tableau mis au neutre"
   },
   {
     "message": {
@@ -3937,7 +3925,7 @@
   },
   {
     "message": {
-      "cle": "cotapi.r4.face",
+      "cle": "cotapi.r4.codes",
       "params": {
         "codes": "R4246666666",
         "details": {
@@ -3975,47 +3963,10 @@
             }
           ],
           "sep": "liste.virgule"
-        },
-        "face": "1"
+        }
       }
     },
-    "rendu": "    Face 1 : « R4246666666 »  (?R, 40 pos., 2 pos., 40 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos.)"
-  },
-  {
-    "message": {
-      "cle": "cotapi.r4.face",
-      "params": {
-        "codes": "2466666",
-        "details": {
-          "elements": [
-            {
-              "cle": "cotapi.r4.c2"
-            },
-            {
-              "cle": "cotapi.r4.c4"
-            },
-            {
-              "cle": "cotapi.r4.c6"
-            },
-            {
-              "cle": "cotapi.r4.c6"
-            },
-            {
-              "cle": "cotapi.r4.c6"
-            },
-            {
-              "cle": "cotapi.r4.c6"
-            },
-            {
-              "cle": "cotapi.r4.c6"
-            }
-          ],
-          "sep": "liste.virgule"
-        },
-        "face": "2"
-      }
-    },
-    "rendu": "    Face 2 : « 2466666 »  (2 pos., 40 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos.)"
+    "rendu": "    « R4246666666 »  (?R, 40 pos., 2 pos., 40 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos., 62 pos.)"
   },
   {
     "message": {
@@ -4028,19 +3979,12 @@
   },
   {
     "message": {
-      "cle": "cotapi.r4.deux_faces"
-    },
-    "rendu": "    -> contrôleur configuré pour 2 faces ; le tableau de Sierre n'en a qu'une : seule la face 1 est envoyée."
-  },
-  {
-    "message": {
-      "cle": "cotapi.r2.face",
+      "cle": "cotapi.r2.codes",
       "params": {
-        "codes": "R3O\"20?7;",
-        "face": "1"
+        "codes": "R3O\"20?7;"
       }
     },
-    "rendu": "  Face 1 : codes « R3O\"20?7; »"
+    "rendu": "    codes « R3O\"20?7; »"
   },
   {
     "message": {
@@ -4054,13 +3998,12 @@
   },
   {
     "message": {
-      "cle": "cotapi.r2.face",
+      "cle": "cotapi.r2.codes",
       "params": {
-        "codes": "@@@@@@@@",
-        "face": "1"
+        "codes": "@@@@@@@@"
       }
     },
-    "rendu": "  Face 1 : codes « @@@@@@@@ »"
+    "rendu": "    codes « @@@@@@@@ »"
   },
   {
     "message": {
@@ -4070,13 +4013,12 @@
   },
   {
     "message": {
-      "cle": "cotapi.r1.face",
+      "cle": "cotapi.r1.codes",
       "params": {
-        "codes": "00010000",
-        "face": "1"
+        "codes": "00010000"
       }
     },
-    "rendu": "    Face 1 : « 00010000 »"
+    "rendu": "    « 00010000 »"
   },
   {
     "message": {

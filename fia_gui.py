@@ -21,6 +21,7 @@ Dépendances         :  py -m pip install -r requirements.txt
 from __future__ import annotations
 
 import json
+import math
 import os
 import queue
 import sys
@@ -181,7 +182,17 @@ DISPOSITION: Dict[str, Tuple[int, int, int]] = {   # clé : (ligne, x, largeur)
 CACHE_LIGNE1 = (306, X_DROITE - 6 - 350 - 3)      # bande fixe entre minute et retard
 ZONE_GAUCHE_MM = 420                              # zone de la plaque « voie »
 NUMERO_VOIE = "3"                                 # tableau de Sierre : voie 3 (fixe)
-PLAQUE_MM = 255                                   # plaque carrée (n° de voie)
+MOT_VOIE = "Voie"                                 # écrit sur la plaque de Sierre
+# Plaque du numéro de voie : cadre de 226 x 226 mm mesuré à Sierre, le reste
+# d'après une photo redressée à cette échelle (± 3 mm). Depuis le coin haut
+# gauche du cadre ; « corps » : hauteur de la police (Helvetica gras) en mm.
+PLAQUE_MM = {
+    "cote": 226, "trait": 3.2, "rayon": 14,
+    "sous_module": 19,                            # cadre sous le haut de la 1re rangée
+    "mot_corps": 28.5, "mot_x": 33, "mot_base": 48.5,
+    "numero_corps": 180, "numero_base": 195.5,
+    "numero_large": 180,                          # un numéro plus long est réduit
+}
 HAUT_MODULE_MM = 140                              # modules GEI : 140 mm de haut
 ECART_MM = 10
 
@@ -583,15 +594,7 @@ class ApercuTableau(tk.Canvas):
         # boîtier
         self.create_rectangle(x0, y0, x0 + larg_mm * s, y0 + haut_mm * s,
                               fill="#0d0e11", outline="#3a3d45", width=2)
-        # plaque du numéro de voie (zone gauche)
-        cx = x0 + (20 + ZONE_GAUCHE_MM / 2) * s
-        cy = y0 + haut_mm * s / 2
-        demi = PLAQUE_MM * s / 2
-        self.create_rectangle(cx - demi, cy - demi, cx + demi, cy + demi,
-                              fill="#f4f4f4", outline="#9aa0b5", width=2)
-        if self.voie:
-            self.create_text(cx, cy, text=self.voie, fill=NOIR,
-                             font=("Helvetica", max(8, int(PLAQUE_MM * s * 0.55)), "bold"))
+        self._dessiner_plaque(x0 + 20 * s, y0 + 20 * s, (haut_mm - 40) * s, s)
         # séparation zone gauche / modules
         xs = x0 + (20 + ZONE_GAUCHE_MM) * s
         self.create_line(xs, y0 + 8 * s, xs, y0 + (haut_mm - 8) * s, fill="#3a3d45", width=2)
@@ -606,6 +609,35 @@ class ApercuTableau(tk.Canvas):
             gy = ym + ligne * (HAUT_MODULE_MM + ECART_MM) * s
             dessiner_palette(self, self.polices, gx, gy, largeur * s, HAUT_MODULE_MM * s,
                              cle, self.positions.get(cle))
+
+
+    def _dessiner_plaque(self, x: float, y: float, hauteur: float, s: float) -> None:
+        """Zone gauche bleue, cadre blanc arrondi, « Voie » et le numéro
+        (rendu.ts, planPlaque : même dessin). (x, y) : coin haut gauche de la zone."""
+        p = PLAQUE_MM
+        self.create_rectangle(x, y, x + ZONE_GAUCHE_MM * s, y + hauteur, fill=BLEU_CFF, outline="")
+        gx = x + (ZONE_GAUCHE_MM - p["cote"]) / 2 * s
+        gy = y + p["sous_module"] * s
+        # milieu du trait : Tk le dessine moitié dedans, moitié dehors
+        a, b, r = p["trait"] / 2, p["cote"] - p["trait"] / 2, p["rayon"] - p["trait"] / 2
+        points = []
+        for cx, cy, depart in ((b - r, b - r, 0), (a + r, b - r, 90), (a + r, a + r, 180), (b - r, a + r, 270)):
+            for angle in range(depart, depart + 91, 15):
+                points += [gx + (cx + r * math.cos(math.radians(angle))) * s,
+                           gy + (cy + r * math.sin(math.radians(angle))) * s]
+        self.create_polygon(points, fill=BLEU_CFF, outline=BLANC, width=max(1.0, p["trait"] * s))
+
+        def ecrire(texte: str, corps: float, cx: float, base: float, ancre: str) -> None:
+            # taille négative : en pixels ; Tk n'a pas d'ancre sur la ligne de base
+            f = self.polices.police(-max(1, round(corps * s)), "bold")
+            self.create_text(gx + cx * s, gy + base * s - f.metrics("ascent"), text=texte,
+                             fill=BLANC, font=f, anchor=ancre)
+
+        ecrire(MOT_VOIE, p["mot_corps"], p["mot_x"], p["mot_base"], "nw")
+        if self.voie:
+            large = self.polices.police(-1000, "bold").measure(self.voie) / 1000 * p["numero_corps"]
+            corps = p["numero_corps"] * min(1.0, p["numero_large"] / large)
+            ecrire(self.voie, corps, p["cote"] / 2, p["numero_base"], "n")
 
 
 # =========================================================== petits widgets
@@ -2043,7 +2075,9 @@ class Application(ctk.CTk):
 
     def _journal_reponses(self, questions: List[str], reponses: List[str]) -> None:
         for ligne in F.formater_reponses(questions, reponses):
-            tag = "alerte" if ("!" in ligne or "IGNORÉ" in ligne or "erreur" in ligne.lower()) else None
+            # « ! » en tête de ligne : ailleurs, c'est le code de la palette 0
+            tag = "alerte" if (ligne.lstrip().startswith("!") or "IGNORÉ" in ligne
+                               or "erreur" in ligne.lower()) else None
             self.log_fil(ligne, tag)
         alertes = F.alertes_etat(questions, reponses)
         for a in alertes:
@@ -2056,8 +2090,8 @@ class Application(ctk.CTk):
         i = questions.index("R2")
         if i >= len(reponses):
             return
-        lignes = F.lignes_readback(reponses[i], "R2")
-        positions = positions_depuis_codes(lignes[0]) if lignes else None
+        ligne = F.ligne_relue(reponses[i], "R2")
+        positions = positions_depuis_codes(ligne) if ligne else None
         self.file_ui.put(lambda: self.relu.mettre_a_jour(positions))
 
     def _questionner(self, adresse: int, questions: str):
@@ -2152,9 +2186,8 @@ class Application(ctk.CTk):
                 self._attendre(delai)
                 reps = self._questionner(adresse, "S0R1R2")
                 if reps and len(reps) >= 2:
-                    r1 = F.lignes_readback(reps[1], "R1")
-                    a_verifier = r1[:1]          # seule la face 1 existe
-                    if a_verifier and all(set(l) <= {"0"} for l in a_verifier):
+                    r1 = F.ligne_relue(reps[1], "R1")
+                    if r1 and set(r1) <= {"0"}:
                         self.log_fil("Toutes les palettes sont en place.", "ok")
                     else:
                         self.log_fil("Au moins une palette n'est pas en place (R1).", "alerte")

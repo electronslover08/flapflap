@@ -48,7 +48,6 @@
   "m_destination": "{{ui:module.destination}}"
  },
  "exemple": {
-  "voie": "3",
   "heure": "{{palette:heure:14}}",
   "minute": "{{palette:minute:1}}",
   "cat": "{{palette:categorie:4}}",

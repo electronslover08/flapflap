@@ -8,6 +8,7 @@
 pub mod apparence;
 pub mod bus_modules;
 pub mod calibration;
+pub mod codes_relus;
 pub mod cotapi;
 pub mod diagnostic;
 pub mod horaire;

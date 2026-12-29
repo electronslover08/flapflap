@@ -37,6 +37,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use crate::bus_modules::{decrire_type, BusModules};
+use crate::codes_relus::CodesRelus;
 use crate::cotapi::*;
 use crate::horloge::{HeureLocale, Horloge};
 use crate::liaison::Liaison;
@@ -572,6 +573,8 @@ impl Service {
             partage: Arc::clone(&partage),
             connexion: None,
             derniere_trame: None,
+            envoyees: None,
+            codes_relus: CodesRelus::default(),
             tenue: Tenue::Aucune,
             prochain_maintien: None,
             relecture: None,
@@ -905,6 +908,11 @@ struct Fil {
     partage: Arc<Partage>,
     connexion: Option<Connexion>,
     derniere_trame: Option<Vec<u8>>,
+    /// Positions du dernier envoi de cette liaison, et son adresse : ce que R3
+    /// doit rendre.
+    envoyees: Option<(Vec<i32>, u8)>,
+    /// Codes appris de ce tableau ; gardés à la déconnexion.
+    codes_relus: CodesRelus,
     /// Pourquoi `derniere_trame` est renvoyée sans tenir compte du réglage.
     tenue: Tenue,
     prochain_maintien: Option<Duration>,
@@ -1019,6 +1027,7 @@ impl Fil {
         self.tenue = Tenue::Aucune;
         self.prochain_maintien = None;
         (self.fiches, self.lu, self.attente, self.calibre) = (None, None, None, None);
+        self.codes_relus = CodesRelus::default(); // ceux d'un autre contrôleur
         self.assistant = Assistant::default();
         self.cfg.fabrique.changer_panneau(&panneau);
         self.journal(msg!("service.panneau_choisi", panneau = panneau.nom()), Niveau::Info);
@@ -1128,7 +1137,7 @@ impl Fil {
         let panneau = self.partage.panneau();
         let connexion = match p.cible {
             Cible::Tableau => Liaison::new(ouvert, h, DELAI_REPONSE_TABLEAU, v, octets, p.rts_emission).map(|mut l| {
-                l.modules = panneau.modules.len();
+                (l.modules, l.une_face) = (panneau.modules.len(), panneau.une_face());
                 Connexion::Tableau(l)
             }),
             Cible::Modules => BusModules::new(ouvert, h, v, octets, p.rts_emission).map(|mut b| {
@@ -1179,7 +1188,7 @@ impl Fil {
 
     /// Questions avec journal, alertes et relecture R2 (`_questionner`).
     fn questionner_journal(&mut self, adresse: u8, questions: &str) -> Result<Option<Vec<String>>, Echec> {
-        let r = self.liaison()?.questionner(adresse, questions, ESSAIS_QUESTION)?;
+        let mut r = self.liaison()?.questionner(adresse, questions, ESSAIS_QUESTION)?;
         if r.brut.is_empty() {
             self.journal(msg!("service.pas_de_reponse", adresse = format!("{adresse:03}")), Niveau::Erreur);
             return Ok(None);
@@ -1189,10 +1198,12 @@ impl Fil {
         }
         let q = decouper_questions(questions);
         let panneau = self.partage.panneau();
+        self.traduire_codes(&panneau, adresse, &q, &mut r.reponses);
         for ligne in panneau.formater_reponses(&q, &r.reponses) {
-            // niveau choisi sur le texte français de référence, comme avant les codes
+            // niveau choisi sur le texte français de référence, comme avant les codes ;
+            // « ! » en tête de ligne : ailleurs, c'est le code de la palette 0
             let texte = ligne.to_string();
-            let alerte = texte.contains('!') || texte.contains("IGNORÉ") || texte.to_lowercase().contains("erreur");
+            let alerte = texte.trim_start().starts_with('!') || texte.contains("IGNORÉ") || texte.to_lowercase().contains("erreur");
             self.journal(ligne, if alerte { Niveau::Alerte } else { Niveau::Info });
         }
         let mut alertes = alertes_etat(&q, &r.reponses);
@@ -1203,12 +1214,38 @@ impl Fil {
         self.partage.sortie.alertes(&alertes);
         if let Some(i) = q.iter().position(|x| x == "R2") {
             if let Some(rep) = r.reponses.get(i) {
-                let lignes = lignes_readback_de(panneau.modules.len(), rep, "R2");
+                let lignes = panneau.lignes_relues(rep, "R2");
                 let positions = lignes.first().and_then(|l| panneau.positions_depuis_codes(l));
                 self.partage.sortie.relu(positions.as_deref());
             }
         }
         Ok(Some(r.reponses))
+    }
+
+    /// Apprend de R3 les codes que le contrôleur rend autrement, puis les traduit
+    /// dans R2 et R3. Rien ne s'apprend sans envoi sur cette liaison, ni en mode
+    /// TEST, où le contrôleur ignore ce qu'il reçoit.
+    fn traduire_codes(&mut self, panneau: &Panneau, adresse: u8, questions: &[String], reponses: &mut [String]) {
+        let place = |q: &str| questions.iter().position(|x| x == q).filter(|&i| i < reponses.len());
+        let (r2, r3) = (place("R2"), place("R3"));
+        let test = place("S0").and_then(|i| caractere_status(&reponses[i], "S0")).is_some_and(s0_mode_test);
+        let envoyees = self.envoyees.as_ref().filter(|(_, a)| *a == adresse).map(|(p, _)| p.as_slice());
+        if let (Some(i), Some(envoyees), false) = (r3, envoyees, test) {
+            if let Some(ligne) = panneau.lignes_relues(&reponses[i], "R3").first() {
+                match self.codes_relus.apprendre(panneau, envoyees, ligne) {
+                    Ok(appris) => appris.into_iter().for_each(|m| self.partage.journal(m, Niveau::Info)),
+                    Err(m) => self.partage.journal(m, Niveau::Alerte),
+                }
+            }
+        }
+        if self.codes_relus.est_vide() {
+            return;
+        }
+        for (i, q) in [(r2, "R2"), (r3, "R3")] {
+            if let Some(rep) = i.map(|i| &mut reponses[i]) {
+                *rep = self.codes_relus.traduire(panneau, envoyees, &panneau.lignes_relues(rep, q));
+            }
+        }
     }
 
     /// Un ordre supposé peut mettre une palette au mauvais endroit : à accepter
@@ -1225,6 +1262,7 @@ impl Fil {
     /// affichage n'est plus là, son compte non plus.
     fn retenir(&mut self, trame: Vec<u8>, adresse: u8, genre: GenreEnvoi, suivi: bool, positions: Vec<i32>) {
         self.derniere_trame = Some(trame);
+        self.envoyees = Some((positions.clone(), adresse));
         self.montre = Some((genre, adresse));
         self.dialogue = Some((self.cfg.horloge.maintenant(), adresse));
         self.suivi_en_route = suivi;
@@ -1246,6 +1284,7 @@ impl Fil {
             self.derniere_trame = None;
         }
         (self.montre, self.en_veille, self.relecture) = (None, None, None);
+        self.envoyees = None;
     }
 
     /// « Vérifier après » pour un envoi qui ne retient pas le port en attendant.
@@ -1257,11 +1296,12 @@ impl Fil {
         self.relecture = Some((self.cfg.horloge.maintenant() + Duration::from_secs(delai as u64), adresse));
     }
 
-    /// Relit le tableau et dit si toutes les palettes sont en place (R1).
+    /// Relit le tableau et dit si toutes les palettes sont en place (R1). R3 sert
+    /// à reconnaître les codes de R2 (`traduire_codes`).
     fn controler(&mut self, adresse: u8) -> Result<(), Echec> {
-        let Some(reps) = self.questionner_journal(adresse, "S0R1R2")? else { return Ok(()) };
+        let Some(reps) = self.questionner_journal(adresse, "S0R1R2R3")? else { return Ok(()) };
         if reps.len() >= 2 {
-            let r1 = lignes_readback_de(self.partage.panneau().modules.len(), &reps[1], "R1");
+            let r1 = self.partage.panneau().lignes_relues(&reps[1], "R1");
             if r1.first().is_some_and(|l| l.chars().all(|c| c == '0')) {
                 self.journal(msg!("service.palettes_en_place"), Niveau::Ok);
             } else {
@@ -1922,7 +1962,7 @@ fn alerte_configuration(panneau: &Panneau, questions: &[String], reponses: &[Str
         return None;
     }
     let rep = questions.iter().zip(reponses).find(|(q, r)| q.as_str() == "R4" && !r.is_empty())?.1;
-    let lue = lignes_readback_de(panneau.modules.len(), rep, "R4").into_iter().next()?;
+    let lue = panneau.lignes_relues(rep, "R4").into_iter().next()?;
     let attendue = panneau.r4_attendu();
     if lue.chars().count() != panneau.modules.len() {
         return Some(msg!("panneau.r4_longueur", lus = lue.chars().count(), attendus = panneau.modules.len()));

@@ -3,15 +3,15 @@
 <h2 id="codes">The questions and the answers</h2>
 <p>FlapFlap asks short questions, S0 to R4, and translates each answer.</p>
 <table class="cle"><thead><tr><th style="width:14mm">Code</th><th style="width:48mm">Question</th><th>Answers</th></tr></thead>
-<tr><td>S0</td><td>How are you?</td><td><b>OK</b>; <b>AD</b> a flap is not in place, always present if the controller is set for two faces and the board has only one; <b>LC</b> TEST mode; <b>ET</b> transmission error, see S1; <b>PF</b> restart; <b>TO</b> 8 minutes without dialog.</td></tr>
+<tr><td>S0</td><td>How are you?</td><td><b>OK</b>; <b>AD</b> a flap is not in place, always present if the controller is set for two faces and the board has only one (FlapFlap does not write it for Sierre: R1 says it better); <b>LC</b> TEST mode; <b>ET</b> transmission error, see S1; <b>PF</b> restart; <b>TO</b> 8 minutes without dialog.</td></tr>
 <tr><td>S1</td><td>Which transmission error?</td><td><b>PE</b> parity; <b>FE</b> framing, so speed or format; <b>OE</b> overrun.</td></tr>
 <tr><td>S2</td><td>Which outputs are on?</td><td>A relay and two outputs. No effect on the display.</td></tr>
 <tr><td>S3</td><td>Which inputs are active?</td><td>TEST switch, AVANCE (advance) button, blue position command.</td></tr>
 <tr><td>S4</td><td>Which mode are you in?</td><td>“{{ui:cotapi.s4.balayage}}”: all is well.</td></tr>
-<tr><td>R1</td><td>Is each flap in place?</td><td><b>0</b> yes, <b>1</b> no, <b>2</b> not checked yet. In Sierre, face 1 is all 0 and face 2 is all 1: this is normal, face 2 does not exist.</td></tr>
+<tr><td>R1</td><td>Is each flap in place?</td><td><b>0</b> yes, <b>1</b> no, <b>2</b> not checked yet. In Sierre, everything must be 0.</td></tr>
 <tr><td>R2</td><td>What are you showing?</td><td>One sign per module, translated into text just below. This is where “{{ui:apercu.relu}}” comes from.</td></tr>
 <tr><td>R3</td><td>What did you receive from the PC?</td><td>If it differs from R2, a module has not followed.</td></tr>
-<tr><td>R4</td><td>Which modules do you have?</td><td>4 for 40 positions, 6 for 62. In Sierre: <code>46466666</code>, on both faces. FlapFlap compares it with the chosen board and warns you if it differs.</td></tr></table>
+<tr><td>R4</td><td>Which modules do you have?</td><td>4 for 40 positions, 6 for 62. In Sierre: <code>46466666</code>. FlapFlap compares it with the chosen board and warns you if it differs.</td></tr></table>
 
 <h2 id="trame">The display message</h2>
 <idx t="frame"/><idx t="hexadecimal"/>

@@ -169,6 +169,9 @@ export interface PaletteVisee {
 export interface PanneauVue extends ResumePanneau {
   nom: Message;
   voie: string | null;
+  /** Mot de la plaque de voie (« Voie », « Gleis »), jamais traduit ; null : pas
+   *  connu pour cette gare. */
+  mot_voie: string | null;
   ordre_prouve: boolean;
   /** Envoi permis sans question. Faux aussi pour un tableau sans textes dont
    *  l'ordre est prouvé : son nombre de palettes est supposé. */

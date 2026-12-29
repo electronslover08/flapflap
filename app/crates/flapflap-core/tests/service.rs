@@ -148,6 +148,11 @@ impl Banc {
         self.sortie.journal.lock().unwrap().iter().map(|l| l.0.clone()).collect::<Vec<_>>().join("\n")
     }
 
+    fn relu(&self) -> [Option<i32>; 8] {
+        let relus = self.sortie.relus.lock().unwrap();
+        relus.last().unwrap().as_ref().expect("relecture illisible").as_slice().try_into().unwrap()
+    }
+
     fn niveau(&self, extrait: &str) -> Option<Niveau> {
         self.sortie.journal.lock().unwrap().iter().find(|l| l.0.contains(extrait)).map(|l| l.1)
     }
@@ -188,11 +193,135 @@ fn relecture_du_vrai_tableau() {
     let t = b.journal();
     assert!(t.contains("Envoyé : <SOH><DC2>020<STX><ERP>U]Z*:+2.<EOT>"), "{t}");
     assert!(!t.contains("pas de réponse complète") && !t.contains("code inconnu"), "{t}");
-    assert!(t.contains("(aucun module sur cette face)"), "{t}");
-    assert!(t.contains("la face 2 n'existe pas à Sierre"), "{t}");
     assert!(t.contains("Toutes les palettes sont en place."), "{t}");
-    let relu = b.sortie.relus.lock().unwrap().last().cloned().unwrap().unwrap();
-    assert_eq!(relu, envoi.map(Some));
+    assert_eq!(b.relu(), envoi.map(Some));
+    // la deuxième ligne n'est citée nulle part, AD non plus
+    b.service.executer(Operation::LireEtat).unwrap();
+    let t = b.journal();
+    assert!(t.contains("S0 = 'H' : OK"), "{t}");
+    for mot in ["face", "aucun module", "mal positionnée\n", "11111111"] {
+        assert!(!t.to_lowercase().contains(mot), "« {mot} » : {t}");
+    }
+}
+
+// ------------------------------------- codes que le contrôleur rend autrement
+/// Le vrai contrôleur de Sierre, qui rend `code` pour la palette 29.
+fn sierre_rend(code: char) -> Cotapi {
+    let mut c = cotapi(20, 2);
+    (c.comme_sierre, c.code_29) = (true, Some(code));
+    c
+}
+
+const APPRIS: &str = "Nouveau code relu";
+/// « R Regio » (palette 29) en catégorie.
+const REGIO: [i32; 8] = [20, 58, 25, 29, 25, 10, 17, 13];
+
+/// Le code rendu pour la palette 29 n'est pas connu : quel qu'il soit, il est
+/// appris de R3, dit une fois, et reste connu après une reconnexion.
+#[test]
+fn palette_29_apprise_de_r3() {
+    for code in ['?', '@', 'a', '}', '~'] {
+        let b = banc(sierre_rend(code), Bus::default());
+        b.connecter_tableau(false);
+        for _ in 0..2 {
+            b.afficher(REGIO, true).unwrap();
+            assert_eq!(b.relu(), REGIO.map(Some), "{code}");
+        }
+        let dit = format!("« {code} » (0x{:02X}) est la palette n° 29 des modules à 62 palettes (envoyée « > »)", code as u32);
+        assert!(b.journal().contains(&dit), "{}", b.journal());
+        assert_eq!(b.niveau(APPRIS), Some(Niveau::Info));
+
+        b.service.executer(Operation::Deconnecter).unwrap();
+        b.connecter_tableau(false);
+        b.service.executer(Operation::LireEtat).unwrap(); // rien n'est envoyé sur cette liaison
+        assert_eq!(b.relu(), REGIO.map(Some), "{code} après reconnexion");
+        let t = b.journal();
+        assert_eq!(t.matches(APPRIS).count(), 1, "{t}");
+        assert!(!t.contains("code inconnu") && !t.to_lowercase().contains("face"), "{t}");
+        assert!(t.contains("'>' -> pos 29 : R Regio"), "{t}");
+    }
+}
+
+/// Les 62 palettes de la catégorie sont relues juste.
+#[test]
+fn les_62_positions_de_la_categorie() {
+    let b = banc(sierre_rend('?'), Bus::default());
+    b.connecter_tableau(false);
+    for p in 0..62 {
+        let mut envoi = REGIO;
+        envoi[3] = p;
+        b.afficher(envoi, true).unwrap();
+        assert_eq!(b.relu(), envoi.map(Some), "palette {p}");
+    }
+    assert_eq!(b.journal().matches(APPRIS).count(), 1);
+}
+
+#[test]
+fn rien_n_est_appris_sans_preuve() {
+    let lire = |b: &Banc| {
+        b.service.executer(Operation::LireEtat).unwrap();
+        assert!(!b.journal().contains(APPRIS), "{}", b.journal());
+        b.relu()
+    };
+    // rien envoyé depuis la connexion
+    let b = banc(sierre_rend('?'), Bus::default());
+    b.cotapi.appareil().definir_affichage(&["U]Z>:+2.", "        "]);
+    b.connecter_tableau(false);
+    assert_eq!(lire(&b)[3], None);
+    assert!(b.journal().contains("'?' -> pos None : code inconnu"), "le code est montré : {}", b.journal());
+
+    // le contrôleur a autre chose en mémoire : une seule palette connue suffit
+    b.afficher([20, 58, 25, 9, 25, 10, 17, 13], false).unwrap();
+    b.cotapi.appareil().definir_affichage(&["T]Z>:+2.", "        "]);
+    assert_eq!(lire(&b)[3], None);
+
+    // l'envoi d'avant la déconnexion ne compte plus
+    b.afficher(REGIO, false).unwrap();
+    b.service.executer(Operation::Deconnecter).unwrap();
+    b.connecter_tableau(false);
+    assert_eq!(lire(&b)[3], None);
+
+    // mode TEST : le contrôleur ignore l'envoi, sa mémoire est l'ancienne
+    let b = banc(sierre_rend('?'), Bus::default());
+    b.cotapi.appareil().definir_affichage(&["U]Z>:+2.", "        "]);
+    b.cotapi.appareil().test_local = true;
+    b.connecter_tableau(false);
+    b.afficher([20, 58, 25, 9, 25, 10, 17, 13], false).unwrap();
+    assert_eq!(lire(&b)[3], None);
+
+    // plus de la moitié des modules à la fois
+    let b = banc(sierre_rend('?'), Bus::default());
+    b.connecter_tableau(false);
+    b.afficher([20, 29, 25, 29, 29, 29, 29, 13], false).unwrap();
+    assert_eq!(lire(&b)[3], None);
+
+    // un code des tables garde son sens, même rendu pour une autre palette
+    let b = banc(sierre_rend('_'), Bus::default());
+    b.connecter_tableau(false);
+    b.afficher(REGIO, false).unwrap();
+    assert_eq!(lire(&b)[3], Some(60));
+
+    // « ` » : module pas relu
+    let b = banc(sierre_rend('`'), Bus::default());
+    b.connecter_tableau(false);
+    b.afficher(REGIO, false).unwrap();
+    assert_eq!(lire(&b)[3], None);
+    assert!(b.journal().contains("module pas relu par le contrôleur"), "{}", b.journal());
+}
+
+/// Seules les lignes qui commencent par « ! » sont en alerte : ailleurs, c'est
+/// le code de la palette 0.
+#[test]
+fn le_code_de_la_palette_0_n_est_pas_une_alerte() {
+    let b = banc(cotapi(20, 1), Bus::default());
+    b.connecter_tableau(false);
+    b.afficher([20, 0, 39, 0, 61, 61, 61, 61], true).unwrap();
+    for ligne in ["codes « U! !", "'!' -> pos 0"] {
+        assert_eq!(b.niveau(ligne), Some(Niveau::Info), "{ligne} : {}", b.journal());
+    }
+    b.cotapi.appareil().definir_configuration("46466662");
+    b.service.executer(Operation::LireEtat).unwrap();
+    assert_eq!(b.niveau("! attendu pour Sierre"), Some(Niveau::Alerte));
 }
 
 #[test]

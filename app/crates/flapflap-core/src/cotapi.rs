@@ -260,6 +260,12 @@ pub fn decoder_s0(c: char) -> Vec<Message> {
     ou(m, msg!("cotapi.s0.ok"))
 }
 
+/// S0 sans le bit AD. À Sierre, le contrôleur cherche 8 modules qui n'existent
+/// pas : AD est toujours levé, et R1 dit la même chose module par module.
+fn sans_ad(c: char) -> char {
+    char::from_u32(c as u32 & !0x08).unwrap_or(c)
+}
+
 pub fn decoder_s1(c: char) -> Vec<Message> {
     let b = bits(c);
     let mut m = Vec::new();
@@ -354,16 +360,19 @@ pub fn lignes_readback_de(modules: usize, rep: &str, question: &str) -> Vec<Stri
 
 /// Contrôle de forme d'une réponse (doc. 0100.054.03 §3.2.3) :
 /// S0..S4 -> « Sx? » avec ? entre '@' et '_' ;
-/// R1..R4 -> 1 ou 2 lignes (faces) de même longueur (= `longueur` si connue),
-///           R1 en 0/1/2, R4 en 0 2 4 6 8 @ B D F H, R2/R3 en codes 0x20-0x5F
-///           (et « ` » dans R2 : module non trouvé) ;
+/// R1..R4 -> 1 ou 2 lignes (faces) de même longueur (= `longueur` si connue) :
+///           un octet perdu se voit ainsi sur les deux ;
+///           R1 en 0/1/2, R4 en 0 2 4 6 8 @ B D F H, R2/R3 en caractères
+///           imprimables 0x20-0x7E (le contrôleur ne rend pas toujours le code
+///           envoyé : un code inattendu est montré, pas refusé) ;
 /// N0     -> « Nxxx ».
 pub fn reponse_valide(question: &str, rep: &str, longueur: Option<usize>) -> bool {
-    reponse_valide_de(NB_MODULES, question, rep, longueur)
+    reponse_valide_de(NB_MODULES, true, question, rep, longueur)
 }
 
-/// [`reponse_valide`] pour un tableau de `modules` modules.
-pub fn reponse_valide_de(modules: usize, question: &str, rep: &str, longueur: Option<usize>) -> bool {
+/// [`reponse_valide`] pour un tableau de `modules` modules. `une_face` : le
+/// contenu de la deuxième ligne ne compte pas (`Panneau::une_face`).
+pub fn reponse_valide_de(modules: usize, une_face: bool, question: &str, rep: &str, longueur: Option<usize>) -> bool {
     match question.chars().next() {
         Some('S') => {
             let c: Vec<char> = rep.chars().collect();
@@ -383,11 +392,10 @@ pub fn reponse_valide_de(modules: usize, question: &str, rep: &str, longueur: Op
                 "R4" => Some("02468@BDFH"),
                 _ => None,
             };
-            lignes.iter().all(|l| match permis {
-                Some(p) => l.chars().all(|c| p.contains(c)),
-                None => l
-                    .chars()
-                    .all(|c| ('\u{20}'..='\u{5F}').contains(&c) || (question == "R2" && c == tables().non_relu)),
+            let lues = if une_face { &lignes[..1] } else { &lignes[..] };
+            lues.iter().flat_map(|l| l.chars()).all(|c| match permis {
+                Some(p) => p.contains(c),
+                None => ('\u{20}'..='\u{7E}').contains(&c),
             })
         }
         _ if question == "N0" => rep.chars().count() == 4 && rep.starts_with('N'),
@@ -413,23 +421,28 @@ pub fn decouper_questions(questions: &str) -> Vec<String> {
         .collect()
 }
 
-/// Codes R2/R3 de Sierre décrits module par module.
+/// Codes R2 de Sierre décrits module par module.
 pub fn decrire_r2(lignes: &[String]) -> Vec<Message> {
-    decrire_r2_de(Panneau::sierre(), lignes)
+    decrire_r2_de(Panneau::sierre(), &lignes[..lignes.len().min(1)], "R2")
 }
 
-fn decrire_r2_de(panneau: &Panneau, lignes: &[String]) -> Vec<Message> {
+/// Codes R2 ou R3, tels que `Panneau::lignes_relues` les donne.
+fn decrire_r2_de(panneau: &Panneau, lignes: &[String], question: &str) -> Vec<Message> {
     let modules = panneau.modules.len();
     let absent = tables().absent;
     let mut out = Vec::new();
     for (n, ligne) in lignes.iter().enumerate() {
-        out.push(msg!("cotapi.r2.face", face = (n + 1).to_string(), codes = ligne));
+        out.push(if panneau.une_face() {
+            msg!("cotapi.r2.codes", codes = ligne)
+        } else {
+            msg!("cotapi.r2.face", face = (n + 1).to_string(), codes = ligne)
+        });
         if !ligne.is_empty() && ligne.chars().all(|c| c == absent) {
             out.push(msg!("cotapi.r2.absents"));
             continue;
         }
         if !ligne.is_empty() && ligne.chars().all(|c| c == tables().non_relu) {
-            out.push(msg!("cotapi.r2.non_relus"));
+            out.push(if panneau.une_face() { msg!("cotapi.r2.aucun_relu") } else { msg!("cotapi.r2.non_relus") });
             continue;
         }
         let longueur = ligne.chars().count();
@@ -446,6 +459,7 @@ fn decrire_r2_de(panneau: &Panneau, lignes: &[String]) -> Vec<Message> {
             let pos = position_depuis_code(m.positions, code);
             let (pos_txt, txt) = match pos {
                 Some(p) => (p.to_string(), panneau.texte_position(m.rang, p as i32)),
+                None if code == tables().non_relu && question == "R2" => ("None".to_owned(), msg!("cotapi.module_non_relu").into()),
                 None => ("None".to_owned(), msg!("cotapi.code_inconnu").into()),
             };
             out.push(msg!("cotapi.r2.module", module = &m.nom, code = code.to_string(), pos = pos_txt, texte = txt));
@@ -485,7 +499,6 @@ pub fn formater_reponses(questions: &[String], reponses: &[String]) -> Vec<Messa
 /// Python ; un autre tableau a les siens, sans le nom de la gare.
 pub fn formater_reponses_de(panneau: &Panneau, questions: &[String], reponses: &[String]) -> Vec<Message> {
     let sierre = panneau.est_sierre();
-    let modules = panneau.modules.len();
     let mut out = Vec::new();
     if reponses.len() < questions.len() {
         out.push(msg!(
@@ -507,18 +520,22 @@ pub fn formater_reponses_de(panneau: &Panneau, questions: &[String], reponses: &
                     "cotapi.status",
                     question = q,
                     caractere = c.to_string(),
-                    details = liste(dec(c), POINT_VIRGULE),
+                    details = liste(dec(if q == "S0" && panneau.une_face() { sans_ad(c) } else { c }), POINT_VIRGULE),
                 )),
             }
             continue;
         }
         match q {
             "R4" => {
-                let lignes = lignes_readback_de(modules, rep, q);
+                let lignes = panneau.lignes_relues(rep, q);
                 out.push(msg!("cotapi.r4.titre"));
                 for (n, l) in lignes.iter().enumerate() {
-                    let det: Vec<Param> = l.chars().map(signification_r4).collect();
-                    out.push(msg!("cotapi.r4.face", face = (n + 1).to_string(), codes = l, details = liste(det, VIRGULE)));
+                    let det = liste(l.chars().map(signification_r4).collect::<Vec<Param>>(), VIRGULE);
+                    out.push(if panneau.une_face() {
+                        msg!("cotapi.r4.codes", codes = l, details = det)
+                    } else {
+                        msg!("cotapi.r4.face", face = (n + 1).to_string(), codes = l, details = det)
+                    });
                 }
                 let attendu = panneau.r4_attendu();
                 if lignes.first().is_some_and(|l| *l != attendu) {
@@ -529,31 +546,35 @@ pub fn formater_reponses_de(panneau: &Panneau, questions: &[String], reponses: &
                     });
                 }
                 if lignes.len() >= 2 {
-                    out.push(if sierre { msg!("cotapi.r4.deux_faces") } else { msg!("cotapi.r4.deux_faces_panneau") });
-                } else if lignes.len() == 1 {
+                    out.push(msg!("cotapi.r4.deux_faces_panneau"));
+                } else if lignes.len() == 1 && !panneau.une_face() {
                     out.push(msg!("cotapi.r4.une_face"));
                 }
             }
             "R2" => {
                 out.push(msg!("cotapi.r2.titre"));
-                out.extend(decrire_r2_de(panneau, &lignes_readback_de(modules, rep, q)));
+                out.extend(decrire_r2_de(panneau, &panneau.lignes_relues(rep, q), q));
             }
             "R3" => {
                 out.push(msg!("cotapi.r3.titre"));
-                out.extend(decrire_r2_de(panneau, &lignes_readback_de(modules, rep, q)));
+                out.extend(decrire_r2_de(panneau, &panneau.lignes_relues(rep, q), q));
             }
             "R1" => {
                 out.push(msg!("cotapi.r1.titre"));
-                let lignes = lignes_readback_de(modules, rep, q);
+                let lignes = panneau.lignes_relues(rep, q);
                 for (n, l) in lignes.iter().enumerate() {
-                    out.push(msg!("cotapi.r1.face", face = (n + 1).to_string(), codes = l));
+                    out.push(if panneau.une_face() {
+                        msg!("cotapi.r1.codes", codes = l)
+                    } else {
+                        msg!("cotapi.r1.face", face = (n + 1).to_string(), codes = l)
+                    });
                 }
                 if lignes.iter().any(|l| l.contains('2')) {
                     out.push(msg!("cotapi.r1.pas_controlee"));
                 }
                 let tout = |i: usize, c: char| lignes[i].chars().all(|x| x == c) && !lignes[i].is_empty();
                 if lignes.len() == 2 && tout(0, '0') && tout(1, '1') {
-                    out.push(if sierre { msg!("cotapi.r1.face2_absente") } else { msg!("cotapi.r1.face2_absente_panneau") });
+                    out.push(msg!("cotapi.r1.face2_absente_panneau"));
                 }
             }
             _ => out.push(msg!("cotapi.reponse", question = q, reponse = rep)),

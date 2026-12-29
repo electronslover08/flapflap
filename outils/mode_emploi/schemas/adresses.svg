@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190">
 <rect class="nuit" width="700" height="190" rx="4"/><rect x="232" y="8" width="30" height="54" style="fill:#1b1d22"/>
-<rect class="blanc" x="22" y="57" width="70" height="76"/><texte cle="voie" x="22" y="57" l="70" h="76" c="plaque c m"/>
+<g class="voie"><rect x="4" y="8" width="104" height="174"/><rect class="cadre" x="13.3" y="15.9" width="85.4" height="85.4" rx="4.8"/><text x="25.3" y="33.9" style="font-size:10.9px">Voie</text><text x="56" y="90.2" style="font-size:69px;text-anchor:middle">3</text></g>
 <volet c="nuit" x="112" y="8" l="58" h="54"/><texte cle="m_heure" x="112" y="11" l="58" h="15" c="clair petit c"/><texte cle="a_heure" x="112" y="26" l="58" h="20" c="clair gros fort c"/><texte cle="d_heure" x="112" y="45" l="58" h="15" c="clair petit c"/>
 <volet c="nuit" x="172" y="8" l="58" h="54"/><texte cle="m_minute" x="172" y="11" l="58" h="15" c="clair petit c"/><texte cle="a_minute" x="172" y="26" l="58" h="20" c="clair gros fort c"/><texte cle="d_minute" x="172" y="45" l="58" h="15" c="clair petit c"/>
 <volet c="nuit" x="264" y="8" l="136" h="54"/><texte cle="a_retard" x="274" y="8" l="58" h="54" c="clair enorme m"/><texte cle="m_retard" x="330" y="16" l="68" h="18" c="clair fort"/><texte cle="d_retard" x="330" y="35" l="68" h="18" c="clair petit"/>

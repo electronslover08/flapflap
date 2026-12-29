@@ -221,6 +221,9 @@ pub struct Panneau {
     pub voies: Option<Vec<String>>,
     /// Voie choisie.
     pub voie: Option<String>,
+    /// Mot de la plaque de voie (« Voie », « Gleis ») : celui de la gare, jamais
+    /// traduit. None : pas connu, la plaque reste sans mot.
+    pub mot_voie: Option<String>,
     pub variante: Option<String>,
     /// Triés par rang.
     pub modules: Vec<ModulePanneau>,
@@ -323,6 +326,10 @@ struct Gare {
     id_api: Option<u32>,
     panneaux: Vec<PanneauGare>,
     remarque: Option<String>,
+    /// Mot de la plaque de voie : « Gleis » dans les gares alémaniques, « Voie »
+    /// dans les gares romandes. Absent là où il n'est pas confirmé.
+    #[serde(default)]
+    mot_voie: Option<String>,
 }
 
 fn gares() -> &'static [Gare] {
@@ -335,6 +342,10 @@ fn gares() -> &'static [Gare] {
         let f: Fichier = serde_json::from_str(include_str!("../../../tables/gares.json")).expect("gares.json illisible");
         f.gares
     })
+}
+
+fn mot_voie(gare: &str) -> Option<String> {
+    gares().iter().find(|g| g.gare == gare)?.mot_voie.clone()
 }
 
 // ------------------------------------------------------------ construction
@@ -662,6 +673,7 @@ impl Panneau {
                 id_api: Some(c.id_api),
                 type_panneau: c.type_panneau,
                 voie: c.voies.first().cloned(),
+                mot_voie: Some(t.disposition.mot_voie.clone()),
                 voies: Some(c.voies),
                 variante: None,
                 modules,
@@ -770,6 +782,7 @@ impl Panneau {
         };
         let p = Panneau {
             id,
+            mot_voie: mot_voie(&gare),
             gare,
             id_api,
             type_panneau,
@@ -845,6 +858,7 @@ impl Panneau {
             type_panneau: p.type_panneau.clone(),
             voies: p.voies.clone(),
             voie: None,
+            mot_voie: g.mot_voie.clone(),
             variante: None,
             modules,
             bini: Vec::new(),
@@ -874,6 +888,12 @@ impl Panneau {
     /// fichier importé ne peut pas porter cet identifiant.
     pub fn est_sierre(&self) -> bool {
         self.id == SIERRE
+    }
+
+    /// Une seule face, constatée sur place. Les autres tableaux en ont peut-être
+    /// deux : leurs relectures sont montrées en entier.
+    pub fn une_face(&self) -> bool {
+        self.est_sierre()
     }
 
     pub fn module(&self, cle: &str) -> Option<&ModulePanneau> {
@@ -1031,6 +1051,17 @@ impl Panneau {
     /// Configuration R4 attendue : 4 = 40 palettes, 6 = 62.
     pub fn r4_attendu(&self) -> String {
         self.modules.iter().map(|m| if m.positions == 40 { '4' } else { '6' }).collect()
+    }
+
+    /// Lignes d'une relecture R1-R4 qui parlent de modules réels. À Sierre, la
+    /// première seulement : le contrôleur est resté réglé pour deux faces, la
+    /// deuxième ligne décrit 8 modules qui n'existent pas.
+    pub fn lignes_relues(&self, rep: &str, question: &str) -> Vec<String> {
+        let mut lignes = cotapi::lignes_readback_de(self.modules.len(), rep, question);
+        if self.une_face() {
+            lignes.truncate(1);
+        }
+        lignes
     }
 
     pub fn formater_reponses(&self, questions: &[String], reponses: &[String]) -> Vec<Message> {
@@ -1331,6 +1362,7 @@ pub struct PanneauVue {
     pub resume: ResumePanneau,
     pub nom: Message,
     pub voie: Option<String>,
+    pub mot_voie: Option<String>,
     pub ordre_prouve: bool,
     /// Ordre et nombre de palettes sûrs ou acceptés : sinon, l'interface demande
     /// l'accord avant le premier envoi, même si `ordre_prouve`.
@@ -1387,6 +1419,7 @@ impl Panneau {
             resume: ResumePanneau::de(self),
             nom: self.nom(),
             voie: self.voie.clone(),
+            mot_voie: self.mot_voie.clone(),
             ordre_prouve: self.ordre_prouve,
             ordre_confirme: self.ordre_sur() || ordre_confirme,
             cle_ordre: self.cle_ordre(),

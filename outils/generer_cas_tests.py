@@ -122,7 +122,9 @@ def cas_reponse_valide(r: random.Random) -> list:
         cas += [(q, q, None), (q, q + "@@", None), (q, "S9@", None), (q, "", None), (q, "@", None)]
     lignes = ["46466666", "4646666", "46466666\n46466666", "46466666\n4646", "46466667",
               "R446466666", "\n", "", "46466666\r\n46466666\r\n", "@@@@@@@@", "BDFH0246",
-              "46466666\n46466666\n46466666", "x" * 81, "0" * 80]
+              "46466666\n46466666\n46466666", "x" * 81, "0" * 80,
+              # deuxième ligne : seule sa longueur compte
+              "00000000\n\x01zz`~{}|", "O\"     }\n\x01\x02      "]
     for q in ("R1", "R2", "R3", "R4"):
         for rep in lignes + ["00000000", "01010101", "0000000\n00000000", "00000002",
                              "O\"      ;", "O\"     ;", "ABC`EFGH", "ABCDEFG\x7f", "R2ABCDEFGH",
@@ -180,6 +182,11 @@ def cas_formater(r: random.Random) -> list:
         (["S0"], ["@"]),
         (["R4"], ["46466666\n46466666\n"]),
         (["R4"], ["9646666X"]),
+        # vrai tableau, 24.12.2026 ; puis palette 29 rendue autrement, module pas relu
+        (["S0", "R1", "R2", "R3"], ["S0H", "00000000\n11111111", "U]&*:+2.\n````````",
+                                    "U]&*:+2.\n        "]),
+        (["R1", "R2", "R3"], ["22222222\n22222222", "!A }`   ", "!A }`   "]),
+        (["R2"], ["````````\n````````"]),
     ]
     for _ in range(80):
         qs = r.sample(TOUTES, r.randint(1, len(TOUTES)))

@@ -27,8 +27,12 @@ pub struct Cotapi {
     pub recus: Vec<Vec<u8>>,
     pub breaks: u32,
     /// Réponses du vrai tableau de Sierre, relevées le 24.12.2026 : contrôleur
-    /// à 2 faces dont la 2e n'a aucun module, code Z rendu &.
+    /// à 2 faces dont la 2e n'a aucun module, code Z rendu & (constaté sur les
+    /// modules à 40 palettes seulement).
     pub comme_sierre: bool,
+    /// Code rendu par R2 et R3 pour la palette 29 des modules à 62 palettes, à la
+    /// place de « > ». Le vrai n'est pas connu : `None`, le code envoyé.
+    pub code_29: Option<char>,
     /// Un affichage a été reçu depuis la mise sous tension.
     affichage_recu: bool,
     /// Configuration des modules, telle que R4 la rend (un code par module).
@@ -58,6 +62,7 @@ impl Cotapi {
             recus: Vec::new(),
             breaks: 0,
             comme_sierre: false,
+            code_29: None,
             affichage_recu: false,
             memoire: vec![vec![b' '; r4.len()]; faces],
             r4,
@@ -82,6 +87,16 @@ impl Cotapi {
     /// Codes mémorisés, une ligne par face.
     pub fn affiche(&self) -> Vec<String> {
         self.memoire.iter().map(|l| String::from_utf8_lossy(l).into_owned()).collect()
+    }
+
+    /// Codes mémorisés, tels que R2 et R3 les rendent.
+    fn rendus(&self) -> Vec<String> {
+        let rendre = |(positions, c): (char, char)| match (positions, c) {
+            ('4', 'Z') if self.comme_sierre => '&',
+            ('6', '>') => self.code_29.unwrap_or(c),
+            _ => c,
+        };
+        self.affiche().iter().map(|l| self.r4.chars().zip(l.chars()).map(rendre).collect()).collect()
     }
 
     pub fn definir_affichage(&mut self, lignes: &[&str]) {
@@ -146,7 +161,7 @@ impl Cotapi {
         if !self.comme_sierre {
             return None;
         }
-        let face1 = self.affiche().swap_remove(0).replace('Z', "&");
+        let face1 = self.rendus().swap_remove(0);
         Some(match (q, self.affichage_recu) {
             (b"R1", false) => "22222222\n22222222\n".into(),
             (b"R1", true) => "00000000\n11111111\n".into(),
@@ -175,7 +190,7 @@ impl Cotapi {
                 b"S1" | b"S2" | b"S3" => reps.push(format!("{}@", String::from_utf8_lossy(x))),
                 b"S4" => reps.push("S4A".into()),
                 b"R4" => reps.push(vec![self.r4.as_str(); self.memoire.len()].join("\n")),
-                b"R2" | b"R3" => reps.push(self.affiche().join("\n")),
+                b"R2" | b"R3" => reps.push(self.rendus().join("\n")),
                 b"R1" => reps.push(vec!["0".repeat(self.largeur()); self.memoire.len()].join("\n")),
                 _ => {}
             }

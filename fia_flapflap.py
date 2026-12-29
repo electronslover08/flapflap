@@ -89,8 +89,8 @@ NEUTRE = " "  # position sans texte (dernière palette)
 # Codes rendus par R2 et R3 autrement qu'envoyés, modules de 40 : « Z » revient
 # « & » (vrai tableau, 24.12.2026) ; « [ » a aussi le code « ' » (3024-536C).
 CODES_40_RELUS = {"&": 25, "'": 26}
-# R2 rend ce caractère pour un module que le contrôleur ne trouve pas : à
-# Sierre, toute la face 2 (vrai tableau, 24.12.2026).
+# R2 rend ce caractère pour un module que le contrôleur n'a pas relu (vrai
+# tableau, 24.12.2026).
 NON_RELU = "`"
 
 
@@ -470,6 +470,12 @@ def decoder_s0(c: str) -> List[str]:
     return msgs or ["OK"]
 
 
+def sans_ad(c: str) -> str:
+    """S0 de Sierre sans le bit AD : le contrôleur cherche 8 modules qui n'existent
+    pas, AD est toujours levé. R1 dit la même chose module par module."""
+    return chr(ord(c) & ~0x08)
+
+
 def decoder_s1(c: str) -> List[str]:
     b = _bits(c)
     msgs = []
@@ -534,15 +540,23 @@ def lignes_readback(rep: str, question: str) -> List[str]:
     return lignes
 
 
-def decrire_r2(lignes: List[str]) -> List[str]:
+def ligne_relue(rep: str, question: str) -> str:
+    """Relecture R1-R4 du tableau de Sierre : la première ligne. Le contrôleur est
+    resté réglé pour deux faces : la deuxième ligne parle de modules qui n'existent
+    pas, rien ne la lit."""
+    return (lignes_readback(rep, question) or [""])[0]
+
+
+def decrire_r2(lignes: List[str], question: str = "R2") -> List[str]:
+    """Codes R2 ou R3 module par module (première ligne : voir `ligne_relue`)."""
     out = []
-    for n, ligne in enumerate(lignes, 1):
-        out.append(f"  Face {n} : codes « {ligne} »")
+    for ligne in lignes[:1]:
+        out.append(f"    codes « {ligne} »")
         if ligne and set(ligne) == {ABSENT}:
             out.append("    (modules déclarés absents)")
             continue
         if ligne and set(ligne) == {NON_RELU}:
-            out.append("    (aucun module sur cette face)")
+            out.append("    (aucun module relu)")
             continue
         if len(ligne) != len(CHAMPS):
             out.append(f"    (longueur {len(ligne)}, {len(CHAMPS)} attendue : "
@@ -550,7 +564,12 @@ def decrire_r2(lignes: List[str]) -> List[str]:
             continue
         for champ, code in zip(CHAMPS, ligne):
             pos = position_depuis_code(champ.positions, code)
-            txt = texte_position(champ, pos) if pos is not None else "code inconnu"
+            if pos is not None:
+                txt = texte_position(champ, pos)
+            elif code == NON_RELU and question == "R2":
+                txt = "module pas relu par le contrôleur"
+            else:
+                txt = "code inconnu"
             out.append(f"    {champ.libelle:<12} '{code}' -> pos {pos} : {txt}")
     return out
 
@@ -586,9 +605,10 @@ def lister_ports() -> List[Tuple[str, str]]:
 def reponse_valide(question: str, rep: str, longueur: Optional[int] = None) -> bool:
     """Contrôle de forme d'une réponse (doc. 0100.054.03 §3.2.3) :
     S0..S4 -> « Sx? » avec ? entre '@' et '_' ;
-    R1..R4 -> 1 ou 2 lignes (faces) de même longueur (= `longueur` si connue),
-              R1 en 0/1/2, R4 en 0 2 4 6 8 @ B D F H, R2/R3 en codes 0x20-0x5F
-              (et « ` » dans R2 : module non trouvé) ;
+    R1..R4 -> 1 ou 2 lignes de même longueur (= `longueur` si connue) : un octet
+              perdu se voit ainsi sur les deux ; première ligne : R1 en 0/1/2, R4
+              en 0 2 4 6 8 @ B D F H, R2/R3 en caractères imprimables 0x20-0x7E
+              (le contrôleur ne rend pas toujours le code envoyé) ;
     N0     -> « Nxxx »."""
     if question[0] == "S":
         return (len(rep) == 3 and rep.startswith(question)
@@ -601,14 +621,9 @@ def reponse_valide(question: str, rep: str, longueur: Optional[int] = None) -> b
         if not 1 <= n <= 80 or any(len(l) != n for l in lignes):
             return False
         permis = {"R1": "012", "R4": "02468@BDFH"}.get(question)
-        for l in lignes:
-            if permis is not None:
-                if set(l) - set(permis):
-                    return False
-            elif any(not 0x20 <= ord(c) <= 0x5F and not (question == "R2" and c == NON_RELU)
-                     for c in l):
-                return False
-        return True
+        if permis is not None:
+            return not set(lignes[0]) - set(permis)
+        return all(0x20 <= ord(c) <= 0x7E for c in lignes[0])
     if question == "N0":
         return len(rep) == 4 and rep.startswith("N")
     return bool(rep)
@@ -846,36 +861,28 @@ def formater_reponses(questions: List[str], reponses: List[str]) -> List[str]:
             if not c:
                 out.append(f"  {q} : réponse vide « {rep} »")
                 continue
-            out.append(f"  {q} = '{c}' : " + " ; ".join(DECODEURS[q](c)))
+            lu = sans_ad(c) if q == "S0" else c
+            out.append(f"  {q} = '{c}' : " + " ; ".join(DECODEURS[q](lu)))
         elif q == "R4":
-            lignes = lignes_readback(rep, q)
+            ligne = ligne_relue(rep, q)
+            det = ", ".join(R4_SIGNIF.get(ch, f"?{ch}") for ch in ligne)
             out.append("  R4 (configuration des modules) :")
-            for n, l in enumerate(lignes, 1):
-                det = ", ".join(R4_SIGNIF.get(ch, f"?{ch}") for ch in l)
-                out.append(f"    Face {n} : « {l} »  ({det})")
-            if lignes and lignes[0] != CONFIG_R4_ATTENDUE:
+            out.append(f"    « {ligne} »  ({det})")
+            if ligne != CONFIG_R4_ATTENDUE:
                 out.append(f"    ! attendu pour Sierre P5v(3) : « {CONFIG_R4_ATTENDUE} » "
                            f"(H, Min, Retard, Catég., Via1, Rem., Via2, Dest.)")
-            if len(lignes) >= 2:
-                out.append("    -> contrôleur configuré pour 2 faces ; le tableau de Sierre "
-                           "n'en a qu'une : seule la face 1 est envoyée.")
-            elif len(lignes) == 1:
-                out.append("    -> contrôleur configuré pour 1 face.")
         elif q == "R2":
             out.append("  R2 (palettes réellement affichées) :")
-            out.extend(decrire_r2(lignes_readback(rep, q)))
+            out.extend(decrire_r2([ligne_relue(rep, q)], q))
         elif q == "R3":
             out.append("  R3 (codes reçus du PC et mémorisés) :")
-            out.extend(decrire_r2(lignes_readback(rep, q)))
+            out.extend(decrire_r2([ligne_relue(rep, q)], q))
         elif q == "R1":
-            lignes = lignes_readback(rep, q)
+            ligne = ligne_relue(rep, q)
             out.append("  R1 (0 = palette OK, 1 = mal positionnée) :")
-            for n, l in enumerate(lignes, 1):
-                out.append(f"    Face {n} : « {l} »")
-            if any("2" in l for l in lignes):
+            out.append(f"    « {ligne} »")
+            if "2" in ligne:
                 out.append("    2 = pas encore contrôlée (aucun affichage depuis la mise sous tension).")
-            if len(lignes) == 2 and set(lignes[0]) == {"0"} and set(lignes[1]) == {"1"}:
-                out.append("    -> face 1 juste ; la face 2 n'existe pas à Sierre, son erreur est normale.")
         else:
             out.append(f"  {q} : « {rep} »")
     return out

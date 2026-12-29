@@ -10,7 +10,7 @@
 <tr><td>{{ui:cotapi.alerte.parite}}</td><td>The format does not match.</td><td>{{ui:entete.parametres}} &gt; {{ui:parametres.connexion}}, <b>{{ui:verifie.revenir}}</b>.</td></tr>
 <tr><td>{{ui:cotapi.alerte.trame}}</td><td>The speed does not match.</td><td>Same as above. With an RS232 cable, wires A and B do not exist: ignore this point.</td></tr>
 <tr><td>{{ui:cotapi.alerte.transmission}}</td><td>A message arrived damaged.</td><td>Same as above. If the alert comes back from time to time, check the cable.</td></tr>
-<tr><td>{{ui:cotapi.s0.ad}}</td><td>In Sierre, the controller looks for a second face that does not exist.</td><td>Look at R1 in the log. Face 1 all at 0: nothing to do. A 1 on face 1: [[panne-module]].</td></tr>
+<tr><td>{{ui:cotapi.s0.ad}}</td><td>Only outside Sierre. A flap is not in place, or the controller looks for a second face that the board does not have.</td><td>Look at R1 in the log. Face 1 all at 0: nothing to do. A 1 on face 1: [[panne-module]].</td></tr>
 <tr><td>{{ui:cotapi.s0.to}}</td><td>The PC was silent for too long.</td><td>Send the display again, and keep it ([[apres.maintien]]).</td></tr></table>
 
 <h2 id="affichage">Sending and readback</h2>

@@ -35,6 +35,7 @@ sans fenêtre ni WebView, en quelques secondes.
 |---|---|---|
 | `tables` | Lecture de `app/tables/flapflap.json` (une fois) | constantes de fia_flapflap.py / fia_gui.py |
 | `cotapi` | Trames `SOH DC2 adr STX ERP codes EOT` et `DC3` questions, analyse, `reponse_valide`, décodeurs S0-S4, R1-R4, alertes | fia_flapflap.py |
+| `codes_relus` | Codes que le contrôleur rend autrement que l'application ne les envoie (palette 29 de la catégorie, à Sierre) : appris de R3 après un envoi, traduits dans R2 et R3. Rien n'est appris au moindre doute | — |
 | `panneau` | Un tableau : modules, ordre, positions, palettes, BINI, zones colorées. `sierre()` (tables), `generique()` (gare et type sans textes), `importer()` (fichier JSON contrôlé, écrit de façon atomique) ; gares et types d'après `app/tables/gares.json` | — |
 | `horaire` | « Comme en gare » : adresse des requêtes, lecture tolérante des réponses de transport.opendata.ch, choix du train, traduction en positions de palettes, terminus et BINI, prochaine requête. Aucun accès au réseau : données et heure lui sont données | — |
 | `json_strict` | Lecture JSON qui refuse une clé écrite deux fois (préférences, tableaux) | — |
@@ -104,7 +105,7 @@ série ni aux fichiers.
 **Afficher un départ.** Sélecteur → `App.composer()` → commande `composer`
 (trame lisible + hexa calculées en Rust, aucune copie du protocole en TS) →
 « Envoyer » → commande `afficher` → `Service::executer` → fil série :
-questions éventuelles (relecture), `Liaison::envoyer`, vérification R1/R2 →
+questions éventuelles (relecture), `Liaison::envoyer`, vérification R1/R2/R3 →
 événements `journal`, `alertes`, `relu` → barre d'état, journal, tableau relu
 relu. Le résultat de la commande arrive à la fin de l'opération.
 

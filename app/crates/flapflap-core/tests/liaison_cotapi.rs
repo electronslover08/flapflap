@@ -137,7 +137,7 @@ fn infos_en_relecture() {
     assert!(txt.contains("Lausanne"));
     assert!(txt.contains("pos 14 : 14."));
     assert!(txt.contains("pos 1 : 32"));
-    assert!(txt.contains("2 faces"));
+    assert!(!txt.contains("face"), "{txt}");
     assert_eq!(r.adresse.as_deref(), Some("010"));
 }
 

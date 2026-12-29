@@ -25,17 +25,20 @@ describe("Sierre, inchangé", () => {
     expect({ ...vueSierre(), cle_ordre: null }).toMatchObject({ ...(sierre as object), cle_ordre: null });
   });
 
-  it("dessin identique à celui de la 0.7.0, au dixième de pixel (empreinte)", async () => {
-    // empreinte calculée avec le rendu de la 0.7.0, avant sa réécriture
+  it("dessin identique à celui de la 0.7.0, plaque de voie à part (empreinte)", async () => {
+    // empreinte calculée avec le rendu de la 0.8.2, resté celui de la 0.7.0, sans
+    // les ordres entre le boîtier et la séparation : la plaque a été redessinée
+    // d'après la vraie (rendu.test.ts)
     let tout = "";
     for (const [w, h] of [[900, 260], [1050, 259], [487, 120]] as const) {
       for (let k = -1; k <= 61; k++) {
         const pos = CHAMPS.map((c, i) => (k === 61 && i === 2 ? null : k < 0 ? -1 : (k + i) % c.positions));
-        tout += JSON.stringify(planTableau(factice, w, h, pos));
+        const ordres = planTableau(factice, w, h, pos);
+        tout += JSON.stringify([ordres[0], ...ordres.slice(ordres.findIndex((o) => o.type === "ligne"))]);
       }
     }
     const octets = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tout)));
-    expect([...octets].map((b) => b.toString(16).padStart(2, "0")).join("")).toBe("8d5157b176b00b1ec9b9f58f83de9e732033e25266bda11feee79d0edb7d81da");
+    expect([...octets].map((b) => b.toString(16).padStart(2, "0")).join("")).toBe("04b42afb9b51311a3f94826e5436b00ddfc9d33ec154878937f43f23141d2d93");
   });
 });
 

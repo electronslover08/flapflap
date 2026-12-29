@@ -80,8 +80,9 @@ PC ──USB──► adaptateur USB-série ──RS232 (DB25)──► COTAP-I 
 - **Le tableau passe au bleu après 8 minutes** sans dialogue. Ce délai est dans le
   contrôleur : il faut renvoyer l'affichage ou l'interroger, donc laisser
   l'application ouverte.
-- **Alerte « AD » permanente.** Notre contrôleur est réglé pour deux faces et
-  cherche celle qui n'existe pas. Sans gravité.
+- **Bit « AD » permanent.** Notre contrôleur est réglé pour deux faces et
+  cherche celle qui n'existe pas. Sans gravité : pour Sierre, FlapFlap ne lit que
+  la première ligne des réponses et ne le signale plus.
 - **Un moteur vibre après un changement de carte.** La carte d'occasion garde le
   type, l'adresse et le zéro de son ancien module. Remettre le type et
   l'adresse, puis calibrer.

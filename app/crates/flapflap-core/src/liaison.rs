@@ -48,6 +48,8 @@ pub struct Liaison {
     pub timeout: Duration,
     /// Nombre de modules du tableau : longueur attendue des relectures R1-R4.
     pub modules: usize,
+    /// La deuxième ligne des relectures n'est pas lue (`Panneau::une_face`).
+    pub une_face: bool,
     verbeux: Arc<AtomicBool>,
     journal: Journal,
     rts: PiloteRts,
@@ -67,7 +69,7 @@ impl Liaison {
         let rts = PiloteRts::installer(&mut *port, rts_emission, FIFO_EMISSION, detail);
         horloge.attendre(APRES_OUVERTURE);
         port.vider_entree()?;
-        Ok(Liaison { port, horloge, timeout, modules: NB_MODULES, verbeux, journal, rts })
+        Ok(Liaison { port, horloge, timeout, modules: NB_MODULES, une_face: true, verbeux, journal, rts })
     }
 
     pub fn nom_port(&self) -> String {
@@ -203,7 +205,7 @@ impl Liaison {
                 repondu = repondu || !brut.is_empty();
                 let (a, r) = analyser_reponse(&brut);
                 let candidat = r.into_iter().next().unwrap_or_default();
-                if reponse_valide_de(self.modules, q, &candidat, longueur_r) {
+                if reponse_valide_de(self.modules, self.une_face, q, &candidat, longueur_r) {
                     let n = if relecture { lignes_readback_de(self.modules, &candidat, q)[0].chars().count() } else { 0 };
                     // longueur des lignes encore inconnue et différente du nombre
                     // de modules : acceptée seulement si relue à l'identique

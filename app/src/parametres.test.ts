@@ -28,8 +28,8 @@ describe("schéma des préférences", () => {
   it("chaque réglage a son libellé, son aide et le nom de ses valeurs", () => {
     const manquantes: string[] = [];
     for (const d of DEFINITIONS) {
-      // jeux et accent : réglés dans la section Apparence (contrôles dédiés)
-      if (["jeu", "accent", "jeux"].includes(d.type) || d.cle === "apparence.accent_barre_titre" || d.etat) continue;
+      // jeux et accent (section Apparence), mot des plaques de voie (à côté de la voie) : contrôles dédiés
+      if (["jeu", "accent", "jeux", "mots_voie"].includes(d.type) || d.cle === "apparence.accent_barre_titre" || d.etat) continue;
       for (const k of [`reglage.${d.cle}`, `reglage.${d.cle}.aide`]) if (!(k in textes)) manquantes.push(k);
       // langues : nommées dans leur propre langue (langue.nom de chaque dictionnaire)
       if (d.type === "choix" && d.cle !== "general.langue") {

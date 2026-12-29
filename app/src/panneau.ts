@@ -27,6 +27,14 @@ function nombre(texte: string): number | null {
   return x ? Number(x[1]) : null;
 }
 
+/** Mots de la plaque de voie choisis à la main, par gare (préférence
+ *  `panneau.mots_voie`) ; "" : sans mot. */
+let motsChoisis: Readonly<Record<string, string>> = {};
+
+export function definirMotsVoie(mots: Readonly<Record<string, string>>): void {
+  motsChoisis = mots;
+}
+
 export class Panneau {
   private readonly parCle: ReadonlyMap<string, ModuleVue>;
   private readonly listes = new Map<string, readonly Entree[]>();
@@ -44,6 +52,16 @@ export class Panneau {
 
   get estSierre(): boolean {
     return this.vue.id === ID_SIERRE;
+  }
+
+  /** Mot de la plaque choisi à la main ; null : celui de la gare. */
+  get motChoisi(): string | null {
+    return motsChoisis[this.vue.gare] ?? null;
+  }
+
+  /** Mot dessiné sur la plaque de voie ; null : aucun. */
+  get motVoie(): string | null {
+    return (this.motChoisi ?? this.vue.mot_voie) || null;
   }
 
   module(cle: string): ModuleVue {

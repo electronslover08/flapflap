@@ -50,6 +50,12 @@ describe("validation avant l'envoi", () => {
     for (const v of ["BINI", "rouge", 1, null]) expect(accepte("affichage.veille", v), String(v)).toBe(false);
   });
 
+  it("mot des plaques de voie : par gare, dans la liste fermée ; mêmes refus que le Rust", () => {
+    const d = definition("panneau.mots_voie") ?? DEFINITIONS[0]!;
+    for (const v of [{}, { "Biel/Bienne": "Gleis/Voie", Valbourg: "" }]) expect(valide(d, v), JSON.stringify(v)).toBe(true);
+    for (const v of [["Voie"], { Valbourg: "Quai" }, { Valbourg: null }, { " ": "Voie" }, { ["V".repeat(61)]: "Voie" }, null]) expect(valide(d, v), JSON.stringify(v)).toBe(false);
+  });
+
   it("une valeur invalide est refusée et rien n'est enregistré", async () => {
     vi.useFakeTimers();
     const envoi = vi.fn(() => Promise.resolve());

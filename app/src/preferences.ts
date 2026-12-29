@@ -88,6 +88,11 @@ export function valide(d: DefReglage, v: unknown): boolean {
       const o = objet(v);
       return o !== null && Object.keys(o).length <= (d.max ?? Infinity) && Object.entries(o).every(([id, c]) => idPanneau(id) && obsoletesValides(c));
     }
+    // mot de la plaque de voie choisi à la main : { gare: mot }, "" : sans mot
+    case "mots_voie": {
+      const o = objet(v);
+      return o !== null && Object.keys(o).length <= (d.max ?? Infinity) && Object.entries(o).every(([gare, mot]) => texteCourt(gare, 60) && (d.valeurs ?? []).includes(mot as string));
+    }
     // dispositions acceptées : `cle_ordre` des tableaux
     case "cles_ordre":
       return Array.isArray(v) && v.length <= (d.max ?? Infinity) && v.every(cleOrdre) && new Set(v).size === v.length;

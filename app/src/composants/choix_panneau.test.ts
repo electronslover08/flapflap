@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resume, vueSansTextes, vueValbourg } from "../../donnees-test/fictifs";
 import { definirLangue, m } from "../i18n";
-import { changerPanneau, vueSierre } from "../panneau";
+import { changerPanneau, definirMotsVoie, vueSierre } from "../panneau";
 import type { ChoixPanneau, ImportCatalogue, ListePanneaux, PanneauVue } from "../types";
 import { ChoixTableau, type ContexteChoix } from "./choix_panneau";
 
@@ -30,6 +30,11 @@ const choisir = vi.fn((c: ChoixPanneau) => {
   return Promise.resolve();
 });
 const apercu = vi.fn((c: ChoixPanneau) => Promise.resolve(vue(c)));
+let mots: Record<string, string> = {};
+const choisirMot = vi.fn((gare: string, mot: string | null) => {
+  mots = Object.fromEntries(Object.entries({ ...mots, [gare]: mot }).filter((x): x is [string, string] => x[1] !== null));
+  definirMotsVoie(mots);
+});
 
 function vue(c: ChoixPanneau): PanneauVue {
   if (c.id === "sierre-voie-3") return vueSierre();
@@ -44,6 +49,7 @@ async function creer(liste = LISTE, sur: Partial<ContexteChoix> = {}): Promise<C
     apercu,
     importer: () => Promise.resolve(importe),
     choisir,
+    choisirMot,
     connecte: () => connecte,
     occupe: () => false,
     adresse: () => "020",
@@ -70,6 +76,8 @@ beforeEach(() => {
   importe = null;
   choisir.mockClear();
   apercu.mockClear();
+  choisirMot.mockClear();
+  definirMotsVoie((mots = {}));
 });
 afterEach(() => void changerPanneau(vueSierre()));
 
@@ -147,6 +155,46 @@ describe("choix du tableau", () => {
     c.btChoisir.click();
     await calme();
     expect(choisir).toHaveBeenCalledWith({ id: "epervieres", gare: "Épervières", voie: "7", type: "P3v(2)", textes: false });
+  });
+
+  it("mot de la plaque : automatique, ou choisi pour toute la gare, même connecté et sans changer de tableau", async () => {
+    connecte = true;
+    const c = await creer();
+    const liste = () => c.element.querySelector<HTMLSelectElement>('select[id$="-mot"]');
+    const lignes = () => [...(liste()?.options ?? [])].map((o) => (o.textContent ?? "").replace(/\s/g, " "));
+    const prendre = (mot: string) => {
+      const l = liste();
+      if (!l) throw new Error("liste des mots absente");
+      l.value = mot;
+      l.dispatchEvent(new Event("change"));
+    };
+    // Sierre : « Voie » est l'automatique, il ne se propose pas deux fois
+    expect(lignes()).toEqual(["Automatique : Voie", "Gleis", "Binario", "Gleis/Voie", "Aucun"]);
+    prendre("");
+    expect(choisirMot).toHaveBeenLastCalledWith("Sierre/Siders", "");
+    expect(liste()?.value).toBe("");
+    // gare sans mot connu : « Aucun » est l'automatique
+    await chercher(c, "epervieres");
+    expect(lignes()).toEqual(["Automatique : aucun", "Voie", "Gleis", "Binario", "Gleis/Voie"]);
+    prendre("Binario");
+    expect(mots).toEqual({ "Sierre/Siders": "", Épervières: "Binario" });
+    await chercher(c, "montclair");
+    await chercher(c, "epervieres");
+    expect(liste()?.value).toBe("Binario");
+    liste()!.selectedIndex = 0;
+    liste()?.dispatchEvent(new Event("change"));
+    expect(choisirMot).toHaveBeenLastCalledWith("Épervières", null);
+    // remis à l'automatique ailleurs (annulé, réinitialisé) : la liste suit
+    prendre("Gleis");
+    definirMotsVoie((mots = {}));
+    c.motChange();
+    expect(liste()?.selectedIndex).toBe(0);
+    expect(choisir).not.toHaveBeenCalled();
+  });
+
+  it("mot de la plaque : rien à choisir pour un tableau sans plaque", async () => {
+    const c = await creer(LISTE, { apercu: (x) => Promise.resolve({ ...vue(x), sans_plaque: true }) });
+    expect(c.element.querySelector('select[id$="-mot"]')).toBeNull();
   });
 
   it("type non pris en charge : visible, avec la raison, impossible à choisir", async () => {

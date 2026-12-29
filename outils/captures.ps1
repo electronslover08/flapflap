@@ -53,7 +53,7 @@ $TousLesScenarios = @("affichage", "journal", "relecture", "relecture-attente", 
     "apropos", "maj-question", "maj-disponible", "maj-telechargement", "parametres-maj", "avance-simulateur", "licences", "assistant-accueil", "assistant-panneau", "assistant-securite", "assistant-connexion", "assistant-test", "assistant-alerte", "assistant-silence", "assistant-fin",
     "bini", "bini-obsolete", "comme-en-gare", "gare-a-l-heure", "gare-retard", "gare-supprime", "gare-change-de-voie", "gare-terminus",
     "gare-aucun-train", "gare-hors-ligne", "gare-horloge", "gare-hors-ligne-horloge", "gare-apercu", "duree-affichage", "duree-au-tableau", "veille-tableau", "parametres-veille", "obsoletes-afficher", "obsoletes-signaler", "obsoletes-cacher", "obsoletes-montrees",
-    "obsoletes-perso", "obsoletes-retablir", "panneau-choix", "panneau-plusieurs", "panneau-refuse", "panneau-importe", "panneau-introuvable",
+    "obsoletes-perso", "obsoletes-retablir", "panneau-choix", "panneau-plusieurs", "panneau-mot", "panneau-refuse", "panneau-importe", "panneau-introuvable",
     "valbourg", "valbourg-ordre", "valbourg-liste", "valbourg-modules",
     "tableau-p5v-3", "tableau-pf5v-3", "tableau-p5v-2", "tableau-p5-3", "tableau-p5-2", "tableau-p4v-3", "tableau-pf4-3-v", "tableau-p4v-2",
     "tableau-pf4-2-v", "tableau-p4v-4", "tableau-p4-3", "tableau-p3v-2", "tableau-p3v-2-double", "tableau-p3-2", "tableau-p3ev-3",
@@ -183,7 +183,7 @@ function Capturer([string]$scenario, [string]$theme, [string]$taille, [string]$j
         for ($i = 0; $i -lt 240; $i++) {
             Start-Sleep -Milliseconds 250
             if (Test-Path $temoinFichier) {
-                try { if ((Get-Content -Raw -Encoding utf8 $temoinFichier | ConvertFrom-Json).pret) { break } } catch {}
+                try { $t = Get-Content -Raw -Encoding utf8 $temoinFichier | ConvertFrom-Json; if ($t.pret -or $t.erreur) { break } } catch {}
             }
         }
         Start-Sleep -Seconds $Attente
@@ -258,6 +258,7 @@ try {
                                     continue
                                 }
                                 if (-not $temoin) { $anomalies.Add("$nom : pas de témoin"); break }
+                                if ($temoin.erreur) { $anomalies.Add("$nom : $($temoin.erreur)"); break }
                                 if ($temoin.calque -eq $temoin.attendu) { break }
                                 Write-Host "  état inattendu (calque $($temoin.calque), attendu $($temoin.attendu)) : nouvel essai"
                                 if ($essai -eq 3) { $anomalies.Add("$nom : calque $($temoin.calque) au lieu de $($temoin.attendu)") }

@@ -38,6 +38,11 @@ textes changés : `aide.affichage.texte`, `affichage.maintenant`, `affichage.eff
 
 **Ajoutée en 0.8.2, traduite par Claude, jamais relue** : `gare.retard_court`.
 
+**Ajoutées en 0.8.3, traduites par Claude, jamais relues** : `panneau.mot*`, `info.panneau.mot`,
+`service.code_appris`, `service.code_contredit`, `cotapi.r1.codes`, `cotapi.r2.codes`, `cotapi.r2.aucun_relu`, `cotapi.r4.codes`,
+`cotapi.module_non_relu` ;
+textes changés : `parametres.annule`, `parametres.confirmer.message`, `info.param.annuler`, `info.param.section_panneau`.
+
 **À relire en premier** : la consigne « ne coupe pas le courant » (`reparer.confirmer.message`,
 `programmer.confirmer.message`), refaite en allemand, en italien et en anglais le 28.12.2026. En allemand, 25 autres textes
 ont changé ce jour-là : tutoiement, « Anzeiger » pour le tableau, « Blatt » dans les phrases, « Einrichtungsassistent ».

@@ -1017,9 +1017,29 @@ describe("Paramètres : ce que chaque bouton change vraiment", () => {
     for (const mot of ["adresse", "liaison", "délai", "Maintenir l'affichage"]) expect(b?.title).toContain(mot);
   });
 
-  it("« Réinitialiser la section » dans Gare et tableau : seulement « BINI automatique »", async () => {
+  it("mot de la plaque choisi, connecté : gardé pour la gare, rien d'envoyé ; « Annuler les modifications » le retire", async () => {
+    const app = await lancer();
+    tauri.changerEtat({ connecte: true, cible: "tableau", port: "COM3" });
+    app.ouvrirParametres("panneau");
+    await calme();
+    const avant = tauri.appels.length;
+    const liste = app.choixTableau.element.querySelector<HTMLSelectElement>('select[id$="-mot"]');
+    if (!liste) throw new Error("liste des mots absente");
+    liste.value = "Gleis/Voie";
+    liste.dispatchEvent(new Event("change"));
+    expect(app.prefs.get("panneau.mots_voie")).toEqual({ "Sierre/Siders": "Gleis/Voie" });
+    expect(panneau().motVoie).toBe("Gleis/Voie");
+    await calme();
+    expect(tauri.appels.slice(avant).map((a) => a.cmd)).toEqual([]);
+    bouton("Annuler les modifications")?.click();
+    expect(app.prefs.get("panneau.mots_voie")).toEqual({});
+    expect([panneau().motVoie, liste.selectedIndex]).toEqual(["Voie", 0]);
+  });
+
+  it("« Réinitialiser la section » dans Gare et tableau : « BINI automatique » et le mot des plaques", async () => {
     const app = await lancer();
     app.prefs.set("gare.bini_terminus", false);
+    app.prefs.set("panneau.mots_voie", { "Sierre/Siders": "Gleis" });
     app.ouvrirParametres("panneau");
     const b = bouton("Réinitialiser la section");
     expect(b?.title).toContain("BINI automatique au terminus");
@@ -1027,6 +1047,7 @@ describe("Paramètres : ce que chaque bouton change vraiment", () => {
     b?.click();
     await calme();
     expect(app.prefs.get("gare.bini_terminus")).toBe(true);
+    expect(panneau().motVoie).toBe("Voie");
     expect(tauri.recues("choisir_panneau")).toEqual([]);
     app.ouvrirParametres("general");
     expect(bouton("Réinitialiser la section")?.title).not.toContain("BINI");

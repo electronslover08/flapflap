@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TYPES_DESSINES, vueSansTextes } from "../../donnees-test/fictifs";
-import { Panneau, vueSierre } from "../panneau";
+import { Panneau, definirMotsVoie, vueSierre } from "../panneau";
 import { tables, positionMinute, textePosition, largeurPalette, POSITION_ABSENTE, CHAMPS } from "../tables";
 import { ajuster, couperEnDeux, police, type Mesureur } from "./ajuster";
 import type { PanneauVue } from "../types";
@@ -183,6 +183,20 @@ describe("plaque de voie (cotes mesurées à Sierre)", () => {
     expect(plaque({ voie: null }).textes.map((o) => o.texte)).toEqual(["Voie"]);
     expect(plaque({ voie: null, mot_voie: null }).textes).toEqual([]);
     expect(plaque({ mot_voie: "Gleis" }).textes[0]?.texte).toBe("Gleis");
+  });
+
+  it("mot choisi à la main : devant celui de la gare, pour cette gare seulement ; vide : aucun mot", () => {
+    const mots = (sur: Partial<PanneauVue> = {}) => plaque(sur).textes.map((o) => o.texte);
+    try {
+      definirMotsVoie({ "Sierre/Siders": "Gleis/Voie", Valbourg: "Binario" });
+      expect(mots()).toEqual(["Gleis/Voie", "3"]);
+      expect(mots({ gare: "Valbourg", mot_voie: null })).toEqual(["Binario", "3"]);
+      expect(mots({ gare: "Hautepierre", mot_voie: "Gleis" })).toEqual(["Gleis", "3"]);
+      definirMotsVoie({ "Sierre/Siders": "" });
+      expect(mots()).toEqual(["3"]);
+    } finally {
+      definirMotsVoie({});
+    }
   });
 
   it("tient dans la hauteur des modules de chaque type", () => {

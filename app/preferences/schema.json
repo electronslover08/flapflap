@@ -11,6 +11,7 @@
     { "cle": "panneau.compositions", "section": "panneau", "type": "compositions", "max": 300, "defaut": {}, "etat": true },
     { "cle": "panneau.ordres_confirmes", "section": "panneau", "type": "cles_ordre", "max": 300, "defaut": [], "etat": true },
     { "cle": "panneau.obsoletes_perso", "section": "panneau", "type": "obsoletes", "max": 300, "defaut": {}, "etat": true },
+    { "cle": "panneau.mots_voie", "section": "panneau", "type": "mots_voie", "valeurs": ["Voie", "Gleis", "Binario", "Gleis/Voie", ""], "max": 300, "defaut": {} },
     { "cle": "gare.bini_terminus", "section": "panneau", "type": "booleen", "defaut": true },
     { "cle": "affichage.duree_min", "section": "connexion", "type": "entier", "min": 0, "max": 1440, "defaut": 0 },
     { "cle": "affichage.veille", "section": "connexion", "type": "choix", "valeurs": ["bleu", "bini"], "defaut": "bleu" },

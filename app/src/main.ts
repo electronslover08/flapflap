@@ -41,8 +41,8 @@ import { Segmente } from "./composants/segmente";
 import { ListePalettes, type ModeObsoletes } from "./composants/selecteur";
 import { griser, info, redecrire, retraduireInfos, type SourceInfo } from "./composants/infobulle";
 import { ChoixTableau } from "./composants/choix_panneau";
-import { PREF_BINI_TERMINUS, PREF_COMPOSITIONS, PREF_OBSOLETES_PERSO, PREF_ORDRES_CONFIRMES, PREF_PANNEAU, PREF_PANNEAU_SIMULATEUR } from "./cles_panneau";
-import { changerPanneau, panneau } from "./panneau";
+import { PREF_BINI_TERMINUS, PREF_COMPOSITIONS, PREF_MOTS_VOIE, PREF_OBSOLETES_PERSO, PREF_ORDRES_CONFIRMES, PREF_PANNEAU, PREF_PANNEAU_SIMULATEUR } from "./cles_panneau";
+import { changerPanneau, definirMotsVoie, panneau } from "./panneau";
 import { mesureurCanvas } from "./palettes/rendu";
 import { RACCOURCIS, action as actionRaccourci, utilisable, type Action as ActionRaccourci } from "./raccourcis";
 import { LICENCES, texteLicences } from "./licences";
@@ -203,6 +203,7 @@ export class App {
     // langue choisie avant toute construction (textes, titre : contrainte 7)
     definirLangue(this.langueEffective());
     changerPanneau(d.panneau);
+    definirMotsVoie(this.prefs.get(PREF_MOTS_VOIE));
     this.compositionSierre = d.reglages.composition;
     this.liste.mode = this.prefs.get<ModeObsoletes>(PREF_OBSOLETES);
     this.liste.traduire();
@@ -287,6 +288,7 @@ export class App {
         this.affichage.rafraichirSelecteurs();
       }
       if (cle === PREF_BINI_TERMINUS) this.biniTerminusChange();
+      if (cle === PREF_MOTS_VOIE) this.motsVoieChanges();
       if (cle === PREF_DUREE || cle === PREF_VEILLE) {
         this.pousserParametres();
         this.majVeille();
@@ -733,7 +735,7 @@ export class App {
         titre: "panneau.titre",
         contenu: h("div", { class: "colonne" }, h("div", { class: "groupe-parametres" }, this.choixTableau.element), groupe(biniTerminus)),
         lignes: [biniTerminus],
-        reinitialiser: () => p.reinitialiser([PREF_BINI_TERMINUS]),
+        reinitialiser: () => p.reinitialiser([PREF_BINI_TERMINUS, PREF_MOTS_VOIE]),
         infoReinit: "info.param.section_panneau",
         montree: () => void this.choixTableau.ouvrir(),
       },
@@ -1485,6 +1487,7 @@ export class App {
       apercu: api.apercuPanneau,
       importer: (dossier) => api.importerCatalogue(t("panneau.importer_titre"), t("panneau.filtre"), dossier),
       choisir: (c) => this.choisirPanneau(c),
+      choisirMot: (gare, mot) => this.choisirMot(gare, mot),
       connecte: () => this.etat.connecte,
       occupe: () => this.etat.occupe,
       adresse: () => String(this.adresse.valeur()).padStart(3, "0"),
@@ -1507,6 +1510,19 @@ export class App {
     } catch (e) {
       this.log(messageErreur(e), "alerte");
     }
+  }
+
+  /** Mot de la plaque de voie, pour toute la gare ; null : l'automatique. */
+  private choisirMot(gare: string, mot: string | null): void {
+    const autres = Object.entries(this.prefs.get<Record<string, string>>(PREF_MOTS_VOIE)).filter(([g]) => g !== gare);
+    this.retenir(PREF_MOTS_VOIE, Object.fromEntries(mot === null ? autres : [...autres.slice(1 - TABLEAUX_RETENUS), [gare, mot]]));
+  }
+
+  /** Les dessins suivent ; rien n'est envoyé au tableau. */
+  private motsVoieChanges(): void {
+    definirMotsVoie(this.prefs.get(PREF_MOTS_VOIE));
+    this.affichage.redessiner();
+    this.choixTableau.motChange();
   }
 
   /** Enregistre une valeur ; refusée, elle ne se perd pas en silence. */

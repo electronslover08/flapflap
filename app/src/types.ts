@@ -170,7 +170,7 @@ export interface PanneauVue extends ResumePanneau {
   nom: Message;
   voie: string | null;
   /** Mot de la plaque de voie (« Voie », « Gleis »), jamais traduit ; null : pas
-   *  connu pour cette gare. */
+   *  connu pour cette gare. Un choix à la main passe devant (`Panneau.motVoie`). */
   mot_voie: string | null;
   ordre_prouve: boolean;
   /** Envoi permis sans question. Faux aussi pour un tableau sans textes dont

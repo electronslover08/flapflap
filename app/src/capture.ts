@@ -205,6 +205,17 @@ async function jouerTableaux(app: App, scenario: string): Promise<string | null 
       await pause(400);
       return null;
     }
+    case "panneau-mot": {
+      app.ouvrirParametres("panneau");
+      // mot de la plaque inconnu pour cette gare : choisi à la main
+      await choisirGare(app, "biel");
+      const mot = app.choixTableau.element.querySelector<HTMLSelectElement>('select[id$="-mot"]');
+      if (!mot) throw new Error("liste des mots absente");
+      mot.value = "Gleis/Voie";
+      mot.dispatchEvent(new Event("change"));
+      await pause(400);
+      return null;
+    }
     case "panneau-refuse":
       app.ouvrirParametres("panneau");
       await choisirGare(app, "lausanne");
@@ -302,6 +313,8 @@ function nomCalque(el: HTMLElement | null): string | null {
 interface EtatScenario {
   /** Calque qui doit être ouvert au moment de la capture (null : aucun). */
   attendu: string | null;
+  /** Scénario arrêté par une erreur : l'image ne vaut rien. */
+  erreur: string | null;
   /** Scénario joué jusqu'au bout : le script peut capturer. */
   pret: boolean;
 }
@@ -370,6 +383,7 @@ function temoin(app: App, scenario: string, etat: EtatScenario): void {
         JSON.stringify({
           scenario,
           pret: etat.pret,
+          erreur: etat.erreur,
           // instant du chargement de la page : change si WebView2 la recharge
           // (outils/verifier_touches.ps1)
           chargement: performance.timeOrigin,
@@ -397,10 +411,15 @@ function temoin(app: App, scenario: string, etat: EtatScenario): void {
 
 export async function jouerCapture(app: App, scenario: string): Promise<void> {
   if (!app.d.simulateur) return;
-  const etat: EtatScenario = { attendu: null, pret: false };
+  const etat: EtatScenario = { attendu: null, pret: false, erreur: null };
   temoin(app, scenario, etat);
-  await jouer(app, scenario, etat);
-  etat.pret = true;
+  try {
+    await jouer(app, scenario, etat);
+    etat.pret = true;
+  } catch (e) {
+    etat.erreur = e instanceof Error ? e.message : String(e); // anomalie de captures.ps1
+    throw e;
+  }
 }
 
 /** Écrans du mode d'emploi seulement (outils/mode_emploi), montrés dans
@@ -448,6 +467,8 @@ async function jouerGuide(app: App, etape: string): Promise<string | null> {
     app.ouvrirParametres(etape.slice("parametres-".length));
     return null;
   }
+  // nom inconnu : refusé, sinon l'image montrerait la fin de la calibration
+  if (!/^(modules|calibrer)-/.test(etape)) throw new Error(`étape du mode d'emploi inconnue : ${etape}`);
   // modules, par le contrôleur, réglages justes
   app.montrerVue("modules");
   await app.demarrer();

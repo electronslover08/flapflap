@@ -211,6 +211,11 @@ fn valider_valeur(d: &DefReglage, v: &Value, messages: &mut Vec<Message>) -> Opt
             };
             o.iter().all(|(id, c)| est_id_panneau(id) && modules(c)).then(|| v.clone())
         }
+        // mot de la plaque de voie choisi à la main : { gare: mot }, "" : sans mot
+        "mots_voie" => {
+            let o = v.as_object().filter(|o| d.max.is_none_or(|m| o.len() as i64 <= m))?;
+            o.iter().all(|(gare, mot)| texte_court(gare, GARE_MAX) && d.valeurs.contains(mot)).then(|| v.clone())
+        }
         // dispositions acceptées : `Panneau::cle_ordre`
         "cles_ordre" => {
             let liste = v.as_array().filter(|l| d.max.is_none_or(|m| l.len() as i64 <= m))?;
@@ -675,6 +680,7 @@ fn fusionner(d: &DefReglage, avant: Option<&Value>, apres: &Value, fichier: Opti
     let (Some(avant), Some(fichier)) = (avant, fichier) else { return apres.clone() };
     let fusion = match d.genre.as_str() {
         "compositions" => fusionner_objets(avant, apres, fichier, 1), // une composition ne se mélange pas
+        "mots_voie" => fusionner_objets(avant, apres, fichier, 1),
         "obsoletes" => fusionner_objets(avant, apres, fichier, 3),
         "cles_ordre" => {
             let liste = |v: &Value| v.as_array().cloned().unwrap_or_default();
@@ -1024,10 +1030,11 @@ mod tests {
             "compositions": { "valbourg-1": { "heure": 7, "via1": null, "destination": -1 } },
             "ordres_confirmes": [cle_ordre("valbourg-1"), cle_ordre("hautepierre-ouest")],
             "obsoletes_perso": { "sierre-voie-3": { "via2": { "0": true, "60": false } }, "valbourg-1": {} },
+            "mots_voie": { "Biel/Bienne": "Gleis/Voie", "Valbourg": "" },
         }, "gare": { "bini_terminus": false } });
         let (v, m) = valider(&bon);
         assert_eq!(m, vec![]);
-        for cle in ["panneau.choisi", "panneau.compositions", "panneau.ordres_confirmes", "panneau.obsoletes_perso", "gare.bini_terminus"] {
+        for cle in ["panneau.choisi", "panneau.compositions", "panneau.ordres_confirmes", "panneau.obsoletes_perso", "panneau.mots_voie", "gare.bini_terminus"] {
             assert_eq!(obtenir(&v, cle), obtenir(&bon, cle), "{cle}");
         }
         let choisi = |id: &str, gare: &str, voie: Value, genre: &str| json!({ "id": id, "gare": gare, "voie": voie, "type": genre });
@@ -1058,6 +1065,11 @@ mod tests {
             ("panneau.obsoletes_perso", json!({ "sierre-voie-3": { "via2": { "03": true } } })),
             ("panneau.obsoletes_perso", json!({ "sierre-voie-3": { "via2": { "-1": true } } })),
             ("panneau.obsoletes_perso", json!({ "sierre-voie-3": { "via2": { "61": true } } })),
+            ("panneau.mots_voie", json!(["Voie"])),
+            ("panneau.mots_voie", json!({ "Valbourg": "Quai" })),
+            ("panneau.mots_voie", json!({ "Valbourg": null })),
+            ("panneau.mots_voie", json!({ " ": "Voie" })),
+            ("panneau.mots_voie", json!({ "V".repeat(61): "Voie" })),
             ("gare.bini_terminus", json!("oui")),
             ("disposition.palettes_obsoletes", json!("effacer")),
         ];
@@ -1069,9 +1081,9 @@ mod tests {
             assert_eq!((m[0].cle.as_str(), m[0].params.get("cle")), ("preferences.invalide", Some(&cle.into())));
             assert_eq!(obtenir(&v, cle), obtenir(&defauts(), cle));
         }
-        // propres à ce PC : ni exportés, ni acceptés par un import
+        // propres à ce PC : ni exportés, ni acceptés par un import ; le mot des plaques, lui, est un réglage
         let fichier = exporter(&v, &serde_json::to_value(crate::reglages::Reglages::default()).unwrap());
-        assert_eq!(fichier["preferences"]["panneau"], json!({}));
+        assert_eq!(fichier["preferences"]["panneau"], json!({ "mots_voie": bon["panneau"]["mots_voie"] }));
         assert_eq!(fichier["preferences"]["gare"]["bini_terminus"], json!(false));
     }
 
@@ -1122,6 +1134,8 @@ mod tests {
             simulateur.changer("panneau.obsoletes_perso", json!({ "commun": { "via1": { "1": true }, "via2": { "4": false } } }));
             reel.changer("panneau.compositions", json!({ "commun": { "heure": 7 }, "valbourg-1": { "heure": 8 } }));
             simulateur.changer("panneau.compositions", json!({ "commun": { "heure": 1 }, "retire": { "heure": 2 }, "hautepierre-1": { "heure": 9 } }));
+            reel.changer("panneau.mots_voie", json!({ "Valbourg": "Gleis" }));
+            simulateur.changer("panneau.mots_voie", json!({ "Hautepierre": "" }));
             reel.changer("apparence.densite", json!("compacte"));
 
             for i in if reel_dabord { [&reel, &simulateur] } else { [&simulateur, &reel] } {
@@ -1138,6 +1152,7 @@ mod tests {
                 json!({ "commun": { "via1": { "1": true, "3": true }, "via2": { "4": false } }, "valbourg-1": { "via1": { "5": true } } })
             );
             assert_eq!(p("panneau.compositions"), json!({ "commun": { "heure": 7 }, "valbourg-1": { "heure": 8 }, "hautepierre-1": { "heure": 9 } }));
+            assert_eq!(p("panneau.mots_voie"), json!({ "Valbourg": "Gleis", "Hautepierre": "" }));
             assert_eq!(p("apparence.densite"), json!("compacte"));
             fs::remove_dir_all(&d).ok();
         }

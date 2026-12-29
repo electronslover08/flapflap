@@ -260,7 +260,7 @@ export function planTableau(
   if (gauche) {
     // plaque du numéro de voie, sur la hauteur des modules
     const zone = { x: x0 + 20 * s, y: ym, w: gauche * s, h: (HAUTEUR_MM - CADRE_MM) * s };
-    ordres.push(...planPlaque(m, zone, s, p.vue.mot_voie, p.vue.voie));
+    ordres.push(...planPlaque(m, zone, s, p.motVoie, p.vue.voie));
     // séparation zone gauche / modules
     const xs = x0 + (20 + gauche) * s;
     ordres.push({ type: "ligne", x1: xs, y1: y0 + 8 * s, x2: xs, y2: y0 + (HAUTEUR_MM - 8) * s, couleur: BOITIER_BORD, epaisseur: 2 });

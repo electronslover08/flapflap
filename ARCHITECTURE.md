@@ -168,7 +168,9 @@ correspond plus aux fichiers Python. Les constantes scalaires restent des
 les fonctions Python elles-mêmes : les tests Rust et TypeScript s'y comparent.
 
 `app/tables/gares.json` donne les gares publiques et leurs types de tableaux ;
-`outils/generer_gares.py` en tire `GARES_ET_PANNEAUX.md`. Les textes des palettes
+`outils/generer_gares.py` en tire `GARES_ET_PANNEAUX.md`. Il donne aussi le mot de la
+plaque de voie (« Voie », « Gleis »), absent s'il n'est pas confirmé ; la préférence
+`panneau.mots_voie` passe devant, pour le dessin seulement. Les textes des palettes
 des autres gares ne sont pas dans le dépôt : ils s'importent, et les tests
 emploient une gare inventée (`app/donnees-test/panneaux/`).
 

@@ -10,9 +10,11 @@
 import { deroulante, h, icone, option, type Icone } from "../dom";
 import { rendre, t, traduireMessage, type Cle, type Texte } from "../i18n";
 import type { Mesureur } from "../palettes/ajuster";
+import { PREF_MOTS_VOIE } from "../cles_panneau";
 import { normaliser } from "../palettes/filtre";
 import { rapport } from "../palettes/rendu";
 import { Panneau, panneau } from "../panneau";
+import { definition } from "../preferences";
 import type { ChoixPanneau, EtatPanneau, ImportCatalogue, ListePanneaux, PanneauVue, ResumePanneau } from "../types";
 import { ApercuTableau } from "./apercu";
 import { demander, type Reponse } from "./dialogue";
@@ -24,6 +26,9 @@ export interface ContexteChoix {
   apercu(choix: ChoixPanneau): Promise<PanneauVue>;
   importer(dossier: boolean): Promise<ImportCatalogue | null>;
   choisir(choix: ChoixPanneau): Promise<void>;
+  /** Mot de la plaque de voie d'une gare, "" : aucun ; null : l'automatique.
+   *  Un réglage du dessin : gardé tout de suite, même connecté. */
+  choisirMot(gare: string, mot: string | null): void;
   connecte(): boolean;
   occupe(): boolean;
   /** Adresse du contrôleur, « 020 » : elle ne suit pas le tableau. */
@@ -48,6 +53,10 @@ const ETATS: Readonly<Record<EtatPanneau, Cle>> = {
 const REFUS_MONTRES = 5;
 /** Valeur de « Autre voie… » (impossible comme numéro de voie). */
 const AUTRE = " ";
+/** Valeur de « Automatique » dans la liste des mots (aucun mot ne s'écrit ainsi). */
+const MOT_AUTO = " ";
+/** Mots proposés pour la plaque de voie ; "" : aucun. */
+const MOTS = (definition(PREF_MOTS_VOIE)?.valeurs ?? []) as string[];
 
 /** « la chaux de fonds » trouve « La Chaux-de-Fonds ». */
 const chercher = (texte: string): string => normaliser(texte.replace(/[-/.()']/g, " "));
@@ -90,6 +99,8 @@ export class ChoixTableau {
   private choisi: string | null = null;
   /** Vue dessinée, et raison si elle n'a pas pu l'être. */
   private vue: PanneauVue | null = null;
+  /** Liste des mots de la plaque, si le tableau dessiné en a une. */
+  private listeMots: HTMLSelectElement | null = null;
   private echec: Texte | null = null;
   private jeton = 0;
   private occupation = false;
@@ -178,6 +189,13 @@ export class ChoixTableau {
     const occupe: SourceInfo | null = this.occupation || this.c.occupe() ? "etat.occupe" : null;
     griser(this.btDossier, occupe);
     griser(this.btFichiers, occupe);
+  }
+
+  /** Mot de la plaque changé, ici ou ailleurs (annulé, réinitialisé). */
+  motChange(): void {
+    if (!this.vue || !this.listeMots) return;
+    this.listeMots.value = this.motListe(this.vue);
+    this.apercu.dessiner();
   }
 
   // ---------------------------------------------------------------- sélection
@@ -339,6 +357,7 @@ export class ChoixTableau {
     const r = this.resume();
     this.ligneChoisir.hidden = this.gare === null || !r;
     this.rappel.hidden = !this.vue;
+    this.listeMots = null;
     if (this.gare === null || !r) {
       this.details.replaceChildren(h("p", { class: "secondaire choix-vide" }, t("panneau.choisir_gare")));
       this.majResultat();
@@ -392,11 +411,34 @@ export class ChoixTableau {
     if (libre) controles.push(saisie());
     return h(
       "div",
-      { class: "grille" },
-      h("label", { for: id }, t("panneau.voie")),
-      h("div", { class: "ligne serree" }, ...controles),
-      libre ? h("p", { class: "legende secondaire suite", id: `${id}-aide` }, t("panneau.voie_aide")) : null,
+      { class: "colonne serree" },
+      // fenêtre étroite ou grand texte : le mot passe entier à la ligne suivante
+      h("div", { class: "ligne" }, h("div", { class: "ligne serree" }, h("label", { for: id }, t("panneau.voie")), ...controles), this.champMot()),
+      libre ? h("p", { class: "legende secondaire", id: `${id}-aide` }, t("panneau.voie_aide")) : null,
     );
+  }
+
+  /** Mot de la plaque : celui de la gare, ou un autre. Le même mot ne se propose
+   *  pas deux fois. */
+  private champMot(): HTMLElement | null {
+    const v = this.vue;
+    if (!v || v.sans_plaque) return null;
+    const id = `${this.id}-mot`;
+    const auto = v.mot_voie ? t("panneau.mot_auto", { mot: v.mot_voie }) : t("panneau.mot_auto_aucun");
+    const liste = h("select", { class: "champ", id }, option(MOT_AUTO, auto), ...MOTS.filter((x) => x !== (v.mot_voie ?? "")).map((x) => option(x, x || t("panneau.mot_aucun"))));
+    liste.value = this.motListe(v);
+    liste.addEventListener("change", () => {
+      this.c.choisirMot(v.gare, liste.value === MOT_AUTO ? null : liste.value);
+      this.motChange();
+    });
+    this.listeMots = info(liste, "info.panneau.mot");
+    return h("div", { class: "ligne" }, h("label", { for: id }, t("panneau.mot")), deroulante(liste));
+  }
+
+  /** Ligne de la liste des mots pour ce tableau. */
+  private motListe(v: PanneauVue): string {
+    const mot = new Panneau(v).motChoisi;
+    return mot === null || mot === (v.mot_voie ?? "") ? MOT_AUTO : mot;
   }
 
   /** Dessin refait après la saisie de la voie : le champ garde le focus s'il

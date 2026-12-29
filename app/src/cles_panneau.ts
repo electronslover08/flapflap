@@ -10,4 +10,6 @@ export const PREF_COMPOSITIONS = "panneau.compositions";
 export const PREF_ORDRES_CONFIRMES = "panneau.ordres_confirmes";
 /** Palettes rendues obsolètes ou valables à la main, par tableau (Sierre comprise). */
 export const PREF_OBSOLETES_PERSO = "panneau.obsoletes_perso";
+/** Mot de la plaque de voie choisi à la main, par gare ; "" : sans mot. */
+export const PREF_MOTS_VOIE = "panneau.mots_voie";
 export const PREF_BINI_TERMINUS = "gare.bini_terminus";

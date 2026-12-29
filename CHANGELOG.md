@@ -11,6 +11,52 @@ Quatre rubriques : **Ajouts**, **Modifications**, **Corrections**, **Retraits**
 0.8.0, la section d'une version est aussi le texte de sa page GitHub
 (`outils/publier.py`).
 
+## [0.8.3] — 29.12.2026 (la vraie plaque de voie, une relecture plus juste)
+
+> **Corrigé d'après le vrai tableau.** L'essai du 29.12.2026 à Sierre a montré trois défauts : la plaque de voie était mal dessinée, une palette n'était pas reconnue à la relecture, et le journal parlait d'une deuxième face qui n'existe pas.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app/captures/relecture-dark-1100x700.png">
+  <img src="app/captures/relecture-light-1100x700.png" alt="Le tableau à composer et le tableau relu, avec la plaque de voie bleue">
+</picture>
+
+> [!IMPORTANT]
+> Seul le tableau de **Sierre, voie 3** (P5v(3), contrôleur COTAP-I) a été essayé pour de vrai. Les corrections de la 0.8.3, elles, n'ont été essayées qu'avec le simulateur.
+
+| | En bref |
+|---|---|
+| ✨ **Ajouts** | Choisir le mot de la plaque de voie, reconnaître les codes que le contrôleur rend autrement |
+| 🔧 **Modifications** | « Voie » ou « Gleis » selon la gare |
+| 🐛 **Corrections** | Dessin de la plaque, palette 29 de la catégorie, fausses alertes du journal |
+| 🗑️ **Retraits** | La « face 2 » de Sierre |
+
+### ✨ Ajouts
+
+- **Mot sur la plaque** : dans Paramètres > Gare et tableau, choisis « Voie », « Gleis », « Binario », « Gleis/Voie » ou aucun mot. Le choix vaut pour toute la gare et ne change que le dessin : rien n'est envoyé au tableau.
+- **Codes appris** : avec la relecture, FlapFlap compare ce qu'il vient d'envoyer avec la mémoire du contrôleur. Un code inconnu est retenu et annoncé dans le journal (« Nouveau code relu »). Au moindre doute, rien n'est retenu.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app/captures/panneau-mot-dark-1100x700.png">
+  <img src="app/captures/panneau-mot-light-1100x700.png" alt="Paramètres, Gare et tableau : le mot de la plaque choisi pour Biel/Bienne">
+</picture>
+
+### 🔧 Modifications
+
+- **Le mot suit la gare, pas la langue de l'application** : « Gleis » dans les gares alémaniques, « Voie » dans les gares romandes. Biel/Bienne, Bellinzona et Lugano restent sans mot tant que tu n'en choisis pas un.
+- **Après un envoi avec relecture**, FlapFlap pose une question de plus au contrôleur (R3). Ce qui est envoyé au tableau ne change pas.
+- **Mode d'emploi** : la nouvelle plaque et le nouveau réglage, dans les quatre langues.
+
+### 🐛 Corrections
+
+- **Plaque de voie** : fond bleu, cadre blanc arrondi, mot en haut à gauche et numéro blanc, aux cotes du vrai tableau. Avant, c'était un carré blanc avec un chiffre noir.
+- **Palette 29 de la catégorie (« R Regio »)** : elle n'était pas reconnue après une relecture, car le contrôleur la rend sous un autre code.
+- **Une réponse n'est plus refusée en entier** pour un seul code inattendu : FlapFlap montre ce code.
+- **Fausses alertes** : une ligne du journal qui contient « ! » (le code de la palette 0) ne passe plus en alerte.
+
+### 🗑️ Retraits
+
+- **« Face 2 » à Sierre** : ce tableau n'a qu'une face, le journal ne parle plus de l'autre. Rien ne change pour les autres tableaux.
+
 ## [0.8.2] — 28.12.2026 (les retards à partir de 3 minutes)
 
 > **Les petits retards ne s'affichent plus, comme en gare.** « Comme en gare » montre un retard sur le tableau à partir de 3 minutes.
